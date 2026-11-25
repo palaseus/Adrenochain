@@ -615,7 +615,10 @@ func TestMinerUncoveredFunctions(t *testing.T) {
 		assert.Equal(t, uint32(1), tx.Version)
 		assert.Len(t, tx.Inputs, 0)  // Coinbase has no inputs
 		assert.Len(t, tx.Outputs, 1) // Coinbase has one output
-		assert.Equal(t, config.CoinbaseReward, tx.Outputs[0].Value)
+		subsidy, err := miner.chain.BlockSubsidy(height)
+		assert.NoError(t, err)
+		assert.Equal(t, subsidy, tx.Outputs[0].Value)
+		assert.NotEqual(t, config.CoinbaseReward, subsidy)
 
 		// Check ScriptPubKey - if CoinbaseAddress is empty, it should use fallback "coinbase"
 		if config.CoinbaseAddress == "" {
@@ -960,7 +963,9 @@ func TestMinerFinalCoverage(t *testing.T) {
 				// Create coinbase transaction
 				coinbaseTx := miner.createCoinbaseTransaction(prevBlock.Header.Height + 1)
 				assert.NotNil(t, coinbaseTx)
-				assert.Equal(t, config.CoinbaseReward+25, coinbaseTx.Outputs[0].Value)
+				subsidy, err := miner.chain.BlockSubsidy(prevBlock.Header.Height + 1)
+				assert.NoError(t, err)
+				assert.Equal(t, subsidy, coinbaseTx.Outputs[0].Value)
 			}
 		}
 	})
@@ -987,7 +992,9 @@ func TestMinerFinalCoverage(t *testing.T) {
 			// Create coinbase transaction
 			coinbaseTx := miner.createCoinbaseTransaction(prevBlock.Header.Height + 1)
 			assert.NotNil(t, coinbaseTx)
-			assert.Equal(t, config.CoinbaseReward, coinbaseTx.Outputs[0].Value)
+			subsidy, err := miner.chain.BlockSubsidy(prevBlock.Header.Height + 1)
+			assert.NoError(t, err)
+			assert.Equal(t, subsidy, coinbaseTx.Outputs[0].Value)
 		}
 	})
 

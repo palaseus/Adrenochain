@@ -16,10 +16,28 @@ type Block struct {
 	MerkleRoot   []byte         // MerkleRoot is the Merkle root of the block's transactions.
 }
 
+// SupportedHeaderVersion is the only block header version this protocol accepts.
+// There is no version-upgrade or activation mechanism. Every other value fails closed.
+const SupportedHeaderVersion uint32 = 1
+
+// CanonicalTimestamp is the consensus clock. Block hashes commit Unix seconds.
+// Nanoseconds and monotonic readings are not part of the protocol.
+func CanonicalTimestamp(t time.Time) time.Time {
+	return time.Unix(t.Unix(), 0).UTC()
+}
+
+// SetCanonicalTimestamp rewrites the header clock to CanonicalTimestamp.
+func (h *Header) SetCanonicalTimestamp() {
+	if h == nil {
+		return
+	}
+	h.Timestamp = CanonicalTimestamp(h.Timestamp)
+}
+
 // Header contains the block header information.
 // It includes metadata necessary for block validation and linking to previous blocks.
 type Header struct {
-	Version       uint32    // Version of the block format.
+	Version       uint32    // Version of the block format. Only SupportedHeaderVersion is valid.
 	PrevBlockHash []byte    // PrevBlockHash is the hash of the previous block in the chain.
 	MerkleRoot    []byte    // MerkleRoot is the Merkle root of the transactions in this block.
 	Timestamp     time.Time // Timestamp is the time when the block was mined.
@@ -109,134 +127,28 @@ func (b *Block) AddTransaction(tx *Transaction) {
 // CalculateHash calculates the SHA256 hash of the block header.
 // This hash serves as the block's unique identifier and is used for proof-of-work.
 func (b *Block) CalculateHash() []byte {
-	data := make([]byte, 0)
-
-	// Version
-	versionBytes := make([]byte, 4)
-	binary.BigEndian.PutUint32(versionBytes, b.Header.Version)
-	data = append(data, versionBytes...)
-
-	// Previous block hash
-	data = append(data, b.Header.PrevBlockHash...)
-
-	// Merkle root
-	data = append(data, b.Header.MerkleRoot...)
-
-	// Timestamp
-	timestampBytes := make([]byte, 8)
-	binary.BigEndian.PutUint64(timestampBytes, uint64(b.Header.Timestamp.Unix()))
-	data = append(data, timestampBytes...)
-
-	// Difficulty
-	difficultyBytes := make([]byte, 8)
-	binary.BigEndian.PutUint64(difficultyBytes, b.Header.Difficulty)
-	data = append(data, difficultyBytes...)
-
-	// Nonce
-	nonceBytes := make([]byte, 8)
-	binary.BigEndian.PutUint64(nonceBytes, b.Header.Nonce)
-	data = append(data, nonceBytes...)
-
-	// Height
-	heightBytes := make([]byte, 8)
-	binary.BigEndian.PutUint64(heightBytes, b.Header.Height)
-	data = append(data, heightBytes...)
-
-	hash := sha256.Sum256(data)
-	return hash[:]
+	sum := sha256.Sum256(b.Header.CanonicalBytes())
+	return sum[:]
 }
 
-// CalculateHash calculates the SHA256 hash of the transaction.
+// CalculateHash calculates the SHA256 hash of the transaction's canonical preimage.
 func (tx *Transaction) CalculateHash() []byte {
-	data := make([]byte, 0)
-
-	// Version
-	versionBytes := make([]byte, 4)
-	binary.BigEndian.PutUint32(versionBytes, tx.Version)
-	data = append(data, versionBytes...)
-
-	// Inputs
-	for _, input := range tx.Inputs {
-		if input != nil {
-			data = append(data, input.PrevTxHash...)
-			inputIndexBytes := make([]byte, 4)
-			binary.BigEndian.PutUint32(inputIndexBytes, input.PrevTxIndex)
-			data = append(data, inputIndexBytes...)
-			data = append(data, input.ScriptSig...)
-			sequenceBytes := make([]byte, 4)
-			binary.BigEndian.PutUint32(sequenceBytes, input.Sequence)
-			data = append(data, sequenceBytes...)
-		}
-	}
-
-	// Outputs
-	for _, output := range tx.Outputs {
-		if output != nil {
-			valueBytes := make([]byte, 8)
-			binary.BigEndian.PutUint64(valueBytes, output.Value)
-			data = append(data, valueBytes...)
-			data = append(data, output.ScriptPubKey...)
-		}
-	}
-
-	// LockTime
-	lockTimeBytes := make([]byte, 8)
-	binary.BigEndian.PutUint64(lockTimeBytes, tx.LockTime)
-	data = append(data, lockTimeBytes...)
-
-	// Fee
-	feeBytes := make([]byte, 8)
-	binary.BigEndian.PutUint64(feeBytes, tx.Fee)
-	data = append(data, feeBytes...)
-
-	hash := sha256.Sum256(data)
-	return hash[:]
+	sum := sha256.Sum256(tx.CanonicalBytes())
+	return sum[:]
 }
 
-// CalculateMerkleRoot calculates the Merkle root of all transactions in the block.
-// The Merkle root provides a compact way to verify the integrity of all transactions.
+// CalculateMerkleRoot returns the normative Merkle root.
+// A nil block or an ambiguous tree yields nil. Callers that need the error
+// use MerkleRoot. The leaf is CalculateHash, not the stored transaction hash.
 func (b *Block) CalculateMerkleRoot() []byte {
-	if len(b.Transactions) == 0 {
-		hash := sha256.Sum256([]byte{})
-		return hash[:]
+	if b == nil {
+		return nil
 	}
-
-	// If only one transaction, return its hash
-	if len(b.Transactions) == 1 {
-		return b.Transactions[0].Hash
+	root, err := MerkleRoot(b.Transactions)
+	if err != nil {
+		return nil
 	}
-
-	// Build the Merkle tree
-	hashes := make([][]byte, len(b.Transactions))
-	for i, tx := range b.Transactions {
-		hashes[i] = tx.Hash
-	}
-
-	return buildMerkleTree(hashes)
-}
-
-// buildMerkleTree builds a Merkle tree from transaction hashes
-// buildMerkleTree recursively builds a Merkle tree from a slice of transaction hashes.
-// It returns the Merkle root (the top hash of the tree).
-func buildMerkleTree(hashes [][]byte) []byte {
-	if len(hashes) == 1 {
-		return hashes[0]
-	}
-
-	// If odd number of hashes, duplicate the last one
-	if len(hashes)%2 != 0 {
-		hashes = append(hashes, hashes[len(hashes)-1])
-	}
-
-	// Create next level of the tree
-	nextLevel := make([][]byte, len(hashes)/2)
-	for i := 0; i < len(hashes); i += 2 {
-		combined := append(hashes[i], hashes[i+1]...)
-		hash := sha256.Sum256(combined)
-		nextLevel[i/2] = hash[:]
-	}
-
-	return buildMerkleTree(nextLevel)
+	return root
 }
 
 // IsValid checks if the block is valid according to its internal consistency rules.
@@ -262,8 +174,10 @@ func (b *Block) IsValid() error {
 		}
 	}
 
-	// Check if Merkle root matches
-	calculatedRoot := b.CalculateMerkleRoot()
+	calculatedRoot, err := MerkleRoot(b.Transactions)
+	if err != nil {
+		return fmt.Errorf("merkle root: %w", err)
+	}
 	if !bytesEqual(b.Header.MerkleRoot, calculatedRoot) {
 		return fmt.Errorf("merkle root mismatch: expected %x, got %x",
 			b.Header.MerkleRoot, calculatedRoot)
@@ -278,8 +192,8 @@ func (h *Header) IsValid() error {
 	if h == nil {
 		return fmt.Errorf("header is nil")
 	}
-	if h.Version == 0 {
-		return fmt.Errorf("invalid version: %d", h.Version)
+	if h.Version != SupportedHeaderVersion {
+		return fmt.Errorf("unsupported header version: %d", h.Version)
 	}
 
 	if h.PrevBlockHash == nil {
@@ -341,8 +255,15 @@ func (tx *Transaction) IsValid() error {
 		}
 	}
 
-	// Validate outputs
+	// Validate outputs. A coinbase may pay zero when the monetary schedule
+	// authorizes nothing. Ordinary outputs cannot.
 	for i, output := range tx.Outputs {
+		if len(tx.Inputs) == 0 {
+			if output == nil || len(output.ScriptPubKey) == 0 {
+				return fmt.Errorf("invalid output %d: script public key cannot be empty", i)
+			}
+			continue
+		}
 		if err := output.IsValid(); err != nil {
 			return fmt.Errorf("invalid output %d: %w", i, err)
 		}

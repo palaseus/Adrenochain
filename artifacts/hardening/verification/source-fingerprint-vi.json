@@ -1,0 +1,14 @@
+{
+  "schema": "adrenochain-fingerprint-vi",
+  "head": "e21d8b8716d5f3cd25a3be5569d96affd87ff2bd",
+  "branch": "main",
+  "diff_sha256": "52dac303d53c2dde292904c705c2298fa75e65c6fd7702223b1b124a1e5c5a51",
+  "note": "Continuation VI tree immediately before the checkpoint commit. artifacts/ excluded. Parent remains the HEAD above until the commit is created.",
+  "executable_inputs": 110,
+  "documentation_inputs": 56,
+  "executable_fingerprint": "08e22feb3dbe9fb60037be53e9e7b13b6e4c5735047f70972f136cc9a143c76a",
+  "documentation_fingerprint": "ab5160fd90339f42d35ad9e058f2e229065e06ec07ef38ec3527fa93fd4465a9",
+  "v_executable_fingerprint": "aa058cd5ee5e7e08e35f1382176aac0f1aa75ac06f0ed07d51b3e02998fc85c2",
+  "v_documentation_fingerprint": "ed5fe0b7b52b0aee26e25d27b1ca42a29ce95ecbe54026e711eb9acdf634165b",
+  "native_binary_sha256": "2c3b72e25f544a59e3f7e6a9e09704fe64f64a98e333ab9b5acac927410ea6f8"
+}

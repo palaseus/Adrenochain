@@ -1,6 +1,7 @@
 package wallet
 
 import (
+	"bytes"
 	"math/big"
 	"os"
 	"testing"
@@ -11,6 +12,7 @@ import (
 	"github.com/palaseus/adrenochain/pkg/utxo"
 	"github.com/palaseus/adrenochain/pkg/wallet/hd"
 	"github.com/stretchr/testify/assert" // Added import for assert
+	"github.com/stretchr/testify/require"
 )
 
 // Helper function to create a temporary storage for tests
@@ -29,6 +31,7 @@ func TestNewWallet(t *testing.T) {
 	s := newTestStorage(t)
 	config := DefaultWalletConfig()
 	us := utxo.NewUTXOSet()
+	require.NoError(t, us.BindNetwork(bytes.Repeat([]byte{0xA1}, 32)))
 	wallet, err := NewWallet(config, us, s) // Pass storage
 
 	assert.NoError(t, err)
@@ -50,6 +53,7 @@ func TestCreateDefaultAccount(t *testing.T) {
 	s := newTestStorage(t)
 	config := DefaultWalletConfig()
 	us := utxo.NewUTXOSet()
+	require.NoError(t, us.BindNetwork(bytes.Repeat([]byte{0xA1}, 32)))
 	wallet, err := NewWallet(config, us, s) // Pass storage
 	assert.NoError(t, err)
 
@@ -66,6 +70,7 @@ func TestCreateAccount(t *testing.T) {
 	s := newTestStorage(t)
 	config := DefaultWalletConfig()
 	us := utxo.NewUTXOSet()
+	require.NoError(t, us.BindNetwork(bytes.Repeat([]byte{0xA1}, 32)))
 	wallet, err := NewWallet(config, us, s) // Pass storage
 	assert.NoError(t, err)
 
@@ -91,6 +96,7 @@ func TestGetAllAccounts(t *testing.T) {
 	s := newTestStorage(t)
 	config := DefaultWalletConfig()
 	us := utxo.NewUTXOSet()
+	require.NoError(t, us.BindNetwork(bytes.Repeat([]byte{0xA1}, 32)))
 	wallet, err := NewWallet(config, us, s) // Pass storage
 	assert.NoError(t, err)
 
@@ -110,6 +116,7 @@ func TestCreateTransaction(t *testing.T) {
 	s := newTestStorage(t)
 	config := DefaultWalletConfig()
 	us := utxo.NewUTXOSet()
+	require.NoError(t, us.BindNetwork(bytes.Repeat([]byte{0xA1}, 32)))
 	wallet, err := NewWallet(config, us, s) // Pass storage
 	assert.NoError(t, err)
 
@@ -149,6 +156,7 @@ func TestSignTransaction(t *testing.T) {
 	s := newTestStorage(t)
 	config := DefaultWalletConfig()
 	us := utxo.NewUTXOSet()
+	require.NoError(t, us.BindNetwork(bytes.Repeat([]byte{0xA1}, 32)))
 	wallet, err := NewWallet(config, us, s) // Pass storage
 	assert.NoError(t, err)
 
@@ -190,6 +198,7 @@ func TestUpdateBalance(t *testing.T) {
 	s := newTestStorage(t)
 	config := DefaultWalletConfig()
 	us := utxo.NewUTXOSet()
+	require.NoError(t, us.BindNetwork(bytes.Repeat([]byte{0xA1}, 32)))
 	wallet, err := NewWallet(config, us, s) // Pass storage
 	assert.NoError(t, err)
 
@@ -212,6 +221,7 @@ func TestImportPrivateKey(t *testing.T) {
 	s := newTestStorage(t)
 	config := DefaultWalletConfig()
 	us := utxo.NewUTXOSet()
+	require.NoError(t, us.BindNetwork(bytes.Repeat([]byte{0xA1}, 32)))
 	wallet, err := NewWallet(config, us, s) // Pass storage
 	assert.NoError(t, err)
 
@@ -236,6 +246,7 @@ func TestExportPrivateKey(t *testing.T) {
 	s := newTestStorage(t)
 	config := DefaultWalletConfig()
 	us := utxo.NewUTXOSet()
+	require.NoError(t, us.BindNetwork(bytes.Repeat([]byte{0xA1}, 32)))
 	wallet, err := NewWallet(config, us, s) // Pass storage
 	assert.NoError(t, err)
 
@@ -253,6 +264,7 @@ func TestWalletString(t *testing.T) {
 	s := newTestStorage(t)
 	config := DefaultWalletConfig()
 	us := utxo.NewUTXOSet()
+	require.NoError(t, us.BindNetwork(bytes.Repeat([]byte{0xA1}, 32)))
 	wallet, err := NewWallet(config, us, s) // Pass storage
 	assert.NoError(t, err)
 
@@ -264,6 +276,7 @@ func TestAccountString(t *testing.T) {
 	s := newTestStorage(t)
 	config := DefaultWalletConfig()
 	us := utxo.NewUTXOSet()
+	require.NoError(t, us.BindNetwork(bytes.Repeat([]byte{0xA1}, 32)))
 	wallet, err := NewWallet(config, us, s) // Pass storage
 	assert.NoError(t, err)
 
@@ -282,6 +295,7 @@ func TestWalletPersistence(t *testing.T) {
 	config1.Passphrase = passphrase
 	config1.WalletFile = walletFile
 	us1 := utxo.NewUTXOSet()
+	require.NoError(t, us1.BindNetwork(bytes.Repeat([]byte{0xA1}, 32)))
 	wallet1, err := NewWallet(config1, us1, s)
 	assert.NoError(t, err)
 	assert.NotNil(t, wallet1)
@@ -297,6 +311,7 @@ func TestWalletPersistence(t *testing.T) {
 	config2.Passphrase = passphrase
 	config2.WalletFile = walletFile
 	us2 := utxo.NewUTXOSet()
+	require.NoError(t, us2.BindNetwork(bytes.Repeat([]byte{0xA1}, 32)))
 	wallet2, err := NewWallet(config2, us2, s)
 	assert.NoError(t, err)
 	assert.NotNil(t, wallet2)
@@ -314,6 +329,7 @@ func TestWalletPersistence(t *testing.T) {
 	config3.Passphrase = "wrong_passphrase"
 	config3.WalletFile = walletFile
 	us3 := utxo.NewUTXOSet()
+	require.NoError(t, us3.BindNetwork(bytes.Repeat([]byte{0xA1}, 32)))
 	wallet3, err := NewWallet(config3, us3, s)
 	assert.NoError(t, err)
 
@@ -328,6 +344,7 @@ func TestWalletEncryptionDecryption(t *testing.T) {
 	config := DefaultWalletConfig()
 	config.Passphrase = passphrase
 	us := utxo.NewUTXOSet()
+	require.NoError(t, us.BindNetwork(bytes.Repeat([]byte{0xA1}, 32)))
 	wallet, err := NewWallet(config, us, s)
 	assert.NoError(t, err)
 
@@ -354,6 +371,7 @@ func TestBytesEqual(t *testing.T) {
 	s := newTestStorage(t)
 	config := DefaultWalletConfig()
 	us := utxo.NewUTXOSet()
+	require.NoError(t, us.BindNetwork(bytes.Repeat([]byte{0xA1}, 32)))
 	wallet, err := NewWallet(config, us, s)
 	assert.NoError(t, err)
 
@@ -386,6 +404,7 @@ func TestCalculateTransactionHash(t *testing.T) {
 	s := newTestStorage(t)
 	config := DefaultWalletConfig()
 	us := utxo.NewUTXOSet()
+	require.NoError(t, us.BindNetwork(bytes.Repeat([]byte{0xA1}, 32)))
 	wallet, err := NewWallet(config, us, s)
 	assert.NoError(t, err)
 
@@ -475,6 +494,7 @@ func TestHDWalletCreate(t *testing.T) {
 	config := DefaultWalletConfig()
 	us := utxo.NewUTXOSet()
 
+	require.NoError(t, us.BindNetwork(bytes.Repeat([]byte{0xA1}, 32)))
 	wallet, err := NewHDWallet(config, us, s)
 	assert.NoError(t, err)
 	assert.NotNil(t, wallet)
@@ -493,6 +513,7 @@ func TestHDWalletFromMnemonic(t *testing.T) {
 	config := DefaultWalletConfig()
 	us := utxo.NewUTXOSet()
 
+	require.NoError(t, us.BindNetwork(bytes.Repeat([]byte{0xA1}, 32)))
 	// First create a wallet to get a mnemonic
 	wallet1, err := NewHDWallet(config, us, s)
 	assert.NoError(t, err)
@@ -520,6 +541,7 @@ func TestHDWalletDeriveChildKey(t *testing.T) {
 	config := DefaultWalletConfig()
 	us := utxo.NewUTXOSet()
 
+	require.NoError(t, us.BindNetwork(bytes.Repeat([]byte{0xA1}, 32)))
 	wallet, err := NewHDWallet(config, us, s)
 	assert.NoError(t, err)
 
@@ -547,6 +569,7 @@ func TestHDWalletGetAddress(t *testing.T) {
 	config := DefaultWalletConfig()
 	us := utxo.NewUTXOSet()
 
+	require.NoError(t, us.BindNetwork(bytes.Repeat([]byte{0xA1}, 32)))
 	wallet, err := NewHDWallet(config, us, s)
 	assert.NoError(t, err)
 

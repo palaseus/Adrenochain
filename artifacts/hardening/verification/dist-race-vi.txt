@@ -1,0 +1,2 @@
+ok  	github.com/palaseus/adrenochain/tests/dist	81.388s
+DIST_RACE:0

@@ -1,12 +1,14 @@
 package utxo
 
 import (
+	"bytes"
 	"crypto/ecdsa"
 	"crypto/sha256"
 	"encoding/hex"
 	"fmt"
 	"math"
 	"math/big"
+	"sort"
 	"sync"
 
 	"github.com/btcsuite/btcd/btcec/v2"
@@ -15,9 +17,17 @@ import (
 
 // UTXOSet represents the set of unspent transaction outputs
 type UTXOSet struct {
-	mu       sync.RWMutex
-	utxos    map[string]*UTXO  // key: "txHash:index"
-	balances map[string]uint64 // address -> balance
+	mu        sync.RWMutex
+	utxos     map[string]*UTXO  // key: "txHash:index"
+	balances  map[string]uint64 // address -> balance
+	networkID []byte            // 32-byte consensus identity. Empty rejects signatures.
+	// blockGuard, when set, is an additional contextual check (monetary policy
+	// on the chain's live set). Clones do not copy it. It is not a substitute
+	// for Chain.applyBlock.
+	blockGuard func(*block.Block) error
+	// sealed is set on the chain's live set. ApplyBlock refuses a sealed set.
+	// ProcessBlock remains the checked mutation path. Clones are not sealed.
+	sealed bool
 }
 
 // UTXO represents an unspent transaction output
@@ -31,12 +41,60 @@ type UTXO struct {
 	Height       uint64 `json:"height"`
 }
 
-// NewUTXOSet creates a new UTXO set
+// NewUTXOSet creates a new UTXO set with no network identity.
+// Signature checks fail until BindNetwork is called with the chain's NetworkDigest.
 func NewUTXOSet() *UTXOSet {
 	return &UTXOSet{
 		utxos:    make(map[string]*UTXO),
 		balances: make(map[string]uint64),
 	}
+}
+
+// BindNetwork copies the 32-byte network identity used for signature checks.
+func (us *UTXOSet) BindNetwork(id []byte) error {
+	if us == nil {
+		return fmt.Errorf("utxo set is nil")
+	}
+	if len(id) != block.NetworkIDSize {
+		return fmt.Errorf("network identity must be %d bytes", block.NetworkIDSize)
+	}
+	us.mu.Lock()
+	defer us.mu.Unlock()
+	us.networkID = append([]byte(nil), id...)
+	return nil
+}
+
+// Seal marks this set as authoritative. ApplyBlock then fails closed.
+// ProcessBlock still mutates after its own checks. Clones are not sealed.
+func (us *UTXOSet) Seal() {
+	if us == nil {
+		return
+	}
+	us.mu.Lock()
+	us.sealed = true
+	us.mu.Unlock()
+}
+
+// SetBlockGuard installs a check that ProcessBlock runs before it mutates.
+// Chain uses this so a direct call on the live set still enforces issuance.
+// ApplyBlock does not run the guard. Snapshot copies do not inherit it.
+func (us *UTXOSet) SetBlockGuard(guard func(*block.Block) error) {
+	if us == nil {
+		return
+	}
+	us.mu.Lock()
+	us.blockGuard = guard
+	us.mu.Unlock()
+}
+
+// NetworkID returns a copy of the bound identity, or nil when unset.
+func (us *UTXOSet) NetworkID() []byte {
+	if us == nil {
+		return nil
+	}
+	us.mu.RLock()
+	defer us.mu.RUnlock()
+	return append([]byte(nil), us.networkID...)
 }
 
 // NewUTXO creates a new UTXO with the given parameters
@@ -165,8 +223,52 @@ func (us *UTXOSet) extractAddress(scriptPubKey []byte) string {
 	return hex.EncodeToString(scriptPubKey)
 }
 
-// ProcessBlock processes a block and updates the UTXO set
-func (us *UTXOSet) ProcessBlock(block *block.Block) error {
+// ProcessBlock is the fail-closed mutation entry for this set.
+// It checks the optional monetary guard and contextual authorization, then applies the block.
+// It does not prove proof-of-work, merkle linkage, or branch difficulty.
+// Chain.applyBlock remains the authoritative transition: it selects the parent state,
+// checks issuance, then applies. Callers that already performed those checks use ApplyBlock.
+func (us *UTXOSet) ProcessBlock(b *block.Block) error {
+	if us == nil {
+		return fmt.Errorf("utxo set is nil")
+	}
+	if b == nil {
+		return fmt.Errorf("block is nil")
+	}
+	if b.Header == nil {
+		return fmt.Errorf("block header is nil")
+	}
+	us.mu.RLock()
+	guard := us.blockGuard
+	us.mu.RUnlock()
+	if guard != nil {
+		if err := guard(b); err != nil {
+			return err
+		}
+	}
+	if err := us.ValidateBlockTransactions(b); err != nil {
+		return err
+	}
+	return us.mutateBlock(b)
+}
+
+// ApplyBlock mutates an unsealed set without signature or monetary checks.
+// The chain's live set is sealed. Fee accounting uses this on a discarded clone.
+// It is not an acceptance API.
+func (us *UTXOSet) ApplyBlock(block *block.Block) error {
+	if us == nil {
+		return fmt.Errorf("utxo set is nil")
+	}
+	us.mu.RLock()
+	sealed := us.sealed
+	us.mu.RUnlock()
+	if sealed {
+		return fmt.Errorf("sealed utxo set rejects unchecked mutation")
+	}
+	return us.mutateBlock(block)
+}
+
+func (us *UTXOSet) mutateBlock(block *block.Block) error {
 	if block == nil {
 		return fmt.Errorf("block is nil")
 	}
@@ -348,49 +450,8 @@ func (us *UTXOSet) ValidateTransaction(tx *block.Transaction) error {
 			// In a real implementation, you might want to enforce maturity requirements
 		}
 
-		// Verify signature length and structure
-		if len(input.ScriptSig) < 65+64 {
-			return fmt.Errorf("input %d: invalid scriptSig length: %d (expected >= 129)", i, len(input.ScriptSig))
-		}
-
-		// Extract public key and signature from ScriptSig
-		pubBytes := input.ScriptSig[:65]
-		rsBytes := input.ScriptSig[65:]
-
-		// Validate public key format
-		pubKey, err := btcec.ParsePubKey(pubBytes)
-		if err != nil {
-			return fmt.Errorf("input %d: failed to unmarshal public key from scriptSig: %v", i, err)
-		}
-		pub := pubKey.ToECDSA()
-
-		// Verify public key hash matches the UTXO's ScriptPubKey
-		pubKeyHash := sha256.Sum256(pubBytes)
-		expectedAddress := hex.EncodeToString(pubKeyHash[len(pubKeyHash)-20:])
-		utxoAddress := hex.EncodeToString(utxo.ScriptPubKey)
-
-		if expectedAddress != utxoAddress {
-			return fmt.Errorf("input %d: public key hash %s does not match UTXO scriptPubKey %s",
-				i, expectedAddress, utxoAddress)
-		}
-
-		// Extract R and S components from signature
-		if len(rsBytes) < 64 {
-			return fmt.Errorf("input %d: insufficient signature data", i)
-		}
-		r := new(big.Int).SetBytes(rsBytes[:32])
-		s := new(big.Int).SetBytes(rsBytes[32:64])
-
-		// Validate signature components
-		if r.Sign() <= 0 || s.Sign() <= 0 {
-			return fmt.Errorf("input %d: invalid signature components (R or S <= 0)", i)
-		}
-
-		// Verify signature
-		signatureData := us.getTxSignatureData(tx)
-		verified := ecdsa.Verify(pub, signatureData, r, s)
-		if !verified {
-			return fmt.Errorf("input %d: invalid signature for UTXO %x:%d", i, input.PrevTxHash, input.PrevTxIndex)
+		if err := us.verifyInputAuthorization(tx, i, utxo); err != nil {
+			return err
 		}
 
 		if utxo.Value > math.MaxUint64-totalInput {
@@ -567,14 +628,11 @@ func (us *UTXOSet) ValidateTransactionInBlock(tx *block.Transaction, block *bloc
 		}
 		// Validate coinbase transaction outputs
 		for i, output := range tx.Outputs {
-			if output.Value == 0 {
-				return fmt.Errorf("coinbase output %d has zero value", i)
-			}
-			if len(output.ScriptPubKey) == 0 {
+			if output == nil || len(output.ScriptPubKey) == 0 {
 				return fmt.Errorf("coinbase output %d has empty script public key", i)
 			}
 		}
-		return nil // Coinbase transactions are valid if they have valid outputs
+		return nil // Value is bounded by the chain monetary rule, which may be zero.
 	}
 
 	// Regular transactions must have inputs and outputs
@@ -615,49 +673,8 @@ func (us *UTXOSet) ValidateTransactionInBlock(tx *block.Transaction, block *bloc
 			// In a real implementation, you might want to enforce maturity requirements
 		}
 
-		// Verify signature length and structure
-		if len(input.ScriptSig) < 65+64 {
-			return fmt.Errorf("input %d: invalid scriptSig length: %d (expected >= 129)", i, len(input.ScriptSig))
-		}
-
-		// Extract public key and signature from ScriptSig
-		pubBytes := input.ScriptSig[:65]
-		rsBytes := input.ScriptSig[65:]
-
-		// Validate public key format
-		pubKey, err := btcec.ParsePubKey(pubBytes)
-		if err != nil {
-			return fmt.Errorf("input %d: failed to unmarshal public key from scriptSig: %v", i, err)
-		}
-		pub := pubKey.ToECDSA()
-
-		// Verify public key hash matches the UTXO's ScriptPubKey
-		pubKeyHash := sha256.Sum256(pubBytes)
-		expectedAddress := hex.EncodeToString(pubKeyHash[len(pubKeyHash)-20:])
-		utxoAddress := hex.EncodeToString(utxo.ScriptPubKey)
-
-		if expectedAddress != utxoAddress {
-			return fmt.Errorf("input %d: public key hash %s does not match UTXO scriptPubKey %s",
-				i, expectedAddress, utxoAddress)
-		}
-
-		// Extract R and S components from signature
-		if len(rsBytes) < 64 {
-			return fmt.Errorf("input %d: insufficient signature data", i)
-		}
-		r := new(big.Int).SetBytes(rsBytes[:32])
-		s := new(big.Int).SetBytes(rsBytes[32:64])
-
-		// Validate signature components
-		if r.Sign() <= 0 || s.Sign() <= 0 {
-			return fmt.Errorf("input %d: invalid signature components (R or S <= 0)", i)
-		}
-
-		// Verify signature
-		signatureData := us.getTxSignatureData(tx)
-		verified := ecdsa.Verify(pub, signatureData, r, s)
-		if !verified {
-			return fmt.Errorf("input %d: invalid signature for UTXO %x:%d", i, input.PrevTxHash, input.PrevTxIndex)
+		if err := us.verifyInputAuthorization(tx, i, utxo); err != nil {
+			return err
 		}
 
 		if utxo.Value > math.MaxUint64-totalInput {
@@ -853,6 +870,23 @@ func (us *UTXOSet) GetAddressCount() int {
 	return len(us.balances)
 }
 
+// TotalValue sums every unspent output with checked addition.
+func (us *UTXOSet) TotalValue() (uint64, error) {
+	us.mu.RLock()
+	defer us.mu.RUnlock()
+	var total uint64
+	for _, output := range us.utxos {
+		if output == nil {
+			continue
+		}
+		if output.Value > math.MaxUint64-total {
+			return 0, fmt.Errorf("utxo sum overflow")
+		}
+		total += output.Value
+	}
+	return total, nil
+}
+
 // String returns a string representation of the UTXO set
 func (us *UTXOSet) String() string {
 	stats := us.GetStats()
@@ -860,80 +894,51 @@ func (us *UTXOSet) String() string {
 		stats["total_utxos"], stats["total_addresses"], stats["total_value"])
 }
 
-// getTxSignatureData creates the data to be signed for a transaction
-// FIXED: Now uses proper serialization instead of byte() truncation
-func (us *UTXOSet) getTxSignatureData(tx *block.Transaction) []byte {
-	data := make([]byte, 0)
+func (us *UTXOSet) signingDigest(tx *block.Transaction, inputIndex int) ([]byte, error) {
+	return block.SigningDigest(tx, inputIndex, us.NetworkID())
+}
 
-	// Version (4 bytes, little-endian)
-	versionBytes := make([]byte, 4)
-	versionBytes[0] = byte(tx.Version)
-	versionBytes[1] = byte(tx.Version >> 8)
-	versionBytes[2] = byte(tx.Version >> 16)
-	versionBytes[3] = byte(tx.Version >> 24)
-	data = append(data, versionBytes...)
-
-	// Inputs (excluding signatures)
-	for _, input := range tx.Inputs {
-		data = append(data, input.PrevTxHash...)
-
-		// PrevTxIndex (4 bytes, little-endian)
-		indexBytes := make([]byte, 4)
-		indexBytes[0] = byte(input.PrevTxIndex)
-		indexBytes[1] = byte(input.PrevTxIndex >> 8)
-		indexBytes[2] = byte(input.PrevTxIndex >> 16)
-		indexBytes[3] = byte(input.PrevTxIndex >> 24)
-		data = append(data, indexBytes...)
-
-		// Sequence (4 bytes, little-endian)
-		seqBytes := make([]byte, 4)
-		seqBytes[0] = byte(input.Sequence)
-		seqBytes[1] = byte(input.Sequence >> 8)
-		seqBytes[2] = byte(input.Sequence >> 16)
-		seqBytes[3] = byte(input.Sequence >> 24)
-		data = append(data, seqBytes...)
+// verifyInputAuthorization checks the script, the public key, and the
+// network-bound signature for one input. ScriptSig must be exactly 65 bytes
+// of uncompressed public key followed by 64 bytes of signature.
+func (us *UTXOSet) verifyInputAuthorization(tx *block.Transaction, index int, coin *UTXO) error {
+	input := tx.Inputs[index]
+	if input == nil {
+		return fmt.Errorf("input %d is nil", index)
 	}
-
-	// Outputs
-	for _, output := range tx.Outputs {
-		// Value (8 bytes, little-endian)
-		valueBytes := make([]byte, 8)
-		valueBytes[0] = byte(output.Value)
-		valueBytes[1] = byte(output.Value >> 8)
-		valueBytes[2] = byte(output.Value >> 16)
-		valueBytes[3] = byte(output.Value >> 24)
-		valueBytes[4] = byte(output.Value >> 32)
-		valueBytes[5] = byte(output.Value >> 40)
-		valueBytes[6] = byte(output.Value >> 48)
-		valueBytes[7] = byte(output.Value >> 56)
-		data = append(data, valueBytes...)
-
-		data = append(data, output.ScriptPubKey...)
+	if len(input.ScriptSig) != 65+64 {
+		return fmt.Errorf("input %d: invalid scriptSig length: %d (expected 129)", index, len(input.ScriptSig))
 	}
-
-	// Lock time (4 bytes, little-endian)
-	lockTimeBytes := make([]byte, 4)
-	lockTimeBytes[0] = byte(tx.LockTime)
-	lockTimeBytes[1] = byte(tx.LockTime >> 8)
-	lockTimeBytes[2] = byte(tx.LockTime >> 16)
-	lockTimeBytes[3] = byte(tx.LockTime >> 24)
-	data = append(data, lockTimeBytes...)
-
-	// Fee (8 bytes, little-endian)
-	feeBytes := make([]byte, 8)
-	feeBytes[0] = byte(tx.Fee)
-	feeBytes[1] = byte(tx.Fee >> 8)
-	feeBytes[2] = byte(tx.Fee >> 16)
-	feeBytes[3] = byte(tx.Fee >> 24)
-	feeBytes[4] = byte(tx.Fee >> 32)
-	feeBytes[5] = byte(tx.Fee >> 40)
-	feeBytes[6] = byte(tx.Fee >> 48)
-	feeBytes[7] = byte(tx.Fee >> 56)
-	data = append(data, feeBytes...)
-
-	// Hash the data
-	hash := sha256.Sum256(data)
-	return hash[:]
+	pubBytes := input.ScriptSig[:65]
+	rsBytes := input.ScriptSig[65:]
+	pubKey, err := btcec.ParsePubKey(pubBytes)
+	if err != nil {
+		return fmt.Errorf("input %d: failed to unmarshal public key from scriptSig: %v", index, err)
+	}
+	pub := pubKey.ToECDSA()
+	pubKeyHash := sha256.Sum256(pubBytes)
+	expectedAddress := hex.EncodeToString(pubKeyHash[len(pubKeyHash)-20:])
+	if expectedAddress != hex.EncodeToString(coin.ScriptPubKey) {
+		return fmt.Errorf("input %d: public key hash %s does not match UTXO scriptPubKey %s",
+			index, expectedAddress, hex.EncodeToString(coin.ScriptPubKey))
+	}
+	r := new(big.Int).SetBytes(rsBytes[:32])
+	s := new(big.Int).SetBytes(rsBytes[32:64])
+	if r.Sign() <= 0 || s.Sign() <= 0 {
+		return fmt.Errorf("input %d: invalid signature components (R or S <= 0)", index)
+	}
+	half := new(big.Int).Rsh(btcec.S256().N, 1)
+	if s.Cmp(half) > 0 {
+		return fmt.Errorf("input %d: signature is not low-S", index)
+	}
+	digest, err := us.signingDigest(tx, index)
+	if err != nil {
+		return fmt.Errorf("input %d: %w", index, err)
+	}
+	if !ecdsa.Verify(pub, digest, r, s) {
+		return fmt.Errorf("input %d: invalid signature for UTXO %x:%d", index, input.PrevTxHash, input.PrevTxIndex)
+	}
+	return nil
 }
 
 func concatRS(r, s *big.Int) []byte {
@@ -963,7 +968,7 @@ func validateAmounts(tx *block.Transaction) error {
 		if output == nil {
 			return fmt.Errorf("output %d is nil", i)
 		}
-		if output.Value == 0 {
+		if output.Value == 0 && len(tx.Inputs) != 0 {
 			return fmt.Errorf("output %d has zero value", i)
 		}
 		if len(output.ScriptPubKey) == 0 {
@@ -1009,6 +1014,32 @@ func (us *UTXOSet) ValidateBlockTransactions(b *block.Block) error {
 	return nil
 }
 
+// Clone returns a deep copy of the set. Callers can replay or discard it
+// without changing the authoritative set.
+func (us *UTXOSet) Clone() *UTXOSet {
+	return us.snapshot()
+}
+
+// Restore replaces the authoritative set with a previously cloned set.
+func (us *UTXOSet) Restore(src *UTXOSet) {
+	if us == nil || src == nil {
+		return
+	}
+	us.mu.Lock()
+	defer us.mu.Unlock()
+	src.mu.RLock()
+	defer src.mu.RUnlock()
+	us.utxos = make(map[string]*UTXO, len(src.utxos))
+	for key, value := range src.utxos {
+		us.utxos[key] = cloneUTXO(value)
+	}
+	us.balances = make(map[string]uint64, len(src.balances))
+	for key, value := range src.balances {
+		us.balances[key] = value
+	}
+	us.networkID = append([]byte(nil), src.networkID...)
+}
+
 func (us *UTXOSet) snapshot() *UTXOSet {
 	us.mu.RLock()
 	defer us.mu.RUnlock()
@@ -1019,13 +1050,37 @@ func (us *UTXOSet) snapshot() *UTXOSet {
 	for key, value := range us.balances {
 		copy.balances[key] = value
 	}
+	copy.networkID = append([]byte(nil), us.networkID...)
 	return copy
 }
 
-// TransactionSignatureHash is the signing digest used by UTXO validation.
-// The legacy wire format supports a 32-bit lock time; callers must reject larger values.
-func TransactionSignatureHash(tx *block.Transaction) []byte {
-	return new(UTXOSet).getTxSignatureData(tx)
+// TransactionSignatureHash is the per-input signing digest.
+// networkID must be the chain NetworkDigest. The legacy un-length-prefixed
+// preimage is not accepted.
+func TransactionSignatureHash(tx *block.Transaction, inputIndex int, networkID []byte) ([]byte, error) {
+	return block.SigningDigest(tx, inputIndex, networkID)
+}
+
+// Entries returns every unspent output, cloned and ordered by transaction hash then index.
+// The order is byte-wise and does not depend on map iteration.
+func (us *UTXOSet) Entries() []*UTXO {
+	if us == nil {
+		return nil
+	}
+	us.mu.RLock()
+	defer us.mu.RUnlock()
+	out := make([]*UTXO, 0, len(us.utxos))
+	for _, value := range us.utxos {
+		out = append(out, cloneUTXO(value))
+	}
+	sort.Slice(out, func(i, j int) bool {
+		cmp := bytes.Compare(out[i].TxHash, out[j].TxHash)
+		if cmp == 0 {
+			return out[i].TxIndex < out[j].TxIndex
+		}
+		return cmp < 0
+	})
+	return out
 }
 
 func cloneUTXO(value *UTXO) *UTXO {

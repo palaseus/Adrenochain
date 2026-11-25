@@ -1,6 +1,7 @@
 package wallet
 
 import (
+	"bytes"
 	"crypto/sha256"
 	"encoding/hex"
 	"github.com/btcsuite/btcd/btcec/v2"
@@ -12,6 +13,7 @@ import (
 
 func TestWalletSigningInteroperatesWithUTXOValidation(t *testing.T) {
 	us := utxo.NewUTXOSet()
+	require.NoError(t, us.BindNetwork(bytes.Repeat([]byte{0xA1}, 32)))
 	wallet, err := NewWallet(DefaultWalletConfig(), us, newTestStorage(t))
 	require.NoError(t, err)
 	alice := wallet.GetDefaultAccount()

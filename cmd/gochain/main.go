@@ -4,15 +4,19 @@ package main
 
 import (
 	"context"
+	"encoding/hex"
 	"encoding/json"
 	"fmt"
+	stdnet "net"
 	"os"
 	"os/signal"
 	"strconv"
 	"strings"
+	"sync"
 	"syscall"
 	"time"
 
+	"github.com/libp2p/go-libp2p/core/host"
 	"github.com/libp2p/go-libp2p/core/peer"
 	"github.com/palaseus/adrenochain/pkg/api"
 	"github.com/palaseus/adrenochain/pkg/block"
@@ -25,6 +29,7 @@ import (
 	netpkg "github.com/palaseus/adrenochain/pkg/net"
 	proto_net "github.com/palaseus/adrenochain/pkg/proto/net"
 	"github.com/palaseus/adrenochain/pkg/storage"
+	nodesync "github.com/palaseus/adrenochain/pkg/sync"
 	"github.com/palaseus/adrenochain/pkg/utxo"
 	"github.com/palaseus/adrenochain/pkg/wallet"
 	"github.com/spf13/cobra"
@@ -33,12 +38,22 @@ import (
 )
 
 var (
-	configFile string
-	port       int
-	mining     bool
-	network    string
-	walletFile string // New global flag
-	passphrase string // New global flag
+	configFile        string
+	port              int
+	listenIP          string
+	mining            bool
+	network           string
+	walletFile        string
+	passphrase        string
+	dataDirFlag       string
+	controlAddr       string
+	noDiscovery       bool
+	peerAddrs         []string
+	coinbaseScriptHex string
+	mineInterval      time.Duration
+	difficultyFactor  float64
+	retargetInterval  uint64
+	targetBlockTime   time.Duration
 )
 
 func main() {
@@ -53,10 +68,20 @@ and wallet functionality.`,
 
 	rootCmd.PersistentFlags().StringVar(&configFile, "config", "", "config file (default is ./config.yaml)")
 	rootCmd.PersistentFlags().IntVar(&port, "port", 0, "network port (0 for random)")
+	rootCmd.PersistentFlags().StringVar(&listenIP, "listen-ip", "127.0.0.1", "P2P IPv4 bind address; 0.0.0.0 is an explicit public bind")
 	rootCmd.PersistentFlags().BoolVar(&mining, "mining", false, "enable mining")
-	rootCmd.PersistentFlags().StringVar(&network, "network", "mainnet", "network type (mainnet, testnet, devnet)")
-	rootCmd.PersistentFlags().StringVar(&walletFile, "wallet-file", "wallet.dat", "path to wallet file")   // New flag
-	rootCmd.PersistentFlags().StringVar(&passphrase, "passphrase", "", "passphrase for wallet encryption") // New flag
+	rootCmd.PersistentFlags().StringVar(&network, "network", "devnet", "network profile: devnet or custom")
+	rootCmd.PersistentFlags().StringVar(&walletFile, "wallet-file", "wallet.dat", "path to wallet file")
+	rootCmd.PersistentFlags().StringVar(&passphrase, "passphrase", "", "passphrase for wallet encryption")
+	rootCmd.PersistentFlags().StringVar(&dataDirFlag, "data-dir", "", "blockchain data directory")
+	rootCmd.PersistentFlags().StringVar(&controlAddr, "control", "", "loopback diagnostic and node control address")
+	rootCmd.PersistentFlags().BoolVar(&noDiscovery, "no-discovery", false, "disable mDNS; the supported node has no Kademlia DHT")
+	rootCmd.PersistentFlags().StringSliceVar(&peerAddrs, "peer", nil, "explicit bootstrap multiaddr")
+	rootCmd.PersistentFlags().StringVar(&coinbaseScriptHex, "coinbase-script-hex", "", "hex scriptPubKey for mined coinbase outputs")
+	rootCmd.PersistentFlags().DurationVar(&mineInterval, "mine-interval", 0, "miner tick interval override")
+	rootCmd.PersistentFlags().Float64Var(&difficultyFactor, "difficulty-factor", 0, "custom-network difficulty adjustment factor")
+	rootCmd.PersistentFlags().Uint64Var(&retargetInterval, "retarget-interval", 0, "custom-network retarget interval in blocks")
+	rootCmd.PersistentFlags().DurationVar(&targetBlockTime, "target-block-time", 0, "custom-network target block time")
 
 	// Add subcommands
 	rootCmd.AddCommand(createWalletCmd())
@@ -78,7 +103,7 @@ func runNode(cmd *cobra.Command, args []string) error {
 	}
 
 	fmt.Println("Starting adrenochain node...")
-	fmt.Printf("Network: %s\n", network)
+	fmt.Printf("Network profile: %s\n", network)
 	fmt.Printf("Port: %d\n", port)
 	fmt.Printf("Mining: %t\n", mining)
 
@@ -94,6 +119,9 @@ func runNode(cmd *cobra.Command, args []string) error {
 	}
 
 	dataDir := viper.GetString("storage.data_dir")
+	if dataDirFlag != "" {
+		dataDir = dataDirFlag
+	}
 	if dataDir == "" {
 		dataDir = "./data"
 	}
@@ -106,25 +134,95 @@ func runNode(cmd *cobra.Command, args []string) error {
 
 	chainConfig := chain.DefaultChainConfig()
 	consensusConfig := consensus.DefaultConsensusConfig()
+	switch network {
+	case "devnet":
+		if difficultyFactor != 0 || retargetInterval != 0 || targetBlockTime != 0 {
+			return fmt.Errorf("devnet rejects consensus overrides; use --network custom")
+		}
+	case "custom":
+		if difficultyFactor != 0 {
+			consensusConfig.DifficultyAdjustmentFactor = difficultyFactor
+		}
+		if retargetInterval != 0 {
+			consensusConfig.DifficultyAdjustmentInterval = retargetInterval
+		}
+		if targetBlockTime != 0 {
+			consensusConfig.TargetBlockTime = targetBlockTime
+		}
+		if err := consensusConfig.Validate(); err != nil {
+			return fmt.Errorf("custom network: %w", err)
+		}
+		fmt.Println("Custom network: consensus overrides change NetworkDigest and are not the devnet profile")
+	default:
+		return fmt.Errorf("network profile %q is not configured; use devnet or custom", network)
+	}
 	chain, err := chain.NewChain(chainConfig, consensusConfig, nodeStorage)
 	if err != nil {
 		return fmt.Errorf("failed to create chain: %w", err)
 	}
+	fmt.Printf("NetworkDigest: %x\n", chain.NetworkID())
 
 	mempoolConfig := mempool.DefaultMempoolConfig()
-	mempool := mempool.NewMempool(mempoolConfig)
+	txPool := mempool.NewMempool(mempoolConfig)
+	// Admission uses the chain UTXO set, including its network identity.
+	txPool.SetUTXOSet(chain.UTXOSet)
+	var net *netpkg.Network
+	var txRelay *nodesync.TxRelay
+	announceTx := func(raw []byte) {
+		if net == nil || txRelay == nil {
+			return
+		}
+		for _, id := range net.ConnectedPeers() {
+			_ = txRelay.Announce(context.Background(), id, raw)
+		}
+	}
+	relay := &relayPool{pool: txPool, publish: func(raw []byte) {
+		if net != nil {
+			_ = net.PublishTransaction(raw)
+		}
+		announceTx(raw)
+	}}
+	chain.SetCanonicalObserver(relay)
 
 	minerConfig := miner.DefaultMinerConfig()
 	minerConfig.MiningEnabled = mining
 	minerConfig.CoinbaseAddress = "miner_reward"
-	miner := miner.NewMiner(chain, mempool, minerConfig, consensusConfig)
+	if coinbaseScriptHex != "" {
+		script, err := hex.DecodeString(coinbaseScriptHex)
+		if err != nil || len(script) == 0 {
+			return fmt.Errorf("coinbase script hex is invalid")
+		}
+		minerConfig.CoinbaseAddress = string(script)
+	}
+	if mineInterval > 0 {
+		minerConfig.BlockTime = mineInterval
+	}
+	miner := miner.NewMiner(chain, txPool, minerConfig, consensusConfig)
 
+	if !cmd.Flags().Changed("listen-ip") {
+		if configured := strings.TrimSpace(viper.GetString("network.listen_ip")); configured != "" {
+			listenIP = configured
+		}
+	}
 	networkConfig := netpkg.DefaultNetworkConfig()
 	networkConfig.ListenPort = port
-	networkConfig.EnableMDNS = true
+	networkConfig.ListenIP = listenIP
+	networkConfig.EnableMDNS = !noDiscovery
+	networkConfig.DisableDiscovery = noDiscovery
 	networkConfig.MaxPeers = 50
+	if len(peerAddrs) > 0 {
+		networkConfig.BootstrapPeers = append([]string(nil), peerAddrs...)
+	}
+	var workSync *nodesync.WorkSync
+	networkConfig.BeforeBootstrap = func(h host.Host) {
+		workSync = nodesync.NewWorkSync(h, chain)
+		txRelay = nodesync.NewTxRelay(h, func(raw []byte) error {
+			_, err := acceptNetworkTransaction(txPool, raw)
+			return err
+		})
+	}
 
-	net, err := netpkg.NewNetwork(networkConfig, chain, mempool)
+	net, err = netpkg.NewNetwork(networkConfig, chain, txPool)
 	if err != nil {
 		return fmt.Errorf("failed to create network: %w", err)
 	}
@@ -136,7 +234,7 @@ func runNode(cmd *cobra.Command, args []string) error {
 	var monitoringService *monitoring.Service
 	if viper.GetBool("monitoring.enabled") {
 		monitoringConfig := createMonitoringConfig()
-		monitoringService = monitoring.NewService(monitoringConfig, chain, mempool, net)
+		monitoringService = monitoring.NewService(monitoringConfig, chain, txPool, net)
 
 		// Start monitoring service
 		if err := monitoringService.Start(); err != nil {
@@ -152,6 +250,11 @@ func runNode(cmd *cobra.Command, args []string) error {
 
 		// Set up mining callback for monitoring
 		miner.SetOnBlockMined(func(minedBlock *block.Block) {
+			if raw, err := json.Marshal(minedBlock); err == nil {
+				if err := net.PublishBlock(raw); err != nil {
+					logger.Error("failed to publish mined block: %v", err)
+				}
+			}
 			// Update mining metrics when a block is successfully mined
 			monitoringService.GetMetrics().UpdateBlocksMined(1)
 			monitoringService.GetMetrics().UpdateBlockHeight(int64(minedBlock.Header.Height))
@@ -218,7 +321,15 @@ func runNode(cmd *cobra.Command, args []string) error {
 				}
 
 				// Verify message signature
-				pubKey, err := peer.ID(networkMsg.FromPeerId).ExtractPublicKey()
+				sender, err := peer.IDFromBytes(networkMsg.FromPeerId)
+				if err != nil {
+					logger.Error("Error reading block sender: %v", err)
+					if monitoringService != nil {
+						monitoringService.GetMetrics().IncrementValidationErrors()
+					}
+					continue
+				}
+				pubKey, err := sender.ExtractPublicKey()
 				if err != nil {
 					logger.Error("Error extracting public key for block message: %v", err)
 					if monitoringService != nil {
@@ -245,7 +356,7 @@ func runNode(cmd *cobra.Command, args []string) error {
 					continue
 				}
 				if !verified {
-					logger.Error("Invalid block message signature from %s", peer.ID(networkMsg.FromPeerId).String())
+					logger.Error("Invalid block message signature from %s", sender.String())
 					if monitoringService != nil {
 						monitoringService.GetMetrics().IncrementValidationErrors()
 					}
@@ -255,46 +366,39 @@ func runNode(cmd *cobra.Command, args []string) error {
 				// Handle block message content
 				switch content := networkMsg.Content.(type) {
 				case *proto_net.Message_BlockMessage:
-					var block block.Block
-					if err := json.Unmarshal(content.BlockMessage.BlockData, &block); err != nil {
-						logger.Error("Failed to unmarshal block from payload: %v", err)
+					// Record block processing start time for metrics
+					startTime := time.Now()
+					accepted, err := acceptNetworkBlock(chain, content.BlockMessage.BlockData)
+					if err != nil {
+						logger.Error("Failed to add received block: %v", err)
 						if monitoringService != nil {
-							monitoringService.GetMetrics().IncrementValidationErrors()
+							if accepted == nil {
+								monitoringService.GetMetrics().IncrementValidationErrors()
+							} else {
+								monitoringService.GetMetrics().IncrementRejectedBlocks()
+								monitoringService.GetMetrics().IncrementErrors()
+							}
 						}
 						continue
 					}
-
-					// Record block processing start time for metrics
-					startTime := time.Now()
-
+					block := *accepted
 					logger.Info("Received block from network: %s", block.String())
-					if err := chain.AddBlock(&block); err != nil {
-						logger.Error("Failed to add received block: %v", err)
-						if monitoringService != nil {
-							monitoringService.GetMetrics().IncrementRejectedBlocks()
-							monitoringService.GetMetrics().IncrementErrors()
+					if monitoringService != nil {
+						monitoringService.GetMetrics().UpdateTotalBlocks(int64(chain.GetHeight() + 1))
+						monitoringService.GetMetrics().UpdateBlockHeight(int64(chain.GetHeight()))
+						monitoringService.GetMetrics().UpdateLastBlockTime(block.Header.Timestamp)
+
+						processingTime := time.Since(startTime)
+						monitoringService.GetMetrics().UpdateBlockProcessingTime(processingTime)
+
+						txnCount := len(block.Transactions)
+						if txnCount > 0 {
+							monitoringService.GetMetrics().UpdateTotalTxns(int64(txnCount))
+							monitoringService.GetMetrics().UpdateAvgTxnPerBlock(float64(txnCount))
 						}
-					} else {
-						if monitoringService != nil {
-							monitoringService.GetMetrics().UpdateTotalBlocks(int64(chain.GetHeight() + 1))
-							monitoringService.GetMetrics().UpdateBlockHeight(int64(chain.GetHeight()))
-							monitoringService.GetMetrics().UpdateLastBlockTime(block.Header.Timestamp)
 
-							// Update block processing time
-							processingTime := time.Since(startTime)
-							monitoringService.GetMetrics().UpdateBlockProcessingTime(processingTime)
-
-							// Update transaction metrics
-							txnCount := len(block.Transactions)
-							if txnCount > 0 {
-								monitoringService.GetMetrics().UpdateTotalTxns(int64(txnCount))
-								monitoringService.GetMetrics().UpdateAvgTxnPerBlock(float64(txnCount))
-							}
-
-							// Update block size metrics (rough estimate)
-							blockSize := int64(len(block.Transactions) * 256) // Rough estimate
-							monitoringService.GetMetrics().UpdateAvgBlockSize(blockSize)
-						}
+						blockSize := int64(len(block.Transactions) * 256)
+						monitoringService.GetMetrics().UpdateAvgBlockSize(blockSize)
 					}
 				default:
 					logger.Error("Received unknown message type for block subscription: %T", content)
@@ -343,7 +447,15 @@ func runNode(cmd *cobra.Command, args []string) error {
 				}
 
 				// Verify message signature
-				pubKey, err := peer.ID(networkMsg.FromPeerId).ExtractPublicKey()
+				sender, err := peer.IDFromBytes(networkMsg.FromPeerId)
+				if err != nil {
+					logger.Error("Error reading transaction sender: %v", err)
+					if monitoringService != nil {
+						monitoringService.GetMetrics().IncrementValidationErrors()
+					}
+					continue
+				}
+				pubKey, err := sender.ExtractPublicKey()
 				if err != nil {
 					logger.Error("Error extracting public key for transaction message: %v", err)
 					if monitoringService != nil {
@@ -388,30 +500,24 @@ func runNode(cmd *cobra.Command, args []string) error {
 				// Handle transaction message content
 				switch content := networkMsg.Content.(type) {
 				case *proto_net.Message_TransactionMessage:
-					var tx block.Transaction
-					if err := json.Unmarshal(content.TransactionMessage.TransactionData, &tx); err != nil {
-						logger.Error("Failed to unmarshal transaction from payload: %v", err)
-						if monitoringService != nil {
-							monitoringService.GetMetrics().IncrementValidationErrors()
-						}
-						continue
-					}
-
-					// Record transaction processing start time for metrics
 					startTime := time.Now()
-
-					logger.Info("Received transaction from network: %s", tx.String())
-					if err := mempool.AddTransaction(&tx); err != nil {
+					tx, err := acceptNetworkTransaction(txPool, content.TransactionMessage.TransactionData)
+					if err != nil {
 						logger.Error("Failed to add received transaction: %v", err)
 						if monitoringService != nil {
-							monitoringService.GetMetrics().IncrementRejectedTxns()
-							monitoringService.GetMetrics().IncrementErrors()
+							if tx == nil {
+								monitoringService.GetMetrics().IncrementValidationErrors()
+							} else {
+								monitoringService.GetMetrics().IncrementRejectedTxns()
+								monitoringService.GetMetrics().IncrementErrors()
+							}
 						}
 					} else {
+						logger.Info("Received transaction from network: %s", tx.String())
 						if monitoringService != nil {
 							// Update transaction metrics
-							monitoringService.GetMetrics().UpdateTotalTxns(int64(mempool.GetTransactionCount()))
-							monitoringService.GetMetrics().UpdatePendingTxns(int64(mempool.GetTransactionCount()))
+							monitoringService.GetMetrics().UpdateTotalTxns(int64(txPool.GetTransactionCount()))
+							monitoringService.GetMetrics().UpdatePendingTxns(int64(txPool.GetTransactionCount()))
 
 							// Update transaction processing time
 							processingTime := time.Since(startTime)
@@ -429,6 +535,63 @@ func runNode(cmd *cobra.Command, args []string) error {
 		}
 	}()
 
+	if !viper.GetBool("monitoring.enabled") {
+		miner.SetOnBlockMined(func(minedBlock *block.Block) {
+			if raw, err := json.Marshal(minedBlock); err == nil && net != nil {
+				if err := net.PublishBlock(raw); err != nil {
+					logger.Error("failed to publish mined block: %v", err)
+				}
+			}
+			logger.Info("Block mined: Height=%d Hash=%x", minedBlock.Header.Height, minedBlock.CalculateHash())
+		})
+	}
+	if workSync != nil {
+		var inflight sync.Map
+		pullPeer := func(id peer.ID) {
+			if _, loaded := inflight.LoadOrStore(id, struct{}{}); loaded {
+				return
+			}
+			defer inflight.Delete(id)
+			if err := workSync.Pull(context.Background(), id); err != nil && err != nodesync.ErrIncompatibleNetwork {
+				logger.Warn("work sync from %s: %v", id.String(), err)
+			}
+		}
+		net.SetOnConnected(func(id peer.ID) {
+			go pullPeer(id)
+		})
+		// Gossip can miss a block. One pull per peer runs at a time. A slow
+		// peer must not block the others.
+		go func() {
+			ticker := time.NewTicker(time.Second)
+			defer ticker.Stop()
+			for {
+				select {
+				case <-ctx.Done():
+					return
+				case <-ticker.C:
+					for _, id := range net.ConnectedPeers() {
+						go pullPeer(id)
+					}
+				}
+			}
+		}()
+	}
+	if controlAddr != "" {
+		bound, err := startControl(controlAddr, &controller{
+			chain:    chain,
+			pool:     txPool,
+			miner:    miner,
+			net:      net,
+			announce: announceTx,
+		})
+		if err != nil {
+			return err
+		}
+		fmt.Printf("ADRENO_READY control=%s\n", bound)
+		fmt.Printf("ADRENO_PEER %s\n", advertiseAddr(net.GetHost()))
+		fmt.Printf("ADRENO_NETWORK %s\n", hex.EncodeToString(chain.NetworkID()))
+	}
+
 	// Start mining if enabled
 	if mining {
 		if err := miner.StartMining(); err != nil {
@@ -445,34 +608,18 @@ func runNode(cmd *cobra.Command, args []string) error {
 	// Start API server if enabled
 	var apiServer *api.Server
 	if viper.GetBool("api.enabled") {
-		apiAddr := viper.GetString("api.listen_addr")
-		apiPort := 8080 // Default port
-
-		// Parse port from address string (e.g., "127.0.0.1:8080" -> 8080)
-		if apiAddr != "" && apiAddr != "127.0.0.1:8080" {
-			// Extract port from address
-			if len(apiAddr) > 0 {
-				// Simple port extraction - in production you'd want more robust parsing
-				for i := len(apiAddr) - 1; i >= 0; i-- {
-					if apiAddr[i] == ':' {
-						if portStr := apiAddr[i+1:]; portStr != "" {
-							if port, err := strconv.Atoi(portStr); err == nil {
-								apiPort = port
-							}
-						}
-						break
-					}
-				}
-			}
-		}
+		apiAddr := controlBind(viper.GetString("api.listen_addr"), 8080)
+		_, apiPortText, _ := stdnet.SplitHostPort(apiAddr)
+		apiPort, _ := strconv.Atoi(apiPortText)
 
 		// Create a dummy wallet for API (in a real implementation, this would be the actual wallet)
 		dummyWallet := &wallet.Wallet{}
 
 		apiConfig := &api.ServerConfig{
-			Port:   apiPort,
-			Chain:  chain,
-			Wallet: dummyWallet,
+			Port:       apiPort,
+			ListenAddr: apiAddr,
+			Chain:      chain,
+			Wallet:     dummyWallet,
 		}
 
 		apiServer = api.NewServer(apiConfig)
@@ -484,7 +631,7 @@ func runNode(cmd *cobra.Command, args []string) error {
 			}
 		}()
 
-		logger.Info("API server started on port %d", apiPort)
+		logger.Info("API server started on %s", apiAddr)
 	}
 
 	// Start periodic status updates with enhanced monitoring
@@ -499,7 +646,7 @@ func runNode(cmd *cobra.Command, args []string) error {
 			case <-ticker.C:
 				bestBlock := chain.GetBestBlock()
 				peerCount := len(net.GetPeers())
-				mempoolCount := mempool.GetTransactionCount()
+				mempoolCount := txPool.GetTransactionCount()
 
 				if bestBlock != nil && bestBlock.Header != nil {
 					logger.Info("Status: Height=%d, Hash=%x, Peers=%d, Mempool=%d",
@@ -905,26 +1052,37 @@ func setupLogger() *logger.Logger {
 }
 
 // createMonitoringConfig creates monitoring configuration from viper settings
+func controlBind(addr string, fallbackPort int) string {
+	addr = strings.TrimSpace(addr)
+	if addr == "" {
+		return fmt.Sprintf("127.0.0.1:%d", fallbackPort)
+	}
+	host, port, err := stdnet.SplitHostPort(addr)
+	if err != nil {
+		return fmt.Sprintf("127.0.0.1:%d", fallbackPort)
+	}
+	if host == "" {
+		host = "127.0.0.1"
+	}
+	if port == "" {
+		port = strconv.Itoa(fallbackPort)
+	}
+	return stdnet.JoinHostPort(host, port)
+}
+
 func createMonitoringConfig() *monitoring.Config {
-	// Parse metrics port from address
-	metricsAddr := viper.GetString("monitoring.metrics.listen_addr")
+	metricsAddr := controlBind(viper.GetString("monitoring.metrics.listen_addr"), 9090)
+	healthAddr := controlBind(viper.GetString("monitoring.health.listen_addr"), 8081)
 	metricsPort := 9090
-	if metricsAddr != "" {
-		if parts := strings.Split(metricsAddr, ":"); len(parts) > 1 {
-			if port, err := strconv.Atoi(parts[1]); err == nil {
-				metricsPort = port
-			}
+	healthPort := 8081
+	if _, port, err := stdnet.SplitHostPort(metricsAddr); err == nil {
+		if parsed, convErr := strconv.Atoi(port); convErr == nil {
+			metricsPort = parsed
 		}
 	}
-
-	// Parse health port from address
-	healthAddr := viper.GetString("monitoring.health.listen_addr")
-	healthPort := 8081
-	if healthAddr != "" {
-		if parts := strings.Split(healthAddr, ":"); len(parts) > 1 {
-			if port, err := strconv.Atoi(parts[1]); err == nil {
-				healthPort = port
-			}
+	if _, port, err := stdnet.SplitHostPort(healthAddr); err == nil {
+		if parsed, convErr := strconv.Atoi(port); convErr == nil {
+			healthPort = parsed
 		}
 	}
 
@@ -972,6 +1130,8 @@ func createMonitoringConfig() *monitoring.Config {
 	return &monitoring.Config{
 		MetricsPort:         metricsPort,
 		HealthPort:          healthPort,
+		MetricsListenAddr:   metricsAddr,
+		HealthListenAddr:    healthAddr,
 		LogLevel:            monitoringLogLevel,
 		LogJSON:             monitoringUseJSON,
 		LogFile:             monitoringLogFile,

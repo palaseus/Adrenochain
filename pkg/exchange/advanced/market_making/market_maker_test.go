@@ -51,7 +51,7 @@ func TestMarketMaker(t *testing.T) {
 		time.Sleep(150 * time.Millisecond)
 
 		// Check if quotes were generated
-		quotes, exists := mm.Quotes["BTC/USDT"]
+		quotes, exists := mm.GetQuotes("BTC/USDT")
 		assert.True(t, exists)
 		assert.NotNil(t, quotes)
 
@@ -303,7 +303,7 @@ func TestIntegration(t *testing.T) {
 		time.Sleep(150 * time.Millisecond)
 
 		// Check quotes
-		quotes, exists := mm.Quotes["BTC/USDT"]
+		quotes, exists := mm.GetQuotes("BTC/USDT")
 		assert.True(t, exists)
 		assert.NotNil(t, quotes)
 		assert.NotNil(t, quotes.Bid)

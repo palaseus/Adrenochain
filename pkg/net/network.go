@@ -22,10 +22,8 @@ import (
 	"github.com/palaseus/adrenochain/pkg/mempool"
 	proto_net "github.com/palaseus/adrenochain/pkg/proto/net"
 
-	dht "github.com/libp2p/go-libp2p-kad-dht"
 	pubsub "github.com/libp2p/go-libp2p-pubsub"
 	"github.com/libp2p/go-libp2p/p2p/discovery/mdns"
-	"github.com/libp2p/go-libp2p/p2p/discovery/routing"
 	"github.com/libp2p/go-libp2p/p2p/security/noise"
 	"github.com/libp2p/go-libp2p/p2p/transport/tcp"
 	"github.com/libp2p/go-libp2p/p2p/transport/websocket"
@@ -52,6 +50,23 @@ func (n *Network) Connected(net network.Network, conn network.Conn) {
 	if n.logger != nil {
 		n.logger.Info("Connected to peer: %s at %s", peerID.String(), conn.RemoteMultiaddr().String())
 	}
+	n.mu.RLock()
+	notify := n.onConnected
+	n.mu.RUnlock()
+	if notify != nil {
+		go notify(peerID)
+	}
+}
+
+// SetOnConnected registers a callback for a newly connected remote peer.
+// The callback runs outside the notifier and must not block the host.
+func (n *Network) SetOnConnected(fn func(peer.ID)) {
+	if n == nil {
+		return
+	}
+	n.mu.Lock()
+	n.onConnected = fn
+	n.mu.Unlock()
 }
 
 func (n *Network) Disconnected(net network.Network, conn network.Conn) {
@@ -136,7 +151,6 @@ func (n *Network) HandlePeerFound(peerInfo peer.AddrInfo) {
 type Network struct {
 	mu             sync.RWMutex
 	host           host.Host
-	dht            *dht.IpfsDHT
 	pubsub         *pubsub.PubSub
 	peers          map[peer.ID]*PeerInfo
 	bootstrapPeers []multiaddr.Multiaddr
@@ -157,6 +171,7 @@ type Network struct {
 	peerReputation map[peer.ID]*PeerReputation
 	blockedPeers   map[peer.ID]time.Time
 	peerBlacklist  map[peer.ID]bool
+	onConnected    func(peer.ID)
 }
 
 // ConnectionPool manages connections to a peer
@@ -333,12 +348,20 @@ type PeerInfo struct {
 
 // NetworkConfig holds configuration for the network
 type NetworkConfig struct {
-	ListenPort        int
+	ListenPort int
+	// ListenIP is the IPv4 address for the TCP and websocket listeners.
+	// Empty means 127.0.0.1. 0.0.0.0 is an explicit public bind.
+	ListenIP          string
 	BootstrapPeers    []string
 	EnableMDNS        bool
 	EnableRelay       bool
 	MaxPeers          int
 	ConnectionTimeout time.Duration
+	// DisableDiscovery turns off mDNS. The supported node does not run a
+	// Kademlia DHT. Explicit bootstrap dials still run.
+	DisableDiscovery bool
+	// BeforeBootstrap runs after the host exists and before any bootstrap dial.
+	BeforeBootstrap func(host.Host)
 }
 
 // DefaultNetworkConfig returns the default network configuration
@@ -371,11 +394,15 @@ func NewNetwork(config *NetworkConfig, chain *chain.Chain, mempool *mempool.Memp
 		return nil, fmt.Errorf("failed to generate key pair: %w", err)
 	}
 
+	listenIP := "127.0.0.1"
+	if config.ListenIP != "" {
+		listenIP = config.ListenIP
+	}
 	// Create libp2p host options
 	hostOpts := []libp2p.Option{
 		libp2p.Identity(priv),
-		libp2p.ListenAddrStrings(fmt.Sprintf("/ip4/0.0.0.0/tcp/%d", config.ListenPort)),
-		libp2p.ListenAddrStrings(fmt.Sprintf("/ip4/0.0.0.0/tcp/%d/ws", config.ListenPort)),
+		libp2p.ListenAddrStrings(fmt.Sprintf("/ip4/%s/tcp/%d", listenIP, config.ListenPort)),
+		libp2p.ListenAddrStrings(fmt.Sprintf("/ip4/%s/tcp/%d/ws", listenIP, config.ListenPort)),
 		libp2p.Security(noise.ID, noise.New),
 		libp2p.Transport(tcp.NewTCPTransport),
 		libp2p.Transport(websocket.New),
@@ -394,14 +421,9 @@ func NewNetwork(config *NetworkConfig, chain *chain.Chain, mempool *mempool.Memp
 		return nil, fmt.Errorf("failed to create host: %w", err)
 	}
 
-	// Create DHT
-	dht, err := dht.New(ctx, host, dht.Mode(dht.ModeServer))
-	if err != nil {
-		cancel()
-		return nil, fmt.Errorf("failed to create DHT: %w", err)
-	}
-
-	// Create pubsub
+	// Create pubsub. Peer discovery for the supported node is mDNS or an
+	// explicit multiaddr. Kademlia DHT is not constructed and is not linked
+	// from this package.
 	pubsub, err := pubsub.NewGossipSub(ctx, host, pubsub.WithMessageSigning(true))
 	if err != nil {
 		cancel()
@@ -420,7 +442,6 @@ func NewNetwork(config *NetworkConfig, chain *chain.Chain, mempool *mempool.Memp
 
 	network := &Network{
 		host:           host,
-		dht:            dht,
 		pubsub:         pubsub,
 		peers:          make(map[peer.ID]*PeerInfo),
 		bootstrapPeers: bootstrapPeers,
@@ -441,6 +462,10 @@ func NewNetwork(config *NetworkConfig, chain *chain.Chain, mempool *mempool.Memp
 	// Set up event handlers
 	host.Network().Notify(network)
 
+	if config.BeforeBootstrap != nil {
+		config.BeforeBootstrap(host)
+	}
+
 	// Start peer discovery
 	if err := network.startPeerDiscovery(); err != nil {
 		cancel()
@@ -455,22 +480,16 @@ func NewNetwork(config *NetworkConfig, chain *chain.Chain, mempool *mempool.Memp
 
 // startPeerDiscovery starts the peer discovery process
 func (n *Network) startPeerDiscovery() error {
-	// Start mDNS discovery if enabled
+	if n.config != nil && n.config.DisableDiscovery {
+		return nil
+	}
+	// Start mDNS discovery if enabled. This is link-local. It is not a DHT.
 	if n.config.EnableMDNS {
 		service := mdns.NewMdnsService(n.host, "adrenochain-discovery", n)
 		if err := service.Start(); err != nil {
 			return fmt.Errorf("failed to start mDNS service: %w", err)
 		}
 	}
-
-	// Bootstrap the DHT
-	if err := n.dht.Bootstrap(n.ctx); err != nil {
-		return fmt.Errorf("failed to bootstrap DHT: %w", err)
-	}
-
-	// Setup a routing discovery service and attach it to the DHT
-	discovery := routing.NewRoutingDiscovery(n.dht)
-	discovery.Advertise(n.ctx, "adrenochain-discovery")
 
 	return nil
 }
@@ -509,14 +528,11 @@ func (n *Network) connectToBootstrapPeers() {
 	wg.Wait()
 }
 
-// Close closes the network host and DHT
+// Close closes the network host.
 func (n *Network) Close() error {
 	n.cancel()
 	if err := n.host.Close(); err != nil {
 		return fmt.Errorf("failed to close host: %w", err)
-	}
-	if err := n.dht.Close(); err != nil {
-		return fmt.Errorf("failed to close DHT: %w", err)
 	}
 	return nil
 }
@@ -524,6 +540,51 @@ func (n *Network) Close() error {
 // GetHost returns the libp2p host
 func (n *Network) GetHost() host.Host {
 	return n.host
+}
+
+// Connect dials one explicit peer multiaddr. It does not enable discovery.
+func (n *Network) Connect(ctx context.Context, addr string) error {
+	if n == nil || n.host == nil {
+		return fmt.Errorf("network is not started")
+	}
+	if ctx == nil {
+		ctx = context.Background()
+	}
+	parsed, err := multiaddr.NewMultiaddr(addr)
+	if err != nil {
+		return fmt.Errorf("parse peer address: %w", err)
+	}
+	peerinfo, err := peer.AddrInfoFromP2pAddr(parsed)
+	if err != nil {
+		return fmt.Errorf("parse peer address: %w", err)
+	}
+	if peerinfo == nil {
+		return fmt.Errorf("peer address is empty")
+	}
+	if err := n.host.Connect(ctx, *peerinfo); err != nil {
+		return fmt.Errorf("connect peer: %w", err)
+	}
+	return nil
+}
+
+// DisconnectAll closes every current remote connection. It does not delete
+// stored blocks or change the canonical chain.
+func (n *Network) DisconnectAll() {
+	if n == nil || n.host == nil {
+		return
+	}
+	for _, id := range n.host.Network().Peers() {
+		_ = n.host.Network().ClosePeer(id)
+	}
+}
+
+// ConnectedPeers returns peers with a live connection. Peerstore entries that
+// are not connected are omitted.
+func (n *Network) ConnectedPeers() []peer.ID {
+	if n == nil || n.host == nil {
+		return nil
+	}
+	return n.host.Network().Peers()
 }
 
 // GetPeers returns a list of connected peers as strings

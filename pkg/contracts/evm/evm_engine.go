@@ -37,8 +37,8 @@ type EVMEngine struct {
 	maxInputSize    int
 	maxContractSize int
 	maxGasLimit     uint64
-	lastReturnData    []byte
-	logs              []engine.Log
+	lastReturnData  []byte
+	logs            []engine.Log
 	minGasLimit     uint64
 }
 
@@ -727,8 +727,7 @@ func (evm *EVMEngine) executeInstruction(instruction *Instruction, ctx *Executio
 		return true, err
 
 	default:
-		// For unimplemented opcodes, just consume gas and continue
-		return false, nil
+		return true, fmt.Errorf("%w: unimplemented 0x%02x", engine.ErrInvalidOpcode, instruction.Opcode)
 	}
 }
 
@@ -1552,7 +1551,6 @@ func (evm *EVMEngine) executeSSTORE(ctx *ExecutionContext) error {
 	return nil
 }
 
-
 func (evm *EVMEngine) executeCODESIZE(ctx *ExecutionContext) error {
 	evm.stack.Push(big.NewInt(int64(len(ctx.Contract.Code))))
 	return nil
@@ -1889,7 +1887,6 @@ func (evm *EVMEngine) executeLOG(ctx *ExecutionContext, numTopics int) error {
 	})
 	return nil
 }
-
 
 func (evm *EVMEngine) Clone() *EVMEngine {
 	evm.mu.RLock()

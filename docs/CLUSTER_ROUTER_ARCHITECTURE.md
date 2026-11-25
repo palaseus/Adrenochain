@@ -1,3 +1,5 @@
+> Historical architecture note, 2026-11-24. This document was not rewritten. "Production-ready" in the overview below is not the current determination. The router package is not a validated consensus boundary. See `docs/hardening/CAPABILITY_MATRIX.md`.
+
 # 🏗️ Cluster Router Architecture Guide
 
 ## 📋 Table of Contents

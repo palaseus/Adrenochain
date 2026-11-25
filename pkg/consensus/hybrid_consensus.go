@@ -142,10 +142,10 @@ func (hc *HybridConsensus) ValidateBlock(block *block.Block, prevBlock *block.Bl
 	switch consensusType {
 	case ConsensusTypePoW:
 		return hc.validatePoWBlock(block, prevBlock)
-	case ConsensusTypePoS:
-		return hc.validatePoSBlock(block, prevBlock)
-	case ConsensusTypeHybrid:
-		return hc.validateHybridBlock(block, prevBlock)
+	case ConsensusTypePoS, ConsensusTypeHybrid:
+		// Nonce and hash-prefix checks are not validator signatures. The native node
+		// does not select this engine. Fail closed if a caller activates it anyway.
+		return fmt.Errorf("experimental consensus type %d is not authoritative", consensusType)
 	default:
 		return fmt.Errorf("unknown consensus type: %d", consensusType)
 	}

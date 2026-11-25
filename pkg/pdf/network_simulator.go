@@ -10,6 +10,7 @@ import (
 type NetworkSimulator struct {
 	config     *NetworkSimConfig
 	rng        *rand.Rand
+	rngMu      sync.Mutex
 	mu         sync.RWMutex
 	conditions map[string]*NetworkConditions
 }
@@ -74,6 +75,22 @@ func NewNetworkSimulator(config *NetworkSimConfig) *NetworkSimulator {
 	}
 }
 
+// randFloat64 draws from the shared generator. math/rand.Rand is not safe for
+// concurrent callers, and SimulateNetworkLatency holds only a read lock.
+func (ns *NetworkSimulator) randFloat64() float64 {
+	ns.rngMu.Lock()
+	v := ns.rng.Float64()
+	ns.rngMu.Unlock()
+	return v
+}
+
+func (ns *NetworkSimulator) randIntn(n int) int {
+	ns.rngMu.Lock()
+	v := ns.rng.Intn(n)
+	ns.rngMu.Unlock()
+	return v
+}
+
 // SimulateNetworkLatency simulates realistic network latency
 func (ns *NetworkSimulator) SimulateNetworkLatency(fromNode, toNode string) time.Duration {
 	ns.mu.RLock()
@@ -89,7 +106,7 @@ func (ns *NetworkSimulator) SimulateNetworkLatency(fromNode, toNode string) time
 	}
 
 	// Add random jitter
-	jitter := time.Duration(ns.rng.Float64() * float64(ns.config.LatencyJitter))
+	jitter := time.Duration(ns.randFloat64() * float64(ns.config.LatencyJitter))
 	latency += jitter
 
 	// Add variation based on current conditions
@@ -119,13 +136,13 @@ func (ns *NetworkSimulator) SimulatePacketLoss(fromNode, toNode string) bool {
 	defer ns.mu.Unlock()
 
 	// Base packet loss
-	if ns.rng.Float64() < ns.config.PacketLossRate {
+	if ns.randFloat64() < ns.config.PacketLossRate {
 		return true
 	}
 
 	// Burst packet loss
-	if ns.rng.Float64() < ns.config.BurstLossRate {
-		burstLength := ns.rng.Intn(ns.config.BurstLength*2) + 1
+	if ns.randFloat64() < ns.config.BurstLossRate {
+		burstLength := ns.randIntn(ns.config.BurstLength*2) + 1
 		ns.simulateBurstLoss(fromNode, toNode, burstLength)
 		return true
 	}
@@ -133,7 +150,7 @@ func (ns *NetworkSimulator) SimulatePacketLoss(fromNode, toNode string) bool {
 	// Congestion-based packet loss
 	fromConditions := ns.getNodeConditions(fromNode)
 	if fromConditions != nil && fromConditions.CongestionLevel > 0.8 {
-		if ns.rng.Float64() < fromConditions.CongestionLevel {
+		if ns.randFloat64() < fromConditions.CongestionLevel {
 			return true
 		}
 	}
@@ -160,7 +177,7 @@ func (ns *NetworkSimulator) SimulateBandwidthLimit(nodeID string, dataSize int64
 	effectiveBandwidth := conditions.BandwidthLimit
 
 	// Add jitter
-	jitter := 1.0 + (ns.rng.Float64()-0.5)*ns.config.BandwidthJitter
+	jitter := 1.0 + (ns.randFloat64()-0.5)*ns.config.BandwidthJitter
 	effectiveBandwidth = int64(float64(effectiveBandwidth) * jitter)
 
 	// Congestion reduces bandwidth
@@ -195,8 +212,8 @@ func (ns *NetworkSimulator) SimulateNetworkCongestion(nodeID string) {
 	}
 
 	// Random congestion spikes
-	if ns.rng.Float64() < ns.config.CongestionRate {
-		conditions.CongestionLevel = ns.rng.Float64() * 0.8 // 0-80% congestion
+	if ns.randFloat64() < ns.config.CongestionRate {
+		conditions.CongestionLevel = ns.randFloat64() * 0.8 // 0-80% congestion
 	} else {
 		// Gradual congestion decay
 		conditions.CongestionLevel *= 0.95
@@ -216,14 +233,14 @@ func (ns *NetworkSimulator) SimulateNetworkPartition(nodes []string, partitionPr
 	partitions := make(map[string][]string)
 
 	for _, node := range nodes {
-		if ns.rng.Float64() < partitionProbability {
+		if ns.randFloat64() < partitionProbability {
 			// Create a new partition
 			partitionID := "partition_" + node
 			partitions[partitionID] = []string{node}
 
 			// Add nearby nodes to the same partition
 			for _, otherNode := range nodes {
-				if otherNode != node && ns.rng.Float64() < 0.3 {
+				if otherNode != node && ns.randFloat64() < 0.3 {
 					partitions[partitionID] = append(partitions[partitionID], otherNode)
 				}
 			}
@@ -293,8 +310,8 @@ func (ns *NetworkSimulator) updateCongestionDirectly(nodeID string) {
 	}
 
 	// Random congestion spikes
-	if ns.rng.Float64() < ns.config.CongestionRate {
-		conditions.CongestionLevel = ns.rng.Float64() * 0.8 // 0-80% congestion
+	if ns.randFloat64() < ns.config.CongestionRate {
+		conditions.CongestionLevel = ns.randFloat64() * 0.8 // 0-80% congestion
 	} else {
 		// Gradual congestion decay
 		conditions.CongestionLevel *= 0.95
@@ -308,7 +325,7 @@ func (ns *NetworkSimulator) updateCongestionDirectly(nodeID string) {
 
 func (ns *NetworkSimulator) updateNodeConditions(fromNode, toNode string) {
 	// Update congestion based on traffic (without calling SimulateNetworkCongestion to avoid deadlock)
-	if ns.rng.Float64() < 0.1 { // 10% chance of congestion increase
+	if ns.randFloat64() < 0.1 { // 10% chance of congestion increase
 		// Directly update congestion levels to avoid recursive locking
 		ns.updateCongestionDirectly(fromNode)
 		ns.updateCongestionDirectly(toNode)

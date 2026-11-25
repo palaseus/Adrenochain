@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"net"
 	"net/http"
 	"os"
 	"runtime"
@@ -74,6 +75,8 @@ type Service struct {
 type Config struct {
 	MetricsPort         int
 	HealthPort          int
+	MetricsListenAddr   string
+	HealthListenAddr    string
 	LogLevel            logger.Level
 	LogJSON             bool
 	LogFile             string
@@ -336,7 +339,7 @@ func (s *Service) startMetricsServer() error {
 	}
 
 	s.metricsServer = &http.Server{
-		Addr:    fmt.Sprintf(":%d", s.config.MetricsPort),
+		Addr:    s.metricsBind(),
 		Handler: mux,
 	}
 
@@ -356,7 +359,7 @@ func (s *Service) startHealthServer() error {
 	mux.HandleFunc(s.config.HealthPath, s.healthHandler)
 
 	s.healthServer = &http.Server{
-		Addr:    fmt.Sprintf(":%d", s.config.HealthPort),
+		Addr:    s.healthBind(),
 		Handler: mux,
 	}
 
@@ -460,13 +463,38 @@ func (s *Service) LogWarn(format string, args ...interface{}) {
 }
 
 // GetMetricsEndpoint returns the metrics endpoint URL
+func (s *Service) metricsBind() string {
+	if s.config.MetricsListenAddr != "" {
+		return s.config.MetricsListenAddr
+	}
+	return fmt.Sprintf("127.0.0.1:%d", s.config.MetricsPort)
+}
+
+func (s *Service) healthBind() string {
+	if s.config.HealthListenAddr != "" {
+		return s.config.HealthListenAddr
+	}
+	return fmt.Sprintf("127.0.0.1:%d", s.config.HealthPort)
+}
+
+func httpEndpoint(bind, path string) string {
+	host, port, err := net.SplitHostPort(bind)
+	if err != nil {
+		return "http://" + bind + path
+	}
+	if host == "" || host == "0.0.0.0" || host == "::" {
+		host = "127.0.0.1"
+	}
+	return "http://" + net.JoinHostPort(host, port) + path
+}
+
 func (s *Service) GetMetricsEndpoint() string {
-	return fmt.Sprintf("http://0.0.0.0:%d%s", s.config.MetricsPort, s.config.MetricsPath)
+	return httpEndpoint(s.metricsBind(), s.config.MetricsPath)
 }
 
 // GetHealthEndpoint returns the health endpoint URL
 func (s *Service) GetHealthEndpoint() string {
-	return fmt.Sprintf("http://0.0.0.0:%d%s", s.config.HealthPort, s.config.HealthPath)
+	return httpEndpoint(s.healthBind(), s.config.HealthPath)
 }
 
 // GetPrometheusEndpoint returns the Prometheus endpoint URL
@@ -474,5 +502,5 @@ func (s *Service) GetPrometheusEndpoint() string {
 	if !s.config.EnablePrometheus {
 		return ""
 	}
-	return fmt.Sprintf("http://0.0.0.0:%d%s", s.config.MetricsPort, s.config.PrometheusPath)
+	return httpEndpoint(s.metricsBind(), s.config.PrometheusPath)
 }

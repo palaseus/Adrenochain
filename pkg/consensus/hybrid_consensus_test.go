@@ -166,9 +166,10 @@ func TestHybridConsensus_ValidatePoSBlock(t *testing.T) {
 	err := consensus.AddValidator(validatorAddr, 2000, []byte("public-key"))
 	assert.NoError(t, err)
 
-	// Validate the block
+	// A nonzero nonce is not a validator signature. PoS mode must fail closed.
 	err = consensus.ValidateBlock(validBlock, nil)
-	assert.NoError(t, err)
+	assert.Error(t, err)
+	assert.Contains(t, err.Error(), "not authoritative")
 }
 
 func TestHybridConsensus_ValidateHybridBlock(t *testing.T) {

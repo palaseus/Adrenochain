@@ -182,6 +182,7 @@ type TestRunner struct {
 
 	// Execution state
 	isRunning      bool
+	monitorDone    chan struct{}
 	activeTests    map[string]*TestCase
 	completedTests map[string]*TestCase
 

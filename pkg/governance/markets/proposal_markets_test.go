@@ -620,34 +620,49 @@ func TestOrderMatching(t *testing.T) {
 	// Wait for order processing
 	time.Sleep(200 * time.Millisecond)
 
-	// Debug: Print order statuses
-	buyOrder, exists := pm.orders[buyOrder.ID]
-	require.True(t, exists)
-	t.Logf("Buy order status: %s, Amount: %f", buyOrder.Status, buyOrder.Amount)
-
-	sellOrder, exists = pm.orders[sellOrder.ID]
-	require.True(t, exists)
-	t.Logf("Sell order status: %s, Amount: %f", sellOrder.Status, sellOrder.Amount)
+	pm.mu.RLock()
+	buySnap, buyExists := pm.orders[buyOrder.ID]
+	sellSnap, sellExists := pm.orders[sellOrder.ID]
+	var buyStatus, sellStatus OrderStatus
+	var buyAmount, sellAmount float64
+	if buyExists {
+		buyStatus = buySnap.Status
+		buyAmount = buySnap.Amount
+	}
+	if sellExists {
+		sellStatus = sellSnap.Status
+		sellAmount = sellSnap.Amount
+	}
+	nOrders := len(pm.orders)
+	pm.mu.RUnlock()
+	require.True(t, buyExists)
+	require.True(t, sellExists)
 
 	// Verify that the sell order was completely filled (50.0 amount)
-	assert.Equal(t, OrderFilled, sellOrder.Status)
-	assert.Equal(t, 0.0, sellOrder.Amount)
+	assert.Equal(t, OrderFilled, sellStatus)
+	assert.Equal(t, 0.0, sellAmount)
 
 	// Verify that the buy order was partially filled (100.0 - 50.0 = 50.0 remaining)
-	assert.Equal(t, OrderPending, buyOrder.Status)
-	assert.Equal(t, 50.0, buyOrder.Amount)
+	assert.Equal(t, OrderPending, buyStatus)
+	assert.Equal(t, 50.0, buyAmount)
 
 	// Check that orders were created
-	assert.Len(t, pm.orders, 2)
+	assert.Equal(t, 2, nOrders)
 
 	// Check that positions were created for the matched portion
 	positions := pm.GetUserPositions("buyer")
 	assert.Len(t, positions, 1)
-	assert.Equal(t, 50.0, positions[0].Amount) // 50.0 was matched
+	pm.mu.RLock()
+	buyerAmt := positions[0].Amount
+	pm.mu.RUnlock()
+	assert.Equal(t, 50.0, buyerAmt)
 
 	positions = pm.GetUserPositions("seller")
 	assert.Len(t, positions, 1)
-	assert.Equal(t, 0.0, positions[0].Amount) // Seller position should be 0 after selling
+	pm.mu.RLock()
+	sellerAmt := positions[0].Amount
+	pm.mu.RUnlock()
+	assert.Equal(t, 0.0, sellerAmt)
 }
 
 func TestConcurrency(t *testing.T) {

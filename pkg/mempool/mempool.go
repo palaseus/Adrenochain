@@ -213,15 +213,77 @@ func (mp *Mempool) GetTransactionsForBlock(maxSize uint64) []*block.Transaction 
 		}
 		return entries[i].FeeRate > entries[j].FeeRate
 	})
+	// Parents that are also pending are emitted before their children so a mined
+	// block can apply the dependency in order. Independent transactions keep
+	// fee-rate order. A transaction that never becomes ready is appended after
+	// the ready set so it is not silently dropped from the candidate list.
+	inMempool := make(map[string]struct{}, len(entries))
 	for _, entry := range entries {
-		if entry.Size > maxSize-currentSize {
-			continue
+		if entry.Transaction != nil {
+			inMempool[string(entry.Transaction.Hash)] = struct{}{}
 		}
-		transactions = append(transactions, entry.Transaction)
-		currentSize += entry.Size
+	}
+	emitted := make(map[string]struct{}, len(entries))
+	remaining := entries
+	for len(remaining) > 0 {
+		blocked := make([]*TransactionEntry, 0)
+		progressed := false
+		for _, entry := range remaining {
+			if entry.Size > maxSize-currentSize {
+				continue
+			}
+			if !parentsEmitted(entry.Transaction, inMempool, emitted) {
+				blocked = append(blocked, entry)
+				continue
+			}
+			transactions = append(transactions, entry.Transaction)
+			currentSize += entry.Size
+			emitted[string(entry.Transaction.Hash)] = struct{}{}
+			progressed = true
+		}
+		if !progressed {
+			for _, entry := range blocked {
+				if entry.Size > maxSize-currentSize {
+					continue
+				}
+				transactions = append(transactions, entry.Transaction)
+				currentSize += entry.Size
+			}
+			break
+		}
+		remaining = blocked
 	}
 
 	return transactions
+}
+
+func parentsEmitted(tx *block.Transaction, inMempool, emitted map[string]struct{}) bool {
+	if tx == nil {
+		return false
+	}
+	for _, input := range tx.Inputs {
+		if input == nil || len(input.PrevTxHash) == 0 {
+			continue
+		}
+		// Confirmed outpoints have no mempool parent and are already ready.
+		if producer := producerInMempool(input, inMempool); producer != "" {
+			if _, ok := emitted[producer]; !ok {
+				return false
+			}
+		}
+	}
+	return true
+}
+
+func producerInMempool(input *block.TxInput, inMempool map[string]struct{}) string {
+	if input == nil {
+		return ""
+	}
+	key := string(input.PrevTxHash)
+	if _, ok := inMempool[key]; ok {
+		return key
+	}
+	return ""
 }
 
 // GetSize returns the current total size of transactions in the mempool in bytes.
@@ -230,6 +292,26 @@ func (mp *Mempool) GetSize() uint64 {
 	defer mp.mu.RUnlock()
 
 	return mp.currentSize
+}
+
+// TransactionHashes returns a copy of each pending transaction hash, sorted by bytes.
+func (mp *Mempool) TransactionHashes() [][]byte {
+	if mp == nil {
+		return nil
+	}
+	mp.mu.RLock()
+	defer mp.mu.RUnlock()
+	out := make([][]byte, 0, len(mp.transactions))
+	for _, entry := range mp.transactions {
+		if entry == nil || entry.Transaction == nil || len(entry.Transaction.Hash) == 0 {
+			continue
+		}
+		out = append(out, append([]byte(nil), entry.Transaction.Hash...))
+	}
+	sort.Slice(out, func(i, j int) bool {
+		return bytes.Compare(out[i], out[j]) < 0
+	})
+	return out
 }
 
 // GetTransactionCount returns the number of transactions currently in the mempool.

@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"net"
+	"strconv"
 	"sync"
 	"time"
 )
@@ -333,7 +334,7 @@ func (hm *HealthMonitor) executeHealthCheck(healthCheck *HealthCheck) (*HealthRe
 
 // performTCPCheck performs a TCP connection check
 func (hm *HealthMonitor) performTCPCheck(healthCheck *HealthCheck, result *HealthResult) (*HealthResult, error) {
-	address := fmt.Sprintf("%s:%d", healthCheck.Address, healthCheck.Port)
+	address := net.JoinHostPort(healthCheck.Address, strconv.Itoa(healthCheck.Port))
 
 	conn, err := net.DialTimeout("tcp", address, healthCheck.Timeout)
 	if err != nil {

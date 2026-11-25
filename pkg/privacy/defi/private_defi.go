@@ -728,7 +728,10 @@ func (pdf *PrivateDeFi) executePendingOperations() {
 	pdf.mu.RUnlock()
 
 	for _, id := range pendingOperations {
-		if op, exists := pdf.Operations[id]; exists {
+		pdf.mu.RLock()
+		op, exists := pdf.Operations[id]
+		pdf.mu.RUnlock()
+		if exists {
 			go pdf.executeOperation(op)
 		}
 	}

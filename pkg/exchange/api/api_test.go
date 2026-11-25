@@ -2232,16 +2232,22 @@ func TestMarketDataWebSocket_RunFunctionComprehensive(t *testing.T) {
 	ws.register <- testClient
 	time.Sleep(10 * time.Millisecond)
 
-	if len(ws.clients) != 1 {
-		t.Errorf("Expected 1 client, got %d", len(ws.clients))
+	ws.mutex.RLock()
+	nClients := len(ws.clients)
+	ws.mutex.RUnlock()
+	if nClients != 1 {
+		t.Errorf("Expected 1 client, got %d", nClients)
 	}
 
 	// Test client unregistration
 	ws.unregister <- testClient
 	time.Sleep(10 * time.Millisecond)
 
-	if len(ws.clients) != 0 {
-		t.Errorf("Expected 0 clients, got %d", len(ws.clients))
+	ws.mutex.RLock()
+	nClients = len(ws.clients)
+	ws.mutex.RUnlock()
+	if nClients != 0 {
+		t.Errorf("Expected 0 clients, got %d", nClients)
 	}
 
 	// Test broadcast message handling
@@ -2304,8 +2310,11 @@ func TestMarketDataWebSocket_ConcurrentClientOperations(t *testing.T) {
 	// Verify the service is still running and stable
 	time.Sleep(50 * time.Millisecond)
 
-	if len(ws.clients) != 0 {
-		t.Errorf("Expected 0 clients after cleanup, got %d", len(ws.clients))
+	ws.mutex.RLock()
+	nClients := len(ws.clients)
+	ws.mutex.RUnlock()
+	if nClients != 0 {
+		t.Errorf("Expected 0 clients after cleanup, got %d", nClients)
 	}
 
 	// Test that the service can still handle new operations

@@ -1,6 +1,7 @@
 package wallet
 
 import (
+	"bytes"
 	"encoding/hex"
 	"testing"
 
@@ -17,6 +18,7 @@ func TestWalletTransfer(t *testing.T) {
 		s := newTestStorage(t)
 		config := DefaultWalletConfig()
 		us := utxo.NewUTXOSet()
+		require.NoError(t, us.BindNetwork(bytes.Repeat([]byte{0xA1}, 32)))
 		wallet, err := NewWallet(config, us, s)
 		require.NoError(t, err)
 
@@ -109,6 +111,7 @@ func TestWalletTransfer(t *testing.T) {
 		s := newTestStorage(t)
 		config := DefaultWalletConfig()
 		us := utxo.NewUTXOSet()
+		require.NoError(t, us.BindNetwork(bytes.Repeat([]byte{0xA1}, 32)))
 		wallet, err := NewWallet(config, us, s)
 		require.NoError(t, err)
 
@@ -209,6 +212,7 @@ func TestWalletTransfer(t *testing.T) {
 		s := newTestStorage(t)
 		config := DefaultWalletConfig()
 		us := utxo.NewUTXOSet()
+		require.NoError(t, us.BindNetwork(bytes.Repeat([]byte{0xA1}, 32)))
 		wallet, err := NewWallet(config, us, s)
 		require.NoError(t, err)
 
@@ -261,6 +265,7 @@ func TestWalletTransfer(t *testing.T) {
 		s := newTestStorage(t)
 		config := DefaultWalletConfig()
 		us := utxo.NewUTXOSet()
+		require.NoError(t, us.BindNetwork(bytes.Repeat([]byte{0xA1}, 32)))
 		wallet, err := NewWallet(config, us, s)
 		require.NoError(t, err)
 
@@ -299,6 +304,7 @@ func TestWalletTransfer(t *testing.T) {
 		s := newTestStorage(t)
 		config := DefaultWalletConfig()
 		us := utxo.NewUTXOSet()
+		require.NoError(t, us.BindNetwork(bytes.Repeat([]byte{0xA1}, 32)))
 		wallet, err := NewWallet(config, us, s)
 		require.NoError(t, err)
 
@@ -339,6 +345,7 @@ func TestWalletTransferEdgeCases(t *testing.T) {
 		s := newTestStorage(t)
 		config := DefaultWalletConfig()
 		us := utxo.NewUTXOSet()
+		require.NoError(t, us.BindNetwork(bytes.Repeat([]byte{0xA1}, 32)))
 		wallet, err := NewWallet(config, us, s)
 		require.NoError(t, err)
 
@@ -374,6 +381,7 @@ func TestWalletTransferEdgeCases(t *testing.T) {
 		s := newTestStorage(t)
 		config := DefaultWalletConfig()
 		us := utxo.NewUTXOSet()
+		require.NoError(t, us.BindNetwork(bytes.Repeat([]byte{0xA1}, 32)))
 		wallet, err := NewWallet(config, us, s)
 		require.NoError(t, err)
 
@@ -398,6 +406,7 @@ func TestWalletTransferEdgeCases(t *testing.T) {
 		s := newTestStorage(t)
 		config := DefaultWalletConfig()
 		us := utxo.NewUTXOSet()
+		require.NoError(t, us.BindNetwork(bytes.Repeat([]byte{0xA1}, 32)))
 		wallet, err := NewWallet(config, us, s)
 		require.NoError(t, err)
 

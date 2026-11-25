@@ -27,7 +27,7 @@ func TestMarketMaker_GetQuotes(t *testing.T) {
 	time.Sleep(500 * time.Millisecond) // Wait longer for quotes to be generated
 
 	// Test getting quotes after they're generated
-	quotes, exists = mm.Quotes["BTC/USDT"]
+	quotes, exists = mm.GetQuotes("BTC/USDT")
 	if !exists {
 		t.Error("Expected quotes to exist after starting market maker")
 	}

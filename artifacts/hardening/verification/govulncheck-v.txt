@@ -1,0 +1,109 @@
+=== Symbol Results ===
+
+Vulnerability #1: GO-2024-3218
+    Content Censorship in the InterPlanetary File System (IPFS) via Kademlia DHT
+    abuse in github.com/libp2p/go-libp2p-kad-dht
+  More info: https://pkg.go.dev/vuln/GO-2024-3218
+  Module: github.com/libp2p/go-libp2p-kad-dht
+    Found in: github.com/libp2p/go-libp2p-kad-dht@v0.43.1
+    Fixed in: N/A
+    Example traces found:
+      #1: pkg/net/network.go:25:2: net.init calls libp2p.init, which calls amino.init
+      #2: pkg/net/network.go:429:21: net.NewNetwork calls libp2p.New, which calls config.Config.Apply
+      #3: pkg/net/network.go:429:21: net.NewNetwork calls libp2p.New, which calls config.Config.ApplyFallbacks
+      #4: pkg/net/network.go:429:21: net.NewNetwork calls libp2p.New, which eventually calls config.Config.ProviderDS
+      #5: pkg/net/network.go:429:21: net.NewNetwork calls libp2p.New, which calls config.Config.Validate
+      #6: pkg/net/network.go:429:21: net.NewNetwork calls libp2p.New, which calls config.Config.ValueDS
+      #7: pkg/net/network.go:511:21: net.Network.startPeerDiscovery calls routing.RoutingDiscovery.Advertise, which eventually calls config.EmptyQueryFilter
+      #8: pkg/net/network.go:429:21: net.NewNetwork calls libp2p.New, which eventually calls config.EmptyRTFilter
+      #9: pkg/net/network.go:25:2: net.init calls libp2p.init, which calls config.init
+      #10: pkg/net/network.go:429:21: net.NewNetwork calls libp2p.New, which eventually calls internal.CtxMutex.Lock
+      #11: pkg/net/network.go:429:21: net.NewNetwork calls libp2p.New, which eventually calls internal.CtxMutex.Unlock
+      #12: pkg/net/network.go:511:21: net.Network.startPeerDiscovery calls routing.RoutingDiscovery.Advertise, which eventually calls internal.KeyAsAttribute
+      #13: pkg/benchmarking/ai_ml_benchmarks.go:1283:23: benchmarking.MainBenchmarkOrchestrator.GenerateComprehensiveReport calls fmt.Sprintf, which eventually calls internal.LoggableProviderRecordBytes.String
+      #14: pkg/benchmarking/ai_ml_benchmarks.go:1283:23: benchmarking.MainBenchmarkOrchestrator.GenerateComprehensiveReport calls fmt.Sprintf, which eventually calls internal.LoggableRecordKeyBytes.String
+      #15: pkg/net/network.go:429:21: net.NewNetwork calls libp2p.New, which eventually calls internal.NewCtxMutex
+      #16: pkg/net/network.go:429:21: net.NewNetwork calls libp2p.New, which eventually calls internal.ParseRFC3339
+      #17: pkg/net/network.go:429:21: net.NewNetwork calls libp2p.New, which eventually calls internal.StartSpan
+      #18: pkg/net/network.go:25:2: net.init calls libp2p.init, which calls internal.init
+      #19: pkg/net/network.go:505:27: net.Network.startPeerDiscovery calls libp2p.IpfsDHT.Bootstrap
+      #20: pkg/net/network.go:556:23: net.Network.Close calls libp2p.IpfsDHT.Close
+      #21: pkg/net/network.go:511:21: net.Network.startPeerDiscovery calls routing.RoutingDiscovery.Advertise, which calls libp2p.IpfsDHT.Provide
+      #22: pkg/proto/net/message.pb.go:998:35: net.file_message_proto_rawDescGZIP calls sync.Once.Do, which eventually calls libp2p.IpfsDHT.persistRTPeersInPeerStore
+      #23: pkg/net/network.go:429:36: net.NewNetwork calls libp2p.Mode
+      #24: pkg/net/network.go:429:21: net.NewNetwork calls libp2p.New
+      #25: pkg/proto/net/message.pb.go:998:35: net.file_message_proto_rawDescGZIP calls sync.Once.Do, which eventually calls libp2p.dialAll
+      #26: pkg/proto/net/message.pb.go:998:35: net.file_message_proto_rawDescGZIP calls sync.Once.Do, which eventually calls libp2p.dialAll
+      #27: pkg/net/network.go:25:2: net.init calls libp2p.init
+      #28: pkg/proto/net/message.pb.go:998:35: net.file_message_proto_rawDescGZIP calls sync.Once.Do, which eventually calls libp2p.rtPeerLoop
+      #29: pkg/proto/net/message.pb.go:998:35: net.file_message_proto_rawDescGZIP calls sync.Once.Do, which eventually calls libp2p.run
+      #30: pkg/proto/net/message.pb.go:998:35: net.file_message_proto_rawDescGZIP calls sync.Once.Do, which eventually calls libp2p.runFixLowPeersLoop
+      #31: pkg/proto/net/message.pb.go:998:35: net.file_message_proto_rawDescGZIP calls sync.Once.Do, which eventually calls libp2p.saveRoutingTableOnClose
+      #32: pkg/proto/net/message.pb.go:998:35: net.file_message_proto_rawDescGZIP calls sync.Once.Do, which eventually calls libp2p.startNetworkSubscriber
+      #33: pkg/proto/net/message.pb.go:998:35: net.file_message_proto_rawDescGZIP calls sync.Once.Do, which eventually calls libp2p.startRoutingTablePersistence
+      #34: pkg/net/network.go:429:21: net.NewNetwork calls libp2p.New, which eventually calls metrics.ContextWithAttributes
+      #35: pkg/net/network.go:511:21: net.Network.startPeerDiscovery calls routing.RoutingDiscovery.Advertise, which eventually calls metrics.RecordMessageSendErr
+      #36: pkg/net/network.go:511:21: net.Network.startPeerDiscovery calls routing.RoutingDiscovery.Advertise, which eventually calls metrics.RecordMessageSendOK
+      #37: pkg/net/network.go:511:21: net.Network.startPeerDiscovery calls routing.RoutingDiscovery.Advertise, which eventually calls metrics.RecordNetworkSize
+      #38: pkg/net/network.go:429:21: net.NewNetwork calls libp2p.New, which eventually calls metrics.RecordRequestSendErr
+      #39: pkg/net/network.go:429:21: net.NewNetwork calls libp2p.New, which eventually calls metrics.RecordRequestSendOK
+      #40: pkg/net/network.go:429:21: net.NewNetwork calls libp2p.New, which eventually calls metrics.UpsertMessageType
+      #41: pkg/net/network.go:25:2: net.init calls libp2p.init, which calls metrics.init
+      #42: pkg/net/network.go:429:21: net.NewNetwork calls libp2p.New, which calls net.NewMessageSenderImpl
+      #43: pkg/storage/leveldb_storage.go:205:20: storage.LevelDBStorage.Delete calls leveldb.DB.Delete, which eventually calls net.init
+      #44: pkg/net/network.go:25:2: net.init calls libp2p.init, which calls net.init
+      #45: pkg/net/network.go:429:21: net.NewNetwork calls libp2p.New, which eventually calls net.messageSenderImpl.OnDisconnect
+      #46: pkg/net/network.go:511:21: net.Network.startPeerDiscovery calls routing.RoutingDiscovery.Advertise, which eventually calls net.messageSenderImpl.SendMessage
+      #47: pkg/net/network.go:429:21: net.NewNetwork calls libp2p.New, which eventually calls net.messageSenderImpl.SendRequest
+      #48: pkg/net/network.go:511:21: net.Network.startPeerDiscovery calls routing.RoutingDiscovery.Advertise, which eventually calls netsize.Estimator.NetworkSize
+      #49: pkg/net/network.go:511:21: net.Network.startPeerDiscovery calls routing.RoutingDiscovery.Advertise, which eventually calls netsize.Estimator.Track
+      #50: pkg/net/network.go:429:21: net.NewNetwork calls libp2p.New, which eventually calls netsize.NewEstimator
+      #51: pkg/net/network.go:511:21: net.Network.startPeerDiscovery calls routing.RoutingDiscovery.Advertise, which eventually calls netsize.NormedDistance
+      #52: pkg/storage/leveldb_storage.go:214:17: storage.LevelDBStorage.Has calls leveldb.DB.Has, which eventually calls netsize.Track
+      #53: pkg/storage/leveldb_storage.go:214:17: storage.LevelDBStorage.Has calls leveldb.DB.Has, which eventually calls netsize.garbageCollect
+      #54: pkg/net/network.go:25:2: net.init calls libp2p.init, which calls netsize.init
+      #55: pkg/net/network.go:716:34: net.Network.PublishTransaction calls proto.Marshal, which calls pb.Message.ProtoReflect
+      #56: pkg/benchmarking/ai_ml_benchmarks.go:1283:23: benchmarking.MainBenchmarkOrchestrator.GenerateComprehensiveReport calls fmt.Sprintf, which eventually calls pb.Message.String
+      #57: pkg/net/network.go:716:34: net.Network.PublishTransaction calls proto.Marshal, which eventually calls pb.Message_ConnectionType.Descriptor
+      #58: pkg/benchmarking/ai_ml_benchmarks.go:1283:23: benchmarking.MainBenchmarkOrchestrator.GenerateComprehensiveReport calls fmt.Sprintf, which eventually calls pb.Message_ConnectionType.String
+      #59: pkg/net/network.go:716:34: net.Network.PublishTransaction calls proto.Marshal, which eventually calls pb.Message_MessageType.Descriptor
+      #60: pkg/benchmarking/ai_ml_benchmarks.go:1283:23: benchmarking.MainBenchmarkOrchestrator.GenerateComprehensiveReport calls fmt.Sprintf, which eventually calls pb.Message_MessageType.String
+      #61: pkg/proto/net/message.pb.go:711:36: net.Message.String calls impl.Export.MessageStringOf, which eventually calls pb.Message_Peer.ProtoReflect
+      #62: pkg/benchmarking/ai_ml_benchmarks.go:1283:23: benchmarking.MainBenchmarkOrchestrator.GenerateComprehensiveReport calls fmt.Sprintf, which eventually calls pb.Message_Peer.String
+      #63: pkg/net/network.go:429:21: net.NewNetwork calls libp2p.New, which calls pb.NewProtocolMessenger
+      #64: pkg/net/network.go:429:21: net.NewNetwork calls libp2p.New, which eventually calls pb.ProtocolMessenger.GetClosestPeers
+      #65: pkg/net/network.go:511:21: net.Network.startPeerDiscovery calls routing.RoutingDiscovery.Advertise, which eventually calls pb.ProtocolMessenger.PutProviderAddrs
+      #66: pkg/net/network.go:25:2: net.init calls libp2p.init, which calls pb.init
+      #67: pkg/net/network.go:511:21: net.Network.startPeerDiscovery calls routing.RoutingDiscovery.Advertise, which eventually calls qpeerset.NewQueryPeerset
+      #68: pkg/net/network.go:511:21: net.Network.startPeerDiscovery calls routing.RoutingDiscovery.Advertise, which eventually calls qpeerset.QueryPeerset.GetClosestNInStates
+      #69: pkg/net/network.go:511:21: net.Network.startPeerDiscovery calls routing.RoutingDiscovery.Advertise, which eventually calls qpeerset.QueryPeerset.GetReferrer
+      #70: pkg/net/network.go:511:21: net.Network.startPeerDiscovery calls routing.RoutingDiscovery.Advertise, which eventually calls qpeerset.QueryPeerset.GetState
+      #71: pkg/net/network.go:511:21: net.Network.startPeerDiscovery calls routing.RoutingDiscovery.Advertise, which eventually calls qpeerset.QueryPeerset.NumHeard
+      #72: pkg/net/network.go:511:21: net.Network.startPeerDiscovery calls routing.RoutingDiscovery.Advertise, which eventually calls qpeerset.QueryPeerset.NumWaiting
+      #73: pkg/net/network.go:511:21: net.Network.startPeerDiscovery calls routing.RoutingDiscovery.Advertise, which eventually calls qpeerset.QueryPeerset.SetState
+      #74: pkg/net/network.go:511:21: net.Network.startPeerDiscovery calls routing.RoutingDiscovery.Advertise, which eventually calls qpeerset.QueryPeerset.TryAdd
+      #75: pkg/net/network.go:25:2: net.init calls libp2p.init, which calls qpeerset.init
+      #76: pkg/net/network.go:13:2: net.init calls libp2p.init, which eventually calls qpeerset.sortedQueryPeerset.Len
+      #77: pkg/net/network.go:13:2: net.init calls libp2p.init, which eventually calls qpeerset.sortedQueryPeerset.Less
+      #78: pkg/net/network.go:13:2: net.init calls libp2p.init, which eventually calls qpeerset.sortedQueryPeerset.Swap
+      #79: pkg/net/network.go:429:21: net.NewNetwork calls libp2p.New, which eventually calls records.GetProviders
+      #80: pkg/net/network.go:429:21: net.NewNetwork calls libp2p.New, which eventually calls records.NewProviderManager
+      #81: pkg/net/network.go:429:21: net.NewNetwork calls libp2p.New, which calls records.NewValueStore
+      #82: pkg/net/network.go:511:21: net.Network.startPeerDiscovery calls routing.RoutingDiscovery.Advertise, which eventually calls records.ProviderManager.AddProvider
+      #83: pkg/net/network.go:556:23: net.Network.Close calls libp2p.IpfsDHT.Close, which eventually calls records.ProviderManager.Close
+      #84: pkg/net/network.go:556:23: net.Network.Close calls libp2p.IpfsDHT.Close, which eventually calls records.ValueStore.Close
+      #85: pkg/net/network.go:429:21: net.NewNetwork calls libp2p.New, which calls records.ValueStore.StartGC
+      #86: pkg/net/network.go:25:2: net.init calls libp2p.init, which calls records.init
+      #87: pkg/net/network.go:429:21: net.NewNetwork calls libp2p.New, which eventually calls rtrefresh.NewRtRefreshManager
+      #88: pkg/net/network.go:429:21: net.NewNetwork calls libp2p.New, which eventually calls rtrefresh.Refresh
+      #89: pkg/net/network.go:556:23: net.Network.Close calls libp2p.IpfsDHT.Close, which eventually calls rtrefresh.RtRefreshManager.Close
+      #90: pkg/net/network.go:429:21: net.NewNetwork calls libp2p.New, which eventually calls rtrefresh.RtRefreshManager.Refresh
+      #91: pkg/net/network.go:505:27: net.Network.startPeerDiscovery calls libp2p.IpfsDHT.Bootstrap, which eventually calls rtrefresh.RtRefreshManager.RefreshNoWait
+      #92: pkg/net/network.go:429:21: net.NewNetwork calls libp2p.New, which calls rtrefresh.RtRefreshManager.Start
+      #93: pkg/net/network.go:25:2: net.init calls libp2p.init, which calls rtrefresh.init
+      #94: pkg/benchmarking/ai_ml_benchmarks.go:1283:23: benchmarking.MainBenchmarkOrchestrator.GenerateComprehensiveReport calls fmt.Sprintf, which eventually calls rtrefresh.loggableRawKeyString.String
+
+Your code is affected by 1 vulnerability from 1 module.
+This scan found no other vulnerabilities in packages you import or modules you
+require.
+Use '-show verbose' for more details.

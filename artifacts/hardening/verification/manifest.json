@@ -1,0 +1,305 @@
+{
+  "baseline_commit": "e21d8b8716d5f3cd25a3be5569d96affd87ff2bd",
+  "verification_commit": null,
+  "working_tree_dirty": true,
+  "date": "2026-11-25",
+  "go_version": "go1.26.11 linux/amd64",
+  "go_version_note": "Continuation VI final tree. go1.26.11. Earlier evidence entries remain.",
+  "os": "Linux 7.0.0-43-generic x86_64",
+  "nproc": 8,
+  "build_status": "GO_BUILD_DOTS_EXIT_0",
+  "unit_test_status": "GO_TEST_DOTS_EXIT_0_COVERAGE_72_3_PERCENT_BEFORE_FINAL_EXPERIMENTAL_EDITS",
+  "race_test_status": "GO_TEST_DOTS_RACE_EXIT_0_AFTER_SIDECHAIN_AND_PDF_FIXES",
+  "integration_test_status": "DIST_NONRACE_52_317S_AND_RACE_81_388S_AFTER_DHT_REMOVAL",
+  "adversarial_test_status": "LIBP2P_WORK_SYNC_NEGATIVES_PASSED",
+  "vulnerability_scan_status": "GOVULNCHECK_V1_10_0_TEXT_0_BIN_0_DB_2026-11-24T15:56:00Z",
+  "fork_choice_status": "NETWORK_SHORTER_HEAVIER_I_PASSED_EQUAL_WORK_J_PASSED",
+  "reorganization_status": "IN_PROCESS_TESTS_PASSED",
+  "crash_consistency_status": "SIGKILL_EXTENSION_STARTUP_AND_REORG_PASSED_NOT_POWER_LOSS",
+  "monetary_conservation_status": "DEVNET_POLICY_TESTED_NOT_PRODUCTION",
+  "deterministic_replay_status": "STATE_DIGEST_AND_RESTART_TESTS_PASSED",
+  "document_attestation_status": "COMMITMENT_RECOMPUTE_PASSED_INCLUSION_NOT_IMPLEMENTED",
+  "critical_findings_open": 0,
+  "high_findings_open": 0,
+  "testnet_readiness": "PRIVATE_TESTNET_CANDIDATE",
+  "production_readiness": "NOT_ESTABLISHED",
+  "evidence": [
+    {
+      "command": "ADRENO_ENDURANCE_SECONDS=600 bash scripts/devnet-endurance.sh",
+      "when": "2026-11-24T21:57:29-06:00, go1.26.11, caches on /tmp/adreno-go",
+      "exit_code": 0,
+      "result": "STEADY_ELAPSED 600s. Height 4 to 2892. Work 5786. Final tip 1683beef4ddb6b74519aa3d1f7baa203673512479fc29aeae3fd7ab7de5596fa. NetworkDigest 018f085062046746fec23741a6cbd52f63bde293d8661474fd16c8f477ea55b4. Log artifacts/hardening/verification/endurance/endurance-600s.log."
+    },
+    {
+      "command": "go test ./pkg/block/ ./pkg/chain/ ./pkg/consensus/ ./pkg/sync/ ./pkg/net/ ./pkg/miner/ ./pkg/api/ ./pkg/monitoring/ ./pkg/bridge/ ./cmd/gochain/ -count=1 -timeout 20m",
+      "when": "2026-11-24T22:10:01-06:00, go1.26.11",
+      "exit_code": 0,
+      "result": "block 0.049s, chain 27.794s, consensus 0.329s, sync 5.019s, net 2.185s, miner 6.031s, api 0.123s, monitoring 1.240s, bridge 0.104s, cmd/gochain 2.245s. Log /tmp/adreno-v/post.log."
+    },
+    {
+      "command": "go test ./tests/dist/ -count=1 -timeout 20m -run 'TestDistributedNativeNodes$|TestAdversarialWorkSync|TestNetworkProfile'",
+      "when": "2026-11-24T22:10:29-06:00, go1.26.11",
+      "exit_code": 0,
+      "result": "52.761s. Child race instrumentation was not enabled on this step."
+    },
+    {
+      "command": "go test ./tests/dist/ -race -count=1 -timeout 25m -run 'TestDistributedNativeNodes$|TestAdversarialWorkSync|TestNetworkProfile'",
+      "when": "2026-11-24T22:11:24-06:00, go1.26.11",
+      "exit_code": 0,
+      "result": "90.218s. Parent started with -race, so the harness rebuilds children with -race. No DATA RACE line in the non-verbose log."
+    },
+    {
+      "command": "go test -race -count=1 of the 13 previously failing packages",
+      "when": "2026-11-24T22:13:19-06:00, go1.26.11",
+      "exit_code": 1,
+      "result": "bridge 1.041s ok, stealth 1.404s ok. Eleven packages failed: crosschain/validators, defi/lending/advanced, exchange/advanced/market_making, exchange/api, governance, governance/markets, layer2/sharding, layer2/sidechains, privacy/defi, security, testing."
+    },
+    {
+      "command": "go test ./pkg/chain/ ./pkg/consensus/ ./pkg/utxo/ -count=1 -timeout 8m",
+      "when": "before the consensus patch was saved",
+      "exit_code": 0,
+      "result": "chain 20.036s, consensus 0.271s, utxo 0.088s"
+    },
+    {
+      "command": "go test ./pkg/consensus/ ./pkg/chain/ ./pkg/utxo/",
+      "when": "first post-change run",
+      "exit_code": 1,
+      "result": "TestForkChoiceReorganizesToGreaterWork failed: transaction overwrites unspent output. Four light coinbases shared one script and therefore one transaction id. The test was changed to unique scripts. Production validation was not relaxed."
+    },
+    {
+      "command": "go test ./pkg/chain/ ./pkg/consensus/ ./pkg/contracts/evm/ -count=1 -timeout 10m",
+      "exit_code": 0,
+      "result": "chain 21.325s, consensus 0.335s, evm 0.071s"
+    },
+    {
+      "command": "go test ./pkg/chain/ ./pkg/consensus/ -race -count=1 && go vet ./pkg/chain/ ./pkg/consensus/ ./pkg/utxo/ ./pkg/contracts/evm/ && go build -o /tmp/adrenochain-node ./cmd/gochain/",
+      "exit_code": 0,
+      "result": "race chain 22.875s, consensus 1.299s; vet produced no output; build printed BUILD_OK. Binary removed."
+    },
+    {
+      "command": "go test ./pkg/pdf/ -count=1 -timeout 3m",
+      "exit_code": 0,
+      "result": "15.099s after locking TestPDFCommitmentVector. An earlier run of the same package failed only because the vector constant was still PENDING."
+    },
+    {
+      "command": "go test ./pkg/consensus/ ./pkg/chain/ ./pkg/block/ ./pkg/miner/ ./pkg/utxo/ -count=1 -timeout 12m",
+      "when": "continuation II, after monetary policy, trunc-log2 retarget, canonical identifiers, and NetworkDigest",
+      "exit_code": 1,
+      "result": "consensus 0.243s ok, chain 22.122s ok, block 0.368s ok, utxo 0.095s ok. miner failed in TestMinerUltraFinal TempDir RemoveAll: directory not empty. No assertion in that test failed."
+    },
+    {
+      "command": "go test ./pkg/miner/ -count=1 -timeout 4m -run TestMinerUltraFinal && go test ./pkg/miner/ -count=1 -timeout 4m",
+      "when": "continuation II, retry after the cleanup failure",
+      "exit_code": 0,
+      "result": "TestMinerUltraFinal 1.379s ok. Full miner package 5.204s ok. The cleanup failure did not reproduce."
+    },
+    {
+      "command": "go test ./pkg/consensus/ ./pkg/chain/ ./pkg/block/ ./pkg/miner/ ./pkg/utxo/ ./pkg/wallet/ -count=1 -timeout 12m",
+      "when": "continuation III, after sighash v1, merkle recomputation, and default retarget factor 2. Working tree dirty. verification_commit is null.",
+      "exit_code": 0,
+      "result": "consensus 0.224s, chain 26.230s, block 0.022s, miner 5.267s, utxo 0.120s, wallet 0.919s"
+    },
+    {
+      "command": "go test ./pkg/consensus/ ./pkg/chain/ ./pkg/block/ ./pkg/miner/ ./pkg/utxo/ ./pkg/wallet/ ./pkg/mempool/ ./pkg/storage/ ./pkg/sync/ ./cmd/gochain/ -race -count=1",
+      "when": "2026-11-24T19:15:55-06:00, before the Unix-second timestamp fix. Log /tmp/adreno-verify-rest.log RACE_CORE.",
+      "exit_code": 0,
+      "result": "consensus 1.276s, chain 43.711s, block 2.656s, miner 8.259s, utxo 2.558s, wallet 4.663s, mempool 4.106s, storage 10.871s, sync 10.528s, cmd/gochain 1.860s"
+    },
+    {
+      "command": "go test ./pkg/miner/ -race -count=5 (miner lifecycle repeat recorded as MINER_REPEAT)",
+      "when": "2026-11-24T19:16:58-06:00",
+      "exit_code": 0,
+      "result": "1.585s. Exact -run filter was not retained in the log header. The package run exited 0."
+    },
+    {
+      "command": "go test ./... -count=1 -timeout 20m -coverprofile=coverage.out && go tool cover -html=coverage.out -o coverage.html",
+      "when": "2026-11-24T19:17:00-06:00, before the Unix-second timestamp fix",
+      "exit_code": 0,
+      "result": "FULL_EXIT 0. COVER_HTML_EXIT 0. Statement coverage total 73.3%. tests/dist passed in 20.893s on this run. Not re-run after the timestamp fix."
+    },
+    {
+      "command": "go test ./... -race -count=1 -timeout 30m",
+      "when": "2026-11-24T19:18:15-06:00, before the harness race fix",
+      "exit_code": 1,
+      "result": "RACE_ALL_EXIT 1. Failing packages: bridge, crosschain/validators, defi/lending/advanced, exchange/advanced/market_making, exchange/api, governance, governance/markets, layer2/sharding, layer2/sidechains, pdf, privacy/defi, security, testing, tests/dist. The dist failure was a harness data race on node identity fields, later fixed. Native core packages were not the failing set."
+    },
+    {
+      "command": "go test -fuzz=FuzzMerkleRootCalculation ./pkg/block/ -fuzztime=15s; go test -fuzz=FuzzMalformedWireData ./pkg/block/ -fuzztime=15s; go test -fuzz=FuzzDifficultyCalculation ./pkg/consensus/ -fuzztime=15s",
+      "when": "2026-11-24T19:19:36-06:00",
+      "exit_code": 0,
+      "result": "FUZZ_MERKLE_EXIT 0 (15.139s), FUZZ_WIRE_EXIT 0 (15.154s), FUZZ_DIFF_EXIT 0 (15.308s). The log shows those three package runs and durations. The -fuzz function names match the only fuzz tests in those packages for merkle, wire, and difficulty."
+    },
+    {
+      "command": "govulncheck ./...",
+      "when": "2026-11-24T19:20:47-06:00. Scanner switched to go1.26.11. Project tests stayed on go1.23.12.",
+      "exit_code": 3,
+      "result": "VULN_EXIT 1 because the scanner exit status was 3. 12 affecting vulnerabilities in 8 modules, plus 8 imported and 36 required that the scan says the code does not appear to call. Not patched."
+    },
+    {
+      "command": "go test ./tests/dist/ -count=3 -timeout 15m -run 'TestDistributedNativeNodes$/C-partition'",
+      "when": "before the Unix-second timestamp fix",
+      "exit_code": 1,
+      "result": "109.57s. Node 1 stayed at height 2 work 6 while the other two were at height 3 work 8, with peers=2. Cause: ValidateBlock compared time.Time, including nanoseconds, so a same-second child was rejected against a parent mined later in that second. Header hashes commit Unix seconds."
+    },
+    {
+      "command": "go test ./pkg/chain/ -count=1 -timeout 8m -run 'TestSameUnixSecondChildAcceptedWhenParentNanosAreLater|TestEarlierUnixSecondIsRejected|TestEarlierSiblingIsIndexedAndHeavierChildWins|TestForkChoiceReorganizesToGreaterWork|TestValidateBlockTimestampOrder|TestOrphanConnectsWhenParentArrives'",
+      "when": "after comparing Timestamp.Unix()",
+      "exit_code": 0,
+      "result": "1.344s"
+    },
+    {
+      "command": "go test ./tests/dist/ -count=3 -timeout 15m -run 'TestDistributedNativeNodes$/C-partition'",
+      "when": "after the Unix-second fix. Log /tmp/adreno-c-partition.log",
+      "exit_code": 0,
+      "result": "20.604s. Three passes, C-partition 4.36s, 4.77s, and 4.37s."
+    },
+    {
+      "command": "go test ./tests/dist/ -count=1 -timeout 15m -run 'TestDistributedNativeNodes$'",
+      "when": "after the Unix-second fix. Log /tmp/adreno-dist-full.log",
+      "exit_code": 0,
+      "result": "20.277s. A 1.55s, B 1.71s, C 4.40s, D 2.22s, E 2.20s, F 1.73s, G 0.78s, H 3.62s. The JSON from this run was overwritten by the race run."
+    },
+    {
+      "command": "go test ./tests/dist/ -race -count=1 -timeout 15m -run 'TestDistributedNativeNodes$'",
+      "when": "after the Unix-second fix. Log /tmp/adreno-dist-race.log",
+      "exit_code": 0,
+      "result": "27.380s. Machine-readable record: artifacts/hardening/verification/distributed-results-race-ah.json and artifacts/hardening/distributed/results.json. All eight experiments PASS. Compatible NetworkDigest 018f085062046746fec23741a6cbd52f63bde293d8661474fd16c8f477ea55b4. Experiment H foreign digest 9c007022d46f7275eb11605a3a3fb0a84fe9fa4b0084c9a93540de77f1115f15 stayed at height 0."
+    },
+    {
+      "command": "go test ./pkg/chain/ ./pkg/consensus/ ./pkg/miner/ ./pkg/sync/ -count=1 -timeout 12m",
+      "when": "after the Unix-second fix. Log /tmp/adreno-core-after-ts.log",
+      "exit_code": 0,
+      "result": "chain 23.561s, consensus 0.213s, miner 5.478s, sync 5.004s. Includes the crash-boundary test and the fork-choice regression."
+    },
+    {
+      "command": "go test ./pkg/chain/ -count=1 -timeout 8m -run 'TestProcessCrash|TestUnsupportedHeaderVersion|TestTimestampNanos|TestCleanupMemory|TestConfirmationDepth|TestNewChainIgnores|TestParentNanos' -v",
+      "when": "2026-11-24 continuation IV. Log /tmp/adreno-iv/protocol-crash.log",
+      "exit_code": 0,
+      "result": "Extension, startup, and reorg SIGKILL plus version, timestamp, cleanup, confirmation depth, and crash-env tests. Not power loss."
+    },
+    {
+      "command": "go test ./tests/dist/ -count=1 -timeout 30m -run 'TestDistributedNativeNodes|TestAdversarialWorkSync|TestNetworkProfile' -v",
+      "when": "2026-11-24 isolated, cwd is each data dir. Log /tmp/adreno-iv/dist-iv.log. child race instrumentation=false",
+      "exit_code": 0,
+      "result": "Adversary 21.51s. A 2.02s B 1.65s C 5.19s D 2.47s E 3.02s F 1.90s G 0.92s H 3.73s I 0.76s J 4.93s (miner, shared script). Profile 3.15s."
+    },
+    {
+      "command": "go test ./tests/dist/ -race -count=1 -timeout 30m -run 'TestDistributedNativeNodes|TestAdversarialWorkSync|TestNetworkProfile' -v",
+      "when": "2026-11-24 race-built children. Log /tmp/adreno-iv/dist-race2.log",
+      "exit_code": 1,
+      "result": "Adversary 24.57s, A-I, and profile 2.91s passed. J failed: mineUntil left work 6 vs 4. No DATA RACE string. Harness failure, not fork choice."
+    },
+    {
+      "command": "go test ./tests/dist/ -race -count=1 -timeout 20m -run 'TestDistributedNativeNodes/J-equal-work' -v",
+      "when": "2026-11-24 after posted equal-work blocks. Log /tmp/adreno-iv/dist-race3-j.log",
+      "exit_code": 0,
+      "result": "J 8.89s. child race instrumentation=true. Equal work kept the tip. Heavier sibling child was adopted by both nodes."
+    },
+    {
+      "command": "go run golang.org/x/vuln/cmd/govulncheck@v1.10.0 -format json ./...",
+      "when": "2026-11-24. Scanner go1.26.11. Raw /tmp/adreno-iv/vuln-v110.json",
+      "exit_code": 3,
+      "result": "12 affecting, 8 imported not called, 36 required not imported. Classified at artifacts/hardening/verification/vulnerability-inventory.json. go.mod not modified. Not clean."
+    },
+    {
+      "command": "go test ./tests/dist/ -race -count=1 -timeout 30m -run 'TestDistributedNativeNodes|TestAdversarialWorkSync|TestNetworkProfile' -v",
+      "when": "2026-11-24T20:39:48-06:00 after the posted-block J fix, before Pull stopped dialing. Log /tmp/adreno-iv/dist-race3-full.log",
+      "exit_code": 1,
+      "result": "90.241s. child race instrumentation=true. Adversary 24.78s PASS. A 5.26s B 4.20s D 6.12s E 5.94s F 5.71s G 2.53s H 6.11s I 3.18s J 9.58s PASS. Profile 5.71s PASS. C-partition FAIL 5.15s: require.Never peer count became non-zero within 2s after disconnect (partition did not hold). No DATA RACE line in the log."
+    },
+    {
+      "command": "go test ./tests/dist/ -race -count=3 -timeout 15m -run 'TestDistributedNativeNodes$/C-partition' -v",
+      "when": "2026-11-24 after WorkSync.Pull set network.WithNoDial. Log /tmp/adreno-iv/dist-race-c3.log",
+      "exit_code": 0,
+      "result": "34.079s. child race instrumentation=true. C-partition 7.56s, 7.74s, 8.09s. Three passes."
+    },
+    {
+      "command": "go test ./tests/dist/ -race -count=1 -timeout 30m -run 'TestDistributedNativeNodes|TestAdversarialWorkSync|TestNetworkProfile' -v",
+      "when": "2026-11-24 after Pull stopped dialing. Log /tmp/adreno-iv/dist-race4-full.log",
+      "exit_code": 0,
+      "result": "80.754s. child race instrumentation=true. No DATA RACE line. Adversary 23.17s. A 4.47s B 3.98s C 7.88s D 4.35s E 4.91s F 4.88s G 1.97s H 5.82s I 2.81s J 9.44s. Profile 3.44s."
+    },
+    {
+      "command": "scripts/devnet-endurance.sh",
+      "when": "2026-11-24T20:50:27-06:00. Log /tmp/adreno-iv/endurance.log",
+      "exit_code": 0,
+      "result": "ELAPSED 4s. Three devnet processes matched tip 7b91e22c\u2026 height 4 work 10 digest fdfeeea6\u2026. Network 018f0850\u2026. Control on 127.0.0.1. Not a 10-minute run."
+    },
+    {
+      "command": "scripts/verify-native.sh",
+      "when": "2026-11-24T20:52:05-06:00 through SCRIPT_EXIT. Log /tmp/adreno-iv/verify-native.log. Tested fingerprint 10c51f424989cf26ef939ac3094a3a346a33c0c6b376e2c90f154b54793dfff1",
+      "exit_code": 1,
+      "result": "mod_verify 0, build 0, vet 0, test 0 (coverage 73.1%, tests/dist 56.455s, pkg/chain 41.872s), race 1 (tests/dist 82.872s; 13 non-native packages failed), fuzz_merkle 0 (621164 execs), fuzz_wire 0 (629242 execs), fuzz_difficulty 0 (606133 execs). SCRIPT_EXIT 1."
+    },
+    {
+      "command": "bash scripts/verify-native.sh",
+      "when": "2026-11-24T23:52:38-06:00",
+      "exit_code": 1,
+      "result": "mod_verify 0, build 0, vet 1 before JoinHostPort, test 0, race 1 on sidechains, fuzz_merkle 0 (809727 execs), fuzz_wire 0 (926691 execs at 21s), fuzz_difficulty 0 (750827 execs). SCRIPT_EXIT 1. Coverage total 72.3 percent. Log artifacts/hardening/verification/verify-native-vi.log."
+    },
+    {
+      "command": "go test ./... -race -count=1 -timeout 40m",
+      "when": "2026-11-25 after PDF rngMu fix",
+      "exit_code": 0,
+      "result": "RACE_RERUN2:0. No DATA RACE line. No FAIL line. Log artifacts/hardening/verification/race-vi-rerun-2.log. The preceding full race exited 1 only on pkg/pdf TestNetworkSimulator_ConcurrentAccess."
+    },
+    {
+      "command": "go vet ./...",
+      "when": "2026-11-25T00:09:54-06:00",
+      "exit_code": 0,
+      "result": "Post-fix vet after JoinHostPort, sidechain snapshots, and PDF rngMu."
+    },
+    {
+      "command": "ADRENO_ENDURANCE_SECONDS=600 bash scripts/devnet-tx-endurance.sh",
+      "when": "2026-11-24T23:38:28-06:00",
+      "exit_code": 0,
+      "result": "STEADY_ELAPSED 600s. Confirmed 136. NetworkDigest f63e8a72241547e49292cf64d4181baaf9c6091fad7592930747bbb26aef920e. Final height 40. Binary 2c3b72e25f544a59e3f7e6a9e09704fe64f64a98e333ab9b5acac927410ea6f8."
+    }
+  ],
+  "open_critical": [],
+  "open_high": [
+    "govulncheck exit status 3: 12 affecting vulnerabilities in 8 modules. Not patched. The native node path includes libp2p (pkg/net/network.go) and quic-go/webtransport reached from pkg/sync/worksync.go. klauspost/compress v1.15.15 remains a replace pin (GO-2026-6865). These are dependency findings, not a change to consensus rules."
+  ],
+  "limitations": [
+    "No commit was created. verification_commit is null. The tree is dirty on top of e21d8b8716d5f3cd25a3be5569d96affd87ff2bd.",
+    "go test ./..., race of ./..., go mod verify, govulncheck, coverage, fuzz expansion, and benchmarks were not run.",
+    "Remote GitHub Actions was not executed. Local CI success is not claimed.",
+    "Fork-choice convergence used two in-process Chain values with separate stores, not separate OS processes or libp2p.",
+    "Crash tests inject Storage errors. No SIGKILL of a live process was performed.",
+    "PDF tests cover commitment recomputation only. They do not cover block inclusion or reorganization.",
+    "No security score is assigned.",
+    "Continuation II did not run go test ./..., race of ./..., go build ./..., go vet ./..., go mod verify, or govulncheck.",
+    "Historical chain data is not compatible. Genesis previous hash is NetworkDigest. Identifiers are canonical version 1. Retarget is trunc-log2 of expected work. Old stores fail closed and are not deleted.",
+    "Monetary policy is adrenochain-devnet-monetary-v1 only. It is not production tokenomics.",
+    "Merkle leaves are CalculateHash. Identical adjacent pairs are rejected.",
+    "Default retarget factor is 2 and default MaxDifficulty is 256. Factor below 2 is rejected. This changes NetworkDigest for the default config.",
+    "Sighash v1 frozen vector b4f660a3a841033c231c367a229183125d01958b4136d1b26376622ec1de595a. A child process reproduced it. Old signatures are not reinterpreted.",
+    "No SIGKILL crash-recovery subprocess and no independent node processes were run in continuation III. The sighash child process is not crash evidence.",
+    "go test ./..., race of ./..., go mod verify, and govulncheck were not run in continuation III.",
+    "No commit was created after these runs. verification_commit stays null. HEAD remains e21d8b8716d5f3cd25a3be5569d96affd87ff2bd.",
+    "Experiment C failed before the timestamp fix and passed three isolated times, once in the full suite, and once under -race after ValidateBlock compared Unix seconds.",
+    "Distributed B and C adopt a longer equal-difficulty chain. A shorter heavier chain was demonstrated in TestForkChoiceReorganizesToGreaterWork, not over the network. Default retarget interval is 2016, so devnet blocks stay at difficulty 1.",
+    "Experiment E: the reorganized node mempool contained 737fec5fb7a3d5265588ca40b3b2b692e94f684e512c4b8f24f96cd50ad07ed4. The peer mempool was empty. Recovered transactions were not shown to propagate.",
+    "Experiment G submits invalid objects through the loopback control server, which calls acceptNetworkBlock and acceptNetworkTransaction. It does not open a libp2p stream and does not cover invalid proof-of-work or the wrong difficulty.",
+    "Experiment H: transport connected. The foreign chain stayed at height 0. Transport connectivity is not consensus acceptance.",
+    "SIGKILL coverage is the four commit probes in TestProcessCrashAtPersistenceBoundaries, included in the passing chain package run. Startup and reorganization SIGKILL were not separate cases. SIGKILL is not operating-system crash or power-loss durability. The file store uses temp, sync, rename, and directory sync.",
+    "go test ./... was not re-run after the Unix-second change. The chain, consensus, miner, sync, and dist packages were.",
+    "Remote GitHub Actions was not executed.",
+    "IsBlockFinal still uses the legacy raw difficulty sum. Fork choice uses ChainWork.",
+    "CleanupMemory remains unsafe and is not called.",
+    "The CLI --network flag does not select NetworkDigest. --difficulty-factor does.",
+    "Frozen sighash b4f660a3a841033c231c367a229183125d01958b4136d1b26376622ec1de595a was not changed. Frozen state digest 64177536db88240322d4f2d8da465d5ce3c54131667d949c353348a9dfb46203 was not changed. The diagnostic digest is not a consensus state root.",
+    "Readiness remains CORE HARDENING IN PROGRESS. This is not VALIDATED SINGLE-NODE CORE and not VALIDATED MULTI-NODE CORE.",
+    "Continuation IV: IsBlockFinal is confirmation depth and does not block a heavier fork. GetAccumulatedDifficulty remains the raw exponent sum. --network devnet/custom is implemented. Experiment E relayed the recovered spend. Startup and reorg SIGKILL passed and are not power loss. Earlier limitation sentences that contradict those facts are historical.",
+    "Full go test ./... and go test ./... -race were not re-run after continuation IV when this manifest entry was appended. Endurance was not run. Not PRIVATE TESTNET CANDIDATE. Production NOT_ESTABLISHED. verification_commit null."
+  ],
+  "source_fingerprint_before_verify": "10c51f424989cf26ef939ac3094a3a346a33c0c6b376e2c90f154b54793dfff1",
+  "tested_source_fingerprint": "10c51f424989cf26ef939ac3094a3a346a33c0c6b376e2c90f154b54793dfff1",
+  "post_report_source_fingerprint": "b4a62ecbe9d9debae1d3c7c14d6ce17a26dc37c3949a0db0166f294c87e52235",
+  "classification": "PRIVATE_TESTNET_CANDIDATE",
+  "public_testnet_readiness": "NOT_A_PUBLIC_TESTNET_CANDIDATE",
+  "executable_fingerprint": "08e22feb3dbe9fb60037be53e9e7b13b6e4c5735047f70972f136cc9a143c76a",
+  "documentation_fingerprint": "ab5160fd90339f42d35ad9e058f2e229065e06ec07ef38ec3527fa93fd4465a9",
+  "native_binary_sha256": "2c3b72e25f544a59e3f7e6a9e09704fe64f64a98e333ab9b5acac927410ea6f8",
+  "working_tree_note": "Dirty at verification time, parent e21d8b8716d5f3cd25a3be5569d96affd87ff2bd. The checkpoint commit contains this manifest. verification_commit is not written here because a commit cannot store its own hash."
+}

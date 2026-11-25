@@ -661,7 +661,8 @@ func TestChainAddBlockComprehensive(t *testing.T) {
 	err = chain.AddBlock(invalidPrevHashBlock)
 	if err != nil {
 		t.Logf("AddBlock failed with consensus error (expected): %v", err)
-		assert.Contains(t, err.Error(), "consensus validation failed")
+		assert.True(t, strings.Contains(err.Error(), "consensus validation failed") ||
+			strings.Contains(err.Error(), "parent block unknown"))
 	}
 
 	// Test case 6: Add block with invalid timestamp (should fail chain validation)
@@ -3398,7 +3399,7 @@ func createEmptyTestBlock(prevBlock *block.Block, height uint64, difficulty uint
 				ScriptPubKey: []byte(fmt.Sprintf("COINBASE_TEST_%d", height)),
 			},
 		},
-		LockTime: 0,
+		LockTime: height,
 		Fee:      0,
 	}
 

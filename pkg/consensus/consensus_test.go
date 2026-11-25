@@ -962,21 +962,27 @@ func TestCalculateMerkleRoot(t *testing.T) {
 	mockChain := &MockChainReader{height: 0}
 	consensus := NewConsensus(config, mockChain)
 
-	// Test empty transactions
+	// Test empty transactions. Empty is a 32-byte sentinel, not a nil root.
 	root := consensus.calculateMerkleRoot([]*block.Transaction{})
-	assert.Nil(t, root)
+	empty, err := block.MerkleRoot(nil)
+	assert.NoError(t, err)
+	assert.Equal(t, empty, root)
+	assert.Len(t, root, 32)
 
 	// Test single transaction
 	tx1 := &block.Transaction{
 		Version: 1,
+		Fee:     1,
 		Hash:    []byte("tx1_hash"),
 	}
 	root = consensus.calculateMerkleRoot([]*block.Transaction{tx1})
 	assert.Equal(t, tx1.CalculateHash(), root)
+	assert.NotEqual(t, tx1.Hash, root)
 
-	// Test two transactions
+	// Test two transactions. Distinct consensus fields, stale stored hashes.
 	tx2 := &block.Transaction{
 		Version: 1,
+		Fee:     2,
 		Hash:    []byte("tx2_hash"),
 	}
 	root = consensus.calculateMerkleRoot([]*block.Transaction{tx1, tx2})
@@ -986,6 +992,7 @@ func TestCalculateMerkleRoot(t *testing.T) {
 	// Test three transactions (odd number)
 	tx3 := &block.Transaction{
 		Version: 1,
+		Fee:     3,
 		Hash:    []byte("tx3_hash"),
 	}
 	root = consensus.calculateMerkleRoot([]*block.Transaction{tx1, tx2, tx3})
@@ -997,6 +1004,7 @@ func TestCalculateMerkleRoot(t *testing.T) {
 	for i := 0; i < 10; i++ {
 		transactions[i] = &block.Transaction{
 			Version: 1,
+			Fee:     uint64(i + 1),
 			Hash:    []byte(fmt.Sprintf("tx%d_hash", i)),
 		}
 	}
@@ -1099,9 +1107,8 @@ func TestValidateTransaction(t *testing.T) {
 		Outputs: []*block.TxOutput{
 			{Value: 100, ScriptPubKey: []byte("script")},
 		},
-		Hash: make([]byte, 32), // Proper 32-byte hash
 	}
-	copy(coinbaseTx.Hash, []byte("coinbase_hash"))
+	coinbaseTx.Hash = coinbaseTx.CalculateHash()
 
 	err := consensus.validateTransaction(coinbaseTx)
 	assert.NoError(t, err)
@@ -1115,10 +1122,9 @@ func TestValidateTransaction(t *testing.T) {
 		Outputs: []*block.TxOutput{
 			{Value: 50, ScriptPubKey: []byte("script")},
 		},
-		Hash: make([]byte, 32),
 	}
-	copy(regularTx.Hash, []byte("regular_hash"))
 	copy(regularTx.Inputs[0].PrevTxHash, []byte("prev_hash"))
+	regularTx.Hash = regularTx.CalculateHash()
 
 	err = consensus.validateTransaction(regularTx)
 	assert.NoError(t, err)
@@ -1139,6 +1145,7 @@ func TestValidateTransaction(t *testing.T) {
 		ScriptSig:   []byte("sig"),
 	})
 	copy(noInputsTx.Inputs[0].PrevTxHash, []byte("prev_hash"))
+	noInputsTx.Hash = noInputsTx.CalculateHash()
 
 	// This should pass validation since it now has inputs
 	err = consensus.validateTransaction(noInputsTx)
@@ -1151,8 +1158,8 @@ func TestValidateTransaction(t *testing.T) {
 		Outputs: []*block.TxOutput{
 			{Value: 50, ScriptPubKey: []byte("script")},
 		},
-		Hash: make([]byte, 32),
 	}
+	noInputsTx2.Hash = noInputsTx2.CalculateHash()
 	// This should pass because it's a valid coinbase transaction
 	err = consensus.validateTransaction(noInputsTx2)
 	assert.NoError(t, err, "Coinbase transaction should be valid")
@@ -1193,9 +1200,9 @@ func TestValidateMerkleRoot(t *testing.T) {
 	assert.Contains(t, err.Error(), "no transactions")
 
 	// Test block with valid merkle root
-	tx1 := &block.Transaction{Version: 1, Hash: make([]byte, 32)}
+	tx1 := &block.Transaction{Version: 1, Fee: 1, Hash: make([]byte, 32)}
 	copy(tx1.Hash, []byte("tx1"))
-	tx2 := &block.Transaction{Version: 1, Hash: make([]byte, 32)}
+	tx2 := &block.Transaction{Version: 1, Fee: 2, Hash: make([]byte, 32)}
 	copy(tx2.Hash, []byte("tx2"))
 	transactions := []*block.Transaction{tx1, tx2}
 
@@ -1278,9 +1285,9 @@ func TestValidateBlockTransactions(t *testing.T) {
 			},
 		},
 	}
-	copy(validBlock.Transactions[0].Hash, []byte("coinbase"))
-	copy(validBlock.Transactions[1].Hash, []byte("regular"))
 	copy(validBlock.Transactions[1].Inputs[0].PrevTxHash, []byte("prev"))
+	validBlock.Transactions[0].Hash = validBlock.Transactions[0].CalculateHash()
+	validBlock.Transactions[1].Hash = validBlock.Transactions[1].CalculateHash()
 
 	err = consensus.validateBlockTransactions(validBlock)
 	assert.NoError(t, err)
@@ -1603,9 +1610,9 @@ func TestConfigurationValidation(t *testing.T) {
 	assert.NotNil(t, config)
 	assert.Equal(t, 12*time.Second, config.TargetBlockTime)
 	assert.Equal(t, uint64(2016), config.DifficultyAdjustmentInterval)
-	assert.Equal(t, uint64(1073741824), config.MaxDifficulty)
+	assert.Equal(t, uint64(256), config.MaxDifficulty)
 	assert.Equal(t, uint64(1), config.MinDifficulty)
-	assert.Equal(t, 1.1, config.DifficultyAdjustmentFactor)
+	assert.Equal(t, 2.0, config.DifficultyAdjustmentFactor)
 	assert.Equal(t, uint64(10), config.FinalityDepth)
 	assert.Equal(t, uint64(262974), config.CheckpointInterval)
 
@@ -1631,9 +1638,12 @@ func TestMerkleRootEdgeCases(t *testing.T) {
 	mockChain := &MockChainReader{height: 0}
 	consensus := NewConsensus(config, mockChain)
 
-	// Test with nil transactions
+	// Test with nil transactions. Same empty-tree sentinel as Block.
 	root := consensus.calculateMerkleRoot(nil)
-	assert.Nil(t, root)
+	empty, err := block.MerkleRoot(nil)
+	assert.NoError(t, err)
+	assert.Equal(t, empty, root)
+	assert.Len(t, root, 32)
 
 	// Test with single transaction
 	singleTx := &block.Transaction{Version: 1, Hash: make([]byte, 32)}
@@ -1644,7 +1654,7 @@ func TestMerkleRootEdgeCases(t *testing.T) {
 	// Test with many transactions (power of 2)
 	manyTxs := make([]*block.Transaction, 16)
 	for i := 0; i < 16; i++ {
-		manyTxs[i] = &block.Transaction{Version: 1, Hash: make([]byte, 32)}
+		manyTxs[i] = &block.Transaction{Version: 1, Fee: uint64(i + 1), Hash: make([]byte, 32)}
 		copy(manyTxs[i].Hash, []byte(fmt.Sprintf("tx%d", i)))
 	}
 	root = consensus.calculateMerkleRoot(manyTxs)

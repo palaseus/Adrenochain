@@ -41,11 +41,12 @@ type NetworkInterface interface {
 
 // Server represents the HTTP API server
 type Server struct {
-	router  *mux.Router
-	chain   ChainInterface
-	wallet  WalletInterface
-	network NetworkInterface
-	port    int
+	router     *mux.Router
+	chain      ChainInterface
+	wallet     WalletInterface
+	network    NetworkInterface
+	port       int
+	listenAddr string
 
 	// SECURITY FIX: Rate limiting
 	rateLimiter *RateLimiter
@@ -99,21 +100,23 @@ func (rl *RateLimiter) IsAllowed(identifier string) bool {
 
 // ServerConfig holds configuration for the API server
 type ServerConfig struct {
-	Port    int
-	Chain   ChainInterface
-	Wallet  WalletInterface
-	Network NetworkInterface
+	Port       int
+	ListenAddr string
+	Chain      ChainInterface
+	Wallet     WalletInterface
+	Network    NetworkInterface
 }
 
 // NewServer creates a new API server
 func NewServer(config *ServerConfig) *Server {
 	router := mux.NewRouter()
 	server := &Server{
-		router:  router,
-		chain:   config.Chain,
-		wallet:  config.Wallet,
-		network: config.Network,
-		port:    config.Port,
+		router:     router,
+		chain:      config.Chain,
+		wallet:     config.Wallet,
+		network:    config.Network,
+		port:       config.Port,
+		listenAddr: config.ListenAddr,
 
 		// SECURITY FIX: Initialize rate limiter
 		rateLimiter: NewRateLimiter(1*time.Minute, 100), // 100 requests per minute
@@ -191,7 +194,10 @@ func (s *Server) setupRoutes() {
 
 // Start starts the HTTP server
 func (s *Server) Start() error {
-	addr := fmt.Sprintf(":%d", s.port)
+	addr := s.listenAddr
+	if addr == "" {
+		addr = fmt.Sprintf("127.0.0.1:%d", s.port)
+	}
 
 	server := &http.Server{Addr: addr, Handler: s.router, ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 15 * time.Second, WriteTimeout: 30 * time.Second, IdleTimeout: 60 * time.Second}
 	return server.ListenAndServe()

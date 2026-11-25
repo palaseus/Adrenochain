@@ -805,19 +805,22 @@ func (w *Wallet) SignTransaction(tx *block.Transaction, fromAddress string) erro
 		return fmt.Errorf("failed to convert private key: %w", err)
 	}
 
-	// Create signature data (this should be the hash that will be used for verification)
-	signatureData := w.createSignatureData(tx)
-
-	// Sign the data
-	r, s, err := ecdsa.Sign(rand.Reader, privateKey, signatureData)
+	networkID, err := w.networkID()
 	if err != nil {
-		return fmt.Errorf("failed to sign transaction: %w", err)
+		return err
 	}
-
-	r, s = canonicalSignature(r, s, btcec.S256())
-	signature := concatRS(r, s)
 	pubBytes := publicKeyToBytes(&privateKey.PublicKey)
 	for i := range tx.Inputs {
+		signatureData, err := block.SigningDigest(tx, i, networkID)
+		if err != nil {
+			return fmt.Errorf("input %d: %w", i, err)
+		}
+		r, s, err := ecdsa.Sign(rand.Reader, privateKey, signatureData)
+		if err != nil {
+			return fmt.Errorf("failed to sign transaction: %w", err)
+		}
+		r, s = canonicalSignature(r, s, btcec.S256())
+		signature := concatRS(r, s)
 		combined := append([]byte(nil), pubBytes...)
 		tx.Inputs[i].ScriptSig = append(combined, signature...)
 	}
@@ -834,8 +837,15 @@ func (w *Wallet) VerifyTransaction(tx *block.Transaction) (bool, error) {
 	if tx.LockTime > math.MaxUint32 || !bytes.Equal(tx.Hash, tx.CalculateHash()) {
 		return false, fmt.Errorf("transaction hash or lock time is invalid")
 	}
-	digest := w.createSignatureData(tx)
+	networkID, err := w.networkID()
+	if err != nil {
+		return false, err
+	}
 	for i, input := range tx.Inputs {
+		digest, err := block.SigningDigest(tx, i, networkID)
+		if err != nil {
+			return false, fmt.Errorf("input %d: %w", i, err)
+		}
 		// Get the public key from the input
 		if len(input.ScriptSig) != 129 {
 			return false, fmt.Errorf("input %d: script signature too short", i)
@@ -870,9 +880,15 @@ func (w *Wallet) VerifyTransaction(tx *block.Transaction) (bool, error) {
 	return true, nil
 }
 
-// createSignatureData creates the data to be signed
-func (w *Wallet) createSignatureData(tx *block.Transaction) []byte {
-	return utxo.TransactionSignatureHash(tx)
+func (w *Wallet) networkID() ([]byte, error) {
+	if w.utxoSet == nil {
+		return nil, fmt.Errorf("wallet has no UTXO set")
+	}
+	id := w.utxoSet.NetworkID()
+	if len(id) != block.NetworkIDSize {
+		return nil, fmt.Errorf("wallet UTXO set has no network identity")
+	}
+	return id, nil
 }
 
 func (w *Wallet) calculateTransactionHash(tx *block.Transaction) []byte {

@@ -6,7 +6,7 @@
 
 Adrenochain is a **comprehensive blockchain research and development platform** built with Go, designed for academic research, security analysis, performance benchmarking, distributed systems experimentation, and DeFi protocol development. It provides a complete foundation for understanding blockchain technology, consensus mechanisms, distributed systems, and decentralized finance through hands-on exploration, rigorous testing methodologies, and advanced research tools.
 
-**🏗️ Enterprise-Grade Scale**: With 207K+ lines of code across 362 source files, Adrenochain provides a production-ready foundation for blockchain research and development.
+**Status: private testnet candidate.** Production readiness is NOT_ESTABLISHED. This is not a public testnet. The measured network is one host with operator-configured peers. The native proof-of-work path tracks competing branches and selects them by cumulative work (`2^difficulty`). Coverage percentages, transactions per second, and security scores in older sections of this file are historical claims. They were not reproduced in the 2026-11-24 hardening session. See `docs/hardening/LEDGER.md`. Do not treat hybrid consensus, the EVM, bridges, or document storage as validated consensus.
 
 ![BlockMotion](BlockMotion.png)
 
@@ -17,12 +17,10 @@ Adrenochain is a **comprehensive blockchain research and development platform** 
 - **Advanced Cryptography**: Zero-knowledge proofs, quantum-resistant algorithms, privacy-preserving technologies
 - **Security Framework**: Advanced fuzz testing, race detection, comprehensive validation
 
-### **🧪 Comprehensive Testing & Validation**
-- **Test Coverage**: 2146+ tests with 100% success rate across 76 packages
-- **Performance Benchmarking**: 29 benchmark tests with detailed analysis across all components
-- **Security Validation**: 41 security tests with 100% success rate and zero critical issues
-- **Live Node Integration**: Real multi-node blockchain network testing with P2P networking, mining, and consensus
-- **Quality Assurance**: Automated test suites, coverage analysis, and research reporting tools
+### **🧪 Testing**
+- The native chain and consensus packages have regression tests for retarget direction, cumulative work, reorganization, and a failed tip write. Commands and results are in `docs/hardening/BASELINE.md`.
+- Older bullet points that cited 2146 tests, 84.3% coverage, or zero critical issues are not current measurements.
+- Multi-node P2P convergence was not re-run in the 2026-11-24 session.
 
 ### **🚀 Performance Research & Optimization**
 - **Benchmarking Suite**: Comprehensive performance analysis across all packages
@@ -38,7 +36,7 @@ Adrenochain is a **comprehensive blockchain research and development platform** 
 
 ### **🌐 Advanced Networking & Infrastructure**
 - **P2P Network**: libp2p-based networking with peer discovery, message signing, tamper detection
-- **Multi-Node Support**: Validated node communication, synchronization, and data propagation
+- **Multi-Node Support**: Networking packages exist for peer communication. A multi-process network was not re-run on 2026-11-24. In-process fork-choice convergence is recorded in `docs/hardening/FORK_CHOICE.md`
 - **Network Resilience**: Rate limiting, DoS protection, peer reputation system
 - **Live Network Testing**: Real-time multi-node network validation with transaction processing
 - **🆕 Intelligent Cluster Router**: Advanced cluster-based routing with load balancing, health monitoring, and failover mechanisms
@@ -66,10 +64,10 @@ Adrenochain is a **comprehensive blockchain research and development platform** 
 - **Atomic Swaps**: Cross-chain exchange with HTLC contracts and dispute resolution
 - **Multi-Chain Validators**: Distributed networks with cross-chain consensus
 
-### **📄 🆕 NEW: PDF Document Management & Blockchain Storage**
-- **Immutable PDF Storage**: Upload PDFs to the blockchain with cryptographic hashing and timestamping
-- **Document Integrity**: SHA256 hashing ensures documents cannot be modified once stored
-- **Blockchain Timestamping**: Permanent proof of existence with nanosecond precision
+### **📄 PDF Document Management**
+- **Experimental**: Local document commitments and file storage. Not native consensus and not proof of canonical inclusion.
+- **Document digest**: SHA-256 of the bytes presented at construction. A later change of those bytes fails the digest check.
+- **Local upload time**: The constructing process's clock. Not an independently verified timestamp.
 - **Metadata Management**: Rich document metadata including title, author, keywords, and custom fields
 - **Search & Retrieval**: Advanced search capabilities with filtering and metadata-based queries
 - **Storage Optimization**: Efficient file storage with caching and access statistics
@@ -85,13 +83,15 @@ Adrenochain is a **comprehensive blockchain research and development platform** 
 - **Proposal Markets**: Prediction markets and outcome-based governance
 - **Cross-Protocol Governance**: Coordinated governance across multiple protocols
 
-## 📄 **🆕 NEW: PDF Document Management Implementation**
+## 📄 **PDF Document Management**
 
-### **What We Just Built**
-We've successfully implemented a **complete PDF upload and storage system** for the adrenochain blockchain that provides:
+The PDF package is experimental. It is not part of native consensus, it does not prove that a document is in the canonical chain, and a local upload time is not an independently verified timestamp. `pkg/pdf` now builds a versioned length-prefixed commitment and checks it by recomputation. That commitment still omits the signature, and nothing in this section is a Merkle inclusion proof. See `docs/hardening/DOCUMENT_ATTESTATION.md`.
 
-- **🔐 Immutability**: Once a PDF is uploaded, it becomes cryptographically immutable
-- **⏰ Blockchain Timestamping**: Permanent proof of existence with nanosecond precision
+### **What the package contains**
+`pkg/pdf` contains a document-commitment type and local file storage. It provides:
+
+- **Content digest**: SHA-256 of the bytes presented at construction. A later change of those bytes no longer matches the stored digest.
+- **Local upload time**: `time.Now` at construction, committed as Unix nanoseconds. The displayed `RFC3339` string is coarser than that value. Neither is a consensus timestamp or nanosecond-accurate time.
 - **🔒 Cryptographic Hashing**: SHA256 hashing ensures document integrity and tamper detection
 - **📊 Rich Metadata**: Comprehensive document information including title, author, keywords, and custom fields
 - **🔍 Search & Retrieval**: Advanced search capabilities with filtering and metadata-based queries
@@ -99,7 +99,7 @@ We've successfully implemented a **complete PDF upload and storage system** for 
 ### **🔬 Deep Dive: How PDF Immutability & Provability Works**
 
 #### **1. Cryptographic Immutability Engine**
-The PDF system implements a **multi-layered immutability architecture** that makes document tampering mathematically impossible:
+The PDF type carries a content digest, a separate commitment, and caller-supplied metadata. Changing a committed field changes the commitment. This does not make tampering of an off-chain file impossible, and it does not make a local file decentralized storage:
 
 ```go
 // PDF Transaction Structure
@@ -123,50 +123,26 @@ type PDFTransaction struct {
 #### **2. Provability & Timestamping System**
 The system provides **mathematical proof of existence** with unprecedented precision:
 
-**Timestamp Precision:**
-- **Nanosecond Accuracy**: Uses `time.RFC3339Nano` for maximum timestamp precision
-- **Blockchain Verification**: Timestamp is cryptographically embedded in blockchain transaction
-- **Global Consensus**: Timestamp is validated by entire blockchain network
-- **Permanent Record**: Once confirmed, timestamp becomes part of immutable blockchain history
+**Timestamp:**
+- **Local clock**: The committed time is the constructing process's clock, as Unix nanoseconds.
+- **Not chain time**: Block timestamps and this upload field are different values.
+- **Not an external attestation**: No independent time authority is consulted.
+- **Display precision**: `GetUploadTimestamp` formats `RFC3339`, which is coarser than the committed nanoseconds.
 
-**Provability Features:**
-- **Existence Proof**: Document hash proves document existed at specific time
-- **Integrity Proof**: Content hash proves document hasn't been modified
-- **Ownership Proof**: Digital signature proves who uploaded the document
-- **Chain of Custody**: Complete audit trail from upload to current state
+**What a matching digest shows:**
+- **Content match**: The bytes just hashed equal the stored content digest.
+- **Commitment match**: `IsValid` recomputes the versioned commitment and compares it.
+- **Not ownership**: `Signature` is stored and is not verified in `IsValid`.
+- **Not canonical inclusion**: A commitment does not show that a block containing it is on the best chain.
 
 #### **3. Advanced Security Architecture**
-The PDF system implements **enterprise-grade security** with multiple verification layers:
+The PDF package checks digests and the document commitment. It is not an enterprise security boundary:
 
-**Security Mechanisms:**
-- **Tamper Detection**: Any single bit change produces completely different hash
-- **Collision Resistance**: SHA256 makes hash collisions computationally infeasible
-- **Signature Verification**: Digital signatures prevent unauthorized modifications
-- **Access Control**: Granular permissions and public/private document management
-
-**Verification Process:**
-```go
-// Document integrity verification
-func (pt *PDFTransaction) VerifyDocumentIntegrity(documentContent []byte) bool {
-    calculatedHash := sha256.Sum256(documentContent)
-    return bytes.Equal(calculatedHash[:], pt.ContentHash)
-}
-
-// Blockchain transaction validation
-func (pt *PDFTransaction) IsValid() error {
-    // Verify document hash is not empty
-    if pt.DocumentHash == nil || len(pt.DocumentHash) == 0 {
-        return fmt.Errorf("document hash is required")
-    }
-    
-    // Verify base transaction hash matches PDF transaction hash
-    if !bytes.Equal(pt.Transaction.Hash, pt.Hash) {
-        return fmt.Errorf("base transaction hash mismatch")
-    }
-    
-    return nil
-}
-```
+**Security mechanisms that the code actually implements:**
+- **Digest check**: `VerifyDocumentIntegrity` hashes the supplied bytes with SHA-256 and compares them with `ContentHash`.
+- **Commitment check**: `IsValid` recomputes `CalculatePDFHash` and compares it with `Commitment`.
+- **Base identifier check**: `IsValid` checks that `Transaction.Hash` still equals `Transaction.CalculateHash()`. Those two hashes are different values.
+- **Not implemented here**: signature verification, canonical-chain inclusion, and access control. `Signature` is stored and is not checked.
 
 #### **4. Real-World Immutability Example**
 We tested the system with your `Final_Administrative_Packet.pdf` (3.42 MB):
@@ -174,15 +150,15 @@ We tested the system with your `Final_Administrative_Packet.pdf` (3.42 MB):
 **Document Fingerprint:**
 - **SHA256 Hash**: `8cf7f6b70187d339e4327e4ca341f8024938b5fc1ce0060fff9ffa644686c74e`
 - **Document ID**: Same as hash - serves as unique identifier
-- **Blockchain Timestamp**: 2025-08-23 19:50:12 UTC (nanosecond precision)
-- **Transaction Hash**: `626c6f636b5f686173685f66696e616c5f61646d696e5f7061636b65745f3230323530383233313435303132`
+- **Recorded local time**: 2025-08-23 19:50:12 UTC. The displayed value has one-second resolution.
+- **Example transaction field**: `626c6f636b5f686173685f66696e616c5f61646d696e5f7061636b65745f3230323530383233313435303132`. This is the hex encoding of an ASCII label, not a hash that this session recomputed from a chain.
 
 **Immutability Verification:**
 1. **Original Hash**: `8cf7f6b70187d339e4327e4ca341f8024938b5fc1ce0060fff9ffa644686c74e`
 2. **Retrieved Hash**: `8cf7f6b70187d339e4327e4ca341f8024938b5fc1ce0060fff9ffa644686c74e`
 3. **Modified Hash**: `c5ef485456a932b6db6d26165438ec3464195c957cc1c1ed8507981a35f0e405`
 
-**Result**: ✅ **Perfect match** - document is completely immutable and unchanged!
+**Result**: those three digests were recorded for that local file on 2025-08-23. A matching digest shows the bytes hashed then. It does not show canonical-chain inclusion.
 
 ### **Technical Implementation**
 - **Package Structure**: `pkg/pdf/` - Dedicated PDF management package
@@ -192,7 +168,7 @@ We tested the system with your `Final_Administrative_Packet.pdf` (3.42 MB):
 - **Testing**: Comprehensive test suite with 100% success rate
 
 #### **5. Advanced Storage & Metadata System**
-The PDF storage system provides **enterprise-grade document management** with intelligent caching and search:
+`SimplePDFStorage` keeps files and metadata on the local machine, with an in-memory cache:
 
 **Storage Architecture:**
 ```go
@@ -250,27 +226,20 @@ searchResults, err := storage.SearchPDFs("administrative", map[string]interface{
 ```
 
 #### **7. Blockchain Integration & Consensus**
-The PDF system is **fully integrated** with the adrenochain blockchain:
+The PDF package is not on the native block-acceptance path. Uploading a file through this package does not by itself mine a block, propagate a consensus transaction, or make every node store the document.
 
-**Blockchain Features:**
-- **Transaction Validation**: PDF transactions validated by consensus network
-- **Mining Integration**: PDF uploads can trigger mining operations
-- **Network Propagation**: Changes broadcast across P2P network
-- **State Synchronization**: All nodes maintain consistent PDF state
-- **Fork Resolution**: Automatic handling of blockchain forks
-
-**Consensus Benefits:**
-- **Global Immutability**: Document state agreed upon by entire network
-- **Decentralized Storage**: No single point of failure
-- **Transparent Audit**: All operations visible on public blockchain
-- **Censorship Resistance**: Documents cannot be removed by authorities
+**What is not provided:**
+- **No consensus validation of PDF payloads** in `Chain.AddBlock`
+- **No decentralized document store**: local files can be deleted without a chain reorganization
+- **No censorship-resistance claim** for off-chain bytes
+- **No proof of legal ownership** from a stored signature field
 
 ### **Real-World Example**
 We successfully tested the system with your `Final_Administrative_Packet.pdf` (3.42 MB):
 - **Document ID**: `8cf7f6b70187d339e4327e4ca341f8024938b5fc1ce0060fff9ffa644686c74e`
 - **Upload Time**: 2025-08-23 19:50:12 UTC
 - **SHA256 Hash**: `8cf7f6b70187d339e4327e4ca341f8024938b5fc1ce0060fff9ffa644686c74e`
-- **Status**: ✅ **Permanently stored on blockchain with full immutability**
+- **Status**: local example recorded on 2025-08-23. Not evidence of canonical-chain inclusion.
 
 ### **Usage Examples & Best Practices**
 
@@ -773,6 +742,8 @@ log.Printf("Throughput: %.2f req/s", metrics.Throughput)
 
 ## 🏗️ **Architecture Overview**
 
+The percentages in the diagram below are historical figures carried in this file. They were not re-measured on 2026-11-24.
+
 ```
 ┌─────────────────┐    ┌─────────────────┐    ┌─────────────────┐
 │   REST API      │    │   P2P Network   │    │   Consensus     │
@@ -822,6 +793,9 @@ log.Printf("Throughput: %.2f req/s", metrics.Throughput)
 ## 🔬 **Development Status & Achievements**
 
 ### **📊 Project Scale & Coverage**
+
+The counts and percentages in this subsection are historical. They were not re-measured on 2026-11-24, and they are not a current coverage or pass-rate result.
+
 - **Total Source Files**: 362 files (320 Go files + 42 other file types)
 - **Total Lines of Code**: 195,623 lines (195,623 Go code lines)
 - **Overall Test Coverage**: **84.3%** of statements across the entire project
@@ -883,6 +857,8 @@ log.Printf("Throughput: %.2f req/s", metrics.Throughput)
 - **Resource Management**: Proper startup, operation, and cleanup
 
 ## 🛠️ **Project Structure**
+
+Bracketed coverage percentages in this tree are historical. They were not re-measured on 2026-11-24.
 
 ```
 adrenochain/
@@ -999,15 +975,21 @@ adrenochain/
 ## 🧪 **Testing Infrastructure**
 
 ### **Comprehensive Test Suite**
+
+Coverage and pass-rate figures in this subsection are historical. The 2026-11-24 session did not run `./scripts/test_suite.sh` or a full-module coverage profile.
+
 - **Automated Test Suite**: `./scripts/test_suite.sh` - Unified testing experience with all frameworks
-- **Test Analysis**: Advanced test result analysis and reporting with 99% success rate
+- **Test Analysis**: Older notes reported a 99% success rate. That rate was not reproduced in this session.
 - **Makefile Integration**: Multiple test targets for different scenarios
 - **Performance Research**: Comprehensive benchmarking and optimization tools
 - **Security Research**: Advanced fuzz testing and security analysis framework
 - **Coverage Analysis**: 84.3% overall coverage with detailed per-package metrics
 
 ### **Live Node Integration Testing**
-- **Multi-Node Network**: 3 live blockchain nodes running simultaneously
+
+Historical description. This session did not start a three-node network.
+
+- **Multi-Node Network**: Older notes described 3 blockchain nodes running simultaneously
 - **P2P Networking**: Full peer-to-peer connectivity with libp2p
 - **Real Mining & Consensus**: Active mining with proper block production and validation
 - **Transaction Processing**: Real transaction creation, validation, and mining
@@ -1110,39 +1092,13 @@ go test ./pkg/security/... -v
 
 ## 📊 **Performance & Security Metrics**
 
-| Metric | Performance | Status |
-|--------|-------------|---------|
-| Block Validation | <1ms per block | ✅ Validated |
-| Transaction Throughput | 1000+ TPS | ✅ Tested |
-| Memory Usage | <100MB typical | ✅ Optimized |
-| Network Latency | <100ms peer communication | ✅ Authenticated |
-| Storage Efficiency | Optimized file storage | ✅ Working |
-| Test Coverage | 84.3% Overall | ✅ Complete |
-| Test Success Rate | 99% (2140/2140) | ✅ Excellent |
-| Security Score | 9.5/10 | 🟢 Excellent |
-| **Mining Operations** | **Fully Functional** | 🟢 **Working** |
-| **Blockchain Sync** | **Operational** | 🟢 **Active** |
-| **DeFi Features** | **Complete Foundation** | 🟢 **Ready for Development** |
-| **Smart Contracts** | **EVM + WASM** | 🟢 **Full Support** |
-| **Token Standards** | **ERC-20/721/1155** | 🟢 **Complete** |
-| **AMM Protocol** | **Uniswap-style** | 🟢 **Functional** |
-| **Oracle System** | **Multi-provider** | 🟢 **Aggregated** |
-| **Exchange Infrastructure** | **Complete Order Book** | 🟢 **Functional** |
-| **Cross-Chain Bridges** | **Multi-Chain Support** | 🟢 **Infrastructure Ready** |
-| **Governance Systems** | **DAO Frameworks** | 🟢 **Complete** |
-| **Multi-Node Network** | **Research-Ready** | 🟢 **Validated** |
-| **Live Node Integration** | **Real P2P Network** | 🟢 **Fully Functional** |
+The table that used to sit here reported sub-millisecond validation, 1000+ TPS, 84.3% coverage, a 99% pass rate on 2140 tests, and a 9.5/10 security score. Those figures are not current evidence. No methodology, commit, or machine record tied to this tree was found that reproduces them. No security score is assigned.
 
-## 🎯 **Recent Test Results & Achievements**
+What was run on 2026-11-24 is recorded in `docs/hardening/BASELINE.md` and `artifacts/hardening/verification/manifest.json`. Native retarget and fork-choice behavior is specified in `docs/protocol/CONSENSUS_RULES.md`.
 
-### **🚀 Latest Test Suite Execution (August 2025)**
-- **✅ All 77 packages passed** (0 failed, 0 skipped)
-- **✅ All 2140 tests passed** (0 failed, 0 skipped)
-- **✅ 84.3% overall test coverage** across the entire project
-- **✅ 29 benchmark tests completed** with comprehensive performance analysis
-- **✅ 41 security tests passed** with 100% success rate and zero critical issues
-- **✅ 3 fuzz tests completed** for security validation
-- **✅ Live Node Integration Test**: Multi-node P2P network with real mining, consensus, and transaction processing
+## 🎯 **Historical test note (August 2025 text, not re-run)**
+
+Older notes in this repository said that in August 2025 all packages under test passed, with about 2140 tests and 84.3% coverage. That note is retained only as history. It was not re-executed for this revision, and it does not describe fork choice, retarget direction, or coinbase limits.
 
 ### **🧠 Meta-Learning AI Black Swan Resilience**
 - **Target Achievement**: 60%+ survival rate against unseen black swan scenarios

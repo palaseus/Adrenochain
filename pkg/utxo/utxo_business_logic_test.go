@@ -15,6 +15,9 @@ func TestBusinessLogicValidationWithRealCrypto(t *testing.T) {
 	ctu := crypto_utils.NewCryptoTestUtils(t)
 	us := NewUTXOSet()
 
+	if err := us.BindNetwork(crypto_utils.TestNetworkID); err != nil {
+		t.Fatal(err)
+	}
 	// Test 1: Fee validation - actual fee less than specified fee
 	t.Run("FeeValidation_ActualLessThanSpecified", func(t *testing.T) {
 		alice := ctu.GenerateTestKeyPair()
@@ -235,6 +238,9 @@ func TestDoubleSpendPrevention(t *testing.T) {
 	ctu := crypto_utils.NewCryptoTestUtils(t)
 	us := NewUTXOSet()
 
+	if err := us.BindNetwork(crypto_utils.TestNetworkID); err != nil {
+		t.Fatal(err)
+	}
 	alice := ctu.GenerateTestKeyPair()
 	bob := ctu.GenerateTestKeyPair()
 	charlie := ctu.GenerateTestKeyPair()
@@ -304,6 +310,9 @@ func TestSignatureTampering(t *testing.T) {
 	ctu := crypto_utils.NewCryptoTestUtils(t)
 	us := NewUTXOSet()
 
+	if err := us.BindNetwork(crypto_utils.TestNetworkID); err != nil {
+		t.Fatal(err)
+	}
 	alice := ctu.GenerateTestKeyPair()
 	bob := ctu.GenerateTestKeyPair()
 
@@ -354,6 +363,9 @@ func TestMultiInputTransaction(t *testing.T) {
 	ctu := crypto_utils.NewCryptoTestUtils(t)
 	us := NewUTXOSet()
 
+	if err := us.BindNetwork(crypto_utils.TestNetworkID); err != nil {
+		t.Fatal(err)
+	}
 	alice := ctu.GenerateTestKeyPair()
 	bob := ctu.GenerateTestKeyPair()
 
@@ -406,6 +418,9 @@ func TestMultiInputTransaction(t *testing.T) {
 func TestCoinbaseTransactionValidation(t *testing.T) {
 	us := NewUTXOSet()
 
+	if err := us.BindNetwork(crypto_utils.TestNetworkID); err != nil {
+		t.Fatal(err)
+	}
 	// Create a coinbase transaction (no inputs)
 	coinbaseTx := &block.Transaction{
 		Version: 1,

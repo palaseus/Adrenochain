@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"crypto/sha256"
 	"encoding/hex"
+	"encoding/json"
 	"os"
 	"testing"
 	"time"
@@ -351,10 +352,12 @@ func TestPDFTransaction_CalculatePDFHash(t *testing.T) {
 		1000,
 	)
 
-	// Test that hash is calculated
+	// Test that hash is calculated and matches the stored commitment.
 	hash1 := pdfTx.CalculatePDFHash()
 	assert.NotNil(t, hash1)
 	assert.Equal(t, 32, len(hash1)) // SHA256 hash length
+	assert.Equal(t, pdfTx.Commitment, hash1)
+	assert.NotEqual(t, pdfTx.Hash, pdfTx.Commitment)
 
 	// Test that hash is consistent
 	hash2 := pdfTx.CalculatePDFHash()
@@ -525,4 +528,83 @@ func TestPDFMetadata_Serialization(t *testing.T) {
 	assert.Equal(t, metadata.Tags, deserializedTx.Metadata.Tags)
 	assert.Equal(t, metadata.Description, deserializedTx.Metadata.Description)
 	assert.Equal(t, metadata.CustomFields, deserializedTx.Metadata.CustomFields)
+}
+
+func TestPDFCommitmentRecomputationAndCanonicalEncoding(t *testing.T) {
+	when := time.Unix(1700000000, 123456789).UTC()
+	left := fixedPDFCommitment("ab", "c", when)
+	right := fixedPDFCommitment("a", "bc", when)
+	assert.NotEqual(t, left.CalculatePDFHash(), right.CalculatePDFHash())
+
+	original := fixedPDFCommitment("note.pdf", "application/pdf", when)
+	original.Metadata.CustomFields = map[string]string{"b": "2", "a": "1"}
+	reordered := fixedPDFCommitment("note.pdf", "application/pdf", when)
+	reordered.Metadata.CustomFields = map[string]string{}
+	reordered.Metadata.CustomFields["a"] = "1"
+	reordered.Metadata.CustomFields["b"] = "2"
+	assert.Equal(t, original.CalculatePDFHash(), reordered.CalculatePDFHash())
+
+	changedKeywords := fixedPDFCommitment("note.pdf", "application/pdf", when)
+	changedKeywords.Metadata.Keywords = []string{"a", "b"}
+	assert.NotEqual(t, original.CalculatePDFHash(), changedKeywords.CalculatePDFHash())
+
+	original.Commitment = original.CalculatePDFHash()
+	require.NoError(t, original.IsValid())
+	original.Metadata.Keywords = []string{"changed"}
+	err := original.IsValid()
+	assert.Error(t, err)
+	assert.Contains(t, err.Error(), "pdf commitment mismatch")
+
+	serialized, err := func() ([]byte, error) {
+		fresh := fixedPDFCommitment("note.pdf", "application/pdf", when)
+		fresh.Commitment = fresh.CalculatePDFHash()
+		return fresh.SerializePDF()
+	}()
+	require.NoError(t, err)
+	var payload map[string]interface{}
+	require.NoError(t, json.Unmarshal(serialized, &payload))
+	payload["document_name"] = "tampered.pdf"
+	tampered, err := json.Marshal(payload)
+	require.NoError(t, err)
+	_, err = DeserializePDF(tampered)
+	assert.Error(t, err)
+	assert.Contains(t, err.Error(), "pdf commitment mismatch")
+}
+
+func TestPDFCommitmentVector(t *testing.T) {
+	when := time.Unix(1700000000, 123456789).UTC()
+	pdfTx := fixedPDFCommitment("note.pdf", "application/pdf", when)
+	got := hex.EncodeToString(pdfTx.CalculatePDFHash())
+	const want = "1852cf8a9eea66618da9f9f9c0a6aa4d32cd45afd8230c4dd8909f138d115121"
+	if got != want {
+		t.Fatalf("pdf commitment vector %s", got)
+	}
+}
+
+func fixedPDFCommitment(name, documentType string, when time.Time) *PDFTransaction {
+	base := block.NewTransaction(nil, nil, 7)
+	return &PDFTransaction{
+		Transaction:     base,
+		DocumentHash:    bytes.Repeat([]byte{0x11}, 32),
+		ContentHash:     bytes.Repeat([]byte{0x22}, 32),
+		DocumentSize:    9,
+		DocumentType:    documentType,
+		DocumentName:    name,
+		UploadTimestamp: when,
+		Metadata: PDFMetadata{
+			Title:       "Note",
+			Author:      "Ada",
+			Subject:     "s",
+			Description: "d",
+			PageCount:   2,
+			FileSize:    9,
+			UploaderID:  "ada",
+			Keywords:    []string{"b", "a"},
+			Tags:        []string{"t"},
+			CustomFields: map[string]string{
+				"a": "1",
+				"b": "2",
+			},
+		},
+	}
 }

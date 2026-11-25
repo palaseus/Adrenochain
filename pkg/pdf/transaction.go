@@ -7,24 +7,34 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
+	"sort"
 	"time"
 
 	"github.com/palaseus/adrenochain/pkg/block"
 )
 
-// PDFTransaction represents a special transaction type for storing PDF documents
-// on the blockchain with immutability, hashing, and timestamping
+// PDF commitment domain and version. Version 1 is length-prefixed and does not
+// include its own output. It is not a consensus rule of the native chain.
+const (
+	pdfCommitmentDomain  = "ADRENOCHAIN_PDF_COMMITMENT_V1"
+	pdfCommitmentVersion = uint32(1)
+)
+
+// PDFTransaction is an experimental document commitment carried beside a base transaction.
+// The embedded Transaction.Hash is the base transaction identifier from CalculateHash.
+// Commitment is the document commitment. Neither field is a block-inclusion proof.
 type PDFTransaction struct {
-	*block.Transaction             // Embed the base transaction
-	DocumentHash       []byte      // SHA256 hash of the PDF content
-	DocumentSize       uint64      // Size of the PDF in bytes
-	DocumentType       string      // MIME type (e.g., "application/pdf")
-	DocumentName       string      // Original filename
-	UploadTimestamp    time.Time   // When the document was uploaded
-	ContentHash        []byte      // Hash of the actual PDF content
-	Metadata           PDFMetadata // Additional metadata about the document
-	Signature          []byte      // Digital signature of the uploader
-	PublicKey          []byte      // Public key of the uploader
+	*block.Transaction           // Base transaction. Its Hash is not the document commitment.
+	Commitment         []byte    // Document commitment. Independent of Transaction.Hash.
+	DocumentHash       []byte    // SHA256 hash of the PDF content
+	DocumentSize       uint64    // Size of the PDF in bytes
+	DocumentType       string    // MIME type (e.g., "application/pdf")
+	DocumentName       string    // Original filename
+	UploadTimestamp    time.Time // Local clock at construction. Not a consensus timestamp.
+	ContentHash        []byte    // Hash of the actual PDF content
+	Metadata           PDFMetadata
+	Signature          []byte // Not part of the commitment and not verified here.
+	PublicKey          []byte // Not part of the commitment and not verified here.
 }
 
 // PDFMetadata contains additional information about the PDF document
@@ -75,68 +85,119 @@ func NewPDFTransaction(
 	pdfTx.Metadata.FileSize = pdfTx.DocumentSize
 	pdfTx.Metadata.UploaderID = uploaderID
 
-	// Calculate the transaction hash including PDF-specific data
-	pdfTx.Hash = pdfTx.CalculatePDFHash()
-
-	// Update the base transaction hash to match the PDF transaction hash
-	baseTx.Hash = pdfTx.Hash
+	// The base transaction hash stays the identifier from CalculateHash.
+	// The document commitment is a separate value and does not read that field.
+	pdfTx.Commitment = pdfTx.CalculatePDFHash()
 
 	return pdfTx
 }
 
-// CalculatePDFHash calculates the hash of the PDF transaction including all PDF-specific fields
+// CalculatePDFHash returns the versioned document commitment.
+// The preimage omits Commitment and Transaction.Hash, so recomputation is stable
+// after those fields are stored. Variable-length values are length-prefixed.
+// CustomFields are sorted by key. Keyword and tag order is significant.
+// Signature and PublicKey are outside the preimage.
 func (pt *PDFTransaction) CalculatePDFHash() []byte {
-	data := make([]byte, 0)
-
-	// Include base transaction hash
-	data = append(data, pt.Transaction.Hash...)
-
-	// Include document hash
-	data = append(data, pt.DocumentHash...)
-
-	// Include document size
-	sizeBytes := make([]byte, 8)
-	binary.BigEndian.PutUint64(sizeBytes, pt.DocumentSize)
-	data = append(data, sizeBytes...)
-
-	// Include document type
-	data = append(data, []byte(pt.DocumentType)...)
-
-	// Include document name
-	data = append(data, []byte(pt.DocumentName)...)
-
-	// Include upload timestamp
-	timestampBytes := make([]byte, 8)
-	binary.BigEndian.PutUint64(timestampBytes, uint64(pt.UploadTimestamp.UnixNano()))
-	data = append(data, timestampBytes...)
-
-	// Include content hash
-	data = append(data, pt.ContentHash...)
-
-	// Include metadata hash (hash of serialized metadata)
-	metadataHash := pt.calculateMetadataHash()
-	data = append(data, metadataHash...)
-
-	// Calculate final hash
-	hash := sha256.Sum256(data)
-	return hash[:]
+	data := append([]byte{}, pdfCommitmentDomain...)
+	data = appendU32(data, pdfCommitmentVersion)
+	data = appendLenBytes(data, pt.DocumentHash)
+	data = appendU64(data, pt.DocumentSize)
+	data = appendStr(data, pt.DocumentType)
+	data = appendStr(data, pt.DocumentName)
+	var nanos uint64
+	if !pt.UploadTimestamp.IsZero() && pt.UploadTimestamp.UnixNano() > 0 {
+		nanos = uint64(pt.UploadTimestamp.UnixNano())
+	}
+	data = appendU64(data, nanos)
+	data = appendLenBytes(data, pt.ContentHash)
+	data = append(data, canonicalBaseTransaction(pt.Transaction)...)
+	data = append(data, canonicalPDFMetadata(pt.Metadata)...)
+	sum := sha256.Sum256(data)
+	return sum[:]
 }
 
-// calculateMetadataHash calculates the hash of the metadata
-func (pt *PDFTransaction) calculateMetadataHash() []byte {
-	// For simplicity, we'll hash the metadata as a JSON string
-	// In production, you might want to use a more sophisticated approach
-	metadataStr := fmt.Sprintf("%s|%s|%s|%d|%s|%s",
-		pt.Metadata.Title,
-		pt.Metadata.Author,
-		pt.Metadata.Subject,
-		pt.Metadata.PageCount,
-		pt.Metadata.UploaderID,
-		pt.Metadata.Description,
-	)
+func canonicalBaseTransaction(tx *block.Transaction) []byte {
+	if tx == nil {
+		return appendU32(nil, 0)
+	}
+	data := appendU32(nil, tx.Version)
+	data = appendU64(data, tx.Fee)
+	data = appendU64(data, tx.LockTime)
+	data = appendU32(data, uint32(len(tx.Inputs)))
+	for _, input := range tx.Inputs {
+		if input == nil {
+			data = append(data, 0)
+			continue
+		}
+		data = append(data, 1)
+		data = appendLenBytes(data, input.PrevTxHash)
+		data = appendU32(data, input.PrevTxIndex)
+		data = appendLenBytes(data, input.ScriptSig)
+		data = appendU32(data, input.Sequence)
+	}
+	data = appendU32(data, uint32(len(tx.Outputs)))
+	for _, output := range tx.Outputs {
+		if output == nil {
+			data = append(data, 0)
+			continue
+		}
+		data = append(data, 1)
+		data = appendU64(data, output.Value)
+		data = appendLenBytes(data, output.ScriptPubKey)
+	}
+	return data
+}
 
-	hash := sha256.Sum256([]byte(metadataStr))
-	return hash[:]
+func canonicalPDFMetadata(metadata PDFMetadata) []byte {
+	data := appendStr(nil, metadata.Title)
+	data = appendStr(data, metadata.Author)
+	data = appendStr(data, metadata.Subject)
+	data = appendStr(data, metadata.Description)
+	data = appendU32(data, metadata.PageCount)
+	data = appendU64(data, metadata.FileSize)
+	data = appendStr(data, metadata.UploaderID)
+	data = appendStringList(data, metadata.Keywords)
+	data = appendStringList(data, metadata.Tags)
+	keys := make([]string, 0, len(metadata.CustomFields))
+	for key := range metadata.CustomFields {
+		keys = append(keys, key)
+	}
+	sort.Strings(keys)
+	data = appendU32(data, uint32(len(keys)))
+	for _, key := range keys {
+		data = appendStr(data, key)
+		data = appendStr(data, metadata.CustomFields[key])
+	}
+	return data
+}
+
+func appendStringList(dst []byte, values []string) []byte {
+	dst = appendU32(dst, uint32(len(values)))
+	for _, value := range values {
+		dst = appendStr(dst, value)
+	}
+	return dst
+}
+
+func appendU32(dst []byte, value uint32) []byte {
+	var buf [4]byte
+	binary.BigEndian.PutUint32(buf[:], value)
+	return append(dst, buf[:]...)
+}
+
+func appendU64(dst []byte, value uint64) []byte {
+	var buf [8]byte
+	binary.BigEndian.PutUint64(buf[:], value)
+	return append(dst, buf[:]...)
+}
+
+func appendStr(dst []byte, value string) []byte {
+	return appendLenBytes(dst, []byte(value))
+}
+
+func appendLenBytes(dst, raw []byte) []byte {
+	dst = appendU64(dst, uint64(len(raw)))
+	return append(dst, raw...)
 }
 
 // VerifyDocumentIntegrity verifies that the document content matches the stored hash
@@ -166,6 +227,8 @@ func (pt *PDFTransaction) GetDocumentInfo() map[string]interface{} {
 		"content_hash":     hex.EncodeToString(pt.ContentHash),
 		"metadata":         pt.Metadata,
 		"transaction_hash": hex.EncodeToString(pt.Hash),
+		"commitment":       hex.EncodeToString(pt.Commitment),
+		"timestamp_source": "local_clock",
 	}
 }
 
@@ -191,14 +254,20 @@ func (pt *PDFTransaction) IsValid() error {
 		return fmt.Errorf("upload timestamp is required")
 	}
 
-	// Verify that the transaction hash is not empty
-	if pt.Hash == nil || len(pt.Hash) == 0 {
-		return fmt.Errorf("transaction hash is required")
+	if pt.Transaction == nil {
+		return fmt.Errorf("base transaction is required")
 	}
-
-	// Verify that the base transaction hash matches the PDF transaction hash
-	if !bytes.Equal(pt.Transaction.Hash, pt.Hash) {
+	if pt.UploadTimestamp.UnixNano() < 0 {
+		return fmt.Errorf("upload timestamp is before the unix epoch")
+	}
+	if len(pt.Commitment) != sha256.Size {
+		return fmt.Errorf("pdf commitment is required")
+	}
+	if !bytes.Equal(pt.Transaction.Hash, pt.Transaction.CalculateHash()) {
 		return fmt.Errorf("base transaction hash mismatch")
+	}
+	if !bytes.Equal(pt.Commitment, pt.CalculatePDFHash()) {
+		return fmt.Errorf("pdf commitment mismatch")
 	}
 
 	return nil
@@ -228,6 +297,7 @@ func (pt *PDFTransaction) SerializePDF() ([]byte, error) {
 		Metadata        PDFMetadata `json:"metadata"`
 		Signature       string      `json:"signature,omitempty"`
 		PublicKey       string      `json:"public_key,omitempty"`
+		Commitment      string      `json:"commitment"`
 	}{
 		BaseTransaction: baseTxData,
 		DocumentHash:    hex.EncodeToString(pt.DocumentHash),
@@ -239,6 +309,7 @@ func (pt *PDFTransaction) SerializePDF() ([]byte, error) {
 		Metadata:        pt.Metadata,
 		Signature:       hex.EncodeToString(pt.Signature),
 		PublicKey:       hex.EncodeToString(pt.PublicKey),
+		Commitment:      hex.EncodeToString(pt.Commitment),
 	}
 
 	// Serialize to JSON
@@ -263,6 +334,7 @@ func DeserializePDF(data []byte) (*PDFTransaction, error) {
 		Metadata        PDFMetadata `json:"metadata"`
 		Signature       string      `json:"signature"`
 		PublicKey       string      `json:"public_key"`
+		Commitment      string      `json:"commitment"`
 	}
 
 	if err := json.Unmarshal(data, &pdfData); err != nil {
@@ -311,9 +383,15 @@ func DeserializePDF(data []byte) (*PDFTransaction, error) {
 		}
 	}
 
+	commitment, err := hex.DecodeString(pdfData.Commitment)
+	if err != nil {
+		return nil, fmt.Errorf("invalid pdf commitment: %w", err)
+	}
+
 	// Create PDF transaction
 	pdfTx := &PDFTransaction{
 		Transaction:     baseTx,
+		Commitment:      commitment,
 		DocumentHash:    documentHash,
 		DocumentSize:    pdfData.DocumentSize,
 		DocumentType:    pdfData.DocumentType,

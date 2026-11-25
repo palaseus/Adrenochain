@@ -1,6 +1,6 @@
 # Intelligent Cluster-Based Router Protocol
 
-A sophisticated, production-ready cluster-based routing system for the Adrenochain blockchain platform. This implementation provides intelligent load balancing, health monitoring, failover mechanisms, and comprehensive metrics collection.
+A cluster routing package for the Adrenochain research platform. It provides load balancing, health monitoring, failover mechanisms, and metrics collection. It is not a production-ready consensus or networking boundary, and this session did not validate it under failure.
 
 ## 🚀 Features
 

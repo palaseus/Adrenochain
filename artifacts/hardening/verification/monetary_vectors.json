@@ -1,0 +1,29 @@
+{
+  "policy": "adrenochain-devnet-monetary-v1",
+  "production_policy": false,
+  "genesis_allocation": 5,
+  "initial_subsidy": 1000000,
+  "halving_interval": 0,
+  "max_supply": 0,
+  "cap": "coinbase_outputs <= authorized_subsidy(height) + calculated_fees",
+  "declared_fee_in_cap": false,
+  "unclaimed_subsidy": "not_created",
+  "unclaimed_fees": "not_recreated",
+  "genesis_prev": "NetworkDigest(policy, retarget parameters)",
+  "tests": [
+    "TestDevNetSubsidyIsConstantAndSeparateFromGenesis",
+    "TestSubsidyReachesZeroAndRespectsCeiling",
+    "TestAddUint64Overflow",
+    "TestPolicyDigestChangesWithSubsidy",
+    "TestMonetaryPolicyRejectsMismatchedGenesisConfig",
+    "TestNetworkIdentityFollowsMonetaryPolicy",
+    "TestCoinbaseRulesAndSupply",
+    "TestForgedFeeDoesNotIncreaseCoinbase",
+    "TestUnclaimedSubsidyIsNotCreated",
+    "TestGenesisAllocationMustBeExact",
+    "TestCoinbaseOutputAccumulationOverflow",
+    "TestFeeAccumulationOverflow",
+    "TestZeroSubsidyBlock",
+    "TestHeavyBranchCannotInflate"
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "schema": "adrenochain-fingerprint-v-after-code",
+  "head": "e21d8b8716d5f3cd25a3be5569d96affd87ff2bd",
+  "diff_sha256": "4d1ff0ffce09ae45515be97bb5fafa72ef2c4b13b6081b546a4f7915ad59722d",
+  "note": "Fingerprints after the continuation V code edits and the documentation pass that records them. artifacts/ are excluded. source-fingerprint-v-before.json is the pre-edit tree and was not overwritten.",
+  "executable_inputs": 87,
+  "documentation_inputs": 51,
+  "executable_fingerprint": "aa058cd5ee5e7e08e35f1382176aac0f1aa75ac06f0ed07d51b3e02998fc85c2",
+  "documentation_fingerprint": "ed5fe0b7b52b0aee26e25d27b1ca42a29ce95ecbe54026e711eb9acdf634165b",
+  "v_before_executable_fingerprint": "25ef00be46bf72b8a0722a338c37b553c3cd7fe7dbb81919aa06f508fe3fb44c",
+  "v_before_documentation_fingerprint": "c6492d19ea223239c4a98e418b0b207c731111c031def38cd7da9900226c6248"
+}

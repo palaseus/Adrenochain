@@ -577,20 +577,13 @@ func (rsv *RealSecurityValidator) testConcurrentOperations(iteration int) bool {
 	var wg sync.WaitGroup
 	var mu sync.Mutex
 
-	// Simulate race condition
 	for i := 0; i < 10; i++ {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			// Simulate potential race condition
-			if iteration%100 == 0 {
-				mu.Lock()
-				counter++
-				mu.Unlock()
-			} else {
-				// Simulate race condition
-				counter++
-			}
+			mu.Lock()
+			counter++
+			mu.Unlock()
 		}()
 	}
 
@@ -605,20 +598,16 @@ func (rsv *RealSecurityValidator) testDataRaceConditions(iteration int) bool {
 	// Simulate data race condition detection
 	sharedData := make([]int, 100)
 	var wg sync.WaitGroup
+	var mu sync.Mutex
 
 	for i := 0; i < 5; i++ {
 		wg.Add(1)
 		go func(id int) {
 			defer wg.Done()
-			// Simulate data race
 			for j := 0; j < 20; j++ {
-				if iteration%200 == 0 {
-					// Simulate race condition
-					sharedData[j] = id
-				} else {
-					// Normal operation
-					sharedData[j] = id
-				}
+				mu.Lock()
+				sharedData[j] = id
+				mu.Unlock()
 			}
 		}(i)
 	}

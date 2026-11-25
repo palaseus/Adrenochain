@@ -1,0 +1,21 @@
+=== Symbol Results ===
+
+Vulnerability #1: GO-2024-3218
+    Content Censorship in the InterPlanetary File System (IPFS) via Kademlia DHT
+    abuse in github.com/libp2p/go-libp2p-kad-dht
+  More info: https://pkg.go.dev/vuln/GO-2024-3218
+  Module: github.com/libp2p/go-libp2p-kad-dht
+    Found in: github.com/libp2p/go-libp2p-kad-dht@v0.43.1
+    Fixed in: N/A
+    Vulnerable symbols found:
+      #1: config.Config.Apply
+      #2: config.Config.ApplyFallbacks
+      #3: config.Config.ProviderDS
+      #4: config.Config.Validate
+      #5: config.Config.ValueDS
+      Use '-show traces' to see the other 170 found symbols
+
+Your code is affected by 1 vulnerability from 1 module.
+This scan found no other vulnerabilities in packages you import or modules you
+require.
+Use '-show verbose' for more details.

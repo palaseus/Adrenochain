@@ -1,0 +1,25 @@
+{
+  "schema": "adrenochain-binary-metadata-v1",
+  "when": "2026-11-24T22:10:00-06:00",
+  "go": "go1.26.11 linux/amd64",
+  "sha256": "720edbfd532e742c9a63a75c8f694e1fd6116462d10fda736c4077c6e41aab62",
+  "paths_with_that_hash": [
+    "/tmp/adreno-endurance.mPdVYd/adrenochain",
+    "/tmp/adreno-go/gochain",
+    "/tmp/adreno-go/gochain-v"
+  ],
+  "build": "go build -o <path> ./cmd/gochain",
+  "module": "go 1.26.6",
+  "toolchain": "go1.26.11",
+  "note": "The endurance harness built the first path. The other two were earlier builds of the same cmd/gochain sources. govulncheck -mode binary scanned /tmp/adreno-go/gochain and reported GO-2024-3218 only.",
+  "source_deps_experimental": [
+    "github.com/palaseus/adrenochain/pkg/security"
+  ],
+  "source_deps_note": "go list -deps ./cmd/gochain includes pkg/security because pkg/api/enhanced_security.go imports it. defi, exchange, governance, layer2, privacy, crosschain, bridge, explorer, and router were absent from that list.",
+  "linked_security_symbols": [
+    "pkg/security.init",
+    "pkg/security.cryptoRand",
+    "pkg/security..inittask"
+  ],
+  "linked_security_note": "go tool nm showed those three symbols. testDataRaceConditions and RunAllRealSecurityValidations were not in the binary. No defi, exchange, governance, layer2, privacy, crosschain, bridge, explorer, or router symbol was present."
+}

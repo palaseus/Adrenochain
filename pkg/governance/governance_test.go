@@ -509,18 +509,16 @@ func TestGovernanceCoordinator(t *testing.T) {
 	})
 
 	t.Run("EventHandling", func(t *testing.T) {
-		eventReceived := false
+		received := make(chan struct{}, 1)
 		gc.On("test_event", func(data interface{}) {
-			eventReceived = true
+			received <- struct{}{}
 		})
 
-		// Emit a test event
 		gc.emitEvent("test_event", "test_data")
 
-		// Give some time for the event to be processed
-		time.Sleep(100 * time.Millisecond)
-
-		if !eventReceived {
+		select {
+		case <-received:
+		case <-time.After(2 * time.Second):
 			t.Error("Event was not received")
 		}
 	})
@@ -863,18 +861,16 @@ func TestGovernanceCoordinator(t *testing.T) {
 	})
 
 	t.Run("EventSystem", func(t *testing.T) {
-		eventReceived := false
+		received := make(chan struct{}, 1)
 		gc.On("test_event", func(data interface{}) {
-			eventReceived = true
+			received <- struct{}{}
 		})
 
-		// Trigger an event
 		gc.emitEvent("test_event", "test_data")
 
-		// Give some time for the goroutine to execute
-		time.Sleep(10 * time.Millisecond)
-
-		if !eventReceived {
+		select {
+		case <-received:
+		case <-time.After(2 * time.Second):
 			t.Error("Expected event to be received")
 		}
 	})

@@ -1,0 +1,32 @@
+{
+  "schema": "adrenochain-qualification-gates-vi",
+  "when": "2026-11-25T00:10:00-06:00",
+  "head": "e21d8b8716d5f3cd25a3be5569d96affd87ff2bd",
+  "branch": "main",
+  "verification_commit": null,
+  "committed": false,
+  "pushed": false,
+  "classification": "PRIVATE_TESTNET_CANDIDATE",
+  "production_readiness": "NOT_ESTABLISHED",
+  "public_testnet": "NOT_A_PUBLIC_TESTNET_CANDIDATE",
+  "executable_fingerprint": "08e22feb3dbe9fb60037be53e9e7b13b6e4c5735047f70972f136cc9a143c76a",
+  "documentation_fingerprint": "ab5160fd90339f42d35ad9e058f2e229065e06ec07ef38ec3527fa93fd4465a9",
+  "native_binary_sha256": "2c3b72e25f544a59e3f7e6a9e09704fe64f64a98e333ab9b5acac927410ea6f8",
+  "gates": {
+    "A": "PASS",
+    "B": "PASS",
+    "C": "PASS",
+    "D": "PASS",
+    "E": "PASS",
+    "F": "PASS",
+    "G": "PASS"
+  },
+  "one_hour_endurance": "NOT_RUN",
+  "docker_image_build": "NOT_RUN",
+  "remote_ci": "NOT_RUN",
+  "displaced_transactions": "NOT_MEASURED",
+  "recovered_transactions": "NOT_MEASURED",
+  "instantaneous_cpu_percent": "NOT_COMPUTED",
+  "cumulative_disk_quota": "NOT_IMPLEMENTED",
+  "verification_commit_note": "The checkpoint commit contains this file and cannot store its own hash."
+}

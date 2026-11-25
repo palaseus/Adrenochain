@@ -10,6 +10,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"unicode"
 
 	"github.com/palaseus/adrenochain/pkg/block"
 	"github.com/palaseus/adrenochain/pkg/config"
@@ -281,6 +282,59 @@ func (s *Storage) Has(key []byte) (bool, error) {
 // Close is a no-op for file-based storage.
 func (s *Storage) Close() error {
 	return nil
+}
+
+// ListBlocks returns persisted block records whose file name is the hex hash
+// of the decoded block. chainstate, pending writes, and non-hash names are
+// skipped. A file that does not decode, or whose hash does not match its name,
+// is left on disk and omitted. Encryption is not a block inventory: those
+// stores return no side-branch records rather than treating ciphertext as blocks.
+func (s *Storage) ListBlocks() ([]*block.Block, error) {
+	if s == nil {
+		return nil, fmt.Errorf("storage is nil")
+	}
+	if s.enableEncryption {
+		return nil, nil
+	}
+	entries, err := os.ReadDir(s.dataDir)
+	if err != nil {
+		return nil, fmt.Errorf("list block directory: %w", err)
+	}
+	blocks := make([]*block.Block, 0)
+	for _, entry := range entries {
+		if entry.IsDir() {
+			continue
+		}
+		name := entry.Name()
+		if !hexBlockName(name) {
+			continue
+		}
+		data, err := os.ReadFile(filepath.Join(s.dataDir, name))
+		if err != nil {
+			continue
+		}
+		var decoded block.Block
+		if err := json.Unmarshal(data, &decoded); err != nil {
+			continue
+		}
+		if decoded.Header == nil || hex.EncodeToString(decoded.CalculateHash()) != name {
+			continue
+		}
+		blocks = append(blocks, &decoded)
+	}
+	return blocks, nil
+}
+
+func hexBlockName(name string) bool {
+	if len(name) != 64 {
+		return false
+	}
+	for _, r := range name {
+		if !unicode.Is(unicode.ASCII_Hex_Digit, r) {
+			return false
+		}
+	}
+	return true
 }
 
 // writeJSONAtomic leaves the previous committed file intact if encoding or writing fails.

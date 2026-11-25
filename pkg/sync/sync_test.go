@@ -1389,6 +1389,8 @@ func TestChainAdapterWithRealChain(t *testing.T) {
 	consensusConfig := &consensus.ConsensusConfig{
 		TargetBlockTime:              10 * time.Second,
 		MinDifficulty:                1,
+		MaxDifficulty:                256,
+		DifficultyAdjustmentFactor:   2,
 		DifficultyAdjustmentInterval: 2016,
 	}
 

@@ -1,0 +1,17 @@
+{
+  "identifier_version": 1,
+  "transaction_domain": "ADRENOCHAIN_TX_V1",
+  "block_domain": "ADRENOCHAIN_BLOCK_V1",
+  "hash": "SHA-256 once",
+  "byte_order": "big-endian",
+  "historical_identifiers_reinterpreted": false,
+  "transaction_vector": {
+    "hash": "ffe4370463deb3e74311331cb618727332f9822757bb2abf0c7f2d2dd14dd072",
+    "test": "TestCanonicalTransactionVector"
+  },
+  "legacy_collisions_separated": "TestCanonicalPreimageSeparatesAmbiguousFields",
+  "block_merkle_uses_stored_hash": true,
+  "consensus_merkle_recomputes": true,
+  "signature_preimage_versioned": false,
+  "pdf_commitment_unchanged": "1852cf8a9eea66618da9f9f9c0a6aa4d32cd45afd8230c4dd8909f138d115121"
+}

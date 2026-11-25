@@ -16,6 +16,7 @@ import (
 
 	"github.com/btcsuite/btcd/btcec/v2"
 	"github.com/palaseus/adrenochain/pkg/block"
+	"github.com/palaseus/adrenochain/pkg/crypto_utils"
 	"github.com/stretchr/testify/assert"
 )
 
@@ -84,6 +85,9 @@ func makeLongScriptSig() []byte {
 func TestUTXOSet(t *testing.T) {
 	us := NewUTXOSet()
 
+	if err := us.BindNetwork(crypto_utils.TestNetworkID); err != nil {
+		t.Fatal(err)
+	}
 	// Define dummy public key hashes
 	pubkey1PubKeyHash := []byte{0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08, 0x09, 0x0a, 0x0b, 0x0c, 0x0d, 0x0e, 0x0f, 0x10, 0x11, 0x12, 0x13, 0x14}
 	addr1PubKeyHash := []byte{0x15, 0x16, 0x17, 0x18, 0x19, 0x1a, 0x1b, 0x1c, 0x1d, 0x1e, 0x1f, 0x20, 0x21, 0x22, 0x23, 0x24, 0x25, 0x26, 0x27, 0x28}
@@ -119,6 +123,9 @@ func TestUTXOSet(t *testing.T) {
 func TestProcessBlock(t *testing.T) {
 	us := NewUTXOSet()
 
+	if err := us.BindNetwork(crypto_utils.TestNetworkID); err != nil {
+		t.Fatal(err)
+	}
 	// Define dummy public key hashes
 	minerAddrPubKeyHash := []byte{0x29, 0x2a, 0x2b, 0x2c, 0x2d, 0x2e, 0x2f, 0x30, 0x31, 0x32, 0x33, 0x34, 0x35, 0x36, 0x37, 0x38, 0x39, 0x3a, 0x3b, 0x3c}
 	addr2PubKeyHash := []byte{0x15, 0x16, 0x17, 0x18, 0x19, 0x1a, 0x1b, 0x1c, 0x1d, 0x1e, 0x1f, 0x20, 0x21, 0x22, 0x23, 0x24, 0x25, 0x26, 0x27, 0x28}
@@ -161,8 +168,8 @@ func TestProcessBlock(t *testing.T) {
 		Transactions: []*block.Transaction{coinbaseTx, tx1},
 	}
 
-	// Process the block
-	err := us.ProcessBlock(b)
+	// ApplyBlock is the state applicator. ProcessBlock now rejects this unsigned spend.
+	err := us.ApplyBlock(b)
 	assert.NoError(t, err)
 
 	// Verify UTXOs and balances
@@ -175,6 +182,9 @@ func TestProcessBlock(t *testing.T) {
 func TestValidateTransaction_Enhanced(t *testing.T) {
 	us := NewUTXOSet()
 
+	if err := us.BindNetwork(crypto_utils.TestNetworkID); err != nil {
+		t.Fatal(err)
+	}
 	// Test 1: Coinbase transaction validation
 	coinbaseTx := &block.Transaction{
 		Version: 1,
@@ -320,6 +330,9 @@ func TestValidateTransaction_Enhanced(t *testing.T) {
 func TestIsDoubleSpend(t *testing.T) {
 	us := NewUTXOSet()
 
+	if err := us.BindNetwork(crypto_utils.TestNetworkID); err != nil {
+		t.Fatal(err)
+	}
 	// Create test UTXO
 	pubKeyHash := []byte{0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08, 0x09, 0x0a, 0x0b, 0x0c, 0x0d, 0x0e, 0x0f, 0x10, 0x11, 0x12, 0x13, 0x14}
 	addr := hex.EncodeToString(pubKeyHash)
@@ -393,6 +406,9 @@ func TestIsDoubleSpend(t *testing.T) {
 func TestCalculateFee(t *testing.T) {
 	us := NewUTXOSet()
 
+	if err := us.BindNetwork(crypto_utils.TestNetworkID); err != nil {
+		t.Fatal(err)
+	}
 	// Create test UTXOs
 	pubKeyHash1 := []byte{0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08, 0x09, 0x0a, 0x0b, 0x0c, 0x0d, 0x0e, 0x0f, 0x10, 0x11, 0x12, 0x13, 0x14}
 	pubKeyHash2 := []byte{0x15, 0x16, 0x17, 0x18, 0x19, 0x1a, 0x1b, 0x1c, 0x1d, 0x1e, 0x1f, 0x20, 0x21, 0x22, 0x23, 0x24, 0x25, 0x26, 0x27, 0x28}
@@ -486,6 +502,9 @@ func TestCalculateFee(t *testing.T) {
 func TestValidateFeeRate(t *testing.T) {
 	us := NewUTXOSet()
 
+	if err := us.BindNetwork(crypto_utils.TestNetworkID); err != nil {
+		t.Fatal(err)
+	}
 	// Create test UTXO with consistent data
 	// Generate a deterministic private key for testing
 	seed := new(big.Int).SetBytes([]byte{0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08, 0x09, 0x0a, 0x0b, 0x0c, 0x0d, 0x0e, 0x0f, 0x10, 0x11, 0x12, 0x13, 0x14})
@@ -589,6 +608,9 @@ func TestValidateFeeRate(t *testing.T) {
 func TestGetSpendableUTXOs(t *testing.T) {
 	us := NewUTXOSet()
 
+	if err := us.BindNetwork(crypto_utils.TestNetworkID); err != nil {
+		t.Fatal(err)
+	}
 	// Define dummy public key hashes
 	addr1PubKeyHash := []byte{0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08, 0x09, 0x0a, 0x0b, 0x0c, 0x0d, 0x0e, 0x0f, 0x10, 0x11, 0x12, 0x13, 0x14}
 	addr1HexAddr := hex.EncodeToString(addr1PubKeyHash)
@@ -670,6 +692,9 @@ func TestNewUTXO(t *testing.T) {
 func TestGetAddressUTXOs(t *testing.T) {
 	us := NewUTXOSet()
 
+	if err := us.BindNetwork(crypto_utils.TestNetworkID); err != nil {
+		t.Fatal(err)
+	}
 	// Define dummy public key hashes
 	addr1PubKeyHash := []byte{0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08, 0x09, 0x0a, 0x0b, 0x0c, 0x0d, 0x0e, 0x0f, 0x10, 0x11, 0x12, 0x13, 0x14}
 	addr2PubKeyHash := []byte{0x15, 0x16, 0x17, 0x18, 0x19, 0x1a, 0x1b, 0x1c, 0x1d, 0x1e, 0x1f, 0x20, 0x21, 0x22, 0x23, 0x24, 0x25, 0x26, 0x27, 0x28}
@@ -731,6 +756,9 @@ func TestGetAddressUTXOs(t *testing.T) {
 func TestValidateTransaction(t *testing.T) {
 	us := NewUTXOSet()
 
+	if err := us.BindNetwork(crypto_utils.TestNetworkID); err != nil {
+		t.Fatal(err)
+	}
 	// Define dummy public key hashes
 	addr1PubKeyHash := []byte{0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08, 0x09, 0x0a, 0x0b, 0x0c, 0x0d, 0x0e, 0x0f, 0x10, 0x11, 0x12, 0x13, 0x14}
 	addr1HexAddr := hex.EncodeToString(addr1PubKeyHash)
@@ -767,6 +795,9 @@ func TestValidateTransaction(t *testing.T) {
 func TestGetStats(t *testing.T) {
 	us := NewUTXOSet()
 
+	if err := us.BindNetwork(crypto_utils.TestNetworkID); err != nil {
+		t.Fatal(err)
+	}
 	// Add some UTXOs
 	addr1PubKeyHash := []byte{0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08, 0x09, 0x0a, 0x0b, 0x0c, 0x0d, 0x0e, 0x0f, 0x10, 0x11, 0x12, 0x13, 0x14}
 	addr1HexAddr := hex.EncodeToString(addr1PubKeyHash)
@@ -805,6 +836,9 @@ func TestGetStats(t *testing.T) {
 func TestGetAddressCount(t *testing.T) {
 	us := NewUTXOSet()
 
+	if err := us.BindNetwork(crypto_utils.TestNetworkID); err != nil {
+		t.Fatal(err)
+	}
 	// Initially no addresses
 	assert.Equal(t, 0, us.GetAddressCount())
 
@@ -849,6 +883,9 @@ func TestGetAddressCount(t *testing.T) {
 func TestString(t *testing.T) {
 	us := NewUTXOSet()
 
+	if err := us.BindNetwork(crypto_utils.TestNetworkID); err != nil {
+		t.Fatal(err)
+	}
 	// Add a UTXO
 	addr1PubKeyHash := []byte{0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08, 0x09, 0x0a, 0x0b, 0x0c, 0x0d, 0x0e, 0x0f, 0x10, 0x11, 0x12, 0x13, 0x14}
 	addr1HexAddr := hex.EncodeToString(addr1PubKeyHash)
@@ -875,6 +912,9 @@ func TestString(t *testing.T) {
 func TestGetTxSignatureData(t *testing.T) {
 	us := NewUTXOSet()
 
+	if err := us.BindNetwork(crypto_utils.TestNetworkID); err != nil {
+		t.Fatal(err)
+	}
 	// Create a transaction
 	tx := &block.Transaction{
 		Version: 1,
@@ -897,7 +937,9 @@ func TestGetTxSignatureData(t *testing.T) {
 	}
 
 	// Get signature data
-	sigData := us.getTxSignatureData(tx)
+	assert.NoError(t, us.BindNetwork(bytes.Repeat([]byte{0xA1}, 32)))
+	sigData, err := us.signingDigest(tx, 0)
+	assert.NoError(t, err)
 	assert.NotNil(t, sigData)
 	assert.Greater(t, len(sigData), 0)
 
@@ -944,6 +986,9 @@ func TestConcatRS(t *testing.T) {
 func TestUTXOSetConcurrency(t *testing.T) {
 	us := NewUTXOSet()
 
+	if err := us.BindNetwork(crypto_utils.TestNetworkID); err != nil {
+		t.Fatal(err)
+	}
 	// Test concurrent AddUTXO operations
 	done := make(chan bool, 10)
 	for i := 0; i < 10; i++ {
@@ -996,6 +1041,9 @@ func TestUTXOSetConcurrency(t *testing.T) {
 func TestUTXOSetAdvancedScenarios(t *testing.T) {
 	us := NewUTXOSet()
 
+	if err := us.BindNetwork(crypto_utils.TestNetworkID); err != nil {
+		t.Fatal(err)
+	}
 	// Test with multiple addresses and complex transaction patterns
 	t.Run("ComplexTransactionPatterns", func(t *testing.T) {
 		// Create multiple addresses
@@ -1056,6 +1104,9 @@ func TestUTXOSetAdvancedScenarios(t *testing.T) {
 func TestUTXOSetDataCorruption(t *testing.T) {
 	us := NewUTXOSet()
 
+	if err := us.BindNetwork(crypto_utils.TestNetworkID); err != nil {
+		t.Fatal(err)
+	}
 	// Test with corrupted UTXO data
 	t.Run("CorruptedUTXOData", func(t *testing.T) {
 		// Create a valid UTXO
@@ -1107,6 +1158,9 @@ func TestUTXOSetDataCorruption(t *testing.T) {
 func TestUTXOSetPerformance(t *testing.T) {
 	us := NewUTXOSet()
 
+	if err := us.BindNetwork(crypto_utils.TestNetworkID); err != nil {
+		t.Fatal(err)
+	}
 	// Test large UTXO set performance
 	t.Run("LargeUTXOSet", func(t *testing.T) {
 		numUTXOs := 10000
@@ -1186,6 +1240,9 @@ func TestUTXOSetPerformance(t *testing.T) {
 func TestUTXOSetRecovery(t *testing.T) {
 	us := NewUTXOSet()
 
+	if err := us.BindNetwork(crypto_utils.TestNetworkID); err != nil {
+		t.Fatal(err)
+	}
 	// Test recovery from partial state
 	t.Run("PartialStateRecovery", func(t *testing.T) {
 		// Add some UTXOs
@@ -1234,6 +1291,9 @@ func TestUTXOSetRecovery(t *testing.T) {
 func TestUTXOSetValidation(t *testing.T) {
 	us := NewUTXOSet()
 
+	if err := us.BindNetwork(crypto_utils.TestNetworkID); err != nil {
+		t.Fatal(err)
+	}
 	// Test basic validation scenarios
 	t.Run("BasicValidation", func(t *testing.T) {
 		// Test with empty transaction (no inputs, which should be valid)
@@ -1276,6 +1336,9 @@ func TestUTXOSetValidation(t *testing.T) {
 func TestUTXOSetIntegration(t *testing.T) {
 	us := NewUTXOSet()
 
+	if err := us.BindNetwork(crypto_utils.TestNetworkID); err != nil {
+		t.Fatal(err)
+	}
 	// Test complete UTXO workflow
 	t.Run("CompleteWorkflow", func(t *testing.T) {
 		// 1. Create initial UTXOs
@@ -1344,9 +1407,9 @@ func TestUTXOSetIntegration(t *testing.T) {
 			Transactions: []*block.Transaction{spendingTx},
 		}
 
-		// 4. Process the block
-		err := us.ProcessBlock(block)
-		assert.NoError(t, err, "Should process block successfully")
+		// 4. Apply the block. ProcessBlock rejects the unsigned input.
+		err := us.ApplyBlock(block)
+		assert.NoError(t, err, "Should apply block state successfully")
 
 		// 5. Verify updated state
 		assert.Equal(t, 5, us.GetUTXOCount(), "Should still have 5 UTXOs (1 spent, 1 new)")
@@ -1363,6 +1426,9 @@ func TestUTXOSetIntegration(t *testing.T) {
 func TestUTXOSetEdgeCases(t *testing.T) {
 	us := NewUTXOSet()
 
+	if err := us.BindNetwork(crypto_utils.TestNetworkID); err != nil {
+		t.Fatal(err)
+	}
 	// Test with extreme values
 	t.Run("ExtremeValues", func(t *testing.T) {
 		// Test with maximum uint64 value
@@ -1401,6 +1467,9 @@ func TestUTXOSetEdgeCases(t *testing.T) {
 		// Create a fresh UTXO set for this test
 		freshUS := NewUTXOSet()
 
+		if err := freshUS.BindNetwork(crypto_utils.TestNetworkID); err != nil {
+			t.Fatal(err)
+		}
 		// Test with nil UTXO - should handle gracefully now
 		freshUS.AddUTXO(nil)
 		assert.Equal(t, 0, freshUS.GetUTXOCount(), "Should handle nil UTXO gracefully")
@@ -1426,6 +1495,9 @@ func TestUTXOSetEdgeCases(t *testing.T) {
 func TestUTXOSetBalanceUpdates(t *testing.T) {
 	us := NewUTXOSet()
 
+	if err := us.BindNetwork(crypto_utils.TestNetworkID); err != nil {
+		t.Fatal(err)
+	}
 	addr1PubKeyHash := []byte{0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08, 0x09, 0x0a, 0x0b, 0x0c, 0x0d, 0x0e, 0x0f, 0x10, 0x11, 0x12, 0x13, 0x14}
 	addr1HexAddr := hex.EncodeToString(addr1PubKeyHash)
 
@@ -1566,6 +1638,9 @@ func makeValidScriptSig(pubKeyHash []byte) []byte {
 func TestValidateTransactionComprehensive(t *testing.T) {
 	us := NewUTXOSet()
 
+	if err := us.BindNetwork(crypto_utils.TestNetworkID); err != nil {
+		t.Fatal(err)
+	}
 	// Test 1: Transaction with no inputs (coinbase-like)
 	t.Run("NoInputsTransaction", func(t *testing.T) {
 		// Valid case: no inputs but has outputs
@@ -1803,6 +1878,9 @@ func TestValidateTransactionComprehensive(t *testing.T) {
 func TestValidateTransactionInBlockComprehensive(t *testing.T) {
 	us := NewUTXOSet()
 
+	if err := us.BindNetwork(crypto_utils.TestNetworkID); err != nil {
+		t.Fatal(err)
+	}
 	// Test basic block transaction validation
 	t.Run("BasicBlockValidation", func(t *testing.T) {
 		// Create a simple block
@@ -1860,6 +1938,9 @@ func TestValidateTransactionInBlockComprehensive(t *testing.T) {
 func TestUTXOSetAdvancedOperations(t *testing.T) {
 	us := NewUTXOSet()
 
+	if err := us.BindNetwork(crypto_utils.TestNetworkID); err != nil {
+		t.Fatal(err)
+	}
 	// Test 1: Large scale UTXO operations
 	t.Run("LargeScaleOperations", func(t *testing.T) {
 		// Add many UTXOs
@@ -1992,6 +2073,9 @@ func createSimpleTestUTXO(t *testing.T, seed string, value uint64) *UTXO {
 func TestRemoveUTXOEdgeCases(t *testing.T) {
 	us := NewUTXOSet()
 
+	if err := us.BindNetwork(crypto_utils.TestNetworkID); err != nil {
+		t.Fatal(err)
+	}
 	t.Run("RemoveNonExistentUTXO", func(t *testing.T) {
 		// Try to remove a UTXO that doesn't exist
 		nonExistentHash := makeTestHash("non_existent")
@@ -2028,6 +2112,9 @@ func TestRemoveUTXOEdgeCases(t *testing.T) {
 func TestProcessBlockEdgeCases(t *testing.T) {
 	us := NewUTXOSet()
 
+	if err := us.BindNetwork(crypto_utils.TestNetworkID); err != nil {
+		t.Fatal(err)
+	}
 	t.Run("ProcessNilBlock", func(t *testing.T) {
 		err := us.ProcessBlock(nil)
 		assert.Error(t, err, "Nil block should cause error")
@@ -2067,6 +2154,9 @@ func TestProcessBlockEdgeCases(t *testing.T) {
 func TestAddUTXOEdgeCases(t *testing.T) {
 	us := NewUTXOSet()
 
+	if err := us.BindNetwork(crypto_utils.TestNetworkID); err != nil {
+		t.Fatal(err)
+	}
 	t.Run("AddNilUTXO", func(t *testing.T) {
 		// AddUTXO should handle nil gracefully now
 		us.AddUTXO(nil)
@@ -2106,6 +2196,9 @@ func TestAddUTXOEdgeCases(t *testing.T) {
 func TestValidateTransactionInBlockEdgeCases(t *testing.T) {
 	us := NewUTXOSet()
 
+	if err := us.BindNetwork(crypto_utils.TestNetworkID); err != nil {
+		t.Fatal(err)
+	}
 	t.Run("NilTransactionValidation", func(t *testing.T) {
 		block := &block.Block{
 			Header: &block.Header{Height: 1},
@@ -2362,6 +2455,9 @@ func createValidTransactionWithSignature(t *testing.T, utxo *UTXO, outputValue u
 func TestUTXOSetComprehensiveOperations(t *testing.T) {
 	us := NewUTXOSet()
 
+	if err := us.BindNetwork(crypto_utils.TestNetworkID); err != nil {
+		t.Fatal(err)
+	}
 	// Test makeKey function
 	t.Run("MakeKey", func(t *testing.T) {
 		txHash := makeTestHash("test_hash")
@@ -2431,7 +2527,9 @@ func TestUTXOSetComprehensiveOperations(t *testing.T) {
 			Fee:      50,
 		}
 
-		sigData := us.getTxSignatureData(tx)
+		assert.NoError(t, us.BindNetwork(bytes.Repeat([]byte{0xA1}, 32)))
+		sigData, err := us.signingDigest(tx, 0)
+		assert.NoError(t, err)
 		assert.Equal(t, 32, len(sigData), "Signature data should be 32 bytes (SHA256)")
 		assert.NotNil(t, sigData, "Signature data should not be nil")
 
@@ -2456,8 +2554,12 @@ func TestUTXOSetComprehensiveOperations(t *testing.T) {
 			Fee:      25,
 		}
 
-		sigData2 := us.getTxSignatureData(tx2)
+		sigData2, err := us.signingDigest(tx2, 0)
+		assert.NoError(t, err)
 		assert.NotEqual(t, sigData, sigData2, "Different transactions should have different signature data")
+		swapped, err := us.signingDigest(tx, 1)
+		assert.NoError(t, err)
+		assert.NotEqual(t, sigData, swapped, "Input index is part of the authorization")
 	})
 
 	// Test concatRS function with edge cases
@@ -2481,6 +2583,9 @@ func TestUTXOSetComprehensiveOperations(t *testing.T) {
 	t.Run("AddUTXOSafe", func(t *testing.T) {
 		freshUS := NewUTXOSet()
 
+		if err := freshUS.BindNetwork(crypto_utils.TestNetworkID); err != nil {
+			t.Fatal(err)
+		}
 		utxo := &UTXO{
 			TxHash:       makeTestHash("safe_test"),
 			TxIndex:      0,
@@ -2504,6 +2609,9 @@ func TestUTXOSetComprehensiveOperations(t *testing.T) {
 	t.Run("RemoveUTXOSafe", func(t *testing.T) {
 		freshUS := NewUTXOSet()
 
+		if err := freshUS.BindNetwork(crypto_utils.TestNetworkID); err != nil {
+			t.Fatal(err)
+		}
 		utxo := &UTXO{
 			TxHash:       makeTestHash("remove_test"),
 			TxIndex:      0,
@@ -2532,6 +2640,9 @@ func TestUTXOSetComprehensiveOperations(t *testing.T) {
 	t.Run("ProcessTransaction", func(t *testing.T) {
 		freshUS := NewUTXOSet()
 
+		if err := freshUS.BindNetwork(crypto_utils.TestNetworkID); err != nil {
+			t.Fatal(err)
+		}
 		// First, add a UTXO to spend
 		utxo := &UTXO{
 			TxHash:       makeTestHash("spend_me"),
@@ -2608,6 +2719,9 @@ func TestUTXOSetComprehensiveOperations(t *testing.T) {
 	t.Run("CompleteWorkflow", func(t *testing.T) {
 		workflowUS := NewUTXOSet()
 
+		if err := workflowUS.BindNetwork(crypto_utils.TestNetworkID); err != nil {
+			t.Fatal(err)
+		}
 		// 1. Add initial UTXOs (simulating previous blocks)
 		initialUTXOs := make([]*UTXO, 3)
 		for i := 0; i < 3; i++ {
@@ -2715,6 +2829,9 @@ func TestUTXOSetComprehensiveOperations(t *testing.T) {
 func TestCalculateFeeEdgeCases(t *testing.T) {
 	us := NewUTXOSet()
 
+	if err := us.BindNetwork(crypto_utils.TestNetworkID); err != nil {
+		t.Fatal(err)
+	}
 	t.Run("TransactionWithMissingUTXO", func(t *testing.T) {
 		// Test transaction that references non-existent UTXO
 		tx := &block.Transaction{
@@ -2804,6 +2921,9 @@ func TestCalculateFeeEdgeCases(t *testing.T) {
 func TestValidateFeeRateEdgeCases(t *testing.T) {
 	us := NewUTXOSet()
 
+	if err := us.BindNetwork(crypto_utils.TestNetworkID); err != nil {
+		t.Fatal(err)
+	}
 	t.Run("TransactionWithMissingUTXO", func(t *testing.T) {
 		// Test transaction that references non-existent UTXO
 		tx := &block.Transaction{
@@ -2877,6 +2997,9 @@ func TestValidateFeeRateEdgeCases(t *testing.T) {
 func TestProcessBlockErrorPaths(t *testing.T) {
 	us := NewUTXOSet()
 
+	if err := us.BindNetwork(crypto_utils.TestNetworkID); err != nil {
+		t.Fatal(err)
+	}
 	t.Run("ProcessTransactionWithNonexistentUTXO", func(t *testing.T) {
 		// Test transaction that references non-existent UTXO
 		// This should succeed because RemoveUTXO doesn't fail when UTXO doesn't exist
@@ -2908,11 +3031,11 @@ func TestProcessBlockErrorPaths(t *testing.T) {
 			Transactions: []*block.Transaction{tx},
 		}
 
+		before := us.GetUTXOCount()
 		err := us.ProcessBlock(block)
-		assert.NoError(t, err, "Should succeed even when referencing non-existent UTXO")
-
-		// Verify output UTXO was created
-		assert.NotNil(t, us.GetUTXO(tx.Hash, 0), "Output UTXO should be created")
+		assert.Error(t, err, "ProcessBlock must reject an input that is not in the set")
+		assert.Equal(t, before, us.GetUTXOCount())
+		assert.Nil(t, us.GetUTXO(tx.Hash, 0), "Rejected block must not create outputs")
 	})
 
 	t.Run("ProcessBlockWithCoinbaseAndRegularTx", func(t *testing.T) {
@@ -2971,8 +3094,8 @@ func TestProcessBlockErrorPaths(t *testing.T) {
 			Transactions: []*block.Transaction{coinbaseTx, regularTx},
 		}
 
-		err := us.ProcessBlock(block)
-		assert.NoError(t, err, "Should successfully process block with coinbase and regular transaction")
+		err := us.ApplyBlock(block)
+		assert.NoError(t, err, "ApplyBlock updates state for a pre-validated block fixture")
 
 		// Verify both transactions were processed
 		assert.NotNil(t, us.GetUTXO(coinbaseTx.Hash, 0), "Coinbase UTXO should be created")
@@ -2985,6 +3108,9 @@ func TestProcessBlockErrorPaths(t *testing.T) {
 func TestProcessTransactionErrorPaths(t *testing.T) {
 	us := NewUTXOSet()
 
+	if err := us.BindNetwork(crypto_utils.TestNetworkID); err != nil {
+		t.Fatal(err)
+	}
 	t.Run("ProcessTransactionWithNonexistentInput", func(t *testing.T) {
 		// Test transaction with non-existent input UTXO
 		// This should succeed because RemoveUTXO doesn't fail when UTXO doesn't exist
@@ -3086,6 +3212,9 @@ func TestProcessTransactionErrorPaths(t *testing.T) {
 func TestRemoveUTXOComprehensive(t *testing.T) {
 	us := NewUTXOSet()
 
+	if err := us.BindNetwork(crypto_utils.TestNetworkID); err != nil {
+		t.Fatal(err)
+	}
 	t.Run("RemoveUTXOBalanceUpdate", func(t *testing.T) {
 		// Create multiple UTXOs for the same address
 		addr := "test_address"

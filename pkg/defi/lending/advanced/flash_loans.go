@@ -113,30 +113,36 @@ func (flm *FlashLoanManager) ExecuteFlashLoan(
 		}
 	}
 
-	// Check liquidity
+	flm.mutex.Lock()
 	if amount.Cmp(flm.lendingPool.AvailableLiquidity) > 0 {
+		flm.mutex.Unlock()
 		return nil, &FlashLoanError{
 			Operation: "ExecuteFlashLoan",
 			Message:   ErrFlashLoanInsufficientLiquidity.Error(),
 			UserID:    userID,
 		}
 	}
+	flm.mutex.Unlock()
 
-	// Create flash loan
+	// Create flash loan. createFlashLoan takes the same mutex, so this check
+	// is repeated with the liquidity subtraction.
 	flashLoan := flm.createFlashLoan(userID, asset, amount, callbackData)
 
 	// Execute the flash loan
 	if err := flm.executeFlashLoan(flashLoan, callback); err != nil {
+		flm.mutex.Lock()
 		flashLoan.Status = FlashLoanStatusFailed
 		flashLoan.ErrorMessage = err.Error()
 		flashLoan.IsSuccessful = false
+		flm.mutex.Unlock()
 		return flashLoan, err
 	}
 
-	// Mark as completed
+	flm.mutex.Lock()
 	flashLoan.Status = FlashLoanStatusCompleted
 	flashLoan.IsSuccessful = true
 	flashLoan.RepayTime = time.Now()
+	flm.mutex.Unlock()
 
 	return flashLoan, nil
 }
@@ -227,16 +233,25 @@ func (flm *FlashLoanManager) calculateFlashLoanFee(amount *big.Int) *big.Int {
 
 // executeFlashLoan executes the flash loan logic
 func (flm *FlashLoanManager) executeFlashLoan(flashLoan *FlashLoan, callback FlashLoanCallback) error {
-	// Mark as active
+	// Liquidity is shared *big.Int state. Mutate it under the manager lock, and
+	// do not hold that lock across the callback (the callback may re-enter).
+	flm.mutex.Lock()
+	if flashLoan.Amount.Cmp(flm.lendingPool.AvailableLiquidity) > 0 {
+		flm.mutex.Unlock()
+		return &FlashLoanError{
+			Operation: "ExecuteFlashLoan",
+			Message:   ErrFlashLoanInsufficientLiquidity.Error(),
+			LoanID:    flashLoan.ID,
+		}
+	}
 	flashLoan.Status = FlashLoanStatusActive
-
-	// Temporarily reduce available liquidity
 	flm.lendingPool.AvailableLiquidity.Sub(flm.lendingPool.AvailableLiquidity, flashLoan.Amount)
+	flm.mutex.Unlock()
 
-	// Execute callback
 	if err := callback(flashLoan); err != nil {
-		// Restore liquidity
+		flm.mutex.Lock()
 		flm.lendingPool.AvailableLiquidity.Add(flm.lendingPool.AvailableLiquidity, flashLoan.Amount)
+		flm.mutex.Unlock()
 		return &FlashLoanError{
 			Operation: "ExecuteFlashLoan",
 			Message:   ErrFlashLoanCallbackFailed.Error(),
@@ -244,12 +259,9 @@ func (flm *FlashLoanManager) executeFlashLoan(flashLoan *FlashLoan, callback Fla
 		}
 	}
 
-	// Check if loan was repaid (this would typically be done by the callback)
-	// For now, we'll assume the callback handles the repayment logic
-	// In a real implementation, this would check the actual balance changes
-
-	// Restore liquidity (assuming repayment)
+	flm.mutex.Lock()
 	flm.lendingPool.AvailableLiquidity.Add(flm.lendingPool.AvailableLiquidity, flashLoan.Amount)
+	flm.mutex.Unlock()
 
 	return nil
 }

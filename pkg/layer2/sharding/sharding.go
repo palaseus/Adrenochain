@@ -75,6 +75,7 @@ type CrossShardTransaction struct {
 	ToShard         ShardID            `json:"to_shard"`
 	TransactionHash string             `json:"transaction_hash"`
 	Status          CrossShardTxStatus `json:"status"`
+	acceptedStatus  CrossShardTxStatus `json:"-"`
 	Amount          *big.Int           `json:"amount"`
 	Asset           string             `json:"asset"`
 	Sender          string             `json:"sender"`
@@ -453,21 +454,35 @@ func (sm *ShardingManager) CreateCrossShardTransaction(tx *CrossShardTransaction
 	tx.CreatedAt = time.Now()
 	tx.UpdatedAt = time.Now()
 	tx.Status = CrossShardTxPending
+	tx.acceptedStatus = CrossShardTxPending
 
-	sm.crossShardTxs[tx.ID] = tx
+	// The caller keeps the accepted view. The processor must not write that object.
+	stored := snapshotCrossShardTx(tx)
+	sm.crossShardTxs[tx.ID] = stored
 
-	// Send to processing queue
 	select {
-	case sm.txQueue <- tx:
+	case sm.txQueue <- stored:
 	default:
-		// Queue is full, process immediately
-		go sm.processCrossShardTransaction(tx)
+		go sm.processCrossShardTransaction(stored)
 	}
 
 	return nil
 }
 
-// GetCrossShardTransaction retrieves a cross-shard transaction by ID
+// snapshotCrossShardTx copies the transaction under the caller lock.
+// Amount, GasPrice, and Data still alias the stored values. Status and
+// timestamps are values, so a caller can read them after the lock is released
+// while processCrossShardTransaction updates the stored transaction.
+func snapshotCrossShardTx(tx *CrossShardTransaction) *CrossShardTransaction {
+	if tx == nil {
+		return nil
+	}
+	copied := *tx
+	return &copied
+}
+
+// GetCrossShardTransaction retrieves a cross-shard transaction by ID.
+// The result is a snapshot. It is not the stored object.
 func (sm *ShardingManager) GetCrossShardTransaction(txID string) (*CrossShardTransaction, error) {
 	sm.mu.RLock()
 	defer sm.mu.RUnlock()
@@ -477,10 +492,11 @@ func (sm *ShardingManager) GetCrossShardTransaction(txID string) (*CrossShardTra
 		return nil, fmt.Errorf("cross-shard transaction not found")
 	}
 
-	return tx, nil
+	return snapshotCrossShardTx(tx), nil
 }
 
-// GetCrossShardTransactions retrieves cross-shard transactions with optional filtering
+// GetCrossShardTransactions retrieves cross-shard transactions with optional filtering.
+// Each result is a snapshot taken under the manager lock.
 func (sm *ShardingManager) GetCrossShardTransactions(status CrossShardTxStatus, fromShard, toShard ShardID) []*CrossShardTransaction {
 	sm.mu.RLock()
 	defer sm.mu.RUnlock()
@@ -496,7 +512,7 @@ func (sm *ShardingManager) GetCrossShardTransactions(status CrossShardTxStatus, 
 		if toShard != "" && tx.ToShard != toShard {
 			continue
 		}
-		transactions = append(transactions, tx)
+		transactions = append(transactions, snapshotCrossShardTx(tx))
 	}
 
 	return transactions
@@ -569,16 +585,14 @@ func (sm *ShardingManager) processCrossShardTransaction(tx *CrossShardTransactio
 	}
 
 	sm.mu.Lock()
-	defer sm.mu.Unlock()
-
-	// Update transaction status
 	tx.Status = CrossShardTxProcessing
 	tx.UpdatedAt = time.Now()
+	sm.mu.Unlock()
 
-	// Simulate processing time
+	// Processing delay is outside the manager lock so readers are not stalled.
 	time.Sleep(100 * time.Millisecond)
 
-	// Update transaction status (simulate success)
+	sm.mu.Lock()
 	tx.Status = CrossShardTxConfirmed
 	tx.UpdatedAt = time.Now()
 
@@ -592,6 +606,7 @@ func (sm *ShardingManager) processCrossShardTransaction(tx *CrossShardTransactio
 		metrics.CrossShardTxCount++
 		metrics.LastUpdated = time.Now()
 	}
+	sm.mu.Unlock()
 }
 
 // processShardSynchronization processes shard synchronization requests

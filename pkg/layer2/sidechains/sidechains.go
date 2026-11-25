@@ -116,6 +116,7 @@ type CrossChainTransaction struct {
 	BridgeID        string             `json:"bridge_id"`
 	Direction       TransferDirection  `json:"direction"`
 	Status          CrossChainTxStatus `json:"status"`
+	acceptedStatus  CrossChainTxStatus `json:"-"`
 	Amount          *big.Int           `json:"amount"`
 	Asset           string             `json:"asset"`
 	Sender          string             `json:"sender"`
@@ -486,21 +487,36 @@ func (sm *SidechainManager) CreateCrossChainTransaction(tx *CrossChainTransactio
 	tx.CreatedAt = time.Now()
 	tx.UpdatedAt = time.Now()
 	tx.Status = CrossChainTxPending
+	tx.acceptedStatus = CrossChainTxPending
 
-	sm.crossChainTxs[tx.ID] = tx
+	// The caller keeps the accepted view. The processor must not write that object.
+	stored := snapshotCrossChainTx(tx)
+	sm.crossChainTxs[tx.ID] = stored
 
-	// Send to processing queue
 	select {
-	case sm.txQueue <- tx:
+	case sm.txQueue <- stored:
 	default:
-		// Queue is full, but don't process immediately to avoid race conditions
-		// The transaction will be processed by the background processor
+		// Queue is full. The stored snapshot remains readable. It is not processed
+		// on this call, because processing it here would run under the manager lock.
 	}
 
 	return nil
 }
 
-// GetCrossChainTransaction retrieves a cross-chain transaction by ID
+// snapshotCrossChainTx copies the transaction under the caller lock.
+// Amount, GasPrice, and Data still alias the stored values. Status, timestamps,
+// and hash fields are values, so a caller can read them after the lock is
+// released while processCrossChainTransaction updates the stored transaction.
+func snapshotCrossChainTx(tx *CrossChainTransaction) *CrossChainTransaction {
+	if tx == nil {
+		return nil
+	}
+	copied := *tx
+	return &copied
+}
+
+// GetCrossChainTransaction retrieves a cross-chain transaction by ID.
+// The result is a snapshot. It is not the stored object.
 func (sm *SidechainManager) GetCrossChainTransaction(txID string) (*CrossChainTransaction, error) {
 	sm.mu.RLock()
 	defer sm.mu.RUnlock()
@@ -510,10 +526,11 @@ func (sm *SidechainManager) GetCrossChainTransaction(txID string) (*CrossChainTr
 		return nil, fmt.Errorf("cross-chain transaction not found")
 	}
 
-	return tx, nil
+	return snapshotCrossChainTx(tx), nil
 }
 
-// GetCrossChainTransactions retrieves cross-chain transactions with optional filtering
+// GetCrossChainTransactions retrieves cross-chain transactions with optional filtering.
+// Each result is a snapshot taken under the manager lock.
 func (sm *SidechainManager) GetCrossChainTransactions(status CrossChainTxStatus, bridgeID string, direction TransferDirection) []*CrossChainTransaction {
 	sm.mu.RLock()
 	defer sm.mu.RUnlock()
@@ -529,7 +546,7 @@ func (sm *SidechainManager) GetCrossChainTransactions(status CrossChainTxStatus,
 		if direction != "" && tx.Direction != direction {
 			continue
 		}
-		transactions = append(transactions, tx)
+		transactions = append(transactions, snapshotCrossChainTx(tx))
 	}
 
 	return transactions
@@ -602,16 +619,14 @@ func (sm *SidechainManager) processCrossChainTransaction(tx *CrossChainTransacti
 	}
 
 	sm.mu.Lock()
-	defer sm.mu.Unlock()
-
-	// Update transaction status
 	tx.Status = CrossChainTxProcessing
 	tx.UpdatedAt = time.Now()
+	sm.mu.Unlock()
 
-	// Simulate processing time
+	// Processing delay is outside the manager lock so readers are not stalled.
 	time.Sleep(150 * time.Millisecond)
 
-	// Update transaction status (simulate success)
+	sm.mu.Lock()
 	tx.Status = CrossChainTxConfirmed
 	tx.UpdatedAt = time.Now()
 
@@ -627,6 +642,7 @@ func (sm *SidechainManager) processCrossChainTransaction(tx *CrossChainTransacti
 			metrics.LastUpdated = time.Now()
 		}
 	}
+	sm.mu.Unlock()
 }
 
 // processBridgeOperations processes bridge operation requests

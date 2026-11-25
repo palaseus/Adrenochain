@@ -1,0 +1,12 @@
+{
+  "schema": "adrenochain-fingerprint-v-before",
+  "head": "e21d8b8716d5f3cd25a3be5569d96affd87ff2bd",
+  "diff_sha256": "f7b24a9eadc308d905758861ba7fcd0963e080a1c3044189dd4ee3e5c9dbb737",
+  "note": "Continuation V starting tree before toolchain edits. Executable fingerprint covers go/mod/sum/yaml/yml/Dockerfile/scripts. Documentation fingerprint covers md/proto. artifacts/ excluded.",
+  "executable_inputs": 75,
+  "documentation_inputs": 47,
+  "executable_fingerprint": "25ef00be46bf72b8a0722a338c37b553c3cd7fe7dbb81919aa06f508fe3fb44c",
+  "documentation_fingerprint": "c6492d19ea223239c4a98e418b0b207c731111c031def38cd7da9900226c6248",
+  "previous_tested_fingerprint": "10c51f424989cf26ef939ac3094a3a346a33c0c6b376e2c90f154b54793dfff1",
+  "previous_post_doc_fingerprint": "b4a62ecbe9d9debae1d3c7c14d6ce17a26dc37c3949a0db0166f294c87e52235"
+}

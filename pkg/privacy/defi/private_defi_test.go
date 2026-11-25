@@ -561,8 +561,17 @@ func TestExecuteDeFiOperation(t *testing.T) {
 		t.Errorf("Expected Operation to be 'create_lending_pool', got %s", op.Operation)
 	}
 
-	if op.Status != OperationStatusInitiated {
-		t.Errorf("Expected Status to be Initiated, got %v", op.Status)
+	pdf.mu.RLock()
+	opStatus := op.Status
+	nOps := len(pdf.Operations)
+	storedOp, storedExists := pdf.Operations[op.ID]
+	var storedID string
+	if storedExists {
+		storedID = storedOp.ID
+	}
+	pdf.mu.RUnlock()
+	if opStatus != OperationStatusInitiated && opStatus != OperationStatusExecuting && opStatus != OperationStatusCompleted {
+		t.Errorf("Expected Status to be initiated or advanced by the worker, got %v", opStatus)
 	}
 
 	if op.ZKProof == nil {
@@ -573,18 +582,16 @@ func TestExecuteDeFiOperation(t *testing.T) {
 		t.Error("Expected parameters to be encrypted")
 	}
 
-	// Verify operation was stored
-	if len(pdf.Operations) != 1 {
-		t.Errorf("Expected 1 operation, got %d", len(pdf.Operations))
+	if nOps != 1 {
+		t.Errorf("Expected 1 operation, got %d", nOps)
 	}
 
-	storedOp, exists := pdf.Operations[op.ID]
-	if !exists {
+	if !storedExists {
 		t.Error("Expected operation to be stored")
 	}
 
-	if storedOp.ID != op.ID {
-		t.Errorf("Expected stored operation ID to match, got %s vs %s", storedOp.ID, op.ID)
+	if storedID != op.ID {
+		t.Errorf("Expected stored operation ID to match, got %s vs %s", storedID, op.ID)
 	}
 }
 

@@ -500,9 +500,6 @@ func TestBridgeEventHandling(t *testing.T) {
 		)
 		require.NoError(t, err)
 
-		// Wait a bit for the event to be processed
-		time.Sleep(100 * time.Millisecond)
-
 		assert.True(t, eventReceived)
 		assert.Equal(t, transaction, receivedData)
 	})

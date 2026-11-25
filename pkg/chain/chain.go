@@ -1,11 +1,8 @@
 package chain
 
 import (
-	"crypto/sha256"
-	"encoding/binary"
 	"fmt"
 	"math/big"
-	"runtime"
 	"sync"
 	"time"
 
@@ -33,16 +30,31 @@ type Chain struct {
 	consensus     *consensus.Consensus     // consensus handles the blockchain's consensus rules.
 	logger        *logger.Logger           // logger provides structured logging.
 
-	// Fork choice and finality fields
-	accumulatedDifficulty map[uint64]*big.Int // accumulatedDifficulty stores difficulty sums for each height
-	reorgDepth            uint64              // reorgDepth is the maximum depth for reorganizations
+	// Fork choice and finality fields.
+	// accumulatedDifficulty is the legacy sum of header difficulty values, kept for the
+	// existing height API. Fork choice uses chainWork, the sum of 2^difficulty.
+	accumulatedDifficulty map[uint64]*big.Int
+	chainWork             map[string]*big.Int
+	policy                consensus.MonetaryPolicy
+	networkID             []byte
+	orphans               map[string][]*block.Block
+	orphanCount           int
+	reorgDepth            uint64 // local memory-pruning hint, not a consensus rejection limit
+	observer              CanonicalObserver
+	pendingNotice         *CanonicalChange
+	commitProbeStage      string
+	commitProbe           func() error
 }
 
 // ChainConfig holds configuration parameters for the blockchain.
+// MonetaryPolicy is the consensus issuance schedule. An empty name selects
+// DevNetMonetaryPolicy. GenesisBlockReward must be 0 or equal to that policy's
+// genesis allocation. It is not a second subsidy.
 type ChainConfig struct {
-	GenesisBlockReward uint64 // GenesisBlockReward is the reward for the genesis block.
+	GenesisBlockReward uint64 // Must match MonetaryPolicy.GenesisAllocation when set.
 	MaxBlockSize       uint64 // MaxBlockSize is the maximum allowed size for a block in bytes.
 	MaxReorgDepth      uint64 // MaxReorgDepth is the maximum depth for chain reorganizations
+	MonetaryPolicy     consensus.MonetaryPolicy
 }
 
 // DefaultChainConfig returns the default configuration for the blockchain.
@@ -67,6 +79,10 @@ func NewChain(config *ChainConfig, consensusConfig *consensus.ConsensusConfig, s
 	if s == nil {
 		return nil, fmt.Errorf("storage cannot be nil")
 	}
+	policy, err := resolveMonetaryPolicy(config)
+	if err != nil {
+		return nil, err
+	}
 
 	// Initialize logger
 	chainLogger := logger.NewLogger(&logger.Config{
@@ -81,11 +97,31 @@ func NewChain(config *ChainConfig, consensusConfig *consensus.ConsensusConfig, s
 		storage:               s,
 		UTXOSet:               utxo.NewUTXOSet(),               // Initialize UTXOSet
 		accumulatedDifficulty: make(map[uint64]*big.Int, 1000), // Pre-allocate with capacity
+		chainWork:             make(map[string]*big.Int, 1000),
+		orphans:               make(map[string][]*block.Block),
 		reorgDepth:            config.MaxReorgDepth,
 		logger:                chainLogger,
+		policy:                policy,
+		networkID:             nil,
 	}
+	networkID, err := consensus.NetworkDigest(policy, consensusConfig)
+	if err != nil {
+		return nil, err
+	}
+	chain.networkID = networkID
+	if err := chain.UTXOSet.BindNetwork(networkID); err != nil {
+		return nil, err
+	}
+	// Direct ProcessBlock on the live set still has to pass issuance. The guard
+	// sees canonical state, so it does not validate a side-branch parent. AddBlock
+	// does that itself through applyBlock on the parent state.
+	chain.UTXOSet.SetBlockGuard(func(b *block.Block) error {
+		return chain.checkEconomy(chain.UTXOSet, b)
+	})
+	chain.UTXOSet.Seal()
 
 	chain.consensus = consensus.NewConsensus(consensusConfig, chain)
+	chain.takePendingProbe()
 
 	// Load chain state from storage
 	chainState, err := chain.storage.GetChainState()
@@ -115,7 +151,11 @@ func NewChain(config *ChainConfig, consensusConfig *consensus.ConsensusConfig, s
 			if err != nil {
 				return nil, fmt.Errorf("failed to restore block at height %d: %w", height, err)
 			}
-			if current == nil || current.Header == nil || current.Header.Height != height || !constantTimeEqual(current.CalculateHash(), hash) {
+			if current == nil || current.Header == nil {
+				return nil, fmt.Errorf("invalid stored block at height %d", height)
+			}
+			current.Header.SetCanonicalTimestamp()
+			if current.Header.Height != height || !constantTimeEqual(current.CalculateHash(), hash) {
 				return nil, fmt.Errorf("invalid stored block at height %d", height)
 			}
 			chain.blocks[string(hash)] = current
@@ -125,6 +165,9 @@ func NewChain(config *ChainConfig, consensusConfig *consensus.ConsensusConfig, s
 			}
 			if height == 0 {
 				chain.genesisBlock = current
+				if !constantTimeEqual(current.Header.PrevBlockHash, chain.networkID) {
+					return nil, fmt.Errorf("stored genesis does not commit network %s; chain data was not modified", chain.policy.Name)
+				}
 				break
 			}
 			hash = current.Header.PrevBlockHash
@@ -132,23 +175,54 @@ func NewChain(config *ChainConfig, consensusConfig *consensus.ConsensusConfig, s
 		chain.height = chainState.Height
 		chain.tipHash = append([]byte(nil), chainState.BestBlockHash...)
 	}
+	// History is loaded. UTXO, work, and side-branch indexing have not started.
+	if err := chain.hitCommitProbe(CommitStartupHistory); err != nil {
+		return nil, err
+	}
 	// Rebuild balances and work from the complete canonical history, including genesis.
 	chain.accumulatedDifficulty[0] = big.NewInt(0)
+	work := big.NewInt(0)
 	for height := uint64(0); ; height++ {
 		current := chain.blockByHeight[height]
-		if err := chain.UTXOSet.ProcessBlock(current); err != nil {
+		if err := chain.recheckStoredBlock(height, current); err != nil {
+			return nil, err
+		}
+		if err := chain.applyBlock(chain.UTXOSet, current); err != nil {
 			return nil, fmt.Errorf("failed to restore UTXOs at height %d: %w", height, err)
 		}
 		chain.updateAccumulatedDifficulty(current)
+		work = new(big.Int).Add(work, consensus.BlockWork(current.Header.Difficulty))
+		chain.chainWork[string(current.CalculateHash())] = new(big.Int).Set(work)
 		if height == chain.height {
 			break
 		}
+	}
+	if err := chain.hitCommitProbe(CommitStartup); err != nil {
+		return nil, err
+	}
+	// Side branches stay candidates. Chain state, not cumulative work, selects the tip.
+	if err := chain.indexSideBranches(); err != nil {
+		return nil, err
 	}
 	if err := chain.validateChainState(); err != nil {
 		return nil, err
 	}
 
 	return chain, nil
+}
+
+// NetworkID returns a copy of the consensus identity committed in the genesis previous hash.
+func (c *Chain) NetworkID() []byte {
+	if c == nil {
+		return nil
+	}
+	return append([]byte(nil), c.networkID...)
+}
+
+func (c *Chain) newUTXOSet() *utxo.UTXOSet {
+	state := utxo.NewUTXOSet()
+	_ = state.BindNetwork(c.networkID)
+	return state
 }
 
 // createGenesisBlock creates the genesis block
@@ -158,7 +232,7 @@ func (c *Chain) createGenesisBlock() {
 	genesis := &block.Block{
 		Header: &block.Header{
 			Version:       1,
-			PrevBlockHash: make([]byte, 32),         // 32 bytes of zeros
+			PrevBlockHash: append([]byte(nil), c.networkID...),
 			MerkleRoot:    make([]byte, 32),         // Will be calculated
 			Timestamp:     time.Unix(1231006505, 0), // Bitcoin genesis timestamp
 			Difficulty:    1,
@@ -169,7 +243,7 @@ func (c *Chain) createGenesisBlock() {
 	}
 
 	// Create coinbase transaction
-	coinbaseTx := c.createCoinbaseTransaction(genesis.Header.Height, c.config.GenesisBlockReward)
+	coinbaseTx := c.createCoinbaseTransaction(genesis.Header.Height, c.policy.GenesisAllocation)
 	genesis.AddTransaction(coinbaseTx)
 
 	// Calculate Merkle root
@@ -185,6 +259,10 @@ func (c *Chain) createGenesisBlock() {
 	c.bestBlock = genesis
 	c.tipHash = hash
 	c.height = 0
+	if c.chainWork == nil {
+		c.chainWork = make(map[string]*big.Int)
+	}
+	c.chainWork[string(hash)] = consensus.BlockWork(genesis.Header.Difficulty)
 }
 
 // createCoinbaseTransaction creates a coinbase transaction
@@ -201,12 +279,11 @@ func (c *Chain) createCoinbaseTransaction(height uint64, reward uint64) *block.T
 		Version:  1,
 		Inputs:   make([]*block.TxInput, 0), // Coinbase has no inputs
 		Outputs:  []*block.TxOutput{output},
-		LockTime: 0,
+		LockTime: height,
 		Fee:      0,
 	}
 
-	// Calculate transaction hash
-	tx.Hash = c.calculateTransactionHash(tx)
+	tx.Hash = tx.CalculateHash()
 
 	return tx
 }
@@ -218,113 +295,13 @@ func (c *Chain) calculateTransactionHash(tx *block.Transaction) []byte {
 	if tx == nil {
 		return nil
 	}
-
-	data := make([]byte, 0)
-
-	// Version
-	versionBytes := make([]byte, 4)
-	binary.BigEndian.PutUint32(versionBytes, tx.Version)
-	data = append(data, versionBytes...)
-
-	// Inputs
-	for _, input := range tx.Inputs {
-		data = append(data, input.PrevTxHash...)
-		indexBytes := make([]byte, 4)
-		binary.BigEndian.PutUint32(indexBytes, input.PrevTxIndex)
-		data = append(data, indexBytes...)
-		data = append(data, input.ScriptSig...)
-		seqBytes := make([]byte, 4)
-		binary.BigEndian.PutUint32(seqBytes, input.Sequence)
-		data = append(data, seqBytes...)
-	}
-
-	// Outputs
-	for _, output := range tx.Outputs {
-		valueBytes := make([]byte, 8)
-		binary.BigEndian.PutUint64(valueBytes, output.Value)
-		data = append(data, valueBytes...)
-		data = append(data, output.ScriptPubKey...)
-	}
-
-	// Lock time
-	lockTimeBytes := make([]byte, 8)
-	binary.BigEndian.PutUint64(lockTimeBytes, tx.LockTime)
-	data = append(data, lockTimeBytes...)
-
-	// Fee
-	feeBytes := make([]byte, 8)
-	binary.BigEndian.PutUint64(feeBytes, tx.Fee)
-	data = append(data, feeBytes...)
-
-	hash := sha256.Sum256(data)
-	return hash[:]
+	return tx.CalculateHash()
 }
 
-// AddBlock adds a new block to the chain.
-// It validates the block against consensus rules, stores it, and updates the chain state if it extends the best chain.
-func (c *Chain) AddBlock(block *block.Block) error {
-	if block == nil {
-		return fmt.Errorf("cannot add nil block")
-	}
-	if block.Header == nil {
-		return fmt.Errorf("block header cannot be nil")
-	}
-
-	// Serialize writers while allowing consensus to use the public chain readers.
-	c.mutationMu.Lock()
-	defer c.mutationMu.Unlock()
-	hash := block.CalculateHash()
-	c.mu.RLock()
-	_, exists := c.blocks[string(hash)]
-	c.mu.RUnlock()
-	if exists {
-		return fmt.Errorf("block already exists")
-	}
-	prevBlock := c.GetBlock(block.Header.PrevBlockHash)
-	if err := c.consensus.ValidateBlock(block, prevBlock); err != nil {
-		return fmt.Errorf("consensus validation failed: %w", err)
-	}
-	if !constantTimeEqual(block.Header.PrevBlockHash, c.GetTipHash()) {
-		return fmt.Errorf("block does not extend the canonical tip; fork reorganization is unsupported")
-	}
-	if err := c.validateBlock(block); err != nil {
-		return fmt.Errorf("chain validation failed: %w", err)
-	}
-	c.mu.Lock()
-	if _, exists := c.blocks[string(hash)]; exists {
-		c.mu.Unlock()
-		return fmt.Errorf("block already exists")
-	}
-	// Commit the persisted tip before publishing the new in-memory state.
-	if err := c.storage.StoreBlock(block); err != nil {
-		c.mu.Unlock()
-		return fmt.Errorf("failed to store block: %w", err)
-	}
-	if err := c.storage.StoreChainState(&storage.ChainState{BestBlockHash: hash, Height: block.Header.Height}); err != nil {
-		c.mu.Unlock()
-		return fmt.Errorf("failed to store chain state: %w", err)
-	}
-	if err := c.UTXOSet.ProcessBlock(block); err != nil {
-		c.mu.Unlock()
-		return fmt.Errorf("failed to process block: %w", err)
-	}
-	c.bestBlock = block
-	c.tipHash = hash
-	c.height = block.Header.Height
-	c.blocks[string(hash)] = block
-	c.blockByHeight[block.Header.Height] = block
-	c.updateAccumulatedDifficulty(block)
-	c.mu.Unlock()
-	if prevBlock != nil {
-		c.consensus.UpdateDifficulty(block.Header.Timestamp.Sub(prevBlock.Header.Timestamp))
-	}
-
-	return nil
-}
-
-// validateBlock validates a block before adding it to the chain
-// validateBlock performs internal validation checks on a block before it is added to the chain.
-// This includes checks for block size, previous block existence, height continuity, timestamp, proof of work, and transaction validity.
+// validateBlock is a test helper. AddBlock, restart replay, and reorganization
+// do not call it. It checks signatures against the canonical UTXO set, so a
+// valid side branch can fail here and an invalid one can pass. Authoritative
+// acceptance is applyBlock, which checks the parent state.
 func (c *Chain) validateBlock(block *block.Block) error {
 	if block == nil {
 		return fmt.Errorf("block cannot be nil")
@@ -358,10 +335,14 @@ func (c *Chain) validateBlock(block *block.Block) error {
 				prevBlock.Header.Height+1, block.Header.Height)
 		}
 
-		// Check timestamp
-		if block.Header.Timestamp.Before(prevBlock.Header.Timestamp) {
-			return fmt.Errorf("block timestamp %v is before previous block %v",
-				block.Header.Timestamp, prevBlock.Header.Timestamp)
+		// Same clock as Consensus.ValidateBlock: the header commits Unix seconds.
+		block.Header.SetCanonicalTimestamp()
+		if block.Header.Timestamp.Unix() < prevBlock.Header.Timestamp.Unix() {
+			return fmt.Errorf("block timestamp unix %d is before previous block unix %d",
+				block.Header.Timestamp.Unix(), prevBlock.Header.Timestamp.Unix())
+		}
+		if block.Header.Timestamp.Unix() > time.Now().Unix()+2*60*60 {
+			return fmt.Errorf("block timestamp unix %d is too far in the future", block.Header.Timestamp.Unix())
 		}
 	}
 
@@ -410,44 +391,49 @@ func (c *Chain) getTransactionSize(tx *block.Transaction) uint64 {
 	return size
 }
 
-// isBetterChain checks if the new block creates a better chain
-// isBetterChain checks if the new block creates a better chain than the current best chain.
-// Competing branches are not adopted without an explicit reorganization implementation.
-func (c *Chain) isBetterChain(block *block.Block) bool {
+// isBetterChain reports whether block's branch has strictly more chain work than the canonical tip.
+// Equal work does not displace the canonical chain. MaxReorgDepth is not consulted.
+func (c *Chain) isBetterChain(b *block.Block) bool {
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	if block == nil || block.Header == nil {
+	if b == nil || b.Header == nil || c.bestBlock == nil {
 		return false
 	}
-
-	// For simple cases, just check if this block extends the current best chain
-	if c.bestBlock != nil {
-		// Check if this block extends the current best chain
-		if constantTimeEqual(block.Header.PrevBlockHash, c.bestBlock.CalculateHash()) {
-			return true
-		}
-	} else {
-		// If no best block yet, this could be the first block after genesis
+	blockWork := consensus.BlockWork(b.Header.Difficulty)
+	if blockWork.Sign() == 0 {
+		return false
+	}
+	if constantTimeEqual(b.Header.PrevBlockHash, c.bestBlock.CalculateHash()) {
 		return true
 	}
-
-	// Fallback to accumulated difficulty comparison for more complex cases
-	newChainDiff, err := c.calculateAccumulatedDifficulty(block.Header.Height)
-	if err != nil {
-		return false // Can't calculate, assume not better
+	parent := c.blocks[string(b.Header.PrevBlockHash)]
+	parentWork := c.chainWork[string(b.Header.PrevBlockHash)]
+	tipWork := c.chainWork[string(c.tipHash)]
+	if parent == nil || parentWork == nil || tipWork == nil {
+		return false
 	}
+	total := new(big.Int).Add(parentWork, blockWork)
+	return total.Cmp(tipWork) > 0
+}
 
-	currentChainDiff, err := c.calculateAccumulatedDifficulty(c.height)
-	if err != nil {
-		return false // Can't calculate, assume not better
+// indexedBlock returns a block that has been accepted into the block tree.
+// A persisted record with no cumulative-work entry has not been validated.
+func (c *Chain) indexedBlock(hash []byte) *block.Block {
+	if c == nil || len(hash) == 0 {
+		return nil
 	}
-
-	// Compare accumulated difficulties
-	return newChainDiff.Cmp(currentChainDiff) > 0
+	c.mu.RLock()
+	defer c.mu.RUnlock()
+	candidate := c.blocks[string(hash)]
+	if candidate == nil || c.chainWork[string(hash)] == nil {
+		return nil
+	}
+	return candidate
 }
 
 // GetBlock returns a block by its hash.
-// It first checks the in-memory cache, then loads from storage if not found.
+// It checks the validated in-memory tree, then loads a raw record from storage.
+// A storage hit is not inserted into the block tree and is not a consensus parent.
 func (c *Chain) GetBlock(hash []byte) *block.Block {
 	c.mu.Lock()
 	defer c.mu.Unlock()
@@ -459,20 +445,14 @@ func (c *Chain) getBlockLocked(hash []byte) *block.Block {
 		return nil
 	}
 
-	// Try to get from in-memory cache first
 	if block, exists := c.blocks[string(hash)]; exists {
 		return block
 	}
 
-	// Otherwise, load from storage
 	block, err := c.storage.GetBlock(hash)
 	if err != nil {
 		return nil
 	}
-
-	// Add to in-memory cache
-	c.blocks[string(hash)] = block
-
 	return block
 }
 
@@ -513,6 +493,16 @@ func (c *Chain) GetBestBlock() *block.Block {
 	return c.bestBlock
 }
 
+// TipDifficulty returns the accepted difficulty of the canonical tip header.
+func (c *Chain) TipDifficulty() uint64 {
+	c.mu.RLock()
+	defer c.mu.RUnlock()
+	if c.bestBlock == nil || c.bestBlock.Header == nil {
+		return 0
+	}
+	return c.bestBlock.Header.Difficulty
+}
+
 // GetHeight returns the current height of the chain.
 func (c *Chain) GetHeight() uint64 {
 	c.mu.RLock()
@@ -546,8 +536,11 @@ func (c *Chain) GetConsensus() *consensus.Consensus {
 	return c.consensus
 }
 
-// GetAccumulatedDifficulty returns the accumulated difficulty up to the given height.
-// This implements the consensus.ChainReader interface.
+// GetAccumulatedDifficulty returns the legacy sum of header difficulty exponents
+// from height 1 through height. Genesis contributes 0. This is not expected
+// computational work and must not be used for fork choice. Fork choice reads
+// ChainWork, which is the sum of 2^difficulty. IsBlockFinal still consults this
+// legacy sum; that check is not the canonical chain selector.
 func (c *Chain) GetAccumulatedDifficulty(height uint64) (*big.Int, error) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
@@ -690,6 +683,9 @@ func (c *Chain) String() string {
 
 // validateChainState performs internal consistency checks on the chain's state.
 func (c *Chain) validateChainState() error {
+	if err := c.hitCommitProbe(CommitStartupIntegrity); err != nil {
+		return err
+	}
 	// Check if genesis block exists and is correct
 	if c.genesisBlock == nil {
 		return fmt.Errorf("genesis block not found")
@@ -746,31 +742,13 @@ func (c *Chain) validateChainState() error {
 	return nil
 }
 
-// CleanupMemory performs memory cleanup to prevent memory leaks
-func (c *Chain) CleanupMemory() {
-	c.mu.Lock()
-	defer c.mu.Unlock()
-
-	// Clean up old blocks beyond reorg depth
-	if len(c.blocks) > int(c.reorgDepth*2) {
-		// Keep only the most recent blocks
-		height := c.height
-		if height <= c.reorgDepth {
-			return
-		}
-		cutoffHeight := height - c.reorgDepth
-
-		for hash, block := range c.blocks {
-			if block.Header.Height < cutoffHeight {
-				delete(c.blocks, hash)
-				delete(c.blockByHeight, block.Header.Height)
-				delete(c.accumulatedDifficulty, block.Header.Height)
-			}
-		}
-	}
-
-	// Force garbage collection
-	runtime.GC()
+// CleanupMemory is disabled. The previous implementation deleted in-memory
+// block, height, and legacy-difficulty indexes below height-reorgDepth while
+// leaving chainWork and the files on disk. That can drop a side-branch parent
+// that fork choice still needs. AddBlock evicts disposable side blocks and
+// reloads them from disk. No configuration calls CleanupMemory. It deletes nothing.
+func (c *Chain) CleanupMemory() error {
+	return fmt.Errorf("CleanupMemory is disabled: it dropped fork-choice indexes")
 }
 
 // constantTimeEqual performs constant-time comparison to prevent timing attacks

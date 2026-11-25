@@ -193,20 +193,30 @@ func TestLeaveChain(t *testing.T) {
 		t.Errorf("Failed to leave chain: %v", err)
 	}
 
+	validator.mu.RLock()
 	participation := validator.Chains["chain-1"]
-	if participation.Status != ParticipationStatusUnbonding {
-		t.Errorf("Expected status %d, got %d", ParticipationStatusUnbonding, participation.Status)
+	var status ParticipationStatus
+	if participation != nil {
+		status = participation.Status
+	}
+	validator.mu.RUnlock()
+	if participation == nil || status != ParticipationStatusUnbonding {
+		t.Errorf("Expected status %d, got %d", ParticipationStatusUnbonding, status)
 	}
 
 	// Wait for unbonding period
 	time.Sleep(time.Millisecond * 150)
 
-	if len(validator.Chains) != 0 {
-		t.Errorf("Expected 0 chain participations after unbonding, got %d", len(validator.Chains))
+	validator.mu.RLock()
+	nChains := len(validator.Chains)
+	stake := new(big.Int).Set(validator.TotalStake)
+	validator.mu.RUnlock()
+	if nChains != 0 {
+		t.Errorf("Expected 0 chain participations after unbonding, got %d", nChains)
 	}
 
-	if validator.TotalStake.Cmp(big.NewInt(0)) != 0 {
-		t.Errorf("Expected total stake 0 after unbonding, got %s", validator.TotalStake.String())
+	if stake.Cmp(big.NewInt(0)) != 0 {
+		t.Errorf("Expected total stake 0 after unbonding, got %s", stake.String())
 	}
 }
 

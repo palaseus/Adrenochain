@@ -1,6 +1,7 @@
 package consensus
 
 import (
+	"bytes"
 	"crypto/sha256"
 	"fmt"
 	"math/big"
@@ -10,6 +11,10 @@ import (
 	"github.com/palaseus/adrenochain/pkg/block"
 	"github.com/palaseus/adrenochain/pkg/config"
 )
+
+// maxFutureSeconds is the local wall-clock acceptance window for a block timestamp.
+// It is not a median-time rule and it is not part of the block hash.
+const maxFutureSeconds int64 = 2 * 60 * 60
 
 // ChainReader defines the methods from the chain that the consensus package needs
 // to interact with the blockchain state without creating circular dependencies.
@@ -74,57 +79,36 @@ func NewConsensus(config *ConsensusConfig, chain ChainReader) *Consensus {
 	}
 }
 
-// IsBlockFinal checks if a block at the given height is considered final.
-// A block is final if it's at least finalityDepth blocks behind the current tip.
-// GetFinalityDepth returns the current finality depth setting.
+// GetFinalityDepth returns the local confirmation depth. It is not a consensus parameter
+// and it is not part of NetworkDigest.
 func (c *Consensus) GetFinalityDepth() uint64 {
 	return c.finalityDepth
 }
 
-// SECURITY FIX: IsBlockFinal checks if a block is final with enhanced security
+// IsBlockFinal reports whether blockHeight is at least FinalityDepth confirmations
+// behind the local canonical tip. A checkpoint configured at that horizon must match.
+// This is a local operational confirmation policy. It is not irreversible
+// proof-of-work finality, it does not measure accumulated work, and it does not
+// gate AddBlock or fork choice. A heavier valid fork is still adopted.
 func (c *Consensus) IsBlockFinal(blockHeight uint64) bool {
 	if c.chain == nil {
 		return false
 	}
-
-	// Get current chain height
 	currentHeight := c.chain.GetHeight()
-
-	// SECURITY FIX: Enhanced finality check with multiple criteria
-	// 1. Block must be deep enough in the chain
 	if blockHeight > currentHeight || currentHeight-blockHeight < c.finalityDepth {
 		return false
 	}
-
-	// 2. SECURITY FIX: Check for checkpoint at finality depth
-	finalityCheckpointHeight := blockHeight + c.finalityDepth
-	if c.hasCheckpoint(finalityCheckpointHeight) {
-		// If there's a checkpoint, verify it's valid
-		checkpointBlock := c.chain.GetBlockByHeight(finalityCheckpointHeight)
-		if checkpointBlock != nil {
-			checkpointHash := checkpointBlock.CalculateHash()
-			if !c.ValidateCheckpoint(finalityCheckpointHeight, checkpointHash) {
-				return false // Invalid checkpoint
-			}
+	horizon := blockHeight + c.finalityDepth
+	if c.hasCheckpoint(horizon) {
+		checkpointBlock := c.chain.GetBlockByHeight(horizon)
+		if checkpointBlock == nil {
+			return false
+		}
+		if !c.ValidateCheckpoint(horizon, checkpointBlock.CalculateHash()) {
+			return false
 		}
 	}
-
-	// 3. SECURITY FIX: Verify accumulated difficulty is sufficient
-	accumulatedDiff, err := c.chain.GetAccumulatedDifficulty(currentHeight)
-	if err != nil {
-		return false // Cannot verify difficulty
-	}
-
-	blockDiff, err := c.chain.GetAccumulatedDifficulty(blockHeight)
-	if err != nil {
-		return false // Cannot verify block difficulty
-	}
-
-	// Block is final if accumulated difficulty has increased significantly
-	diffIncrease := new(big.Int).Sub(accumulatedDiff, blockDiff)
-	minDiffIncrease := new(big.Int).Mul(new(big.Int).SetUint64(c.finalityDepth), big.NewInt(1000)) // Minimum difficulty increase
-
-	return diffIncrease.Cmp(minDiffIncrease) >= 0
+	return true
 }
 
 // AddCheckpoint adds a checkpoint at the given height.
@@ -221,8 +205,10 @@ func (c *Consensus) validateBlockInChain(block *block.Block, height uint64) bool
 	return true
 }
 
-// GetAccumulatedDifficulty calculates the accumulated difficulty from genesis to the given height.
-// This is used for fork choice and finality determination.
+// GetAccumulatedDifficulty sums raw header difficulty exponents from height 1.
+// Genesis contributes 0. This is not cumulative proof-of-work. Fork choice uses
+// Chain.ChainWork, which sums 2^difficulty. Do not use this sum to choose a fork
+// or to describe computational work.
 func (c *Consensus) GetAccumulatedDifficulty(height uint64) (*big.Int, error) {
 	if height == 0 {
 		return big.NewInt(0), nil
@@ -243,64 +229,27 @@ func (c *Consensus) GetAccumulatedDifficulty(height uint64) (*big.Int, error) {
 	return accumulated, nil
 }
 
-// calculateExpectedDifficulty calculates the expected difficulty for a given block height.
-// This is used during block validation to ensure the block's difficulty matches the network's rules.
+// calculateExpectedDifficulty calculates the expected difficulty for a given block height
+// on the canonical chain. Validation of a competing branch must call ExpectedDifficulty
+// with that branch's parent instead.
 func (c *Consensus) calculateExpectedDifficulty(blockHeight uint64) (uint64, error) {
 	if blockHeight == 0 {
-		return c.config.MinDifficulty, nil // Genesis block always has min difficulty
+		return c.config.MinDifficulty, nil
 	}
-
-	if c.config.DifficultyAdjustmentInterval == 0 {
-		return 0, fmt.Errorf("difficulty adjustment interval is zero")
+	if c.chain == nil {
+		return 0, fmt.Errorf("chain is not available")
 	}
-	if blockHeight%c.config.DifficultyAdjustmentInterval != 0 {
-		// If not an adjustment block, difficulty is the same as the previous block
-		prevBlock := c.chain.GetBlockByHeight(blockHeight - 1)
-		if prevBlock == nil {
-			return 0, fmt.Errorf("previous block not found for height %d", blockHeight)
-		}
-		return prevBlock.Header.Difficulty, nil
+	parent := c.chain.GetBlockByHeight(blockHeight - 1)
+	if parent == nil {
+		return 0, fmt.Errorf("previous block not found for height %d", blockHeight)
 	}
-
-	// It's an adjustment block, calculate new difficulty
-	currentBlock := c.chain.GetBlockByHeight(blockHeight - 1)
-	if currentBlock == nil {
-		return 0, fmt.Errorf("current block not found for height %d", blockHeight-1)
-	}
-
-	oldBlockHeight := blockHeight - c.config.DifficultyAdjustmentInterval
-	oldBlock := c.chain.GetBlockByHeight(oldBlockHeight)
-	if oldBlock == nil {
-		return 0, fmt.Errorf("old block not found for height %d", oldBlockHeight)
-	}
-
-	actualTime := currentBlock.Header.Timestamp.Sub(oldBlock.Header.Timestamp)
-	expectedTime := time.Duration(c.config.DifficultyAdjustmentInterval) * c.config.TargetBlockTime
-
-	adjustmentFactor := float64(actualTime) / float64(expectedTime)
-
-	if adjustmentFactor < 1.0/c.config.DifficultyAdjustmentFactor {
-		adjustmentFactor = 1.0 / c.config.DifficultyAdjustmentFactor
-	}
-	if adjustmentFactor > c.config.DifficultyAdjustmentFactor {
-		adjustmentFactor = c.config.DifficultyAdjustmentFactor
-	}
-
-	oldDifficulty := oldBlock.Header.Difficulty
-	newDifficulty := uint64(float64(oldDifficulty) * adjustmentFactor)
-
-	if newDifficulty < c.config.MinDifficulty {
-		newDifficulty = c.config.MinDifficulty
-	}
-	if newDifficulty > c.config.MaxDifficulty {
-		newDifficulty = c.config.MaxDifficulty
-	}
-
-	return newDifficulty, nil
+	return c.ExpectedDifficulty(parent)
 }
 
-// ValidateBlock validates a block according to consensus rules.
-// This includes proof of work, timestamp validation, difficulty validation, and finality checks.
+// ValidateBlock checks header structure, proof of work, timestamps, difficulty,
+// the merkle root, and transaction structure. It does not verify signatures and
+// it does not apply the monetary cap. Chain.AddBlock is the authoritative
+// acceptance path. A nil error from this method is not full block validity.
 func (c *Consensus) ValidateBlock(block *block.Block, prevBlock *block.Block) error {
 	// Check if block is nil
 	if block == nil {
@@ -311,29 +260,36 @@ func (c *Consensus) ValidateBlock(block *block.Block, prevBlock *block.Block) er
 	if err := block.IsValid(); err != nil {
 		return fmt.Errorf("block validation failed: %w", err)
 	}
+	// The header commits Unix seconds. Discard any other representation before
+	// proof-of-work, future-time, retarget, or storage can observe it.
+	block.Header.SetCanonicalTimestamp()
 
 	// Check proof of work
 	if !c.ValidateProofOfWork(block) {
 		return fmt.Errorf("invalid proof of work")
 	}
 
-	// Check timestamp
+	// Equal seconds are allowed. Only an earlier second is rejected.
+	// The future window is local wall-clock Unix seconds, not a network median.
 	if prevBlock != nil {
-		if block.Header.Timestamp.Before(prevBlock.Header.Timestamp) {
-			return fmt.Errorf("block timestamp %v is before previous block %v",
-				block.Header.Timestamp, prevBlock.Header.Timestamp)
+		if block.Header.Timestamp.Unix() < prevBlock.Header.Timestamp.Unix() {
+			return fmt.Errorf("block timestamp unix %d is before previous block unix %d",
+				block.Header.Timestamp.Unix(), prevBlock.Header.Timestamp.Unix())
 		}
-
-		// Check if block is too far in the future (2 hours)
-		maxFutureTime := time.Now().Add(2 * time.Hour)
-		if block.Header.Timestamp.After(maxFutureTime) {
-			return fmt.Errorf("block timestamp %v is too far in the future",
-				block.Header.Timestamp)
+		if block.Header.Timestamp.Unix() > time.Now().Unix()+maxFutureSeconds {
+			return fmt.Errorf("block timestamp unix %d is too far in the future",
+				block.Header.Timestamp.Unix())
 		}
 	}
 
-	// Check difficulty
-	expectedDifficulty, err := c.calculateExpectedDifficulty(block.Header.Height)
+	// Check difficulty against the supplied parent when it is the block's actual predecessor.
+	var expectedDifficulty uint64
+	var err error
+	if prevBlock != nil {
+		expectedDifficulty, err = c.ExpectedDifficulty(prevBlock)
+	} else {
+		expectedDifficulty, err = c.calculateExpectedDifficulty(block.Header.Height)
+	}
 	if err != nil {
 		return fmt.Errorf("failed to calculate expected difficulty: %w", err)
 	}
@@ -368,54 +324,32 @@ func (c *Consensus) ValidateBlock(block *block.Block, prevBlock *block.Block) er
 
 // validateMerkleRoot validates that the block's merkle root matches the calculated merkle root
 // of all transactions in the block
-func (c *Consensus) validateMerkleRoot(block *block.Block) error {
-	if len(block.Transactions) == 0 {
+func (c *Consensus) validateMerkleRoot(candidate *block.Block) error {
+	if len(candidate.Transactions) == 0 {
 		return fmt.Errorf("block has no transactions")
 	}
 
-	// Calculate merkle root from transactions
-	calculatedRoot := c.calculateMerkleRoot(block.Transactions)
-
-	// Compare with block header merkle root
-	if !c.bytesEqual(calculatedRoot, block.Header.MerkleRoot) {
+	calculatedRoot, err := block.MerkleRoot(candidate.Transactions)
+	if err != nil {
+		return err
+	}
+	if !c.bytesEqual(calculatedRoot, candidate.Header.MerkleRoot) {
 		return fmt.Errorf("merkle root mismatch: calculated %x, header %x",
-			calculatedRoot, block.Header.MerkleRoot)
+			calculatedRoot, candidate.Header.MerkleRoot)
 	}
 
 	return nil
 }
 
-// calculateMerkleRoot calculates the merkle root of a list of transactions
+// calculateMerkleRoot returns the same root Block.CalculateMerkleRoot uses.
+// An ambiguous or nil-transaction list returns nil. Empty is the 32-byte
+// empty-string hash, not a valid consensus block.
 func (c *Consensus) calculateMerkleRoot(transactions []*block.Transaction) []byte {
-	if len(transactions) == 0 {
+	root, err := block.MerkleRoot(transactions)
+	if err != nil {
 		return nil
 	}
-
-	if len(transactions) == 1 {
-		return transactions[0].CalculateHash()
-	}
-
-	// Build merkle tree bottom-up
-	hashes := make([][]byte, len(transactions))
-	for i, tx := range transactions {
-		hashes[i] = tx.CalculateHash()
-	}
-
-	// Keep combining pairs until we have a single hash
-	for len(hashes) > 1 {
-		if len(hashes)%2 == 1 {
-			hashes = append(hashes, hashes[len(hashes)-1]) // Duplicate last if odd
-		}
-
-		newHashes := make([][]byte, len(hashes)/2)
-		for i := 0; i < len(hashes); i += 2 {
-			combined := append(hashes[i], hashes[i+1]...)
-			newHashes[i/2] = c.hash256(combined)
-		}
-		hashes = newHashes
-	}
-
-	return hashes[0]
+	return root
 }
 
 // hash256 performs double SHA256 hashing
@@ -461,6 +395,9 @@ func (c *Consensus) validateTransaction(tx *block.Transaction) error {
 	// Basic transaction validation
 	if err := tx.IsValid(); err != nil {
 		return fmt.Errorf("transaction validation failed: %w", err)
+	}
+	if !bytes.Equal(tx.Hash, tx.CalculateHash()) {
+		return fmt.Errorf("transaction hash is not canonical")
 	}
 
 	// Skip coinbase transaction validation (no inputs to validate)
@@ -586,153 +523,67 @@ func (c *Consensus) MineBlock(block *block.Block, stopChan <-chan struct{}) erro
 	return fmt.Errorf("failed to find valid nonce")
 }
 
-// UpdateDifficulty updates the difficulty based on recent block times.
-// It collects block times and triggers a difficulty adjustment when enough blocks have been mined.
+// UpdateDifficulty records an observed block interval for diagnostics and refreshes
+// the cached difficulty from the canonical chain. The cache is not an input to validation.
 func (c *Consensus) UpdateDifficulty(blockTime time.Duration) {
 	c.mu.Lock()
-	defer c.mu.Unlock()
-
-	// Add block time to history
 	c.blockTimes = append(c.blockTimes, blockTime)
-
-	// Keep only recent block times for adjustment
-	if len(c.blockTimes) > int(c.config.DifficultyAdjustmentInterval) {
+	interval := int(c.config.DifficultyAdjustmentInterval)
+	if interval > 0 && len(c.blockTimes) > interval {
 		c.blockTimes = c.blockTimes[1:]
 	}
-
-	// Check if it's time for difficulty adjustment
-	if len(c.blockTimes) == int(c.config.DifficultyAdjustmentInterval) {
-		c.adjustDifficulty()
-	}
+	c.mu.Unlock()
+	c.syncCachedDifficulty()
 }
 
-// adjustDifficulty adjusts the difficulty based on recent block times.
-// It aims to keep the average block time close to the TargetBlockTime.
-func (c *Consensus) adjustDifficulty() {
-	// Get the current height from the chain
-	currentHeight := c.chain.GetHeight()
-	if currentHeight < c.config.DifficultyAdjustmentInterval {
-		// Not enough blocks to adjust difficulty yet
+func (c *Consensus) syncCachedDifficulty() {
+	parent := c.tipBlock()
+	if parent == nil {
 		return
 	}
-
-	// Get the current block (tip of the chain)
-	currentBlock := c.chain.GetBlockByHeight(currentHeight)
-	if currentBlock == nil {
+	next, err := c.ExpectedDifficulty(parent)
+	if err != nil {
 		return
 	}
-
-	// Get the block from DifficultyAdjustmentInterval ago
-	oldBlockHeight := currentHeight - c.config.DifficultyAdjustmentInterval
-	oldBlock := c.chain.GetBlockByHeight(oldBlockHeight)
-	if oldBlock == nil {
-		return
-	}
-
-	// Calculate actual time taken for the last DifficultyAdjustmentInterval blocks
-	actualTime := currentBlock.Header.Timestamp.Sub(oldBlock.Header.Timestamp)
-
-	// Calculate expected time for the last DifficultyAdjustmentInterval blocks
-	expectedTime := time.Duration(c.config.DifficultyAdjustmentInterval) * c.config.TargetBlockTime
-
-	// Calculate adjustment factor
-	adjustmentFactor := float64(actualTime) / float64(expectedTime)
-
-	// Apply damping to prevent large swings
-	if adjustmentFactor < 1.0/c.config.DifficultyAdjustmentFactor {
-		adjustmentFactor = 1.0 / c.config.DifficultyAdjustmentFactor
-	}
-	if adjustmentFactor > c.config.DifficultyAdjustmentFactor {
-		adjustmentFactor = c.config.DifficultyAdjustmentFactor
-	}
-
-	// Adjust difficulty
-	oldDifficulty := c.difficulty
-	newDifficulty := uint64(float64(oldDifficulty) * adjustmentFactor)
-
-	// Ensure difficulty is within bounds
-	if newDifficulty < c.config.MinDifficulty {
-		newDifficulty = c.config.MinDifficulty
-	}
-	if newDifficulty > c.config.MaxDifficulty {
-		newDifficulty = c.config.MaxDifficulty
-	}
-
-	c.difficulty = newDifficulty
+	c.mu.Lock()
+	c.difficulty = next
 	c.lastAdjustment = time.Now()
+	c.mu.Unlock()
 }
 
-// GetDifficulty returns the current mining difficulty.
+// GetDifficulty returns the difficulty required for the next block on the canonical tip.
 func (c *Consensus) GetDifficulty() uint64 {
-	c.mu.RLock()
-	defer c.mu.RUnlock()
-
-	return c.difficulty
-}
-
-// GetTarget returns the current target hash for the mining difficulty.
-func (c *Consensus) GetTarget() []byte {
-	c.mu.RLock()
-	defer c.mu.RUnlock()
-
-	return c.calculateTarget(c.difficulty)
-}
-
-// GetNextDifficulty calculates and returns what the next difficulty would be
-// based on the collected block times, without actually adjusting the current difficulty.
-func (c *Consensus) GetNextDifficulty() uint64 {
-	c.mu.RLock()
-	defer c.mu.RUnlock()
-
-	// If we have enough block times, calculate what the next difficulty would be
-	if len(c.blockTimes) == int(c.config.DifficultyAdjustmentInterval) {
-		// Calculate what the difficulty would be after adjustment using the same logic as adjustDifficulty
-		totalTime := time.Duration(0)
-		for _, blockTime := range c.blockTimes {
-			totalTime += blockTime
+	if parent := c.tipBlock(); parent != nil {
+		if next, err := c.ExpectedDifficulty(parent); err == nil {
+			return next
 		}
-		averageTime := totalTime / time.Duration(len(c.blockTimes))
-
-		// Calculate expected time for the last DifficultyAdjustmentInterval blocks
-		expectedTime := time.Duration(c.config.DifficultyAdjustmentInterval) * c.config.TargetBlockTime
-
-		// Calculate adjustment factor (same as adjustDifficulty)
-		adjustmentFactor := float64(averageTime) / float64(expectedTime)
-
-		// Apply damping to prevent large swings (same as adjustDifficulty)
-		if adjustmentFactor < 1.0/c.config.DifficultyAdjustmentFactor {
-			adjustmentFactor = 1.0 / c.config.DifficultyAdjustmentFactor
-		}
-		if adjustmentFactor > c.config.DifficultyAdjustmentFactor {
-			adjustmentFactor = c.config.DifficultyAdjustmentFactor
-		}
-
-		// Calculate next difficulty (same as adjustDifficulty)
-		nextDifficulty := uint64(float64(c.difficulty) * adjustmentFactor)
-
-		// Ensure difficulty is within bounds
-		if nextDifficulty < c.config.MinDifficulty {
-			nextDifficulty = c.config.MinDifficulty
-		}
-		if nextDifficulty > c.config.MaxDifficulty {
-			nextDifficulty = c.config.MaxDifficulty
-		}
-
-		return nextDifficulty
 	}
-
+	c.mu.RLock()
+	defer c.mu.RUnlock()
 	return c.difficulty
+}
+
+// GetTarget returns the target for the next canonical block.
+func (c *Consensus) GetTarget() []byte {
+	return c.calculateTarget(c.GetDifficulty())
+}
+
+// GetNextDifficulty returns the difficulty required for the next canonical block.
+// Mining and validation both use ExpectedDifficulty; collected block times are not consulted.
+func (c *Consensus) GetNextDifficulty() uint64 {
+	return c.GetDifficulty()
 }
 
 // GetStats returns a map of current consensus statistics.
 func (c *Consensus) GetStats() map[string]interface{} {
+	difficulty := c.GetDifficulty()
 	c.mu.RLock()
 	defer c.mu.RUnlock()
 
 	stats := make(map[string]interface{})
-	stats["difficulty"] = c.difficulty
-	stats["next_difficulty"] = c.GetNextDifficulty()
-	stats["target"] = fmt.Sprintf("%x", c.calculateTarget(c.difficulty))
+	stats["difficulty"] = difficulty
+	stats["next_difficulty"] = difficulty
+	stats["target"] = fmt.Sprintf("%x", c.calculateTarget(difficulty))
 	stats["block_times_count"] = len(c.blockTimes)
 	stats["last_adjustment"] = c.lastAdjustment
 	stats["target_block_time"] = c.config.TargetBlockTime

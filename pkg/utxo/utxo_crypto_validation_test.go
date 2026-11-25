@@ -38,6 +38,9 @@ func TestValidateTransactionCompleteCoverage(t *testing.T) {
 	ctu := crypto_utils.NewCryptoTestUtils(t)
 	us := NewUTXOSet()
 
+	if err := us.BindNetwork(crypto_utils.TestNetworkID); err != nil {
+		t.Fatal(err)
+	}
 	// Test 1: Fee validation - actual fee less than specified fee
 	t.Run("FeeValidation_ActualLessThanSpecified", func(t *testing.T) {
 		alice := ctu.GenerateTestKeyPair()
@@ -188,6 +191,9 @@ func TestValidateTransactionInBlockCompleteCoverage(t *testing.T) {
 	ctu := crypto_utils.NewCryptoTestUtils(t)
 	us := NewUTXOSet()
 
+	if err := us.BindNetwork(crypto_utils.TestNetworkID); err != nil {
+		t.Fatal(err)
+	}
 	t.Run("BasicBlockValidation", func(t *testing.T) {
 		alice := ctu.GenerateTestKeyPair()
 
@@ -317,6 +323,9 @@ func TestValidateTransactionBusinessLogic(t *testing.T) {
 	ctu := crypto_utils.NewCryptoTestUtils(t)
 	us := NewUTXOSet()
 
+	if err := us.BindNetwork(crypto_utils.TestNetworkID); err != nil {
+		t.Fatal(err)
+	}
 	t.Run("CompleteBusinessLogicValidation", func(t *testing.T) {
 		alice := ctu.GenerateTestKeyPair()
 		bob := ctu.GenerateTestKeyPair()
@@ -482,6 +491,9 @@ func TestCryptographicEdgeCases(t *testing.T) {
 	ctu := crypto_utils.NewCryptoTestUtils(t)
 	us := NewUTXOSet()
 
+	if err := us.BindNetwork(crypto_utils.TestNetworkID); err != nil {
+		t.Fatal(err)
+	}
 	t.Run("MalformedSignature", func(t *testing.T) {
 		alice := ctu.GenerateTestKeyPair()
 

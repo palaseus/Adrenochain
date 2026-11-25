@@ -1,3 +1,5 @@
+> Historical assessment dated November 7, 2026. Its closing suggestion that the project would be production-ready after documentation work is not the determination of the 2026-11-24 hardening session. Production readiness is not established. See `docs/hardening/REMAINING_RISKS.md`.
+
 # Adrenochain Blockchain Project - Comprehensive Assessment Report
 
 **Date**: November 7, 2026  

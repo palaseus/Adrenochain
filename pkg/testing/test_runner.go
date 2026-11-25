@@ -30,40 +30,34 @@ func (tr *TestRunner) Start() error {
 	}
 
 	tr.isRunning = true
+	tr.monitorDone = make(chan struct{})
 
 	// Start monitoring
 	tr.performanceMonitor.Start()
 	tr.memoryMonitor.Start()
 	tr.cpuMonitor.Start()
 
-	// Start background monitoring
+	// Start background monitoring. The worker owns monitorDone until it exits.
 	go tr.monitoringLoop()
 
 	return nil
 }
 
-// Stop ends test execution
+// Stop ends test execution. The monitoring worker exits before monitors are stopped.
 func (tr *TestRunner) Stop() {
 	tr.mu.Lock()
-	defer tr.mu.Unlock()
-
 	if !tr.isRunning {
+		tr.mu.Unlock()
 		return
 	}
-
 	tr.isRunning = false
+	done := tr.monitorDone
+	tr.mu.Unlock()
 
-	// Stop monitoring
-	tr.performanceMonitor.Stop()
-
-	// Close result queue safely
-	select {
-	case <-tr.resultQueue:
-		// Channel is already closed or empty
-	default:
-		// Channel is open, close it
-		close(tr.resultQueue)
+	if done != nil {
+		<-done
 	}
+	tr.performanceMonitor.Stop()
 }
 
 // ExecuteTest executes a single test case
@@ -283,23 +277,21 @@ func (tr *TestRunner) runTestCase(ctx context.Context, testCase *TestCase) *Test
 }
 
 func (tr *TestRunner) monitoringLoop() {
+	defer close(tr.monitorDone)
 	ticker := time.NewTicker(100 * time.Millisecond)
 	defer ticker.Stop()
 
 	for {
 		select {
 		case <-ticker.C:
-			if tr.isRunning {
-				tr.memoryMonitor.Sample()
-				tr.cpuMonitor.Sample()
-			}
-		}
-
-		tr.mu.RLock()
-		if !tr.isRunning {
+			tr.mu.RLock()
+			running := tr.isRunning
 			tr.mu.RUnlock()
-			break
+			if !running {
+				return
+			}
+			tr.memoryMonitor.Sample()
+			tr.cpuMonitor.Sample()
 		}
-		tr.mu.RUnlock()
 	}
 }

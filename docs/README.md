@@ -1,8 +1,6 @@
 # 📚 Adrenochain Documentation
 
-## 🎯 **Project Status: 100% COMPLETE**
-
-The Adrenochain project has achieved **complete implementation** across all 5 major development phases, with comprehensive testing, performance benchmarking, and security validation. This documentation provides complete coverage of all implemented features and systems.
+The heading that used to say this project was 100% complete is not the current classification. The current classification is PRIVATE TESTNET CANDIDATE. Production readiness is NOT_ESTABLISHED. This is not a public testnet. See `docs/hardening/LEDGER.md`. The sections below are the older research index.
 
 ## 🏗️ **Architecture & Core Systems**
 

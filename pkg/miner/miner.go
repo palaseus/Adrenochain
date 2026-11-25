@@ -2,8 +2,6 @@ package miner
 
 import (
 	"context"
-	"crypto/sha256"
-	"encoding/binary"
 	"fmt"
 	"sync"
 	"time"
@@ -18,11 +16,13 @@ import (
 type Miner struct {
 	workMu       sync.Mutex
 	mu           sync.RWMutex
+	startMu      sync.Mutex
 	chain        *chain.Chain
 	mempool      *mempool.Mempool
 	config       *MinerConfig
 	isMining     bool
 	stopMining   chan struct{}
+	done         chan struct{}
 	currentBlock *block.Block
 	ctx          context.Context
 	cancel       context.CancelFunc
@@ -37,7 +37,8 @@ type MinerConfig struct {
 	BlockTime       time.Duration
 	MaxBlockSize    uint64
 	CoinbaseAddress string
-	CoinbaseReward  uint64
+	// CoinbaseReward is not consensus. The chain monetary policy sets the subsidy.
+	CoinbaseReward uint64
 }
 
 // DefaultMinerConfig returns the default miner configuration
@@ -48,7 +49,7 @@ func DefaultMinerConfig() *MinerConfig {
 		BlockTime:       10 * time.Second,
 		MaxBlockSize:    1000000, // 1MB
 		CoinbaseAddress: "",
-		CoinbaseReward:  1000000000, // 1 billion units
+		CoinbaseReward:  0, // Ignored. Subsidy comes from the chain policy.
 	}
 }
 
@@ -74,75 +75,72 @@ func (m *Miner) SetOnBlockMined(callback func(*block.Block)) {
 	m.onBlockMined = callback
 }
 
-// StartMining starts the mining process
-func (m *Miner) StartMining() error {
-	m.mu.Lock()
-	defer m.mu.Unlock()
-
-	if m.isMining {
-		// Stop current mining first
-		m.isMining = false
-		if m.stopMining != nil {
-			select {
-			case <-m.stopMining:
-				// Channel already closed
-			default:
-				close(m.stopMining)
-			}
-		}
-		// Wait for the goroutine to stop
-		time.Sleep(50 * time.Millisecond)
+func signalStop(stop chan struct{}) {
+	if stop == nil {
+		return
 	}
+	select {
+	case <-stop:
+	default:
+		close(stop)
+	}
+}
 
+// StartMining starts the mining process. A previous worker is stopped and
+// joined before a new one starts, so block writes cannot outlive StopMining.
+func (m *Miner) StartMining() error {
+	m.startMu.Lock()
+	defer m.startMu.Unlock()
+
+	m.mu.Lock()
+	if m.isMining {
+		stop := m.stopMining
+		done := m.done
+		m.isMining = false
+		signalStop(stop)
+		m.mu.Unlock()
+		if done != nil {
+			<-done
+		}
+		m.mu.Lock()
+	}
 	m.isMining = true
 	m.stopMining = make(chan struct{})
+	m.done = make(chan struct{})
+	stop := m.stopMining
+	done := m.done
+	m.mu.Unlock()
 
-	// Start mining in a goroutine
-	go m.mineBlocksWithStop(m.stopMining)
-
+	go func() {
+		defer close(done)
+		m.mineBlocksWithStop(stop)
+	}()
 	return nil
 }
 
-// StopMining stops the mining process
+// StopMining stops the mining process and waits until the worker returns.
 func (m *Miner) StopMining() {
-	m.mu.Lock()
-	defer m.mu.Unlock()
+	m.startMu.Lock()
+	defer m.startMu.Unlock()
 
+	m.mu.Lock()
 	if !m.isMining {
+		m.mu.Unlock()
 		return
 	}
-
+	stop := m.stopMining
+	done := m.done
 	m.isMining = false
-
-	// Signal the mining goroutine to stop
-	if m.stopMining != nil {
-		select {
-		case <-m.stopMining:
-			// Channel already closed
-		default:
-			close(m.stopMining)
-		}
+	signalStop(stop)
+	m.mu.Unlock()
+	if done != nil {
+		<-done
 	}
 }
 
-// Cleanup ensures the miner is properly stopped and cleaned up
+// Cleanup ensures the miner is properly stopped and cleaned up.
 func (m *Miner) Cleanup() {
-	m.mu.Lock()
-	defer m.mu.Unlock()
-
-	if m.isMining {
-		m.isMining = false
-		if m.stopMining != nil {
-			select {
-			case <-m.stopMining:
-				// Channel already closed
-			default:
-				close(m.stopMining)
-			}
-		}
-		// Wait for goroutine to stop
-		time.Sleep(100 * time.Millisecond)
-	}
+	m.StopMining()
 }
 
 // IsMining returns whether the miner is currently mining
@@ -295,10 +293,12 @@ func (m *Miner) createNewBlock(prevBlock *block.Block) *block.Block {
 			Version:       1,
 			PrevBlockHash: prevBlock.CalculateHash(),
 			MerkleRoot:    nil, // Will be calculated after adding transactions
-			Timestamp:     time.Now(),
-			Difficulty:    m.chain.CalculateNextDifficulty(),
-			Nonce:         0,
-			Height:        prevBlock.Header.Height + 1,
+			// The header commits Unix seconds. Drop nanoseconds and the monotonic
+			// clock so two miners in the same second produce the same timestamp.
+			Timestamp:  time.Unix(time.Now().Unix(), 0),
+			Difficulty: m.chain.CalculateNextDifficulty(),
+			Nonce:      0,
+			Height:     prevBlock.Header.Height + 1,
 		},
 		Transactions: make([]*block.Transaction, 0),
 	}
@@ -308,18 +308,10 @@ func (m *Miner) createNewBlock(prevBlock *block.Block) *block.Block {
 	m.currentBlock = newBlock
 	m.mu.Unlock()
 
-	// Create coinbase transaction
-	var fees uint64
-	for _, tx := range transactions {
-		if tx.Fee > ^uint64(0)-fees {
-			return nil
-		}
-		fees += tx.Fee
-	}
-	if m.config.CoinbaseReward > ^uint64(0)-fees {
+	coinbaseTx, err := m.coinbaseFor(prevBlock.Header.Height+1, transactions)
+	if err != nil {
 		return nil
 	}
-	coinbaseTx := m.createCoinbaseTransactionWithFees(prevBlock.Header.Height+1, fees)
 
 	// Add coinbase transaction first
 	newBlock.AddTransaction(coinbaseTx)
@@ -337,52 +329,68 @@ func (m *Miner) createNewBlock(prevBlock *block.Block) *block.Block {
 
 // createCoinbaseTransaction creates a coinbase transaction
 func (m *Miner) createCoinbaseTransaction(height uint64) *block.Transaction {
-	var fees uint64
 	m.mu.RLock()
+	var txs []*block.Transaction
 	if m.currentBlock != nil {
-		for _, tx := range m.currentBlock.Transactions {
-			if tx != nil {
-				fees += tx.Fee
-			}
-		}
+		txs = append([]*block.Transaction(nil), m.currentBlock.Transactions...)
 	}
 	m.mu.RUnlock()
-	return m.createCoinbaseTransactionWithFees(height, fees)
+	tx, err := m.coinbaseFor(height, txs)
+	if err != nil {
+		return nil
+	}
+	return tx
 }
 
-func (m *Miner) createCoinbaseTransactionWithFees(height, totalFees uint64) *block.Transaction {
-
-	// Create coinbase output
-	// Ensure we have a valid script public key (cannot be empty)
+func (m *Miner) coinbaseFor(height uint64, txs []*block.Transaction) (*block.Transaction, error) {
+	if m.chain == nil {
+		return nil, fmt.Errorf("miner has no chain")
+	}
+	subsidy, err := m.chain.BlockSubsidy(height)
+	if err != nil {
+		return nil, err
+	}
+	var fees uint64
+	for _, tx := range txs {
+		if tx == nil || len(tx.Inputs) == 0 {
+			continue
+		}
+		fee, feeErr := m.chain.UTXOSet.CalculateFee(tx)
+		if feeErr != nil {
+			return nil, feeErr
+		}
+		fees, err = addMinerUint64(fees, fee)
+		if err != nil {
+			return nil, err
+		}
+	}
+	value, err := addMinerUint64(subsidy, fees)
+	if err != nil {
+		return nil, err
+	}
 	scriptPubKey := m.config.CoinbaseAddress
 	if scriptPubKey == "" {
-		scriptPubKey = "coinbase" // Default fallback
+		scriptPubKey = "coinbase"
 	}
-
-	// Ensure we have a valid value (cannot be zero)
-	value := m.config.CoinbaseReward + totalFees
-	if value == 0 {
-		value = 1 // Minimum valid value
-	}
-
-	out := &block.TxOutput{
-		Value:        value,
-		ScriptPubKey: []byte(scriptPubKey),
-	}
-
-	// Create transaction
 	tx := &block.Transaction{
-		Version:  1,
-		Inputs:   make([]*block.TxInput, 0), // Coinbase has no inputs
-		Outputs:  []*block.TxOutput{out},
+		Version: 1,
+		Inputs:  make([]*block.TxInput, 0),
+		Outputs: []*block.TxOutput{{
+			Value:        value,
+			ScriptPubKey: []byte(scriptPubKey),
+		}},
 		LockTime: height,
 		Fee:      0,
 	}
+	tx.Hash = tx.CalculateHash()
+	return tx, nil
+}
 
-	// Calculate transaction hash
-	tx.Hash = m.calculateTransactionHash(tx)
-
-	return tx
+func addMinerUint64(left, right uint64) (uint64, error) {
+	if left > ^uint64(0)-right {
+		return 0, fmt.Errorf("uint64 overflow")
+	}
+	return left + right, nil
 }
 
 // mineBlock performs proof-of-work mining on a block
@@ -392,45 +400,10 @@ func (m *Miner) mineBlock(block *block.Block) error {
 
 // calculateTransactionHash calculates the hash of a transaction
 func (m *Miner) calculateTransactionHash(tx *block.Transaction) []byte {
-	data := make([]byte, 0)
-
-	// Version
-	versionBytes := make([]byte, 4)
-	binary.BigEndian.PutUint32(versionBytes, tx.Version)
-	data = append(data, versionBytes...)
-
-	// Inputs
-	for _, input := range tx.Inputs {
-		data = append(data, input.PrevTxHash...)
-		indexBytes := make([]byte, 4)
-		binary.BigEndian.PutUint32(indexBytes, input.PrevTxIndex)
-		data = append(data, indexBytes...)
-		data = append(data, input.ScriptSig...)
-		seqBytes := make([]byte, 4)
-		binary.BigEndian.PutUint32(seqBytes, input.Sequence)
-		data = append(data, seqBytes...)
+	if tx == nil {
+		return nil
 	}
-
-	// Outputs
-	for _, output := range tx.Outputs {
-		valueBytes := make([]byte, 8)
-		binary.BigEndian.PutUint64(valueBytes, output.Value)
-		data = append(data, valueBytes...)
-		data = append(data, output.ScriptPubKey...)
-	}
-
-	// Lock time
-	lockTimeBytes := make([]byte, 8)
-	binary.BigEndian.PutUint64(lockTimeBytes, tx.LockTime)
-	data = append(data, lockTimeBytes...)
-
-	// Fee
-	feeBytes := make([]byte, 8)
-	binary.BigEndian.PutUint64(feeBytes, tx.Fee)
-	data = append(data, feeBytes...)
-
-	hash := sha256.Sum256(data)
-	return hash[:]
+	return tx.CalculateHash()
 }
 
 // GetCurrentBlock returns the current block being mined

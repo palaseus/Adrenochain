@@ -4,7 +4,7 @@
 
 The project has substantial Go implementation and test coverage, but is not production-ready. This review repaired concrete defects in the transaction, wallet, chain recovery, mempool, mining, API, storage, and security paths. It also found unfinished application flows, unimplemented monetary-policy checks, cryptographic placeholders, and concurrency failures outside those repaired paths. Passing the normal suite does not resolve those findings.
 
-This is a code review and debugging pass, not a cryptographic audit or a certification of every subsystem. The initial working tree already contained EVM recovery changes; those were repaired in place rather than reverted. No commits, publication, deployments, or external messages were made.
+This is a code review and debugging pass, not a cryptographic audit or a certification of every subsystem. The initial working tree already contained EVM recovery changes; those were repaired in place rather than reverted. This 2026-11-09 review did not itself commit, publish, deploy, or send messages. Later hardening status is in `docs/hardening/LEDGER.md`.
 
 ## Repairs
 

@@ -247,6 +247,41 @@ func (s *LevelDBStorage) GetStats() map[string]interface{} {
 	return stats
 }
 
+// ListBlocks returns decoded block records stored under the block key prefix.
+// A value that does not decode, or whose hash does not match the key, is omitted
+// and is not deleted.
+func (s *LevelDBStorage) ListBlocks() ([]*block.Block, error) {
+	if s == nil || s.db == nil {
+		return nil, fmt.Errorf("leveldb storage is nil")
+	}
+	prefix := []byte("block:")
+	iter := s.db.NewIterator(util.BytesPrefix(prefix), nil)
+	defer iter.Release()
+	blocks := make([]*block.Block, 0)
+	for iter.Next() {
+		key := iter.Key()
+		if len(key) <= len(prefix) {
+			continue
+		}
+		var decoded block.Block
+		if err := json.Unmarshal(iter.Value(), &decoded); err != nil {
+			continue
+		}
+		if decoded.Header == nil {
+			continue
+		}
+		want := key[len(prefix):]
+		if string(decoded.CalculateHash()) != string(want) {
+			continue
+		}
+		blocks = append(blocks, &decoded)
+	}
+	if err := iter.Error(); err != nil {
+		return nil, err
+	}
+	return blocks, nil
+}
+
 // makeBlockKey creates a key for storing blocks with a prefix
 func makeBlockKey(hash []byte) []byte {
 	prefix := []byte("block:")

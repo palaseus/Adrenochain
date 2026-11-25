@@ -143,6 +143,10 @@ func TestNewService(t *testing.T) {
 	assert.NotNil(t, service.GetLogger())
 	assert.NotNil(t, service.GetMetrics())
 	assert.NotNil(t, service.GetSystemHealth())
+	assert.Contains(t, service.GetMetricsEndpoint(), "127.0.0.1:")
+	assert.NotContains(t, service.GetMetricsEndpoint(), "0.0.0.0")
+	assert.Contains(t, service.GetHealthEndpoint(), "127.0.0.1:")
+	assert.NotContains(t, service.GetHealthEndpoint(), "0.0.0.0")
 }
 
 func TestServiceStartStop(t *testing.T) {

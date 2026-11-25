@@ -1,0 +1,45 @@
+{
+  "live_mining": false,
+  "formula": "newD = oldD + trunc(log2(expected/clampedActual)) toward zero",
+  "work": "2^D",
+  "target": "2^(256-D)",
+  "default_factor_moves_integer_difficulty": false,
+  "known_answers": [
+    {"old": 8, "actual": "10s", "expected": "20s", "factor": 4, "result": 9},
+    {"old": 8, "actual": "40s", "expected": "10s", "factor": 4, "result": 6},
+    {"old": 8, "actual": "10s", "expected": "10s", "factor": 4, "result": 8},
+    {"old": 8, "actual": "1s", "expected": "10s", "factor": 4, "result": 10},
+    {"old": 8, "actual": "1s", "expected": "10s", "factor": 16, "result": 11},
+    {"old": 1, "actual": "5s", "expected": "10s", "factor": 1.1, "result": 1},
+    {"old": 10, "actual": "10s", "expected": "12s", "factor": 1.1, "result": 10},
+    {"old": 4, "actual": "40s", "expected": "10s", "factor": 1.1, "result": 4},
+    {"old": 8, "actual": "11s", "expected": "10s", "factor": 4, "result": 8},
+    {"old": 1, "actual": "100s", "expected": "10s", "factor": 4, "result": 1},
+    {"old": 250, "actual": "1s", "expected": "1h", "factor": 4, "result": 252},
+    {"old": 255, "actual": "1s", "expected": "1h", "factor": 4, "result": 256}
+  ],
+  "parent_branch_interval_2_target_10s_factor_4_old_1": {"fast_1s": 3, "slow_40s": 1},
+  "chain_work": {"light_difficulty_1_branch": 10, "heavy_child_difficulty_3": 12},
+  "simulation": [
+    {"name": "constant", "encoded": [8, 8, 8, 8]},
+    {"name": "double", "encoded": [9, 9, 9]},
+    {"name": "half", "encoded": [7, 7, 7]},
+    {"name": "tenfold_factor_16", "encoded": [11, 11, 11]},
+    {"name": "tenth_factor_16", "encoded": [5, 5, 5]},
+    {"name": "tenfold_factor_4", "encoded": [10, 11, 11]},
+    {"name": "oscillate_2x_half", "encoded": [9, 7, 9, 7]},
+    {"name": "one_nanosecond_from_8_factor_4_expected_10s", "result": 10},
+    {"name": "one_year_from_8_factor_4_expected_10s", "result": 6}
+  ],
+  "tests": [
+    "TestRetargetDirection",
+    "TestRetargetFactorClampAndExponentStep",
+    "TestExpectedDifficultyUsesParentBranch",
+    "TestDifficultySimulationConstantAndStepChanges",
+    "TestDifficultySimulationOscillationAndExtremes",
+    "TestSameUnixSecondCountsAsOneSecond",
+    "TestRetargetMakesFastBlocksHarderOnChain",
+    "TestRetargetIsStableAcrossRestart",
+    "TestForkChoiceReorganizesToGreaterWork"
+  ]
+}

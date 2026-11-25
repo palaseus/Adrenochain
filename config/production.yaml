@@ -92,12 +92,12 @@ monitoring:
   
   # Health checks
   health:
-    listen_addr: "0.0.0.0:8081"
+    listen_addr: "127.0.0.1:8081"
     check_interval: 15s
   
   # Metrics
   metrics:
-    listen_addr: "0.0.0.0:9090"
+    listen_addr: "127.0.0.1:9090"
     collect_interval: 15s
     prometheus_enabled: true
   
@@ -109,7 +109,7 @@ monitoring:
 # API Configuration
 api:
   enabled: true
-  listen_addr: "0.0.0.0:8080"
+  listen_addr: "127.0.0.1:8080"
   cors_enabled: true
   rate_limit: 1000
   timeout: 30s

@@ -1,0 +1,185 @@
+package mempool
+
+import (
+	"bytes"
+	"container/heap"
+	"fmt"
+	"sort"
+	"time"
+
+	"github.com/palaseus/adrenochain/pkg/block"
+	"github.com/palaseus/adrenochain/pkg/chain"
+	"github.com/palaseus/adrenochain/pkg/utxo"
+)
+
+// CanonicalCommitted reconciles the mempool with a committed canonical change.
+// It runs after the chain has released its mutation lock. Confirmed transactions
+// and transactions that spend a newly spent outpoint are removed. Ordinary
+// disconnected transactions are admitted only when they validate against the
+// committed UTXO set, or against outputs created by an earlier transaction in
+// this same recovery batch. Coinbase transactions are never admitted. A
+// previously confirmed transaction is not exempt: it must pass the same checks.
+// The replacement is installed in one step. A failure before that step leaves
+// the previous mempool contents in place.
+func (mp *Mempool) CanonicalCommitted(change chain.CanonicalChange) error {
+	if mp == nil {
+		return fmt.Errorf("mempool is nil")
+	}
+	mp.mu.Lock()
+	defer mp.mu.Unlock()
+	if mp.utxoSet == nil {
+		return fmt.Errorf("mempool has no utxo set")
+	}
+	confirmed := make(map[string]struct{})
+	spent := make(map[string]struct{})
+	for _, tx := range change.Connected {
+		if tx == nil || len(tx.Hash) == 0 {
+			continue
+		}
+		confirmed[string(tx.Hash)] = struct{}{}
+		for _, input := range tx.Inputs {
+			if input == nil {
+				continue
+			}
+			spent[outpointKey(input.PrevTxHash, input.PrevTxIndex)] = struct{}{}
+		}
+	}
+	seen := make(map[string]struct{})
+	candidates := make([]*block.Transaction, 0, len(mp.transactions)+len(change.Disconnected))
+	for _, entry := range mp.transactions {
+		if entry == nil || entry.Transaction == nil {
+			continue
+		}
+		tx := entry.Transaction
+		if _, ok := confirmed[string(tx.Hash)]; ok {
+			continue
+		}
+		if spendsConfirmed(tx, spent) {
+			continue
+		}
+		if _, ok := seen[string(tx.Hash)]; ok {
+			continue
+		}
+		seen[string(tx.Hash)] = struct{}{}
+		candidates = append(candidates, tx)
+	}
+	for _, tx := range change.Disconnected {
+		if tx == nil || tx.IsCoinbase() || len(tx.Hash) == 0 {
+			continue
+		}
+		if _, ok := confirmed[string(tx.Hash)]; ok {
+			continue
+		}
+		if spendsConfirmed(tx, spent) {
+			continue
+		}
+		if _, ok := seen[string(tx.Hash)]; ok {
+			continue
+		}
+		seen[string(tx.Hash)] = struct{}{}
+		candidates = append(candidates, tx)
+	}
+	sort.Slice(candidates, func(i, j int) bool {
+		return bytes.Compare(candidates[i].Hash, candidates[j].Hash) < 0
+	})
+	accepted, err := mp.selectEligible(candidates)
+	if err != nil {
+		return err
+	}
+	mp.install(accepted)
+	return nil
+}
+
+func (mp *Mempool) selectEligible(candidates []*block.Transaction) ([]*block.Transaction, error) {
+	staged := mp.utxoSet.Clone()
+	pending := append([]*block.Transaction(nil), candidates...)
+	var accepted []*block.Transaction
+	for len(pending) > 0 {
+		next := make([]*block.Transaction, 0)
+		progressed := false
+		for _, tx := range pending {
+			if !mp.admits(staged, tx) {
+				next = append(next, tx)
+				continue
+			}
+			one := &block.Block{Header: &block.Header{Height: 0}, Transactions: []*block.Transaction{tx}}
+			if err := staged.ApplyBlock(one); err != nil {
+				next = append(next, tx)
+				continue
+			}
+			accepted = append(accepted, tx)
+			progressed = true
+		}
+		if !progressed {
+			break
+		}
+		pending = next
+	}
+	return accepted, nil
+}
+
+func (mp *Mempool) admits(state *utxo.UTXOSet, tx *block.Transaction) bool {
+	if tx == nil || tx.IsCoinbase() || state == nil {
+		return false
+	}
+	if err := tx.IsValid(); err != nil {
+		return false
+	}
+	if !bytes.Equal(tx.Hash, tx.CalculateHash()) {
+		return false
+	}
+	size := mp.calculateTransactionSize(tx)
+	if size == 0 || size > mp.maxTxSize {
+		return false
+	}
+	if !mp.testMode {
+		if err := state.ValidateTransaction(tx); err != nil {
+			return false
+		}
+	}
+	if mp.calculateFeeRate(tx, size) < mp.minFeeRate {
+		return false
+	}
+	return true
+}
+
+func (mp *Mempool) install(txs []*block.Transaction) {
+	mp.transactions = make(map[string]*TransactionEntry, len(txs))
+	mp.byFee = &TransactionHeapMin{}
+	mp.byTime = &TimeHeap{}
+	mp.currentSize = 0
+	heap.Init(mp.byFee)
+	heap.Init(mp.byTime)
+	for _, tx := range txs {
+		size := mp.calculateTransactionSize(tx)
+		entry := &TransactionEntry{
+			Transaction: tx,
+			FeeRate:     mp.calculateFeeRate(tx, size),
+			Size:        size,
+			Timestamp:   time.Now(),
+		}
+		mp.transactions[string(tx.Hash)] = entry
+		mp.currentSize += size
+		heap.Push(mp.byFee, entry)
+		heap.Push(mp.byTime, entry)
+	}
+}
+
+func spendsConfirmed(tx *block.Transaction, spent map[string]struct{}) bool {
+	if tx == nil {
+		return false
+	}
+	for _, input := range tx.Inputs {
+		if input == nil {
+			continue
+		}
+		if _, ok := spent[outpointKey(input.PrevTxHash, input.PrevTxIndex)]; ok {
+			return true
+		}
+	}
+	return false
+}
+
+func outpointKey(hash []byte, index uint32) string {
+	return fmt.Sprintf("%x:%d", hash, index)
+}

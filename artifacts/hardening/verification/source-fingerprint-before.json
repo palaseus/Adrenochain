@@ -1,0 +1,417 @@
+{
+  "head": "e21d8b8716d5f3cd25a3be5569d96affd87ff2bd",
+  "branch": "main",
+  "fingerprint": "c7b18bc316ef8d41aeef2521cb4635b86e9d0e0d9a88398f2bf71f755f08ba62",
+  "diff_sha256": "676296f45d5545c6b20f0c488af4dc22c5ebca85b415bd72a3fb1ac1f7b1b09c",
+  "untracked_source_files": 78,
+  "artifacts": [
+    {
+      "path": "artifacts/hardening/verification/manifest.json",
+      "sha256": "f687c86d6b9e174340374c6781103ee1cacb5adf99ab33cc1dd188cb0b3f51ef",
+      "bytes": 13679
+    },
+    {
+      "path": "artifacts/hardening/verification/distributed-results-race-ah.json",
+      "sha256": "249dfc5c531135a8fcfcc1c985b6c2d0295869c5264923e9aa9113c6ef02bbe2",
+      "bytes": 33288
+    },
+    {
+      "path": "artifacts/hardening/distributed/results.json",
+      "sha256": "249dfc5c531135a8fcfcc1c985b6c2d0295869c5264923e9aa9113c6ef02bbe2",
+      "bytes": 33288
+    }
+  ],
+  "status_lines": 77,
+  "files": [
+    {
+      "path": "artifacts/hardening/baseline/baseline.json",
+      "sha256": "df0154fba58fc9fa92ffe27f8689a2edee83124875a58224f4306d6240a50319",
+      "bytes": 962
+    },
+    {
+      "path": "artifacts/hardening/distributed/results.json",
+      "sha256": "249dfc5c531135a8fcfcc1c985b6c2d0295869c5264923e9aa9113c6ef02bbe2",
+      "bytes": 33288
+    },
+    {
+      "path": "artifacts/hardening/verification/canonical_commitments.json",
+      "sha256": "4a9a0041efb6aecbf642ece9e07ac3cd495b3656700b81ee8cc8adfabbf975b6",
+      "bytes": 679
+    },
+    {
+      "path": "artifacts/hardening/verification/difficulty_simulation.json",
+      "sha256": "24ae5b11e3e5c457bc29c7a9ca2201af84dab9b3528d1e7b41992d89546ae822",
+      "bytes": 2307
+    },
+    {
+      "path": "artifacts/hardening/verification/distributed-results-pre-logcopy.json",
+      "sha256": "b50034593902bc3a4c04b7c4c0ab8a7ad08b4af79671640110a4e0eb7fa3a51a",
+      "bytes": 32991
+    },
+    {
+      "path": "artifacts/hardening/verification/distributed-results-race-ah.json",
+      "sha256": "249dfc5c531135a8fcfcc1c985b6c2d0295869c5264923e9aa9113c6ef02bbe2",
+      "bytes": 33288
+    },
+    {
+      "path": "artifacts/hardening/verification/manifest.json",
+      "sha256": "f687c86d6b9e174340374c6781103ee1cacb5adf99ab33cc1dd188cb0b3f51ef",
+      "bytes": 13679
+    },
+    {
+      "path": "artifacts/hardening/verification/monetary_vectors.json",
+      "sha256": "d1d23be43ae23994cddd7ce3a3879232ac764371e4ce81bc34ba44b58c191b3c",
+      "bytes": 1028
+    },
+    {
+      "path": "cmd/gochain/accept.go",
+      "sha256": "c1b1c5bae7a203bd643629be399728004c9550bd3d5723ce9edcd3b616e7344a",
+      "bytes": 1408
+    },
+    {
+      "path": "cmd/gochain/accept_test.go",
+      "sha256": "edf8002c69dc21ce70dd86eb2dbe7f6c882771b281dc55792b266dc83b15ee18",
+      "bytes": 2324
+    },
+    {
+      "path": "cmd/gochain/control.go",
+      "sha256": "163d8d9280ffb5d0a1ff6878474475feacbb81f576699063f08626d4bb702e02",
+      "bytes": 8034
+    },
+    {
+      "path": "docs/adr/0001-native-pow-fork-choice.md",
+      "sha256": "49ebaa970d0c8d950b021f01b3227ccb06f87270ed46a856f3bdf3ed4b6d5994",
+      "bytes": 1856
+    },
+    {
+      "path": "docs/adr/0002-integer-exponent-retarget.md",
+      "sha256": "08d165d639c283f8b6d2146cde95ae0f46635b739c477c51ecbfec2e0d3d7de5",
+      "bytes": 2774
+    },
+    {
+      "path": "docs/hardening/ARCHITECTURE_MAP.md",
+      "sha256": "18810687977272b4c694a1d4d852a54785071f84df0b24f68f09bdb659508df9",
+      "bytes": 2503
+    },
+    {
+      "path": "docs/hardening/AUTHORITATIVE_VALIDATION_MATRIX.md",
+      "sha256": "b789630018ccb821f4e51dab084df37c5fdb4c523a7c5a184087b0c07cc607f0",
+      "bytes": 10456
+    },
+    {
+      "path": "docs/hardening/BASELINE.md",
+      "sha256": "92da2077c799e2568735d6ba1a92a2f43fa9b1c0535451ddab3572dc0b8dc4b3",
+      "bytes": 3542
+    },
+    {
+      "path": "docs/hardening/CANONICAL_SERIALIZATION.md",
+      "sha256": "b8b20decea2710ba3de8509bb74a1b8a75d79d890a9508b717eb8d6524ec4db2",
+      "bytes": 4818
+    },
+    {
+      "path": "docs/hardening/CAPABILITY_MATRIX.md",
+      "sha256": "e6f2844fd91a0eb41cc57174ee5de05caf9be30abd11dccb22b1a2855e36a755",
+      "bytes": 1847
+    },
+    {
+      "path": "docs/hardening/CONSENSUS_CORRECTNESS.md",
+      "sha256": "e023c70c8fa400cfbcea7952f6700a80cd4e0aee5fd1e7b836241f37a36f8545",
+      "bytes": 1668
+    },
+    {
+      "path": "docs/hardening/CRASH_CONSISTENCY.md",
+      "sha256": "3ff00a4052e5ab6d20d1b5444bace4554a0046aff54afeb432aca2ba9804bbae",
+      "bytes": 1576
+    },
+    {
+      "path": "docs/hardening/CRASH_RECOVERY.md",
+      "sha256": "20df2dcc9ff922be93151c0f411c51004ea6ca0577993ef0d013925807f7cda2",
+      "bytes": 1660
+    },
+    {
+      "path": "docs/hardening/DEFECT_REGISTER.md",
+      "sha256": "71efebe93f3791d9f100b8e9089da2574504806e7344f474db74b57a4f84e855",
+      "bytes": 8907
+    },
+    {
+      "path": "docs/hardening/DIFFICULTY_MATHEMATICS.md",
+      "sha256": "91869bea12e74e5a716a0863d16784a56f30eab5a4fb898e90ee5516a9c203fb",
+      "bytes": 8701
+    },
+    {
+      "path": "docs/hardening/DOCUMENT_ATTESTATION.md",
+      "sha256": "a5d574848622cb26e6039a8bdc772eeb4eb3d6f32c97c08b3c2e8c7a7f6f73e8",
+      "bytes": 2380
+    },
+    {
+      "path": "docs/hardening/EXPERIMENTAL_MODULE_POLICY.md",
+      "sha256": "4f1f04be3e161e3ad3251797094a01372536c59554f07bc2fbe679c3ebe6e9d2",
+      "bytes": 995
+    },
+    {
+      "path": "docs/hardening/FORK_CHOICE.md",
+      "sha256": "8664d76a023d8a7d939f5208b6099b127696df57181de0df1d3f19894ff5a962",
+      "bytes": 1219
+    },
+    {
+      "path": "docs/hardening/HANDOFF.md",
+      "sha256": "b658cbe16c7119ac9dce4477cb662e212b659b68a65db05619a42c2e8d01210b",
+      "bytes": 4756
+    },
+    {
+      "path": "docs/hardening/LEDGER.md",
+      "sha256": "f4aef89c9c1b0543f80ce4382c15f9dbf228590f488ff059b07160c6cf734c7d",
+      "bytes": 6017
+    },
+    {
+      "path": "docs/hardening/MASTER_PLAN.md",
+      "sha256": "71102177a57fb2f58bf3e0244b9b79c5442d64c98bb06e5b01927a6107f87470",
+      "bytes": 3052
+    },
+    {
+      "path": "docs/hardening/MEMPOOL_RECONCILIATION.md",
+      "sha256": "a6ddc65e253dd78952d7f19c05d8de2828fc72ff3e415282ca9065f309811651",
+      "bytes": 1401
+    },
+    {
+      "path": "docs/hardening/MONETARY_INVARIANTS.md",
+      "sha256": "85858efe8586416519175c9d48d26a755115ed7c26c77e787a2b1f49eb19db54",
+      "bytes": 2802
+    },
+    {
+      "path": "docs/hardening/MONETARY_POLICY.md",
+      "sha256": "377b6b2ac93fc157a434584a66e0f0e18635549e16ecf909493b0e0012f8e6da",
+      "bytes": 5222
+    },
+    {
+      "path": "docs/hardening/NETWORK_VALIDATION.md",
+      "sha256": "3eec6f6f66aef23fede85c739db4005639c3955d27233099ffc002edb615f45f",
+      "bytes": 761
+    },
+    {
+      "path": "docs/hardening/PERFORMANCE_VALIDATION.md",
+      "sha256": "17f73f97105e53271bd615f688ddab927f1249d444690d9d5bebfa4356da0720",
+      "bytes": 355
+    },
+    {
+      "path": "docs/hardening/REMAINING_RISKS.md",
+      "sha256": "a41c35d63b9748d8874c65207171053a1c46927c54765a76bbcf29a2505b358f",
+      "bytes": 1612
+    },
+    {
+      "path": "docs/hardening/REORGANIZATION.md",
+      "sha256": "fbe691614489273d056d27ed779cc7c49ab03ad39d56fac6909cedce2f49b41a",
+      "bytes": 1224
+    },
+    {
+      "path": "docs/hardening/STATE_DIGEST.md",
+      "sha256": "8c4201dc1d12ae79256cc743bd6fdbef67d5f729bc602a2f2aec55793ffd122c",
+      "bytes": 2129
+    },
+    {
+      "path": "docs/hardening/TESTNET_READINESS.md",
+      "sha256": "639a5f16f3c2092883f629933267cfd920cdd0705ea86f1f0f31e6369fc6ee43",
+      "bytes": 596
+    },
+    {
+      "path": "docs/hardening/THREAT_MODEL.md",
+      "sha256": "929ae60b01a567388f98187e9380b5aecdabbe45bfab97c08bff9e1f2d3bde26",
+      "bytes": 2832
+    },
+    {
+      "path": "docs/hardening/TRANSACTION_AUTHORIZATION.md",
+      "sha256": "52b911d36374f263feda487935b2844d93676617da5d2a7fce0ce4a261ec7472",
+      "bytes": 5493
+    },
+    {
+      "path": "docs/protocol/CONSENSUS_RULES.md",
+      "sha256": "ac976d4d06f0466d1fedd3f1fb4067a760f732eff8cb299d4ca8d2423ce0b326",
+      "bytes": 8304
+    },
+    {
+      "path": "docs/protocol/NETWORK_PARAMETERS.md",
+      "sha256": "6aef1bae559c0e713fa77b8b656a127d4e4e0ae36e4ae4ccbc57bdcbd33db6b4",
+      "bytes": 1846
+    },
+    {
+      "path": "docs/protocol/SPECIFICATION.md",
+      "sha256": "fac2f58708e1947c94a8a3962c5767dce5b4961c0e888a140f0509aae7c1a258",
+      "bytes": 8068
+    },
+    {
+      "path": "docs/protocol/STATE_TRANSITIONS.md",
+      "sha256": "c37bd59972525aaf7f6e380195d9f6d90aae5c9e3aed0caac2058bd12acc6104",
+      "bytes": 4944
+    },
+    {
+      "path": "docs/protocol/TEST_VECTORS.md",
+      "sha256": "08ddbecb94fe8b18920ae8ff9ed048c40c84211a966ce4429c7c90ad750692a2",
+      "bytes": 5276
+    },
+    {
+      "path": "pkg/block/canonical.go",
+      "sha256": "38170a9cd43a4d30237e0f1c65452f6843b49445aba30c362c6ade4ad59bfd31",
+      "bytes": 2719
+    },
+    {
+      "path": "pkg/block/canonical_test.go",
+      "sha256": "ffc8b51d759232cf5995ea87cf1c6cee942744a822276e491508d2a99789aa1c",
+      "bytes": 4797
+    },
+    {
+      "path": "pkg/block/merkle.go",
+      "sha256": "b6a50c49dfd4801656b7dd903560084160bd46a88bc1efcaa701e243a29ea9dd",
+      "bytes": 1823
+    },
+    {
+      "path": "pkg/block/merkle_test.go",
+      "sha256": "5ebab51becf61b12cc9ffcaa74bc707ab8f5fc6f5eade6da554e21ef4019e2bf",
+      "bytes": 3068
+    },
+    {
+      "path": "pkg/block/sighash.go",
+      "sha256": "3cf1a8831c0efd3c2b39decd39ab84df94d7d5a693e06b3635b229491454b8fe",
+      "bytes": 2573
+    },
+    {
+      "path": "pkg/block/sighash_test.go",
+      "sha256": "048fcf419efe7128aadc5fae40c1b472e8f316ebff320247abd25d182f4e4c9b",
+      "bytes": 6918
+    },
+    {
+      "path": "pkg/chain/acceptance_negative_test.go",
+      "sha256": "2054de5898a278b9f654288a5402c219e76974c5aec8594fc001084815a309a9",
+      "bytes": 7132
+    },
+    {
+      "path": "pkg/chain/authorization_test.go",
+      "sha256": "0fa5aa482817c6737a252f1618225e0e570da74afef81cdba4c15a845788017a",
+      "bytes": 7998
+    },
+    {
+      "path": "pkg/chain/crash_test.go",
+      "sha256": "bfa8a950f2a4ebf3447e5d77680d54ba4bd3663a1811fdacd2a6286695aa7762",
+      "bytes": 3474
+    },
+    {
+      "path": "pkg/chain/economy.go",
+      "sha256": "878a1da97c41b311cdcf148a943c3a52403d78c346d9096406779eb94f62e207",
+      "bytes": 5554
+    },
+    {
+      "path": "pkg/chain/forkchoice.go",
+      "sha256": "b06a40864785698f8c15935fc0d3ba68483a924c435a325ee112334f4fdfa1a9",
+      "bytes": 14263
+    },
+    {
+      "path": "pkg/chain/forkchoice_test.go",
+      "sha256": "ad4405f9ffa013086c2f8d2cb6a6f9af19f671556265738fae10c1d56a4b61fc",
+      "bytes": 15246
+    },
+    {
+      "path": "pkg/chain/monetary_test.go",
+      "sha256": "454404ac55d0ce4aa77cbe8ccd22f92ff1f64aee375e74661fdec2995efe3665",
+      "bytes": 15527
+    },
+    {
+      "path": "pkg/chain/observe_test.go",
+      "sha256": "45718c139b0b401b11ab6c3320fbb869204a1dce94c6f6fee87b2fb2299dbd42",
+      "bytes": 1932
+    },
+    {
+      "path": "pkg/chain/recovery.go",
+      "sha256": "5272eaf8995795a22cff00d991c3c2bc9cc3ecc8d5a0d203779c9dc3dbd6f178",
+      "bytes": 3405
+    },
+    {
+      "path": "pkg/chain/retarget_default_test.go",
+      "sha256": "5796fa65db1226ab55ebfcf959bb0dda0b5128280b238582f936e3d0cc73343b",
+      "bytes": 1268
+    },
+    {
+      "path": "pkg/chain/sidebranch_test.go",
+      "sha256": "0ed61960e2285458f9d7b4b15dc20ba4da02f9643ce0817b0fbaf94753ee7855",
+      "bytes": 7869
+    },
+    {
+      "path": "pkg/chain/statedigest.go",
+      "sha256": "3074b7e6757132ff5900fe6834f14b1328afcd6a69b791d837e6993fd8672509",
+      "bytes": 5657
+    },
+    {
+      "path": "pkg/chain/statedigest_test.go",
+      "sha256": "e5c28cb9cad5783b6bf4397b4d04597bae3a163162ec8d35b2de8aebaf2cdad8",
+      "bytes": 5762
+    },
+    {
+      "path": "pkg/consensus/difficulty.go",
+      "sha256": "9acee7abba835974777e6f7a063e07ac2fd1196b2d004f2ee54e388cf69ca93c",
+      "bytes": 8513
+    },
+    {
+      "path": "pkg/consensus/difficulty_sim_test.go",
+      "sha256": "feab7d8ee4f08ba4e046bc8907b594a7113f1438b4b0dbd1db930668c896d955",
+      "bytes": 4843
+    },
+    {
+      "path": "pkg/consensus/difficulty_test.go",
+      "sha256": "12911c50bea36fe3d48746e544b06b32ce03728f320c7b88f60ecba7c0bd4efb",
+      "bytes": 6771
+    },
+    {
+      "path": "pkg/consensus/monetary.go",
+      "sha256": "da33688608bd1532d86cf12b33b09d8899ad384b660ba87047bee9992d1e978e",
+      "bytes": 5787
+    },
+    {
+      "path": "pkg/consensus/monetary_test.go",
+      "sha256": "063f44992926c952e9455dd6a2429be009aa3845dcf27e41d47fa3ab4dc2ba5a",
+      "bytes": 2240
+    },
+    {
+      "path": "pkg/consensus/retarget_default_test.go",
+      "sha256": "25fb2f4fcd1438fd965930e0eb7252685dadb1b1ffc4c294d2843373269f15e6",
+      "bytes": 2598
+    },
+    {
+      "path": "pkg/mempool/reconcile.go",
+      "sha256": "2338dfee1b29d6ba010a9ab9a2a2928e39996fd468e7565ec3bee8b426c2087b",
+      "bytes": 4886
+    },
+    {
+      "path": "pkg/mempool/reconcile_test.go",
+      "sha256": "9f669d896ca3847a432093583e8ee402b2cdda53ed62dbdf0af799b5a4a8a777",
+      "bytes": 10908
+    },
+    {
+      "path": "pkg/miner/lifecycle_test.go",
+      "sha256": "0fd1b8beed866d40e25ceb483a35c07f95d722a15ded29c496ef1d2d4de010e6",
+      "bytes": 2496
+    },
+    {
+      "path": "pkg/miner/reject_test.go",
+      "sha256": "48789bcb420367028b3fc016d5739954b590ce4f6305a2c2e95e5d0b70cbb6e1",
+      "bytes": 2682
+    },
+    {
+      "path": "pkg/sync/adapter_accept_test.go",
+      "sha256": "91dcd0972873afbc7af0780944bf89e36d4730e927baf09105d8505cadd14fcc",
+      "bytes": 1759
+    },
+    {
+      "path": "pkg/sync/worksync.go",
+      "sha256": "4b540c16b0a6207139a13c1529d337c6b74b7a2375a7b237345a21204abfa3d2",
+      "bytes": 5756
+    },
+    {
+      "path": "pkg/utxo/authorization_test.go",
+      "sha256": "9ab17eea0f6eddbdfbb32a0a3430bfa9781b1be97150290ed98a4bc7bf4f3cb6",
+      "bytes": 4642
+    },
+    {
+      "path": "tests/dist/distributed_test.go",
+      "sha256": "80b0f3a523ff3f8d565c733fd66fd1563242eb7e68d217b53759ed7251c404af",
+      "bytes": 22595
+    }
+  ]
+}

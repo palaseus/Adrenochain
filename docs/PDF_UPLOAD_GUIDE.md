@@ -1,3 +1,5 @@
+> Historical guide, not re-verified on 2026-11-24. A PDF commitment is not proof of canonical-chain inclusion, legal ownership, or independently verified time. Local files are not decentralized storage. Current commitment behavior is in `pkg/pdf/transaction.go` and `docs/hardening/DOCUMENT_ATTESTATION.md`.
+
 # PDF Upload Guide for adrenochain
 
 ## Overview

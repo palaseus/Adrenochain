@@ -12,6 +12,9 @@ func TestBlockSequentialSpends(t *testing.T) {
 	ctu := crypto_utils.NewCryptoTestUtils(t)
 	alice := ctu.GenerateTestKeyPair()
 	us := NewUTXOSet()
+	if err := us.BindNetwork(crypto_utils.TestNetworkID); err != nil {
+		t.Fatal(err)
+	}
 	funding := createTestUTXO("sequential-spend", 0, 10000, alice, false, 0)
 	us.AddUTXOSafe(funding)
 	keys := map[string]*crypto_utils.TestKeyPair{alice.Address: alice}
@@ -33,6 +36,9 @@ func TestBlockSequentialSpends(t *testing.T) {
 
 func TestAmountsRejectOverflowAndNil(t *testing.T) {
 	us := NewUTXOSet()
+	if err := us.BindNetwork(crypto_utils.TestNetworkID); err != nil {
+		t.Fatal(err)
+	}
 	tx := block.NewTransaction(nil, []*block.TxOutput{{Value: math.MaxUint64, ScriptPubKey: []byte{1}}, {Value: 1, ScriptPubKey: []byte{2}}}, 0)
 	require.ErrorContains(t, us.ValidateTransaction(tx), "overflow")
 	require.ErrorContains(t, us.ValidateTransactionBusinessLogic(tx), "overflow")
@@ -47,6 +53,9 @@ func TestAmountsRejectOverflowAndNil(t *testing.T) {
 
 func TestReplacingOutpointPreservesBalances(t *testing.T) {
 	us := NewUTXOSet()
+	if err := us.BindNetwork(crypto_utils.TestNetworkID); err != nil {
+		t.Fatal(err)
+	}
 	us.AddUTXOSafe(NewUTXO([]byte{1}, 0, 100, []byte{1}, "alice", false, 0))
 	us.AddUTXOSafe(NewUTXO([]byte{1}, 0, 200, []byte{2}, "bob", false, 0))
 	require.Zero(t, us.GetBalance("alice"))
@@ -56,6 +65,9 @@ func TestReplacingOutpointPreservesBalances(t *testing.T) {
 
 func TestUTXOOwnershipIsIsolated(t *testing.T) {
 	us := NewUTXOSet()
+	if err := us.BindNetwork(crypto_utils.TestNetworkID); err != nil {
+		t.Fatal(err)
+	}
 	original := NewUTXO([]byte{1}, 0, 100, []byte{1}, "alice", false, 0)
 	us.AddUTXO(original)
 	original.Value = 200
@@ -72,11 +84,14 @@ func TestUTXOOwnershipIsIsolated(t *testing.T) {
 
 func TestBlockApplicationRollsBackOnBalanceOverflow(t *testing.T) {
 	us := NewUTXOSet()
+	if err := us.BindNetwork(crypto_utils.TestNetworkID); err != nil {
+		t.Fatal(err)
+	}
 	us.AddUTXO(NewUTXO([]byte{1}, 0, math.MaxUint64, []byte{1}, "01", false, 0))
 	initial := us.GetStats()
 	first := block.NewTransaction(nil, []*block.TxOutput{{Value: 1000, ScriptPubKey: []byte{2}}}, 0)
 	second := block.NewTransaction(nil, []*block.TxOutput{{Value: 1, ScriptPubKey: []byte{1}}}, 0)
-	err := us.ProcessBlock(&block.Block{Header: &block.Header{Height: 1}, Transactions: []*block.Transaction{first, second}})
+	err := us.ApplyBlock(&block.Block{Header: &block.Header{Height: 1}, Transactions: []*block.Transaction{first, second}})
 	require.ErrorContains(t, err, "overflow")
 	require.Equal(t, initial, us.GetStats())
 	require.Nil(t, us.GetUTXO(first.Hash, 0))

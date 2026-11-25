@@ -1,0 +1,29 @@
+{
+  "date": "2026-11-24",
+  "baseline_commit": "e21d8b8716d5f3cd25a3be5569d96affd87ff2bd",
+  "branch": "main",
+  "working_tree_at_start": "clean",
+  "go_version": "go1.23.12 linux/amd64",
+  "go_mod": "go 1.23.8, toolchain go1.23.12",
+  "os": "Linux 7.0.0-43-generic x86_64",
+  "nproc": 8,
+  "pre_change_command": "go test ./pkg/chain/ ./pkg/consensus/ ./pkg/utxo/ -count=1 -timeout 8m",
+  "pre_change_exit_code": 0,
+  "pre_change_package_times_seconds": {
+    "pkg/chain": 20.036,
+    "pkg/consensus": 0.271,
+    "pkg/utxo": 0.088
+  },
+  "not_run": [
+    "go test ./...",
+    "go test ./... -race",
+    "go mod verify",
+    "govulncheck",
+    "coverage",
+    "remote GitHub Actions"
+  ],
+  "notes": [
+    "Pre-change command started before the consensus patch was saved. It is the baseline, not the post-change result.",
+    "go.mod replace pins github.com/klauspost/compress to v1.15.15 while the require list names v1.18.0. The replace was not changed."
+  ]
+}

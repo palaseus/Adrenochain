@@ -650,7 +650,7 @@ func TestPerformanceBenchmarks(t *testing.T) {
 	})
 
 	// Verify performance is reasonable
-	assert.True(t, b.NsPerOp() < 1000000, "Allocation calculation should be sub-millisecond")
+	assert.True(t, b.NsPerOp() < allocationBudget, "Allocation calculation should be sub-millisecond without the race detector, and within the race-detector budget")
 }
 
 func TestMathematicalAccuracy(t *testing.T) {

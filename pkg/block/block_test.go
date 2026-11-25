@@ -745,10 +745,12 @@ func TestBlockValidationComprehensive(t *testing.T) {
 	// Test block with invalid transaction
 	invalidTx := &Transaction{
 		Version: 1,
-		Inputs:  []*TxInput{},
+		Inputs: []*TxInput{{
+			PrevTxHash: make([]byte, 32),
+		}},
 		Outputs: []*TxOutput{
 			{
-				Value:        0, // Invalid: zero value
+				Value:        0, // Invalid for an ordinary output
 				ScriptPubKey: []byte("script_pubkey"),
 			},
 		},
@@ -861,15 +863,26 @@ func TestTransactionValidationComprehensive(t *testing.T) {
 		t.Error("Transaction with empty outputs should fail validation")
 	}
 
-	// Test transaction with invalid output
+	// A coinbase may pay zero when the schedule authorizes nothing.
 	coinbaseTx.Outputs = []*TxOutput{
 		{
-			Value:        0, // Invalid: zero value
+			Value:        0,
 			ScriptPubKey: []byte("coinbase_output"),
 		},
 	}
-	if err := coinbaseTx.IsValid(); err == nil {
-		t.Error("Transaction with invalid output should fail validation")
+	if err := coinbaseTx.IsValid(); err != nil {
+		t.Errorf("Zero-value coinbase output should pass structural validation: %v", err)
+	}
+
+	// An ordinary output still cannot pay zero.
+	ordinary := &Transaction{
+		Version: 1,
+		Hash:    make([]byte, 32),
+		Inputs:  []*TxInput{{PrevTxHash: make([]byte, 32), PrevTxIndex: 0, ScriptSig: []byte("sig"), Sequence: 1}},
+		Outputs: []*TxOutput{{Value: 0, ScriptPubKey: []byte("ordinary")}},
+	}
+	if err := ordinary.IsValid(); err == nil {
+		t.Error("Ordinary output with zero value should fail validation")
 	}
 }
 
@@ -1872,7 +1885,7 @@ func TestBuildMerkleTreeEdgeCases(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			result := buildMerkleTree(tt.hashes)
+			result := independentMerkle(tt.hashes)
 			if len(result) != tt.expected {
 				t.Errorf("Expected result length %d, got %d", tt.expected, len(result))
 			}

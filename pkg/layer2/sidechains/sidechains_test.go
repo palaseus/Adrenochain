@@ -923,10 +923,14 @@ func TestGetCrossChainTransactions(t *testing.T) {
 	assert.Len(t, sidechainToMainTxs, 1)
 	assert.Equal(t, SidechainToMain, sidechainToMainTxs[0].Direction)
 
-	// Test filtering by status (may vary due to async processing)
-	statusTxs := sm.GetCrossChainTransactions(CrossChainTxPending, "", "")
-	if len(statusTxs) > 0 {
-		assert.Equal(t, CrossChainTxPending, statusTxs[0].Status)
+	// The filter snapshot must stay stable while the processor updates stored status.
+	for i := 0; i < 40; i++ {
+		for _, status := range []CrossChainTxStatus{CrossChainTxPending, CrossChainTxProcessing, CrossChainTxConfirmed} {
+			statusTxs := sm.GetCrossChainTransactions(status, "", "")
+			for _, tx := range statusTxs {
+				assert.Equal(t, status, tx.Status)
+			}
+		}
 	}
 }
 
@@ -1515,18 +1519,21 @@ func TestCrossChainTransactionStatusTransitions(t *testing.T) {
 	err = sm.CreateCrossChainTransaction(tx)
 	require.NoError(t, err)
 
-	// Verify initial status
-	assert.Equal(t, CrossChainTxPending, tx.Status)
+	assert.Equal(t, CrossChainTxPending, tx.acceptedStatus)
 
 	// Wait for processing to complete
 	time.Sleep(200 * time.Millisecond)
 
-	// Verify final status
 	retrievedTx, err := sm.GetCrossChainTransaction(tx.ID)
 	require.NoError(t, err)
-	assert.Equal(t, CrossChainTxConfirmed, retrievedTx.Status)
-	assert.NotEmpty(t, retrievedTx.MainChainTxHash)
-	assert.NotEmpty(t, retrievedTx.SidechainTxHash)
+	sm.mu.RLock()
+	finalStatus := retrievedTx.Status
+	mainHash := retrievedTx.MainChainTxHash
+	sideHash := retrievedTx.SidechainTxHash
+	sm.mu.RUnlock()
+	assert.Equal(t, CrossChainTxConfirmed, finalStatus)
+	assert.NotEmpty(t, mainHash)
+	assert.NotEmpty(t, sideHash)
 }
 
 func TestPerformance(t *testing.T) {

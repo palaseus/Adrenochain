@@ -133,7 +133,13 @@ func (b *Bridge) InitiateTransfer(
 	tokenID *big.Int,
 ) (*CrossChainTransaction, error) {
 	b.mutex.Lock()
-	defer b.mutex.Unlock()
+	var after []func()
+	defer func() {
+		b.mutex.Unlock()
+		for _, fn := range after {
+			fn()
+		}
+	}()
 
 	// Validate bridge status
 	if err := b.validateBridgeStatus(); err != nil {
@@ -195,8 +201,7 @@ func (b *Bridge) InitiateTransfer(
 	// Update daily volume
 	b.updateDailyVolume(amount, assetMapping)
 
-	// Emit event
-	b.emitEvent("transfer_initiated", transaction)
+	after = append(after, b.queueEvent("transfer_initiated", transaction))
 
 	return transaction, nil
 }
@@ -204,7 +209,13 @@ func (b *Bridge) InitiateTransfer(
 // ConfirmTransaction confirms a cross-chain transaction
 func (b *Bridge) ConfirmTransaction(txID string, validatorID string, signature []byte) error {
 	b.mutex.Lock()
-	defer b.mutex.Unlock()
+	var after []func()
+	defer func() {
+		b.mutex.Unlock()
+		for _, fn := range after {
+			fn()
+		}
+	}()
 
 	// Get transaction
 	transaction, exists := b.transactions[txID]
@@ -244,8 +255,7 @@ func (b *Bridge) ConfirmTransaction(txID string, validatorID string, signature [
 		validator.TotalValidated++
 		validator.UpdatedAt = time.Now()
 
-		// Emit event
-		b.emitEvent("transaction_executed", transaction)
+		after = append(after, b.queueEvent("transaction_executed", transaction))
 	}
 
 	return nil
@@ -254,7 +264,13 @@ func (b *Bridge) ConfirmTransaction(txID string, validatorID string, signature [
 // ExecuteTransaction executes a confirmed transaction on the destination chain
 func (b *Bridge) ExecuteTransaction(txID string, destinationTxHash string, gasUsed *big.Int) error {
 	b.mutex.Lock()
-	defer b.mutex.Unlock()
+	var after []func()
+	defer func() {
+		b.mutex.Unlock()
+		for _, fn := range after {
+			fn()
+		}
+	}()
 
 	// Get transaction
 	transaction, exists := b.transactions[txID]
@@ -275,8 +291,7 @@ func (b *Bridge) ExecuteTransaction(txID string, destinationTxHash string, gasUs
 	*transaction.ExecutedAt = time.Now()
 	transaction.UpdatedAt = time.Now()
 
-	// Emit event
-	b.emitEvent("transaction_executed", transaction)
+	after = append(after, b.queueEvent("transaction_executed", transaction))
 
 	return nil
 }
@@ -284,7 +299,13 @@ func (b *Bridge) ExecuteTransaction(txID string, destinationTxHash string, gasUs
 // FailTransaction marks a transaction as failed
 func (b *Bridge) FailTransaction(txID string, reason string) error {
 	b.mutex.Lock()
-	defer b.mutex.Unlock()
+	var after []func()
+	defer func() {
+		b.mutex.Unlock()
+		for _, fn := range after {
+			fn()
+		}
+	}()
 
 	// Get transaction
 	transaction, exists := b.transactions[txID]
@@ -299,8 +320,7 @@ func (b *Bridge) FailTransaction(txID string, reason string) error {
 	*transaction.FailedAt = time.Now()
 	transaction.UpdatedAt = time.Now()
 
-	// Emit event
-	b.emitEvent("transaction_failed", transaction)
+	after = append(after, b.queueEvent("transaction_failed", transaction))
 
 	return nil
 }
@@ -539,17 +559,28 @@ func (b *Bridge) verifySignature(transaction *CrossChainTransaction, signature [
 	return nil
 }
 
-// emitEvent emits an event to registered handlers.
-// Must be called while holding b.mutex (write lock). Collects handlers into a copy,
-// then calls them outside the lock to prevent deadlocks if handlers call back into Bridge methods.
-func (b *Bridge) emitEvent(eventType string, data interface{}) {
-	if handlers, exists := b.eventHandlers[eventType]; exists {
-		handlersCopy := make([]func(interface{}), len(handlers))
-		copy(handlersCopy, handlers)
-		for _, handler := range handlersCopy {
-			go handler(data)
+// queueEvent copies the handlers for eventType. The caller must hold b.mutex.
+// The returned function runs those handlers and must be called after the lock is released.
+func (b *Bridge) queueEvent(eventType string, data interface{}) func() {
+	src := b.eventHandlers[eventType]
+	if len(src) == 0 {
+		return func() {}
+	}
+	handlers := append([]func(interface{}){}, src...)
+	return func() {
+		for _, handler := range handlers {
+			handler(data)
 		}
 	}
+}
+
+// emitEvent delivers an event without requiring the caller to hold b.mutex.
+// Handlers run after the handler list is copied, so they may call back into Bridge.
+func (b *Bridge) emitEvent(eventType string, data interface{}) {
+	b.mutex.RLock()
+	fn := b.queueEvent(eventType, data)
+	b.mutex.RUnlock()
+	fn()
 }
 
 // On registers an event handler

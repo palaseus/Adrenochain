@@ -3,6 +3,7 @@
 # Network Configuration
 network:
   listen_port: 0  # 0 for random port
+  listen_ip: "127.0.0.1"  # 0.0.0.0 is an explicit public bind
   bootstrap_peers: []
   enable_mdns: true
   enable_relay: false
@@ -62,13 +63,13 @@ monitoring:
   enabled: true
   metrics:
     enabled: true
-    listen_addr: "0.0.0.0:9090"
+    listen_addr: "127.0.0.1:9090"
     collect_interval: 15s
     prometheus_enabled: true
     prometheus_path: "/prometheus"
   health:
     enabled: true
-    listen_addr: "0.0.0.0:8081"
+    listen_addr: "127.0.0.1:8081"
     check_interval: 15s
     health_path: "/health"
   logging:

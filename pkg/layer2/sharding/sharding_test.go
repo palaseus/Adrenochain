@@ -457,8 +457,10 @@ func TestCreateCrossShardTransaction(t *testing.T) {
 	assert.Equal(t, tx.FromShard, retrievedTx.FromShard)
 	assert.Equal(t, tx.ToShard, retrievedTx.ToShard)
 
-	// Status may have changed due to async processing, but should be valid
-	assert.Contains(t, []CrossShardTxStatus{CrossShardTxPending, CrossShardTxProcessing, CrossShardTxConfirmed}, retrievedTx.Status)
+	sm.mu.RLock()
+	liveStatus := retrievedTx.Status
+	sm.mu.RUnlock()
+	assert.Contains(t, []CrossShardTxStatus{CrossShardTxPending, CrossShardTxProcessing, CrossShardTxConfirmed}, liveStatus)
 }
 
 func TestCreateCrossShardTransactionValidation(t *testing.T) {
@@ -669,16 +671,19 @@ func TestGetCrossShardTransactions(t *testing.T) {
 	assert.Len(t, toShard2Txs, 1)
 	assert.Equal(t, shard2.ID, toShard2Txs[0].ToShard)
 
-	// Test filtering by status (may vary due to async processing)
-	statusTxs := sm.GetCrossShardTransactions(CrossShardTxPending, "", "")
-	if len(statusTxs) > 0 {
-		assert.Equal(t, CrossShardTxPending, statusTxs[0].Status)
-	}
-
-	// Test filtering by both status and from shard (may vary due to async processing)
-	statusFromShard1Txs := sm.GetCrossShardTransactions(CrossShardTxPending, shard1.ID, "")
-	if len(statusFromShard1Txs) > 0 {
-		assert.Equal(t, shard1.ID, statusFromShard1Txs[0].FromShard)
+	// The filter snapshot must stay stable while the processor updates stored status.
+	for i := 0; i < 40; i++ {
+		for _, status := range []CrossShardTxStatus{CrossShardTxPending, CrossShardTxProcessing, CrossShardTxConfirmed} {
+			statusTxs := sm.GetCrossShardTransactions(status, "", "")
+			for _, tx := range statusTxs {
+				assert.Equal(t, status, tx.Status)
+			}
+		}
+		statusFromShard1Txs := sm.GetCrossShardTransactions(CrossShardTxPending, shard1.ID, "")
+		for _, tx := range statusFromShard1Txs {
+			assert.Equal(t, CrossShardTxPending, tx.Status)
+			assert.Equal(t, shard1.ID, tx.FromShard)
+		}
 	}
 }
 
@@ -1154,16 +1159,18 @@ func TestCrossShardTransactionStatusTransitions(t *testing.T) {
 	err = sm.CreateCrossShardTransaction(tx)
 	require.NoError(t, err)
 
-	// Verify initial status
-	assert.Equal(t, CrossShardTxPending, tx.Status)
+	// acceptedStatus is written once, before the worker mutates Status.
+	assert.Equal(t, CrossShardTxPending, tx.acceptedStatus)
 
 	// Wait for processing to complete
 	time.Sleep(200 * time.Millisecond)
 
-	// Verify final status
 	retrievedTx, err := sm.GetCrossShardTransaction(tx.ID)
 	require.NoError(t, err)
-	assert.Equal(t, CrossShardTxConfirmed, retrievedTx.Status)
+	sm.mu.RLock()
+	finalStatus := retrievedTx.Status
+	sm.mu.RUnlock()
+	assert.Equal(t, CrossShardTxConfirmed, finalStatus)
 }
 
 func TestPerformance(t *testing.T) {

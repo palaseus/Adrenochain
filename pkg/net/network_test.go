@@ -83,6 +83,42 @@ func TestNewNetwork(t *testing.T) {
 	assert.NotNil(t, network)
 	assert.NotNil(t, network.GetHost())
 	assert.NotNil(t, network.GetContext())
+	listen := network.GetHost().Network().ListenAddresses()
+	require.NotEmpty(t, listen)
+	sawLoopback := false
+	for _, addr := range listen {
+		text := addr.String()
+		if strings.Contains(text, "/p2p-circuit") {
+			continue
+		}
+		assert.NotContains(t, text, "/ip4/0.0.0.0/")
+		if strings.Contains(text, "/ip4/127.0.0.1/") {
+			sawLoopback = true
+		}
+	}
+	assert.True(t, sawLoopback)
+}
+
+func TestListenIPPublicOverride(t *testing.T) {
+	config := DefaultNetworkConfig()
+	config.ListenPort = 0
+	config.ListenIP = "0.0.0.0"
+	config.EnableMDNS = false
+	config.EnableRelay = false
+
+	chainInstance := &chain.Chain{}
+	mempoolInstance := mempool.NewMempool(mempool.TestMempoolConfig())
+	network, err := NewNetwork(config, chainInstance, mempoolInstance)
+	require.NoError(t, err)
+	defer network.Close()
+
+	found := false
+	for _, addr := range network.GetHost().Network().ListenAddresses() {
+		if strings.Contains(addr.String(), "/ip4/0.0.0.0/") {
+			found = true
+		}
+	}
+	assert.True(t, found)
 }
 
 // TestNewNetworkWithBootstrapPeers tests network creation with bootstrap peers
@@ -1473,6 +1509,7 @@ func (m *mockConn) LocalPrivateKey() crypto.PrivKey                        { ret
 func (m *mockConn) ConnState() network.ConnectionState                     { return network.ConnectionState{} }
 func (m *mockConn) Scope() network.ConnScope                               { return nil }
 func (m *mockConn) IsClosed() bool                                         { return false }
+func (m *mockConn) As(any) bool                                            { return false }
 func (m *mockConn) Stat() network.ConnStats                                { return network.ConnStats{} }
 func (m *mockConn) GetStreams() []network.Stream                           { return nil }
 func (m *mockConn) OpenStream() (network.Stream, error)                    { return nil, nil }
