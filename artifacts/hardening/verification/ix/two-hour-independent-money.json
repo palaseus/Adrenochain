@@ -1,0 +1,12 @@
+{
+  "result": "PASS",
+  "blocks": 330,
+  "ordinary_transactions": 3040,
+  "issued": 329000005,
+  "fees": 1659840,
+  "coinbase_paid": 330659845,
+  "outstanding": 329000005,
+  "utxo_count": 3370,
+  "final_tip": "000000027942a75fcf5f524de905b1d6c2514436d7109aff458d375b8dd1519b",
+  "method": "Python integer replay of all canonical inputs and outputs; no Go monetary implementation imported"
+}

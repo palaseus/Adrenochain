@@ -760,8 +760,17 @@ func (us *UTXOSet) CalculateFee(tx *block.Transaction) (uint64, error) {
 		return 0, nil
 	}
 
+	if len(tx.Outputs) == 0 {
+		return 0, fmt.Errorf("transaction has no outputs")
+	}
+	seen := make(map[string]struct{}, len(tx.Inputs))
 	totalInput := uint64(0)
 	for _, input := range tx.Inputs {
+		key := fmt.Sprintf("%x:%d", input.PrevTxHash, input.PrevTxIndex)
+		if _, duplicate := seen[key]; duplicate {
+			return 0, fmt.Errorf("duplicate input: %s", key)
+		}
+		seen[key] = struct{}{}
 		utxo := us.GetUTXO(input.PrevTxHash, input.PrevTxIndex)
 		if utxo == nil {
 			return 0, fmt.Errorf("UTXO not found for input %x:%d", input.PrevTxHash, input.PrevTxIndex)

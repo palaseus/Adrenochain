@@ -13,17 +13,18 @@ COPY go.mod go.sum ./
 # Download dependencies
 RUN go mod download
 
-# Copy source code
-COPY . .
+# Copy the native build inputs independently of experiment scripts.
+COPY cmd/ ./cmd/
+COPY pkg/ ./pkg/
 
 # Build the application
-RUN CGO_ENABLED=1 GOOS=linux go build -a -installsuffix cgo -o adrenochain ./cmd/gochain
+RUN CGO_ENABLED=1 GOOS=linux go build -trimpath -buildvcs=false -o adrenochain ./cmd/gochain
 
 # Production stage
 FROM alpine:latest
 
-# Install runtime dependencies
-RUN apk --no-cache add ca-certificates tzdata
+# Install runtime dependencies. wget is the process the image health check runs.
+RUN apk --no-cache add ca-certificates tzdata wget
 
 # Create non-root user
 RUN adduser -D -s /bin/sh adrenochain
@@ -47,9 +48,11 @@ USER adrenochain
 # Expose ports
 EXPOSE 8080 8081 9090 30303
 
-# Health check
-HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
-  CMD wget --no-verbose --tries=1 --spider http://localhost:8081/health || exit 1
+# Health check. The monitoring server binds loopback port 8081 inside the container.
+HEALTHCHECK --interval=30s --timeout=10s --start-period=20s --retries=3 \
+  CMD wget --no-verbose --tries=1 --spider http://127.0.0.1:8081/health || exit 1
 
-# Default command
-CMD ["./adrenochain", "--config", "config/production.yaml"]
+# Supported private-testnet command. It does not read config/production.yaml.
+# That file is not the native node profile. Ports stay on container loopback
+# unless the operator overrides --listen-ip. Do not publish them by default.
+CMD ["./adrenochain", "--data-dir", "/app/data", "--listen-ip", "127.0.0.1", "--no-discovery", "--network", "devnet"]

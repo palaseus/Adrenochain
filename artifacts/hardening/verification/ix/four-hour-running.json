@@ -1,0 +1,14 @@
+{
+  "result": "RUNNING",
+  "source_identity": "135b39bed0d3092a6c05fe5034e4e87ee2eeca8662c6032fee9aff6e6b8331b3",
+  "native_binary_sha256": "4c2170c3c8030a565f925feca86ac1335b1997f5f61feb2db249c125bf870ac0",
+  "directory": "/tmp/adreno-tx-endurance.KHfYoV",
+  "start": "STEADY_START 2026-11-25T13:35:31-06:00 mono=833852 seconds=14400",
+  "target_seconds": 14400,
+  "min_steady_confirmed": 2000,
+  "drain_seconds": 600,
+  "previous_attempts": [
+    "Vl4AKH: incomplete native dependency defect",
+    "o3IYEq: incomplete harness exit; no time carried forward"
+  ]
+}

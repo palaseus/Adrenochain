@@ -1,0 +1,11 @@
+{
+  "result": "PASS",
+  "frozen_retarget_vectors": 4,
+  "exponential_samples": 100000,
+  "sample_mean": 9.97959880836684,
+  "sample_variance": 100.19867581722811,
+  "expected_mean": 10.0,
+  "expected_variance": 100.0,
+  "deterministic_seed_replay": true,
+  "outage_integrated_hazard": true
+}

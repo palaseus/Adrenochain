@@ -1,3 +1,5 @@
+> Continuation X status: [current report](CONTINUATION_X.md), [gates](RELEASE_QUALIFICATION.md), [four-hour result](FOUR_HOUR_FINAL.md), [operator runbook](MULTI_HOST_RUNBOOK.md). Earlier checkpoint/status statements below retain their historical scope and are superseded for current readiness.
+
 # Master plan
 
 The program in the mandate is larger than this working tree. This is the order that was followed and what remains.

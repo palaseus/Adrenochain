@@ -1,0 +1,20 @@
+# Example only. Replace paths/user; review before installation. No service installed.
+[Unit]
+Description=Adrenochain experimental private node
+After=network-online.target
+[Service]
+Type=simple
+User=REPLACE_OPERATOR_USER
+WorkingDirectory=/REPLACE/operator
+ExecStart=/usr/bin/python3 /REPLACE/release/scripts/private-node.py run /REPLACE/operator/node.json
+KillSignal=SIGTERM
+TimeoutStopSec=35
+Restart=on-failure
+RestartSec=10
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ReadWritePaths=/REPLACE/operator/state
+[Install]
+WantedBy=multi-user.target

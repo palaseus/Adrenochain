@@ -1,0 +1,7 @@
+2d419026f166 freehold-local-worker-1 Up 9 days
+399c97a514f3 freehold-local-api-1 Up 9 days (healthy)
+e3c53b96baeb freehold-local-scheduler-1 Up 9 days
+4ca2b0bbc537 freehold-local-auth-1 Up 9 days (healthy)
+71e072b4b5a7 freehold-local-web-1 Up 9 days
+32522b24e4f9 freehold-local-postgres-1 Up 9 days (healthy)
+a49f29750ae9 freehold-local-redis-1 Up 9 days (healthy)

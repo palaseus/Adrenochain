@@ -1,0 +1,22 @@
+{
+  "relocated": {
+    "exit_code": 0,
+    "output": "CHECK PASS profile_sha256=6e07a66562937e7547431bff5c3328e567329ae2776aac9171748aed856c88f5 unit=adreno-24h-e70825d326bf"
+  },
+  "start_without_authorization": {
+    "exit_code": 1,
+    "output": "REFUSED: launch requires an owner-authorized 24h execution window"
+  },
+  "run_without_authorization": {
+    "exit_code": 1,
+    "output": "REFUSED: launch requires an owner-authorized 24h execution window"
+  },
+  "changed_binary_declaration": {
+    "exit_code": 1,
+    "output": "REFUSED: altered declared qualification inputs"
+  },
+  "changed_harness": {
+    "exit_code": 1,
+    "output": "REFUSED: harness identity mismatch: scripts/directory-usage.py"
+  }
+}

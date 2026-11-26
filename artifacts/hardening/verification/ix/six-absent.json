@@ -1,0 +1,355 @@
+{
+  "source_directory": "/tmp/adreno-tx-endurance.h8zmov",
+  "final_tip": "000000027942a75fcf5f524de905b1d6c2514436d7109aff458d375b8dd1519b",
+  "accepted": 3045,
+  "confirmed_by_full_history": 3039,
+  "six_absent": [
+    {
+      "tx": "f1c9e9d99a02a6787992324b156aaf2aed6c1219823a692adfff668fa7666937",
+      "submission": {
+        "constructed": 1,
+        "submitted": 1,
+        "accepted": true,
+        "tx": "f1c9e9d99a02a6787992324b156aaf2aed6c1219823a692adfff668fa7666937",
+        "outpoint": "78e9b97d69c8f181f768ab16e8f07d858a9b601634ce9588a34cd8ea345cd5ea:1",
+        "seed": 20261130
+      },
+      "initial_acceptance": true,
+      "peer_propagation_evidence": [
+        "n0",
+        "n1"
+      ],
+      "historical_inclusion": [
+        {
+          "node": "n0",
+          "block": "000000917377e4bc48183f463996dc272acba7426ae285a743485f36fc000b49",
+          "height": 25
+        },
+        {
+          "node": "n1",
+          "block": "000000917377e4bc48183f463996dc272acba7426ae285a743485f36fc000b49",
+          "height": 25
+        }
+      ],
+      "displaced": true,
+      "inputs": [
+        {
+          "transaction": "78e9b97d69c8f181f768ab16e8f07d858a9b601634ce9588a34cd8ea345cd5ea",
+          "index": 1,
+          "canonical_parent": true,
+          "available_final": true,
+          "canonical_conflicting_spend": null,
+          "parent_branch_locations": [
+            {
+              "node": "n0",
+              "block": "000000d96b121d613deba1f0988b61a954eb77197b25627997e4d1a44f7fc5a2",
+              "height": 26
+            },
+            {
+              "node": "n0",
+              "block": "0000078842b0d4cc60d5186999ee2cd0005214304f3255234a96427c6b5f1018",
+              "height": 22
+            },
+            {
+              "node": "n1",
+              "block": "000000d96b121d613deba1f0988b61a954eb77197b25627997e4d1a44f7fc5a2",
+              "height": 26
+            },
+            {
+              "node": "n1",
+              "block": "0000078842b0d4cc60d5186999ee2cd0005214304f3255234a96427c6b5f1018",
+              "height": 22
+            },
+            {
+              "node": "n2",
+              "block": "000000d96b121d613deba1f0988b61a954eb77197b25627997e4d1a44f7fc5a2",
+              "height": 26
+            }
+          ]
+        }
+      ],
+      "recovery_amounts_eligible": true,
+      "final_canonical": false,
+      "final_mempool": false,
+      "disposition": "unexplained_absence",
+      "reason": "final inputs remain available; no retained rejection trace proves removal cause",
+      "limitation": "No unique lifecycle events or rejection reason were retained. Branch stores prove inclusion, not exact peer mempool delivery. Amount eligibility is not a signature revalidation."
+    },
+    {
+      "tx": "680f3f05a3ed1ff4611d030305579fabe71ce6929884fbdade1995551c880a97",
+      "submission": {
+        "constructed": 1,
+        "submitted": 1,
+        "accepted": true,
+        "tx": "680f3f05a3ed1ff4611d030305579fabe71ce6929884fbdade1995551c880a97",
+        "outpoint": "c2d6d54cd599b12b1b797a2892d36c511962729cd16f5051c47284a7a8dce0be:1",
+        "seed": 20261131
+      },
+      "initial_acceptance": true,
+      "peer_propagation_evidence": [
+        "n0",
+        "n1"
+      ],
+      "historical_inclusion": [
+        {
+          "node": "n0",
+          "block": "000000917377e4bc48183f463996dc272acba7426ae285a743485f36fc000b49",
+          "height": 25
+        },
+        {
+          "node": "n1",
+          "block": "000000917377e4bc48183f463996dc272acba7426ae285a743485f36fc000b49",
+          "height": 25
+        }
+      ],
+      "displaced": true,
+      "inputs": [
+        {
+          "transaction": "c2d6d54cd599b12b1b797a2892d36c511962729cd16f5051c47284a7a8dce0be",
+          "index": 1,
+          "canonical_parent": true,
+          "available_final": true,
+          "canonical_conflicting_spend": null,
+          "parent_branch_locations": [
+            {
+              "node": "n0",
+              "block": "06531723b58f209b7657db8fe4403edfcc2dabea80c896b356daf6b50348e230",
+              "height": 6
+            },
+            {
+              "node": "n1",
+              "block": "06531723b58f209b7657db8fe4403edfcc2dabea80c896b356daf6b50348e230",
+              "height": 6
+            },
+            {
+              "node": "n2",
+              "block": "06531723b58f209b7657db8fe4403edfcc2dabea80c896b356daf6b50348e230",
+              "height": 6
+            }
+          ]
+        }
+      ],
+      "recovery_amounts_eligible": true,
+      "final_canonical": false,
+      "final_mempool": false,
+      "disposition": "unexplained_absence",
+      "reason": "final inputs remain available; no retained rejection trace proves removal cause",
+      "limitation": "No unique lifecycle events or rejection reason were retained. Branch stores prove inclusion, not exact peer mempool delivery. Amount eligibility is not a signature revalidation."
+    },
+    {
+      "tx": "4b384c46abac42d8b0e2ec41af9867163c68bf88602a3b946ad2114a1de07779",
+      "submission": {
+        "constructed": 1,
+        "submitted": 1,
+        "accepted": true,
+        "tx": "4b384c46abac42d8b0e2ec41af9867163c68bf88602a3b946ad2114a1de07779",
+        "outpoint": "98dacd3ad098e095c5ec0e80588ca4390aa10cf675c0a029f8c6ccd7e164c865:0",
+        "seed": 20261132
+      },
+      "initial_acceptance": true,
+      "peer_propagation_evidence": [
+        "n0",
+        "n1"
+      ],
+      "historical_inclusion": [
+        {
+          "node": "n0",
+          "block": "000000917377e4bc48183f463996dc272acba7426ae285a743485f36fc000b49",
+          "height": 25
+        },
+        {
+          "node": "n1",
+          "block": "000000917377e4bc48183f463996dc272acba7426ae285a743485f36fc000b49",
+          "height": 25
+        }
+      ],
+      "displaced": true,
+      "inputs": [
+        {
+          "transaction": "98dacd3ad098e095c5ec0e80588ca4390aa10cf675c0a029f8c6ccd7e164c865",
+          "index": 0,
+          "canonical_parent": false,
+          "available_final": false,
+          "canonical_conflicting_spend": null,
+          "parent_branch_locations": [
+            {
+              "node": "n0",
+              "block": "0000c26af3d73ac4d4fa5024b3ef53f50de09e778426ff1c669e78babc60ebe9",
+              "height": 17
+            },
+            {
+              "node": "n1",
+              "block": "0000c26af3d73ac4d4fa5024b3ef53f50de09e778426ff1c669e78babc60ebe9",
+              "height": 17
+            }
+          ]
+        }
+      ],
+      "recovery_amounts_eligible": false,
+      "final_canonical": false,
+      "final_mempool": false,
+      "disposition": "rejected_following_contextual_revalidation",
+      "reason": "input exists only on a displaced history; contextual admission cannot spend it",
+      "limitation": "No unique lifecycle events or rejection reason were retained. Branch stores prove inclusion, not exact peer mempool delivery. Amount eligibility is not a signature revalidation."
+    },
+    {
+      "tx": "da49bd90d5d2a29ccae4bafa059ee5c6e98878d938e339534da3245f5e37f13a",
+      "submission": {
+        "constructed": 1,
+        "submitted": 1,
+        "accepted": true,
+        "tx": "da49bd90d5d2a29ccae4bafa059ee5c6e98878d938e339534da3245f5e37f13a",
+        "outpoint": "5837d16156f757b6ad6214aafe66ffd1d8ab3bdebe0b8244c4ef0ff14cb682d1:0",
+        "seed": 20261133
+      },
+      "initial_acceptance": true,
+      "peer_propagation_evidence": [
+        "n0",
+        "n1"
+      ],
+      "historical_inclusion": [
+        {
+          "node": "n0",
+          "block": "000000917377e4bc48183f463996dc272acba7426ae285a743485f36fc000b49",
+          "height": 25
+        },
+        {
+          "node": "n1",
+          "block": "000000917377e4bc48183f463996dc272acba7426ae285a743485f36fc000b49",
+          "height": 25
+        }
+      ],
+      "displaced": true,
+      "inputs": [
+        {
+          "transaction": "5837d16156f757b6ad6214aafe66ffd1d8ab3bdebe0b8244c4ef0ff14cb682d1",
+          "index": 0,
+          "canonical_parent": false,
+          "available_final": false,
+          "canonical_conflicting_spend": null,
+          "parent_branch_locations": [
+            {
+              "node": "n0",
+              "block": "0000078842b0d4cc60d5186999ee2cd0005214304f3255234a96427c6b5f1018",
+              "height": 22
+            },
+            {
+              "node": "n1",
+              "block": "0000078842b0d4cc60d5186999ee2cd0005214304f3255234a96427c6b5f1018",
+              "height": 22
+            }
+          ]
+        }
+      ],
+      "recovery_amounts_eligible": false,
+      "final_canonical": false,
+      "final_mempool": false,
+      "disposition": "rejected_following_contextual_revalidation",
+      "reason": "input exists only on a displaced history; contextual admission cannot spend it",
+      "limitation": "No unique lifecycle events or rejection reason were retained. Branch stores prove inclusion, not exact peer mempool delivery. Amount eligibility is not a signature revalidation."
+    },
+    {
+      "tx": "441376d24abf87d9e1035082602a9ce5d05489be8b4002066bb53c8907151047",
+      "submission": {
+        "constructed": 1,
+        "submitted": 1,
+        "accepted": true,
+        "tx": "441376d24abf87d9e1035082602a9ce5d05489be8b4002066bb53c8907151047",
+        "outpoint": "8f86c70f7dde0ec18bbe7e2d572d1b8fa4e9fe053787ae47bc70efb7b2b94769:0",
+        "seed": 20261134
+      },
+      "initial_acceptance": true,
+      "peer_propagation_evidence": [
+        "n0",
+        "n1"
+      ],
+      "historical_inclusion": [
+        {
+          "node": "n0",
+          "block": "000000917377e4bc48183f463996dc272acba7426ae285a743485f36fc000b49",
+          "height": 25
+        },
+        {
+          "node": "n1",
+          "block": "000000917377e4bc48183f463996dc272acba7426ae285a743485f36fc000b49",
+          "height": 25
+        }
+      ],
+      "displaced": true,
+      "inputs": [
+        {
+          "transaction": "8f86c70f7dde0ec18bbe7e2d572d1b8fa4e9fe053787ae47bc70efb7b2b94769",
+          "index": 0,
+          "canonical_parent": true,
+          "available_final": true,
+          "canonical_conflicting_spend": null,
+          "parent_branch_locations": [
+            {
+              "node": "n0",
+              "block": "010d839c7ae59d95da68fac7fe4f66791d2405d6215ff5f9bde6c403185e1739",
+              "height": 8
+            },
+            {
+              "node": "n1",
+              "block": "010d839c7ae59d95da68fac7fe4f66791d2405d6215ff5f9bde6c403185e1739",
+              "height": 8
+            },
+            {
+              "node": "n2",
+              "block": "010d839c7ae59d95da68fac7fe4f66791d2405d6215ff5f9bde6c403185e1739",
+              "height": 8
+            }
+          ]
+        }
+      ],
+      "recovery_amounts_eligible": true,
+      "final_canonical": false,
+      "final_mempool": false,
+      "disposition": "unexplained_absence",
+      "reason": "final inputs remain available; no retained rejection trace proves removal cause",
+      "limitation": "No unique lifecycle events or rejection reason were retained. Branch stores prove inclusion, not exact peer mempool delivery. Amount eligibility is not a signature revalidation."
+    },
+    {
+      "tx": "236c53614611ed7aae92efe6744b96840f88542daa70d540f2fbc6649633bb2a",
+      "submission": {
+        "constructed": 1,
+        "submitted": 1,
+        "accepted": true,
+        "tx": "236c53614611ed7aae92efe6744b96840f88542daa70d540f2fbc6649633bb2a",
+        "outpoint": "199547a8c967da94b9102eb03788df03f9aca26a5c31ba1d534f428a6c8a2443:1",
+        "seed": 20261138
+      },
+      "initial_acceptance": true,
+      "peer_propagation_evidence": [],
+      "historical_inclusion": [],
+      "displaced": false,
+      "inputs": [
+        {
+          "transaction": "199547a8c967da94b9102eb03788df03f9aca26a5c31ba1d534f428a6c8a2443",
+          "index": 1,
+          "canonical_parent": false,
+          "available_final": false,
+          "canonical_conflicting_spend": null,
+          "parent_branch_locations": [
+            {
+              "node": "n0",
+              "block": "0000078842b0d4cc60d5186999ee2cd0005214304f3255234a96427c6b5f1018",
+              "height": 22
+            },
+            {
+              "node": "n1",
+              "block": "0000078842b0d4cc60d5186999ee2cd0005214304f3255234a96427c6b5f1018",
+              "height": 22
+            }
+          ]
+        }
+      ],
+      "recovery_amounts_eligible": false,
+      "final_canonical": false,
+      "final_mempool": false,
+      "disposition": "rejected_following_contextual_revalidation",
+      "reason": "input exists only on a displaced history; contextual admission cannot spend it",
+      "limitation": "No unique lifecycle events or rejection reason were retained. Branch stores prove inclusion, not exact peer mempool delivery. Amount eligibility is not a signature revalidation."
+    }
+  ]
+}

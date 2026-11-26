@@ -1,3 +1,5 @@
+> Historical research context. This guide describes research components or earlier test notes, not the supported experimental native release. Current scope/evidence: [documentation index](README.md), [capability freeze](hardening/CAPABILITY_MATRIX.md), [Continuation X](hardening/CONTINUATION_X.md). Historical performance/completion claims below are not current qualification results.
+
 # Whole-project race-check findings
 
 Command: `go test -race ./... -timeout 180s`.

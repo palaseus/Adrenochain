@@ -1,3 +1,5 @@
+> Historical research context. This guide describes research components or earlier test notes, not the supported experimental native release. Current scope/evidence: [documentation index](README.md), [capability freeze](hardening/CAPABILITY_MATRIX.md), [Continuation X](hardening/CONTINUATION_X.md). Historical performance/completion claims below are not current qualification results.
+
 # DeFi Protocol Development Guide 🏦
 
 This comprehensive guide covers decentralized finance (DeFi) development on adrenochain, including protocol design, token standards, and advanced DeFi features.
@@ -1613,7 +1615,7 @@ contract GasOptimizedAMM {
 
 - **[Smart Contract Guide](SMART_CONTRACTS.md)** - Contract development
 - **[API Reference](API.md)** - Complete API documentation
-- **[Security Guide](SECURITY.md)** - Security best practices
+- **[Security Guide](../SECURITY.md)** - Security best practices
 - **[Testing Guide](TESTING.md)** - Comprehensive testing strategies
 
 ---

@@ -1,0 +1,80 @@
+{
+  "scope": "Continuation X affected tooling, not a repeated full native verification pipeline",
+  "native_full_driver_inherited_only_through_unchanged_build_inputs": "artifacts/hardening/verification/ix/verification.json",
+  "checks": [
+    {
+      "name": "four_hour_independent_reconciliation",
+      "exit": 0,
+      "artifact": "endurance/ix-14400/result.json"
+    },
+    {
+      "name": "native_signature_validating_store_replays",
+      "exit": 0,
+      "artifact": "x/native-replay-exits.json",
+      "nodes": 3
+    },
+    {
+      "name": "native_demo_final",
+      "exit": 0,
+      "artifact": "x/demo-result.json"
+    },
+    {
+      "name": "intentional_cancellation_test",
+      "exit": 0,
+      "artifact": "x/cancellation-result.json",
+      "experiment_exit_expected": 143
+    },
+    {
+      "name": "operator_schema_ownership_restart_explorer",
+      "exit": 0,
+      "artifact": "x/operator-schema-final.log",
+      "tests": 3
+    },
+    {
+      "name": "isolated_bridge_rehearsal",
+      "exit": 0,
+      "artifact": "adreno-x-bridge-40st3eap/result.json"
+    },
+    {
+      "name": "replay_tool_build_test_vet",
+      "exit": 0,
+      "command": "go test ./tools/replay-state; go vet ./tools/replay-state",
+      "note": "No unit tests in tool; actual three-store replay supplies behavioral evidence."
+    },
+    {
+      "name": "replay_tool_source_advisory_scan",
+      "exit": 0,
+      "artifact": "x/replay-source-vulnerability.txt",
+      "scanner": "govulncheck v1.10.0"
+    },
+    {
+      "name": "python_compilation_shell_syntax",
+      "exit": 0
+    },
+    {
+      "name": "linux_arm64_cross_build",
+      "exit": 0,
+      "runtime": "NOT_RUN",
+      "sha256": "9c764420a26c9618895b11f79594231ce72eda9976ef1230a7fda35d89331ac8"
+    },
+    {
+      "name": "bounded_checkpoint_secret_screen",
+      "exit": 0,
+      "artifact": "x/checkpoint-screen.json",
+      "scope": "High-confidence patterns/path exclusions; not exhaustive."
+    },
+    {
+      "name": "local_static_site_browser_checks",
+      "exit": 0,
+      "artifact": "site/QA.md",
+      "external_design_evaluator": "NOT_AVAILABLE"
+    }
+  ],
+  "retained_failed_attempts": [
+    "x/demo-short-drain-failed.log: 18 pending after 120-second drain",
+    "x/bridge-first-failed.log: driver used GET instead of POST for disconnect",
+    "x/operator-first-failed.log: preflight TIME_WAIT restart refusal",
+    "endurance/ix-14400-analysis-attempt1: initial analyzer summary-line parsing failure"
+  ],
+  "no_native_implementation_inputs_changed": true
+}

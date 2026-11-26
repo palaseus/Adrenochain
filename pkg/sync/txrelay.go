@@ -55,12 +55,13 @@ func (t *TxRelay) Announce(ctx context.Context, id peer.ID, raw []byte) error {
 	}
 	ctx, cancel := context.WithTimeout(ctx, 5*time.Second)
 	defer cancel()
-	stream, err := t.host.NewStream(ctx, id, protocol.ID(TxProtocolID))
+	stream, err := t.host.NewStream(network.WithNoDial(ctx, "transaction relay uses connected peers only"), id, protocol.ID(TxProtocolID))
 	if err != nil {
 		return fmt.Errorf("open transaction relay stream: %w", err)
 	}
 	defer stream.Close()
-	_ = stream.SetDeadline(time.Now().Add(5 * time.Second))
+	deadline, _ := ctx.Deadline()
+	_ = stream.SetDeadline(deadline)
 	var hdr [4]byte
 	binary.BigEndian.PutUint32(hdr[:], uint32(len(raw)))
 	if _, err := stream.Write(hdr[:]); err != nil {

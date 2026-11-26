@@ -1,0 +1,14 @@
+{
+  "go_version": "go version go1.26.11 linux/amd64",
+  "gcc_version": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+  "gcc_path": "/usr/bin/x86_64-linux-gnu-gcc-13",
+  "gcc_sha256": "1b99826121ae6682a634e5efe09bd3e3df58ce58e0b28f849114ab5b89139c26",
+  "glibc": "glibc 2.39",
+  "native_cgo_enabled": 1,
+  "arm64_cgo_enabled": 0,
+  "native_build_flags": [
+    "-trimpath",
+    "-buildvcs=false"
+  ],
+  "source_workload_dependency_replacements": []
+}

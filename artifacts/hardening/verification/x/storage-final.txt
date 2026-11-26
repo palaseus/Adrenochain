@@ -1,0 +1,6 @@
+2.7G	/tmp/adreno-go/build
+859M	/tmp/adreno-go/mod
+4.0K	/tmp/adreno-go/tmp
+103M	/tmp/adreno-tx-endurance.KHfYoV
+522M	artifacts/hardening/release/adreno-x-release-iv90a1eu
+8.4M	artifacts/hardening/archives

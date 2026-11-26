@@ -1,0 +1,8 @@
+{
+  "result": "INCOMPLETE",
+  "accepted": 47,
+  "final_stored_height": 33,
+  "canonical_workload": 29,
+  "remaining_not_claimed_lost": 18,
+  "limitation": "The diagnostic captured before termination precedes later submissions and blocks. No final mempool snapshot was captured; absence from that earlier snapshot is not a final disappearance. Complete chain stores and lifecycle journals remain retained."
+}

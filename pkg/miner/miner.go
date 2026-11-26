@@ -2,7 +2,9 @@ package miner
 
 import (
 	"context"
+	"errors"
 	"fmt"
+	"log"
 	"sync"
 	"time"
 
@@ -10,24 +12,26 @@ import (
 	"github.com/palaseus/adrenochain/pkg/chain"
 	"github.com/palaseus/adrenochain/pkg/consensus"
 	"github.com/palaseus/adrenochain/pkg/mempool"
+	"github.com/palaseus/adrenochain/pkg/storage"
 )
 
 // Miner represents a blockchain miner
 type Miner struct {
-	workMu       sync.Mutex
-	mu           sync.RWMutex
-	startMu      sync.Mutex
-	chain        *chain.Chain
-	mempool      *mempool.Mempool
-	config       *MinerConfig
-	isMining     bool
-	stopMining   chan struct{}
-	done         chan struct{}
-	currentBlock *block.Block
-	ctx          context.Context
-	cancel       context.CancelFunc
-	consensus    *consensus.Consensus
-	onBlockMined func(*block.Block) // Callback for when a block is successfully mined
+	workMu             sync.Mutex
+	mu                 sync.RWMutex
+	startMu            sync.Mutex
+	chain              *chain.Chain
+	mempool            *mempool.Mempool
+	config             *MinerConfig
+	isMining           bool
+	stopMining         chan struct{}
+	done               chan struct{}
+	currentBlock       *block.Block
+	ctx                context.Context
+	cancel             context.CancelFunc
+	consensus          *consensus.Consensus
+	onBlockMined       func(*block.Block) // Callback for when a block is successfully mined
+	lastCapacityNotice time.Time
 }
 
 // MinerConfig holds configuration for the miner
@@ -198,10 +202,15 @@ func (m *Miner) mineBlocksWithStop(stop <-chan struct{}) {
 			isCurrentlyMining = true
 			miningMutex.Unlock()
 
-			// Try to mine a new block
-			if err := m.mineNextBlockWithStop(stop); err != nil {
-				// Log error but continue mining
-
+			// Try to mine a new block. A full data budget is an operational limit.
+			// The committed tip stays where it is, and mining keeps trying.
+			if err := m.mineNextBlockWithStop(stop); err != nil && errors.Is(err, storage.ErrOperationalCapacity) {
+				m.mu.Lock()
+				if time.Since(m.lastCapacityNotice) > 5*time.Second {
+					m.lastCapacityNotice = time.Now()
+					log.Printf("operational storage capacity; committed tip unchanged: %v", err)
+				}
+				m.mu.Unlock()
 			}
 
 			// Mark mining as complete
@@ -257,6 +266,10 @@ func (m *Miner) mineNextBlockWithStop(stop <-chan struct{}) error {
 		return fmt.Errorf("mining stopped")
 	default:
 	}
+	return m.submitMinedBlock(newBlock)
+}
+
+func (m *Miner) submitMinedBlock(newBlock *block.Block) error {
 	// Add the block to the chain
 	if err := m.chain.AddBlock(newBlock); err != nil {
 		if err.Error() == "block already exists" {
@@ -267,9 +280,11 @@ func (m *Miner) mineNextBlockWithStop(stop <-chan struct{}) error {
 		return fmt.Errorf("failed to add block to chain: %w", err)
 	}
 
-	// Confirmed transactions must not be selected again for the next block.
-	for _, tx := range newBlock.Transactions[1:] {
-		m.mempool.RemoveTransaction(tx.Hash)
+	// Reconcile against canonical state. A valid mined side block must not
+	// delete pending transactions; a concurrent reorg may have recovered them.
+	// This also supports embedders that have not installed a chain observer.
+	if err := m.mempool.CanonicalCommitted(chain.CanonicalChange{}); err != nil {
+		return fmt.Errorf("reconcile mined block: %w", err)
 	}
 	// Call the callback if set
 	m.mu.RLock()
@@ -350,17 +365,23 @@ func (m *Miner) coinbaseFor(height uint64, txs []*block.Transaction) (*block.Tra
 	if err != nil {
 		return nil, err
 	}
+	// Recoveries may include a parent and its child in the same candidate.
+	// Calculate fees in the same dependency order as authoritative block replay.
+	staged := m.chain.UTXOSet.Clone()
 	var fees uint64
 	for _, tx := range txs {
 		if tx == nil || len(tx.Inputs) == 0 {
 			continue
 		}
-		fee, feeErr := m.chain.UTXOSet.CalculateFee(tx)
+		fee, feeErr := staged.CalculateFee(tx)
 		if feeErr != nil {
 			return nil, feeErr
 		}
 		fees, err = addMinerUint64(fees, fee)
 		if err != nil {
+			return nil, err
+		}
+		if err := staged.ApplyBlock(&block.Block{Header: &block.Header{Height: height}, Transactions: []*block.Transaction{tx}}); err != nil {
 			return nil, err
 		}
 	}

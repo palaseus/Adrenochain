@@ -1,0 +1,3398 @@
+{
+  "head": "5ced7eecb0a6ace7131eb4c1c0e6502e04afacc4",
+  "branch": "main",
+  "status": "PROPOSAL_NOT_STAGED_NOT_COMMITTED",
+  "proposed_commit_message": "Consolidate experimental native release and private deployment qualification",
+  "proposed_paths": [
+    ".dockerignore",
+    ".github/workflows/ci.yaml",
+    ".gitignore",
+    "CONTRIBUTING.md",
+    "Dockerfile",
+    "README.md",
+    "SECURITY.md",
+    "apps/web-wallet/README.md",
+    "artifacts/hardening/distributed/results.json",
+    "artifacts/hardening/verification/adreno-ix-container.759uv3w7/embedded-build-metadata.txt",
+    "artifacts/hardening/verification/adreno-ix-container.759uv3w7/result.json",
+    "artifacts/hardening/verification/adreno-ix-container.9kggumwk/embedded-build-metadata.txt",
+    "artifacts/hardening/verification/adreno-ix-container.9kggumwk/result.json",
+    "artifacts/hardening/verification/adreno-ix-container.e26okvlu/embedded-build-metadata.txt",
+    "artifacts/hardening/verification/adreno-ix-container.e26okvlu/result.json",
+    "artifacts/hardening/verification/adreno-ix-container.f367n3fd/embedded-build-metadata.txt",
+    "artifacts/hardening/verification/adreno-ix-container.f367n3fd/result.json",
+    "artifacts/hardening/verification/adreno-ix-container.zhmkqr63/result.json",
+    "artifacts/hardening/verification/adreno-ix-native.9tmio3sq/result.json",
+    "artifacts/hardening/verification/adreno-ix-native.ghsgjbco/result.json",
+    "artifacts/hardening/verification/adreno-ix-native.ntqfp7zv/result.json",
+    "artifacts/hardening/verification/adreno-ix-native.svo90nz9/result.json",
+    "artifacts/hardening/verification/adreno-ix-native.tz0ficz5/result.json",
+    "artifacts/hardening/verification/adreno-ix-repro.aj_e024c/build-1-metadata.txt",
+    "artifacts/hardening/verification/adreno-ix-repro.aj_e024c/build-2-metadata.txt",
+    "artifacts/hardening/verification/adreno-ix-repro.aj_e024c/dependencies.jsonl",
+    "artifacts/hardening/verification/adreno-ix-repro.aj_e024c/result.json",
+    "artifacts/hardening/verification/adreno-ix-repro.aj_e024c/sbom.cdx.json",
+    "artifacts/hardening/verification/adreno-ix-repro.aj_e024c/source-identity.json",
+    "artifacts/hardening/verification/adreno-ix-repro.c6pi38p2/build-1-metadata.txt",
+    "artifacts/hardening/verification/adreno-ix-repro.c6pi38p2/build-2-metadata.txt",
+    "artifacts/hardening/verification/adreno-ix-repro.c6pi38p2/dependencies.jsonl",
+    "artifacts/hardening/verification/adreno-ix-repro.c6pi38p2/result.json",
+    "artifacts/hardening/verification/adreno-ix-repro.c6pi38p2/sbom.cdx.json",
+    "artifacts/hardening/verification/adreno-ix-repro.c6pi38p2/source-identity.json",
+    "artifacts/hardening/verification/adreno-ix-repro.j3u8qrup/build-1-metadata.txt",
+    "artifacts/hardening/verification/adreno-ix-repro.j3u8qrup/build-2-metadata.txt",
+    "artifacts/hardening/verification/adreno-ix-repro.j3u8qrup/dependencies.jsonl",
+    "artifacts/hardening/verification/adreno-ix-repro.j3u8qrup/result.json",
+    "artifacts/hardening/verification/adreno-ix-repro.j3u8qrup/sbom.cdx.json",
+    "artifacts/hardening/verification/adreno-ix-repro.j3u8qrup/source-identity.json",
+    "artifacts/hardening/verification/adreno-ix-repro.r9gj1fao/build-1-metadata.txt",
+    "artifacts/hardening/verification/adreno-ix-repro.r9gj1fao/build-2-metadata.txt",
+    "artifacts/hardening/verification/adreno-ix-repro.r9gj1fao/dependencies.jsonl",
+    "artifacts/hardening/verification/adreno-ix-repro.r9gj1fao/result.json",
+    "artifacts/hardening/verification/adreno-ix-repro.r9gj1fao/sbom.cdx.json",
+    "artifacts/hardening/verification/adreno-ix-repro.r9gj1fao/source-identity.json",
+    "artifacts/hardening/verification/adreno-x-bridge-40st3eap/final-node0.json",
+    "artifacts/hardening/verification/adreno-x-bridge-40st3eap/final-node1.json",
+    "artifacts/hardening/verification/adreno-x-bridge-40st3eap/final-node2.json",
+    "artifacts/hardening/verification/adreno-x-bridge-40st3eap/result.json",
+    "artifacts/hardening/verification/adreno-x-bridge-dt4z0rr_/result.json",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.0xIX4i/binaries.sha256",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.0xIX4i/build-metadata.txt",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.0xIX4i/exit-node0.json",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.0xIX4i/exit-node1.json",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.0xIX4i/exit-node2.json",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.0xIX4i/exit-status.json",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.0xIX4i/final-node0.json",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.0xIX4i/lifecycle-error.txt",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.0xIX4i/lifecycle-result.json",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.0xIX4i/monetary-error.txt",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.0xIX4i/monetary-replay.json",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.0xIX4i/node0-lifecycle.jsonl",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.0xIX4i/node1-lifecycle.jsonl",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.0xIX4i/node2-lifecycle.jsonl",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.0xIX4i/source-fingerprint.json",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.0xIX4i/tx-classify.json",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.0xIX4i/tx-lifecycle.json",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.0xIX4i/tx-metrics.csv",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.0xIX4i/tx-retarget.json",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.0xIX4i/tx-summary.json",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.7mhYWO/binaries.sha256",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.7mhYWO/build-metadata.txt",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.7mhYWO/exit-status.json",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.7mhYWO/final-node0.json",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.7mhYWO/lifecycle-result.json",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.7mhYWO/monetary-replay.json",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.7mhYWO/node0-lifecycle.jsonl",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.7mhYWO/node1-lifecycle.jsonl",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.7mhYWO/node2-lifecycle.jsonl",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.7mhYWO/source-fingerprint.json",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.7mhYWO/tx-classify.json",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.7mhYWO/tx-conflict0.json",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.7mhYWO/tx-conflict2.json",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.7mhYWO/tx-lifecycle.json",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.7mhYWO/tx-metrics.csv",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.7mhYWO/tx-retarget.json",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.7mhYWO/tx-summary.json",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.IA8JV2/binaries.sha256",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.IA8JV2/build-metadata.txt",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.IA8JV2/cleanup.json",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.IA8JV2/configuration.json",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.IA8JV2/exit-node0.json",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.IA8JV2/exit-node1.json",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.IA8JV2/exit-node2.json",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.IA8JV2/exit-status.json",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.IA8JV2/final-node0.json",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.IA8JV2/lifecycle-error.txt",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.IA8JV2/lifecycle-result.json",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.IA8JV2/monetary-error.txt",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.IA8JV2/monetary-replay.json",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.IA8JV2/node0-lifecycle.jsonl",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.IA8JV2/node1-lifecycle.jsonl",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.IA8JV2/node2-lifecycle.jsonl",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.IA8JV2/source-fingerprint.json",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.IA8JV2/tx-lifecycle.json",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.IA8JV2/tx-metrics.csv",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.IA8JV2/tx-summary.json",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.OQFlpT/binaries.sha256",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.OQFlpT/build-metadata.txt",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.OQFlpT/cleanup.json",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.OQFlpT/configuration.json",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.OQFlpT/exit-node0.json",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.OQFlpT/exit-node1.json",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.OQFlpT/exit-node2.json",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.OQFlpT/exit-status.json",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.OQFlpT/final-node0.json",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.OQFlpT/final-node1.json",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.OQFlpT/final-node2.json",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.OQFlpT/lifecycle-error.txt",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.OQFlpT/lifecycle-result.json",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.OQFlpT/monetary-error.txt",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.OQFlpT/monetary-replay.json",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.OQFlpT/node0-lifecycle.jsonl",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.OQFlpT/node1-lifecycle.jsonl",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.OQFlpT/node2-lifecycle.jsonl",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.OQFlpT/source-fingerprint.json",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.OQFlpT/tx-classify.json",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.OQFlpT/tx-conflict0.json",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.OQFlpT/tx-conflict2.json",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.OQFlpT/tx-lifecycle.json",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.OQFlpT/tx-metrics.csv",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.OQFlpT/tx-retarget.json",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.OQFlpT/tx-summary.json",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.Vl4AKH-aborted/abort-node0.json",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.Vl4AKH-aborted/aborted.json",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.Vl4AKH-aborted/binaries.sha256",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.Vl4AKH-aborted/build-metadata.txt",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.Vl4AKH-aborted/conflict0.json",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.Vl4AKH-aborted/conflict2.json",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.Vl4AKH-aborted/metrics.csv",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.Vl4AKH-aborted/node0-lifecycle.jsonl",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.Vl4AKH-aborted/node1-lifecycle.jsonl",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.Vl4AKH-aborted/node2-lifecycle.jsonl",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.Vl4AKH-aborted/postmortem-limitations.json",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.Vl4AKH-aborted/source-fingerprint.json",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.Vl4AKH/abort-node0.json",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.Vl4AKH/aborted.json",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.XfU5LF/binaries.sha256",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.XfU5LF/build-metadata.txt",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.XfU5LF/final-node0.json",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.XfU5LF/lifecycle-result.json",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.XfU5LF/monetary-replay.json",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.XfU5LF/node0-lifecycle.jsonl",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.XfU5LF/node1-lifecycle.jsonl",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.XfU5LF/node2-lifecycle.jsonl",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.XfU5LF/source-fingerprint.json",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.XfU5LF/tx-classify.json",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.XfU5LF/tx-conflict0.json",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.XfU5LF/tx-conflict2.json",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.XfU5LF/tx-lifecycle.json",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.XfU5LF/tx-metrics.csv",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.XfU5LF/tx-retarget.json",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.XfU5LF/tx-summary.json",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.o3IYEq/binaries.sha256",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.o3IYEq/build-metadata.txt",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.o3IYEq/node0-lifecycle.jsonl",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.o3IYEq/node1-lifecycle.jsonl",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.o3IYEq/node2-lifecycle.jsonl",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.o3IYEq/source-fingerprint.json",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.o3IYEq/tx-conflict0.json",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.o3IYEq/tx-conflict2.json",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.o3IYEq/tx-metrics.csv",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.wHEYJ0/binaries.sha256",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.wHEYJ0/build-metadata.txt",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.wHEYJ0/final-node0.json",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.wHEYJ0/lifecycle-result.json",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.wHEYJ0/node0-lifecycle.jsonl",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.wHEYJ0/node1-lifecycle.jsonl",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.wHEYJ0/node2-lifecycle.jsonl",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.wHEYJ0/source-fingerprint.json",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.wHEYJ0/tx-classify.json",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.wHEYJ0/tx-conflict0.json",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.wHEYJ0/tx-conflict2.json",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.wHEYJ0/tx-lifecycle.json",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.wHEYJ0/tx-metrics.csv",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.wHEYJ0/tx-retarget.json",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.wHEYJ0/tx-summary.json",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.wSc9NA/binaries.sha256",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.wSc9NA/build-metadata.txt",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.wSc9NA/cleanup.json",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.wSc9NA/configuration.json",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.wSc9NA/exit-status.json",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.wSc9NA/final-node0.json",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.wSc9NA/final-node1.json",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.wSc9NA/final-node2.json",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.wSc9NA/lifecycle-result.json",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.wSc9NA/monetary-replay.json",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.wSc9NA/node0-lifecycle.jsonl",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.wSc9NA/node1-lifecycle.jsonl",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.wSc9NA/node2-lifecycle.jsonl",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.wSc9NA/source-fingerprint.json",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.wSc9NA/tx-classify.json",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.wSc9NA/tx-conflict0.json",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.wSc9NA/tx-conflict2.json",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.wSc9NA/tx-lifecycle.json",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.wSc9NA/tx-metrics.csv",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.wSc9NA/tx-retarget.json",
+    "artifacts/hardening/verification/endurance/adreno-tx-endurance.wSc9NA/tx-summary.json",
+    "artifacts/hardening/verification/endurance/ix-14400/SHA256SUMS",
+    "artifacts/hardening/verification/endurance/ix-14400/binaries.sha256",
+    "artifacts/hardening/verification/endurance/ix-14400/build-metadata.txt",
+    "artifacts/hardening/verification/endurance/ix-14400/competing-work.txt",
+    "artifacts/hardening/verification/endurance/ix-14400/conflict0.json",
+    "artifacts/hardening/verification/endurance/ix-14400/conflict2.json",
+    "artifacts/hardening/verification/endurance/ix-14400/exit-status.json",
+    "artifacts/hardening/verification/endurance/ix-14400/lifecycle-result.json",
+    "artifacts/hardening/verification/endurance/ix-14400/metrics.csv",
+    "artifacts/hardening/verification/endurance/ix-14400/monetary-node0.json",
+    "artifacts/hardening/verification/endurance/ix-14400/monetary-node1.json",
+    "artifacts/hardening/verification/endurance/ix-14400/monetary-node2.json",
+    "artifacts/hardening/verification/endurance/ix-14400/monetary-replay.json",
+    "artifacts/hardening/verification/endurance/ix-14400/node0-chainstate.json",
+    "artifacts/hardening/verification/endurance/ix-14400/node1-chainstate.json",
+    "artifacts/hardening/verification/endurance/ix-14400/node2-chainstate.json",
+    "artifacts/hardening/verification/endurance/ix-14400/raw-evidence.json",
+    "artifacts/hardening/verification/endurance/ix-14400/replayed-node0.json",
+    "artifacts/hardening/verification/endurance/ix-14400/replayed-node1.json",
+    "artifacts/hardening/verification/endurance/ix-14400/replayed-node2.json",
+    "artifacts/hardening/verification/endurance/ix-14400/resources.json",
+    "artifacts/hardening/verification/endurance/ix-14400/result.json",
+    "artifacts/hardening/verification/endurance/ix-14400/retarget-analysis.json",
+    "artifacts/hardening/verification/endurance/ix-14400/retarget.json",
+    "artifacts/hardening/verification/endurance/ix-14400/run.log",
+    "artifacts/hardening/verification/endurance/ix-14400/source-fingerprint.json",
+    "artifacts/hardening/verification/endurance/ix-14400/transaction-dispositions.json",
+    "artifacts/hardening/verification/endurance/ix-14400/tx-summary.json",
+    "artifacts/hardening/verification/endurance/tx-conflict0.json",
+    "artifacts/hardening/verification/endurance/tx-conflict2.json",
+    "artifacts/hardening/verification/endurance/tx-metrics.csv",
+    "artifacts/hardening/verification/endurance/tx-retarget.json",
+    "artifacts/hardening/verification/endurance/tx-summary.json",
+    "artifacts/hardening/verification/endurance/vi-600/tx-metrics.csv",
+    "artifacts/hardening/verification/endurance/vi-600/tx-retarget.json",
+    "artifacts/hardening/verification/endurance/vi-600/tx-smoke-90s-summary.json",
+    "artifacts/hardening/verification/endurance/vi-600/tx-summary.json",
+    "artifacts/hardening/verification/endurance/vii-3600/result.json",
+    "artifacts/hardening/verification/endurance/vii-3600/tx-conflict0.json",
+    "artifacts/hardening/verification/endurance/vii-3600/tx-conflict2.json",
+    "artifacts/hardening/verification/endurance/vii-3600/tx-metrics.csv",
+    "artifacts/hardening/verification/endurance/vii-3600/tx-retarget.json",
+    "artifacts/hardening/verification/endurance/vii-3600/tx-summary.json",
+    "artifacts/hardening/verification/endurance/viii-7200-started.json",
+    "artifacts/hardening/verification/endurance/viii-7200/result.json",
+    "artifacts/hardening/verification/endurance/viii-7200/tx-conflict0.json",
+    "artifacts/hardening/verification/endurance/viii-7200/tx-conflict2.json",
+    "artifacts/hardening/verification/endurance/viii-7200/tx-metrics.csv",
+    "artifacts/hardening/verification/endurance/viii-7200/tx-retarget.json",
+    "artifacts/hardening/verification/endurance/viii-7200/tx-summary.json",
+    "artifacts/hardening/verification/govulncheck-binary-viii.txt",
+    "artifacts/hardening/verification/govulncheck-viii.txt",
+    "artifacts/hardening/verification/ix/candidate-before-dependency-fix.json",
+    "artifacts/hardening/verification/ix/candidate-identity.json",
+    "artifacts/hardening/verification/ix/consolidated-input-delta.json",
+    "artifacts/hardening/verification/ix/container-before-dependency-fix.json",
+    "artifacts/hardening/verification/ix/container-binary-vulnerability.txt",
+    "artifacts/hardening/verification/ix/container-final.json",
+    "artifacts/hardening/verification/ix/container-vulnerability-final.json",
+    "artifacts/hardening/verification/ix/dependency-fix-source.json",
+    "artifacts/hardening/verification/ix/directory-churn.json",
+    "artifacts/hardening/verification/ix/disk-audit.json",
+    "artifacts/hardening/verification/ix/docker-running.txt",
+    "artifacts/hardening/verification/ix/docker-usage.txt",
+    "artifacts/hardening/verification/ix/four-hour-running.json",
+    "artifacts/hardening/verification/ix/harness-fixed-source.json",
+    "artifacts/hardening/verification/ix/image-identity.txt",
+    "artifacts/hardening/verification/ix/native-qualification.json",
+    "artifacts/hardening/verification/ix/native-vulnerability.json",
+    "artifacts/hardening/verification/ix/pre-verification-source.json",
+    "artifacts/hardening/verification/ix/prior-run-reconciliation.json",
+    "artifacts/hardening/verification/ix/qualification-gates.json",
+    "artifacts/hardening/verification/ix/release-bundle.json",
+    "artifacts/hardening/verification/ix/release-consolidated-identity.json",
+    "artifacts/hardening/verification/ix/release-fixed-identity.json",
+    "artifacts/hardening/verification/ix/release-identity.json",
+    "artifacts/hardening/verification/ix/resource-current.json",
+    "artifacts/hardening/verification/ix/six-absent-contextual.json",
+    "artifacts/hardening/verification/ix/six-absent.json",
+    "artifacts/hardening/verification/ix/source-before-suite.json",
+    "artifacts/hardening/verification/ix/source-current.json",
+    "artifacts/hardening/verification/ix/source-final-candidate.json",
+    "artifacts/hardening/verification/ix/toolchain-profile.json",
+    "artifacts/hardening/verification/ix/two-hour-independent-money.json",
+    "artifacts/hardening/verification/ix/verification-before-dependency-fix.json",
+    "artifacts/hardening/verification/ix/verification-final-exits.txt",
+    "artifacts/hardening/verification/ix/verification-first-exits.txt",
+    "artifacts/hardening/verification/ix/verification-input-delta.json",
+    "artifacts/hardening/verification/ix/verification.json",
+    "artifacts/hardening/verification/ix/vulnerability-final.json",
+    "artifacts/hardening/verification/source-fingerprint-viii.json",
+    "artifacts/hardening/verification/verify-vii.json",
+    "artifacts/hardening/verification/vulnerability-inventory-viii.json",
+    "artifacts/hardening/verification/x/24-hour-preparation.json",
+    "artifacts/hardening/verification/x/SHA256SUMS",
+    "artifacts/hardening/verification/x/advisory-summary.json",
+    "artifacts/hardening/verification/x/bridge-final.log",
+    "artifacts/hardening/verification/x/bridge-first-failed.log",
+    "artifacts/hardening/verification/x/cancellation-result.json",
+    "artifacts/hardening/verification/x/cancellation.log",
+    "artifacts/hardening/verification/x/checkpoint-inventory.json",
+    "artifacts/hardening/verification/x/checkpoint-paths.nul",
+    "artifacts/hardening/verification/x/checkpoint-screen.json",
+    "artifacts/hardening/verification/x/container-image.json",
+    "artifacts/hardening/verification/x/container-supply-chain.json",
+    "artifacts/hardening/verification/x/demo-final.log",
+    "artifacts/hardening/verification/x/demo-node0.json",
+    "artifacts/hardening/verification/x/demo-node1.json",
+    "artifacts/hardening/verification/x/demo-node2.json",
+    "artifacts/hardening/verification/x/demo-result.json",
+    "artifacts/hardening/verification/x/demo-short-drain-failed.log",
+    "artifacts/hardening/verification/x/difficulty-time-observation.json",
+    "artifacts/hardening/verification/x/docker-storage-final.txt",
+    "artifacts/hardening/verification/x/docs-link-audit-final.json",
+    "artifacts/hardening/verification/x/docs-link-audit-initial.json",
+    "artifacts/hardening/verification/x/docs-link-fixes.json",
+    "artifacts/hardening/verification/x/documentation-complete-audit.json",
+    "artifacts/hardening/verification/x/effective-modules.jsonl",
+    "artifacts/hardening/verification/x/final-package-check.json",
+    "artifacts/hardening/verification/x/four-hour-final-pointer.json",
+    "artifacts/hardening/verification/x/handoff-verification.json",
+    "artifacts/hardening/verification/x/host-toolchain.json",
+    "artifacts/hardening/verification/x/image-build.log",
+    "artifacts/hardening/verification/x/initial-delta.json",
+    "artifacts/hardening/verification/x/initial-source.json",
+    "artifacts/hardening/verification/x/longest-block-gaps.json",
+    "artifacts/hardening/verification/x/native-build-metadata.txt",
+    "artifacts/hardening/verification/x/native-input-association.json",
+    "artifacts/hardening/verification/x/native-replay-agreement.json",
+    "artifacts/hardening/verification/x/native-replay-exits.json",
+    "artifacts/hardening/verification/x/new-tool-verification.json",
+    "artifacts/hardening/verification/x/operator-final.log",
+    "artifacts/hardening/verification/x/operator-first-failed.log",
+    "artifacts/hardening/verification/x/operator-schema-final.log",
+    "artifacts/hardening/verification/x/prepared-24-hour-profile.json",
+    "artifacts/hardening/verification/x/process-cleanup-check.json",
+    "artifacts/hardening/verification/x/qualification-gates.json",
+    "artifacts/hardening/verification/x/release-adreno-x-release-5det0t0c.json",
+    "artifacts/hardening/verification/x/release-adreno-x-release-879_0zvz.json",
+    "artifacts/hardening/verification/x/release-adreno-x-release-iv90a1eu.json",
+    "artifacts/hardening/verification/x/release-manifest.json",
+    "artifacts/hardening/verification/x/replay-source-vulnerability.txt",
+    "artifacts/hardening/verification/x/retarget-crosscheck.json",
+    "artifacts/hardening/verification/x/source-before-package.json",
+    "artifacts/hardening/verification/x/storage-final.txt",
+    "cmd/devnet-txwork/balance.go",
+    "cmd/devnet-txwork/balance_test.go",
+    "cmd/devnet-txwork/faucet.go",
+    "cmd/devnet-txwork/faucet_test.go",
+    "cmd/devnet-txwork/lifecycle_test.go",
+    "cmd/devnet-txwork/main.go",
+    "cmd/devnet-txwork/workflow.go",
+    "cmd/gochain/control.go",
+    "cmd/gochain/health_test.go",
+    "cmd/gochain/lookup_test.go",
+    "cmd/gochain/main.go",
+    "cmd/gochain/main_test.go",
+    "deploy/private/Dockerfile",
+    "deploy/private/adrenochain.service.example",
+    "deploy/private/compose.yml",
+    "deploy/private/node.example.json",
+    "deploy/private/operator-evidence.schema.json",
+    "docs/ADVANCED_TRADING_GUIDE.md",
+    "docs/AI_ML_INTEGRATION.md",
+    "docs/API.md",
+    "docs/ARCHITECTURE.md",
+    "docs/BENCHMARKING_AND_SECURITY.md",
+    "docs/CLUSTER_ROUTER_API.md",
+    "docs/CLUSTER_ROUTER_ARCHITECTURE.md",
+    "docs/CLUSTER_ROUTER_DEPLOYMENT.md",
+    "docs/COMPREHENSIVE_OVERVIEW.md",
+    "docs/COMPREHENSIVE_TESTING.md",
+    "docs/CROSS_CHAIN_INFRASTRUCTURE.md",
+    "docs/DEFI_DEVELOPMENT.md",
+    "docs/DEPLOYMENT.md",
+    "docs/DEVELOPER_GUIDE.md",
+    "docs/GOVERNANCE_DAO.md",
+    "docs/LAYER2_SOLUTIONS.md",
+    "docs/OPERATIONS_HARDENING.md",
+    "docs/PDF_UPLOAD_GUIDE.md",
+    "docs/PERFORMANCE.md",
+    "docs/PRIVACY_ZK_LAYER.md",
+    "docs/PROJECT_REVIEW.md",
+    "docs/QUICKSTART.md",
+    "docs/README.md",
+    "docs/REVIEW_RACE_FINDINGS.md",
+    "docs/SMART_CONTRACTS.md",
+    "docs/TESTING.md",
+    "docs/WHITEPAPER.md",
+    "docs/hardening/AUTHORITATIVE_VALIDATION_MATRIX.md",
+    "docs/hardening/CAPABILITY_MATRIX.md",
+    "docs/hardening/CHECKPOINT.md",
+    "docs/hardening/CONTINUATION_IX.md",
+    "docs/hardening/CONTINUATION_X.md",
+    "docs/hardening/DEFECT_REGISTER.md",
+    "docs/hardening/DEMONSTRATION.md",
+    "docs/hardening/DEPLOYMENT.md",
+    "docs/hardening/DOCUMENTATION_STATUS.md",
+    "docs/hardening/ECONOMIC_SECURITY.md",
+    "docs/hardening/ENDURANCE_VALIDATION.md",
+    "docs/hardening/EXTENDED_QUALIFICATION.md",
+    "docs/hardening/FOUR_HOUR_FINAL.md",
+    "docs/hardening/HANDOFF.md",
+    "docs/hardening/INCIDENT_RESPONSE.md",
+    "docs/hardening/INTERFACES.md",
+    "docs/hardening/LEDGER.md",
+    "docs/hardening/MASTER_PLAN.md",
+    "docs/hardening/MULTI_HOST_RUNBOOK.md",
+    "docs/hardening/NETWORK_FAULTS.md",
+    "docs/hardening/PERSISTENT_NETWORK.md",
+    "docs/hardening/PRIVATE_TESTNET_QUALIFICATION.md",
+    "docs/hardening/PRIVATE_TESTNET_RUNBOOK.md",
+    "docs/hardening/PROTOCOL_REFERENCE.md",
+    "docs/hardening/PUBLIC_TESTNET_CHECKLIST.md",
+    "docs/hardening/RELEASE_ENGINEERING.md",
+    "docs/hardening/RELEASE_QUALIFICATION.md",
+    "docs/hardening/REMAINING_RISKS.md",
+    "docs/hardening/RESOURCE_ANALYSIS_X.md",
+    "docs/hardening/RESOURCE_SAFETY.md",
+    "docs/hardening/RETARGET_INVESTIGATION.md",
+    "docs/hardening/REVIEW_SCOPE.md",
+    "docs/hardening/TESTNET_READINESS.md",
+    "docs/hardening/TESTNET_TOOLING.md",
+    "docs/hardening/THREAT_MODEL.md",
+    "docs/hardening/TIMESTAMP_POLICY.md",
+    "docs/hardening/UPGRADE_POLICY.md",
+    "docs/hardening/history/DEFECT_REGISTER_IX.md",
+    "docs/research/INDEPENDENT_VALIDATION_FUNDING.md",
+    "pkg/account/abstraction/README.md",
+    "pkg/block/block.go",
+    "pkg/block/version_test.go",
+    "pkg/chain/capacity_test.go",
+    "pkg/chain/chain.go",
+    "pkg/chain/forkchoice.go",
+    "pkg/chain/protocol_vectors_test.go",
+    "pkg/chain/restore_test.go",
+    "pkg/chain/storage_recovery_test.go",
+    "pkg/compliance/README.md",
+    "pkg/compliance/sanctions/README.md",
+    "pkg/compliance/travelrule/README.md",
+    "pkg/config/init.go",
+    "pkg/consensus/consensus.go",
+    "pkg/consensus/difficulty_sim_test.go",
+    "pkg/consensus/future_test.go",
+    "pkg/crypto/pqc/README.md",
+    "pkg/crypto/stealth/README.md",
+    "pkg/explorer/web/README.md",
+    "pkg/health/blockchain_checks.go",
+    "pkg/mempool/lifecycle.go",
+    "pkg/mempool/mempool.go",
+    "pkg/mempool/reconcile.go",
+    "pkg/mempool/reconcile_test.go",
+    "pkg/mev/README.md",
+    "pkg/miner/miner.go",
+    "pkg/miner/reject_test.go",
+    "pkg/monitoring/service.go",
+    "pkg/multichain/README.md",
+    "pkg/multichain/solana/README.md",
+    "pkg/net/identity.go",
+    "pkg/net/identity_test.go",
+    "pkg/net/network.go",
+    "pkg/oracle/README.md",
+    "pkg/resilience/circuitbreaker/README.md",
+    "pkg/router/README.md",
+    "pkg/rwa/README.md",
+    "pkg/storage/capacity_test.go",
+    "pkg/storage/interface.go",
+    "pkg/storage/leveldb_storage.go",
+    "pkg/storage/storage.go",
+    "pkg/sync/txrelay.go",
+    "pkg/utxo/duplicate_input_test.go",
+    "pkg/utxo/fee_regression_test.go",
+    "pkg/utxo/utxo.go",
+    "pkg/version/version.go",
+    "pkg/wallet/hd/README.md",
+    "pkg/wallet/wallet.go",
+    "pkg/xintent/README.md",
+    "pkg/zk/README.md",
+    "scripts/README.md",
+    "scripts/adversarial-regression.sh",
+    "scripts/analyze-endurance.py",
+    "scripts/audit-tx-lifecycle.py",
+    "scripts/build-experimental.py",
+    "scripts/comprehensive_validation_test.sh",
+    "scripts/demo-native.sh",
+    "scripts/deployment/k8s/README.md",
+    "scripts/derive-tx-summary.py",
+    "scripts/devnet-endurance.sh",
+    "scripts/devnet-resource-pressure.sh",
+    "scripts/devnet-tx-endurance.sh",
+    "scripts/directory-usage.py",
+    "scripts/docker_test_suite.sh",
+    "scripts/extended-qualification.py",
+    "scripts/inspect-private-image.py",
+    "scripts/native-explorer.py",
+    "scripts/operator-evidence.py",
+    "scripts/prepare-checkpoint.py",
+    "scripts/private-node.py",
+    "scripts/qualify-container.py",
+    "scripts/qualify-native.py",
+    "scripts/reconcile-endurance.py",
+    "scripts/reconcile-money.py",
+    "scripts/rehearse-private-network.py",
+    "scripts/release-identity.py",
+    "scripts/reproduce-build.py",
+    "scripts/resource-guard.py",
+    "scripts/run_benchmarks.sh",
+    "scripts/run_comprehensive_audit.sh",
+    "scripts/run_live_integration_test.sh",
+    "scripts/run_master_integration_test.sh",
+    "scripts/run_security_validation.sh",
+    "scripts/source-identity.py",
+    "scripts/test-endurance-cancellation.py",
+    "scripts/test_and_analyze.sh",
+    "scripts/test_suite.sh",
+    "scripts/tests/test_release_tools.py",
+    "scripts/verify-native.sh",
+    "scripts/verify-release.sh",
+    "sdk/javascript/README.md",
+    "site/.gitignore",
+    "site/QA.md",
+    "site/README.md",
+    "site/index.html",
+    "testdata/protocol/retarget-sim-v1.json",
+    "testdata/protocol/vectors-v1.json",
+    "tools/faultproxy/proxy.go",
+    "tools/faultproxy/proxy_test.go",
+    "tools/protocolref/adreno_ref.py",
+    "tools/replay-state/main.go"
+  ],
+  "content_inventory": [
+    {
+      "path": ".dockerignore",
+      "bytes": 179,
+      "sha256": "6576154cb82d1c1614f8ab08476f4260287e4fb476e72687329d17796bc942cf"
+    },
+    {
+      "path": ".github/workflows/ci.yaml",
+      "bytes": 3941,
+      "sha256": "d649bd2f2ae5d4538efd473f4625a0366aded7c55ed7fd25224182e309f56b9d"
+    },
+    {
+      "path": ".gitignore",
+      "bytes": 2842,
+      "sha256": "ebf87a21de9b9a955f1373ccd85e5eac6f0fc04a081c7d6b890587bc366e9b50"
+    },
+    {
+      "path": "CONTRIBUTING.md",
+      "bytes": 2654,
+      "sha256": "55e99bde50ba009e22c9e23f40f10461139a267ac03928df18ec9b277385fee4"
+    },
+    {
+      "path": "Dockerfile",
+      "bytes": 1694,
+      "sha256": "ddb02c1a4c3b1e354b4822a2fcc0c4f016bd591946e4072e689599a8e5e1cc2c"
+    },
+    {
+      "path": "README.md",
+      "bytes": 5642,
+      "sha256": "d83f8dc3b7e7635cf0a5f4b38a9063df1d9970fa77a53b6ca45e3694760e4147"
+    },
+    {
+      "path": "SECURITY.md",
+      "bytes": 2400,
+      "sha256": "f3eba205b44d2969ec0509417b63c6548b49226cf1785893c851912e34f6b62d"
+    },
+    {
+      "path": "apps/web-wallet/README.md",
+      "bytes": 5778,
+      "sha256": "a890dd02902ac0ca06ef6c7ac1a09084b0332ed814fd5d012e9e8efc198d834d"
+    },
+    {
+      "path": "artifacts/hardening/distributed/results.json",
+      "bytes": 41398,
+      "sha256": "8887cff961f25efefd6629d0c32f8d7cf1e32cd7d117139eefb8f6cb88acc019"
+    },
+    {
+      "path": "artifacts/hardening/verification/adreno-ix-container.759uv3w7/embedded-build-metadata.txt",
+      "bytes": 9691,
+      "sha256": "a17b56309ac17f2d5207fda41592559850e03355fdfb331eb85252db270518fb"
+    },
+    {
+      "path": "artifacts/hardening/verification/adreno-ix-container.759uv3w7/result.json",
+      "bytes": 6760,
+      "sha256": "1dd53e93e6d79e40dca7ac65ddf7a2903ba4a53fc001d651f7db5e88c13414b2"
+    },
+    {
+      "path": "artifacts/hardening/verification/adreno-ix-container.9kggumwk/embedded-build-metadata.txt",
+      "bytes": 9691,
+      "sha256": "66e2fba58f4ba34a053a703863f74f6c12cdeed67e87e209ae19ca05f0890279"
+    },
+    {
+      "path": "artifacts/hardening/verification/adreno-ix-container.9kggumwk/result.json",
+      "bytes": 6747,
+      "sha256": "a3ad4bf994753ceb82fb305c6faf164048d95497d905b5519fe4bf9c4dd5e844"
+    },
+    {
+      "path": "artifacts/hardening/verification/adreno-ix-container.e26okvlu/embedded-build-metadata.txt",
+      "bytes": 9691,
+      "sha256": "d0318fe18b7d84893cc8568642794555fc4786ad67003f902d8dc3a573404add"
+    },
+    {
+      "path": "artifacts/hardening/verification/adreno-ix-container.e26okvlu/result.json",
+      "bytes": 6761,
+      "sha256": "ddce54fa2cf37c5db781ef13dd6e4d83a1fa4fbf2db4088c78b57ce3350b8598"
+    },
+    {
+      "path": "artifacts/hardening/verification/adreno-ix-container.f367n3fd/embedded-build-metadata.txt",
+      "bytes": 9691,
+      "sha256": "0252df08c30f92132a82f35c021fc9aab0ab0141f5a3d920477434fe4dc736f6"
+    },
+    {
+      "path": "artifacts/hardening/verification/adreno-ix-container.f367n3fd/result.json",
+      "bytes": 6747,
+      "sha256": "a87a6d3a4a028866235821b04702e78fc43b57dfada692c6b2dc71cb03467e31"
+    },
+    {
+      "path": "artifacts/hardening/verification/adreno-ix-container.zhmkqr63/result.json",
+      "bytes": 2827,
+      "sha256": "89adc4dc637f9c782b8292688e95a788625ba1d431e61dab1533fce0d7b43150"
+    },
+    {
+      "path": "artifacts/hardening/verification/adreno-ix-native.9tmio3sq/result.json",
+      "bytes": 7799,
+      "sha256": "eab943dcb490c74fceb56e9af7a1e1e3b8d1bae492c5476930d9d2990ae07603"
+    },
+    {
+      "path": "artifacts/hardening/verification/adreno-ix-native.ghsgjbco/result.json",
+      "bytes": 8348,
+      "sha256": "be3a2b6a112fc2837c8c59888829ecc7377780fe00f2bcda168fae7c59036d0d"
+    },
+    {
+      "path": "artifacts/hardening/verification/adreno-ix-native.ntqfp7zv/result.json",
+      "bytes": 7799,
+      "sha256": "d3fdb74753f3449d90899b194ab317a6f9c9fab725997d2bdeb5ba10abde85a0"
+    },
+    {
+      "path": "artifacts/hardening/verification/adreno-ix-native.svo90nz9/result.json",
+      "bytes": 7310,
+      "sha256": "1a3c60c76ce6f42c9d29ba9a5ef3dd60218095ee5349a2bd7694c8150f9e93c9"
+    },
+    {
+      "path": "artifacts/hardening/verification/adreno-ix-native.tz0ficz5/result.json",
+      "bytes": 8348,
+      "sha256": "c124d6c35f3f8e8ff3c820b07cdcd28f6035afd167a8c31de8dadd0aa1288ce6"
+    },
+    {
+      "path": "artifacts/hardening/verification/adreno-ix-repro.aj_e024c/build-1-metadata.txt",
+      "bytes": 9683,
+      "sha256": "64c3af250d801681061b0f8129fdff1fd37b4fa26fe130e6acd9539f7c047464"
+    },
+    {
+      "path": "artifacts/hardening/verification/adreno-ix-repro.aj_e024c/build-2-metadata.txt",
+      "bytes": 9683,
+      "sha256": "f8c442736501f841e006dea6a05fe77d4d8dec21f49fbfbe785aeff4dacd2c07"
+    },
+    {
+      "path": "artifacts/hardening/verification/adreno-ix-repro.aj_e024c/dependencies.jsonl",
+      "bytes": 79941,
+      "sha256": "7c0d9b1261bb15d93fdeb5524f3a66250f8c72fac8853f997688bc675ab379fe"
+    },
+    {
+      "path": "artifacts/hardening/verification/adreno-ix-repro.aj_e024c/result.json",
+      "bytes": 21694,
+      "sha256": "0ff3bf4938679cfe7044891ed7cbcb75b1a931edd3ebd9fd0f473ec17c03ba44"
+    },
+    {
+      "path": "artifacts/hardening/verification/adreno-ix-repro.aj_e024c/sbom.cdx.json",
+      "bytes": 66617,
+      "sha256": "0c227da56cdf7ae288271a8e26ca8210349577a0b7352fbe0194320ad5b201fe"
+    },
+    {
+      "path": "artifacts/hardening/verification/adreno-ix-repro.aj_e024c/source-identity.json",
+      "bytes": 82491,
+      "sha256": "b3e40c7813151ce6127329b4941daed19215cb10ef7300b06bf517d9ac7a6d47"
+    },
+    {
+      "path": "artifacts/hardening/verification/adreno-ix-repro.c6pi38p2/build-1-metadata.txt",
+      "bytes": 9683,
+      "sha256": "da638dd8cecce06a5176985d1c0d97180c63f6221a18be704c1e48695699752a"
+    },
+    {
+      "path": "artifacts/hardening/verification/adreno-ix-repro.c6pi38p2/build-2-metadata.txt",
+      "bytes": 9683,
+      "sha256": "7ade46bdc218547ccb1c0922bba06ad90077ccd93c1f934fdea93def9975152f"
+    },
+    {
+      "path": "artifacts/hardening/verification/adreno-ix-repro.c6pi38p2/dependencies.jsonl",
+      "bytes": 79941,
+      "sha256": "7c0d9b1261bb15d93fdeb5524f3a66250f8c72fac8853f997688bc675ab379fe"
+    },
+    {
+      "path": "artifacts/hardening/verification/adreno-ix-repro.c6pi38p2/result.json",
+      "bytes": 21694,
+      "sha256": "51c4544d21ec1fded2c6bdb3b0abee62f421e7255c344c275630f68723308872"
+    },
+    {
+      "path": "artifacts/hardening/verification/adreno-ix-repro.c6pi38p2/sbom.cdx.json",
+      "bytes": 66617,
+      "sha256": "70d95ed5d0cbe1bbff2dfa90f1adeea8886d50ec01232ebdac3f61b8160a923d"
+    },
+    {
+      "path": "artifacts/hardening/verification/adreno-ix-repro.c6pi38p2/source-identity.json",
+      "bytes": 82351,
+      "sha256": "17702589f98990a7069974fba377dbd0ef3bdccfd59e8898046519b9ce6ba5af"
+    },
+    {
+      "path": "artifacts/hardening/verification/adreno-ix-repro.j3u8qrup/build-1-metadata.txt",
+      "bytes": 9683,
+      "sha256": "88df7a3d6803219c598280ded08dc71e556281dab0d23b9f7cd55c52e7f4e50b"
+    },
+    {
+      "path": "artifacts/hardening/verification/adreno-ix-repro.j3u8qrup/build-2-metadata.txt",
+      "bytes": 9683,
+      "sha256": "676e4a40a609a326134cd167cfebb419ee8817747de20c7bdba52db33a5606d6"
+    },
+    {
+      "path": "artifacts/hardening/verification/adreno-ix-repro.j3u8qrup/dependencies.jsonl",
+      "bytes": 79941,
+      "sha256": "7c0d9b1261bb15d93fdeb5524f3a66250f8c72fac8853f997688bc675ab379fe"
+    },
+    {
+      "path": "artifacts/hardening/verification/adreno-ix-repro.j3u8qrup/result.json",
+      "bytes": 21694,
+      "sha256": "bf3c3b58660a281e083df554eb2ea6c271d81af85e7eed228176cc08d8ce127f"
+    },
+    {
+      "path": "artifacts/hardening/verification/adreno-ix-repro.j3u8qrup/sbom.cdx.json",
+      "bytes": 66617,
+      "sha256": "c3ea7bf66149afba0683472d301d1fc606d8e0cf1bd4368d5ce18f4408872569"
+    },
+    {
+      "path": "artifacts/hardening/verification/adreno-ix-repro.j3u8qrup/source-identity.json",
+      "bytes": 82491,
+      "sha256": "6ec5e9d0fcae3fb9a4a6a088d81dd6b75d1448a619f7fe5bd0dd6f985ed68050"
+    },
+    {
+      "path": "artifacts/hardening/verification/adreno-ix-repro.r9gj1fao/build-1-metadata.txt",
+      "bytes": 9683,
+      "sha256": "c4adbcf5450c7e8dc1ae8efbeaf4a9bceafa96eaffd5c8716eb25e74c2224da2"
+    },
+    {
+      "path": "artifacts/hardening/verification/adreno-ix-repro.r9gj1fao/build-2-metadata.txt",
+      "bytes": 9683,
+      "sha256": "937ab82a346c2496c876b324e0dc0fde588fe732592600d187665cd48ae84035"
+    },
+    {
+      "path": "artifacts/hardening/verification/adreno-ix-repro.r9gj1fao/dependencies.jsonl",
+      "bytes": 79941,
+      "sha256": "7c0d9b1261bb15d93fdeb5524f3a66250f8c72fac8853f997688bc675ab379fe"
+    },
+    {
+      "path": "artifacts/hardening/verification/adreno-ix-repro.r9gj1fao/result.json",
+      "bytes": 21694,
+      "sha256": "9e093bb97efb9e1b78516141d233e4aae2853181bf995a986f547b7b2eb91538"
+    },
+    {
+      "path": "artifacts/hardening/verification/adreno-ix-repro.r9gj1fao/sbom.cdx.json",
+      "bytes": 66617,
+      "sha256": "021b6fdf8ee848011f94487fcddc3980885fed3a20b2ede106dfa0fdf1c0bcf4"
+    },
+    {
+      "path": "artifacts/hardening/verification/adreno-ix-repro.r9gj1fao/source-identity.json",
+      "bytes": 82773,
+      "sha256": "2deaa39f16e2d1493696d888259ad3ad2c803d553db18cd19bde3e2d9f5dc299"
+    },
+    {
+      "path": "artifacts/hardening/verification/adreno-x-bridge-40st3eap/final-node0.json",
+      "bytes": 5358,
+      "sha256": "16c79e81a088cd5fd394348ec10c5938930e6e748f8e59ea1f6e84bfd6fa4e5f"
+    },
+    {
+      "path": "artifacts/hardening/verification/adreno-x-bridge-40st3eap/final-node1.json",
+      "bytes": 5358,
+      "sha256": "50c3cdf83b98786560cd715e332954768fceb9e44dc740acad429a11e7e3e243"
+    },
+    {
+      "path": "artifacts/hardening/verification/adreno-x-bridge-40st3eap/final-node2.json",
+      "bytes": 5358,
+      "sha256": "435a96814091cafcf75caa9ddfc9837e28d264da496c86fe1f9949229ab31a0a"
+    },
+    {
+      "path": "artifacts/hardening/verification/adreno-x-bridge-40st3eap/result.json",
+      "bytes": 3388,
+      "sha256": "1f5c7380ba9929212e248ac13b5a916010a10ef23f4116d0eeacc6c54e92ecf4"
+    },
+    {
+      "path": "artifacts/hardening/verification/adreno-x-bridge-dt4z0rr_/result.json",
+      "bytes": 1988,
+      "sha256": "6b847ece56c99d37a988e4d2e78423685e8a82f95f14d3a8b4e77ebaf4b16853"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.0xIX4i/binaries.sha256",
+      "bytes": 222,
+      "sha256": "e2be56e3d6b32f353b41720e665d131305722d53435b780a52bd3d65ccd052fc"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.0xIX4i/build-metadata.txt",
+      "bytes": 9683,
+      "sha256": "399de66674b27079f99876aae962176294a2b7416f8a51b996fdf1e66a109ce5"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.0xIX4i/exit-node0.json",
+      "bytes": 2297,
+      "sha256": "3214cc98a38f942aa69bda4b25d1859aa2a7b1da371d6094f211f1b556d66516"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.0xIX4i/exit-node1.json",
+      "bytes": 2297,
+      "sha256": "a164b4eba9e18484972c598515fdd62a90e85d2ed3c67dbf4b1b57b91be2dd22"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.0xIX4i/exit-node2.json",
+      "bytes": 5255,
+      "sha256": "e59b53c8eaf9ee4ba81f7afbd88b9256eaa07fa4136d2609aa79b6c2feb82917"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.0xIX4i/exit-status.json",
+      "bytes": 36,
+      "sha256": "dbab3d6e868b11f602ff1bfeeeeb86694204238276edb3804e061588265e1f74"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.0xIX4i/final-node0.json",
+      "bytes": 2297,
+      "sha256": "3214cc98a38f942aa69bda4b25d1859aa2a7b1da371d6094f211f1b556d66516"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.0xIX4i/lifecycle-error.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.0xIX4i/lifecycle-result.json",
+      "bytes": 88,
+      "sha256": "dfc9603a4da6bd0b417116197969644b496fd910b72407e309024e10cf0f1efa"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.0xIX4i/monetary-error.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.0xIX4i/monetary-replay.json",
+      "bytes": 373,
+      "sha256": "a76f55c9bd9c12a581875690925270d1bd62f447270144584f64302a691717d0"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.0xIX4i/node0-lifecycle.jsonl",
+      "bytes": 595,
+      "sha256": "539e60000c4400d00a4818dca58fd210dc1e58a09bfd908074b29e46116fefac"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.0xIX4i/node1-lifecycle.jsonl",
+      "bytes": 595,
+      "sha256": "d21d8e00b30ccb8651eba5bc646e592481607a2969509da4241578987d9ee459"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.0xIX4i/node2-lifecycle.jsonl",
+      "bytes": 595,
+      "sha256": "3879dd966b7217c43361aec67158de53b03f3917c219effd43716bbef4d41a62"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.0xIX4i/source-fingerprint.json",
+      "bytes": 82773,
+      "sha256": "2deaa39f16e2d1493696d888259ad3ad2c803d553db18cd19bde3e2d9f5dc299"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.0xIX4i/tx-classify.json",
+      "bytes": 361,
+      "sha256": "bac84433a308891d774726b3e077875f3d18307b7bdbc7b19e97e99b91f505d6"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.0xIX4i/tx-lifecycle.json",
+      "bytes": 3135,
+      "sha256": "d62e909745747651148e6165b79754f2b8bbc5fcfe47577722179af1e4a707b5"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.0xIX4i/tx-metrics.csv",
+      "bytes": 1151,
+      "sha256": "a7d051276ec9a00110c12baa1b746c6d5ed6df4e0c92235a37a4a72c28deda4c"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.0xIX4i/tx-retarget.json",
+      "bytes": 2189,
+      "sha256": "e1443fa181ea3f661d9eb2a1db657d7841811bf6ab6b606b2768dd27acb08141"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.0xIX4i/tx-summary.json",
+      "bytes": 451,
+      "sha256": "f103030710af0df8d75153c0c5fe78401d088fd895d803f8b1d99208d2214948"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.7mhYWO/binaries.sha256",
+      "bytes": 222,
+      "sha256": "76705c3a02c4d3024651f0984d1336fc9b600e20a0903ecc3c6418c7b2210419"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.7mhYWO/build-metadata.txt",
+      "bytes": 9683,
+      "sha256": "e49ce830966ae7487206cae0f052971241b8aae29e28ffc98951a9dbee85c36b"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.7mhYWO/exit-status.json",
+      "bytes": 35,
+      "sha256": "78e30e899f53bc35b34398e4b406dffe1277d6365d6bf90f2899720c615e96cb"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.7mhYWO/final-node0.json",
+      "bytes": 22695,
+      "sha256": "4c743340592733686d7b207b0af11121f807c7285e233a70733a39d9b2577786"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.7mhYWO/lifecycle-result.json",
+      "bytes": 159,
+      "sha256": "76abc54fcd2fec67731b87f9bf33f80f2ebcacbc54c586233b4d2228730c0237"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.7mhYWO/monetary-replay.json",
+      "bytes": 382,
+      "sha256": "3ec5ba2f940ba74ea11620d86bc266191d4460546ee77aee2f70fd88f88d27b4"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.7mhYWO/node0-lifecycle.jsonl",
+      "bytes": 55119,
+      "sha256": "53803947a4fea7921182096e07cd10e4b56ff9eef6e95a00e278ca481a285093"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.7mhYWO/node1-lifecycle.jsonl",
+      "bytes": 56149,
+      "sha256": "82ba9a41d0b3ae0d49231fd012239869d4ee7f3a8ab069725906600fc2468803"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.7mhYWO/node2-lifecycle.jsonl",
+      "bytes": 42299,
+      "sha256": "1350b46e8373d4e24effd2a3df58a3cbea5da909da7e1bb9eb4232a5f172996a"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.7mhYWO/source-fingerprint.json",
+      "bytes": 82773,
+      "sha256": "2deaa39f16e2d1493696d888259ad3ad2c803d553db18cd19bde3e2d9f5dc299"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.7mhYWO/tx-classify.json",
+      "bytes": 13782,
+      "sha256": "464d5f3abcde275157b6cee5c414a5c4a71f7c3897773f1eb450baf96a15566d"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.7mhYWO/tx-conflict0.json",
+      "bytes": 751,
+      "sha256": "7f4f9324c46c8b8fd446332ec8eddef98de1d8a188607de252157c343ec1c6b0"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.7mhYWO/tx-conflict2.json",
+      "bytes": 751,
+      "sha256": "e7297c8b2122d2ec155132b6a30fb8c0ca96698400c675505fc1acc37692b295"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.7mhYWO/tx-lifecycle.json",
+      "bytes": 249080,
+      "sha256": "110298fdf9c17d107b392dadc5e3b1afa92aebead9ac65e3b20b7d3599fda20c"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.7mhYWO/tx-metrics.csv",
+      "bytes": 11548,
+      "sha256": "db47b848edc4309b30167536d1ad6ad991a462d3bd98bca9c3686b119e5a1bcf"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.7mhYWO/tx-retarget.json",
+      "bytes": 12654,
+      "sha256": "3b60584b25b9a22a66f733a5684073e782e183c18c46275ed235b2a438c338e8"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.7mhYWO/tx-summary.json",
+      "bytes": 16457,
+      "sha256": "f9793716140258b52f41f011a3fba0d6541064ef8d36731c33323201fc12d3bf"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.IA8JV2/binaries.sha256",
+      "bytes": 222,
+      "sha256": "49fc8d802f1fc5a959be899eda63f21b52f3a1095f6a6847296f0c29f49db63e"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.IA8JV2/build-metadata.txt",
+      "bytes": 9683,
+      "sha256": "68f8073589f40e9fdeeb60ede39b3360a192fad5049120e2bbc1c34c71333d2c"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.IA8JV2/cleanup.json",
+      "bytes": 62,
+      "sha256": "b57442b221916e7f81ad7449b953d739cf794d12f3806c22d8d4beb9dcac53d7"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.IA8JV2/configuration.json",
+      "bytes": 243,
+      "sha256": "674203665b8ff7501c8265ec508479c8a32ea36a7a56b6a718965c22013586fe"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.IA8JV2/exit-node0.json",
+      "bytes": 1747,
+      "sha256": "b11b3cba9addad84993daf20c59364eb2ae67fdc87ea22e0c07618f066db3207"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.IA8JV2/exit-node1.json",
+      "bytes": 1747,
+      "sha256": "a96e570ee5b72e2a4bbbf4b4c7054e11fc74e088b05d1b69072e33fa11dc4b9b"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.IA8JV2/exit-node2.json",
+      "bytes": 1747,
+      "sha256": "94a0c19c9b698d69b3a2446608f10acd77186f36332b8c10ba6628b41ecfcf73"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.IA8JV2/exit-status.json",
+      "bytes": 38,
+      "sha256": "a31e69396b92466c415a7672d0daffeaea003a115379c9f013535f5d5bfd2f1f"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.IA8JV2/final-node0.json",
+      "bytes": 1747,
+      "sha256": "b11b3cba9addad84993daf20c59364eb2ae67fdc87ea22e0c07618f066db3207"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.IA8JV2/lifecycle-error.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.IA8JV2/lifecycle-result.json",
+      "bytes": 74,
+      "sha256": "c9c5472439fd76e981af06dd4554771175a123abae8327921c585f207dee029b"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.IA8JV2/monetary-error.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.IA8JV2/monetary-replay.json",
+      "bytes": 371,
+      "sha256": "07394e28d4b28a6788f3f2421f4309f244258e67df8a10611d0309fd12d81148"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.IA8JV2/node0-lifecycle.jsonl",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.IA8JV2/node1-lifecycle.jsonl",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.IA8JV2/node2-lifecycle.jsonl",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.IA8JV2/source-fingerprint.json",
+      "bytes": 84634,
+      "sha256": "47f5d9c82fd37fda2e4da070b8750fdfe7df8008eb34c9cf6cdf896961174352"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.IA8JV2/tx-lifecycle.json",
+      "bytes": 106,
+      "sha256": "016d8e474280a6743eb414f5afb6dda2e4dc7d1c3f50f0d81cf9b902a134df9e"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.IA8JV2/tx-metrics.csv",
+      "bytes": 301,
+      "sha256": "e141014d03e4022b1fbab7bffc1210b8a54785e4d91ec783c6bbae9136a3895f"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.IA8JV2/tx-summary.json",
+      "bytes": 351,
+      "sha256": "de6e709a01a32d7e1f88083f7f8d37e448c398b84adf0796a4fc82687940c834"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.OQFlpT/binaries.sha256",
+      "bytes": 222,
+      "sha256": "ecd0de86efa84c37dcd9b467b18bbe923e04a6fc55f5f2eb24e2ba5b621177db"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.OQFlpT/build-metadata.txt",
+      "bytes": 9683,
+      "sha256": "3f7aabb1ff12639b0fca79a18a6ba9a215019dbe57bf300bf3653aeb043833d2"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.OQFlpT/cleanup.json",
+      "bytes": 60,
+      "sha256": "fa6a9cc6b0a84c9b98fcde4b7df457c8ce211787d4c8f8075eaa8c69f9fe01cf"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.OQFlpT/configuration.json",
+      "bytes": 244,
+      "sha256": "09ee1916f04c17d66bfd229d61a81fae354d2cfcc1ee41c0b900a6e1f1a07a5d"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.OQFlpT/exit-node0.json",
+      "bytes": 22994,
+      "sha256": "b8348f67bef14b8f20ccb11d8e60c70788963ad4af425f8ff99dc9c3da9e73be"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.OQFlpT/exit-node1.json",
+      "bytes": 21789,
+      "sha256": "60e4ce479c83eb977e322743cfd68b34cfe80b800c4ae53b5d454258808a30c6"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.OQFlpT/exit-node2.json",
+      "bytes": 22994,
+      "sha256": "b511d7a59ef48a62931e2453d473c06a89d1db714efa9e0ada616047a5ac5fb8"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.OQFlpT/exit-status.json",
+      "bytes": 36,
+      "sha256": "dbab3d6e868b11f602ff1bfeeeeb86694204238276edb3804e061588265e1f74"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.OQFlpT/final-node0.json",
+      "bytes": 22994,
+      "sha256": "b8348f67bef14b8f20ccb11d8e60c70788963ad4af425f8ff99dc9c3da9e73be"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.OQFlpT/final-node1.json",
+      "bytes": 21789,
+      "sha256": "60e4ce479c83eb977e322743cfd68b34cfe80b800c4ae53b5d454258808a30c6"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.OQFlpT/final-node2.json",
+      "bytes": 22994,
+      "sha256": "b511d7a59ef48a62931e2453d473c06a89d1db714efa9e0ada616047a5ac5fb8"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.OQFlpT/lifecycle-error.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.OQFlpT/lifecycle-result.json",
+      "bytes": 174,
+      "sha256": "c7569113c9e8aa66caa3f24e5292fb90b8b68e379ee6cb014f4a3b72e8157f2b"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.OQFlpT/monetary-error.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.OQFlpT/monetary-replay.json",
+      "bytes": 382,
+      "sha256": "8df9d293fc6b328202095de4ecabce5a4968075ebf5408ecbf56c69a88a60e84"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.OQFlpT/node0-lifecycle.jsonl",
+      "bytes": 61551,
+      "sha256": "438aac5e687b479f2609b2f5a9b5190644e4132f0480a804e76e8cf8d729150b"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.OQFlpT/node1-lifecycle.jsonl",
+      "bytes": 63219,
+      "sha256": "365f1f353e0a451883cfd7566ca02884608cda2d8120b36cd66d777436994b8c"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.OQFlpT/node2-lifecycle.jsonl",
+      "bytes": 46500,
+      "sha256": "bae4cad9180922f1717d002dbdf2af513737242fdcdf3ca141a4aa9ad71efcdc"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.OQFlpT/source-fingerprint.json",
+      "bytes": 84333,
+      "sha256": "ea6658b44b2a3ac4e256dcbc513b988a1f41a4bd5ba84e1200b20d4d70b02f13"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.OQFlpT/tx-classify.json",
+      "bytes": 14875,
+      "sha256": "c79ccbba1d0753973a0e99ab63c206aadbfd8bf8a769048277d366d1fd4c4e4c"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.OQFlpT/tx-conflict0.json",
+      "bytes": 751,
+      "sha256": "792b82f53ed31ebee06231ad9a0be4a1dea483d7638986f157f14fbbba068eee"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.OQFlpT/tx-conflict2.json",
+      "bytes": 751,
+      "sha256": "0eeb3dd6ad85a2c55b051b95e2a2219da733ef5f57b10ef4c103de60df320609"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.OQFlpT/tx-lifecycle.json",
+      "bytes": 277185,
+      "sha256": "455f8c2c6df8ec616c8178081a87ce609aeb40f30c6aaa0c07a6accfaf6f6448"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.OQFlpT/tx-metrics.csv",
+      "bytes": 11546,
+      "sha256": "583cd4abe1cff992eac19c0cc1906d89165040b601cdc394111e017e026b30d1"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.OQFlpT/tx-retarget.json",
+      "bytes": 14757,
+      "sha256": "e154b4ca9cffc1625e391571473b89b89b2c752717c4c7c4cbc141e24d417a4c"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.OQFlpT/tx-summary.json",
+      "bytes": 17767,
+      "sha256": "a511250cee2c4c963ca20ab832823525bdd37652a875502d4c254774857bda34"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.Vl4AKH-aborted/abort-node0.json",
+      "bytes": 7492,
+      "sha256": "5b0d8ce2d8fdbcf44875af2a4d7a33ced57e8aa8e38bd4632cbc5ed7069e70be"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.Vl4AKH-aborted/aborted.json",
+      "bytes": 280,
+      "sha256": "cbf1b6e5261d8886ab7aea1538b59d3c14eabee4704a0c034d64bd197a1f1680"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.Vl4AKH-aborted/binaries.sha256",
+      "bytes": 222,
+      "sha256": "e4c58d3f0b77c4b2c131d847a6cec5e61c6a67dc7865a569ce940b63fdb9e4bd"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.Vl4AKH-aborted/build-metadata.txt",
+      "bytes": 9683,
+      "sha256": "408461f0a00ff78f10dbea433c8a337896b2eadaf34432873c54f609e7f9001b"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.Vl4AKH-aborted/conflict0.json",
+      "bytes": 751,
+      "sha256": "27ba87aa8c20de7848e70ef9a3997638e4eba5f68074c4286137180de66afc6e"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.Vl4AKH-aborted/conflict2.json",
+      "bytes": 751,
+      "sha256": "f6072a91153f9bb9f9ba0e395460897097a04cfa2429a160117bd602e7e69b45"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.Vl4AKH-aborted/metrics.csv",
+      "bytes": 27777,
+      "sha256": "055c58d6ac500ffc1c6b53a6864158c53453c271a15e7c7a6f3579f45118e9dd"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.Vl4AKH-aborted/node0-lifecycle.jsonl",
+      "bytes": 27194,
+      "sha256": "0cc1b3dc0630a8f526e7442f4e2a1f1d765076b2993675b367c3f86da57b4345"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.Vl4AKH-aborted/node1-lifecycle.jsonl",
+      "bytes": 27669,
+      "sha256": "698156af7b323a46312dced8a66ad92fddf17bf63bd4c1f284426e20ec4abfd7"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.Vl4AKH-aborted/node2-lifecycle.jsonl",
+      "bytes": 20579,
+      "sha256": "512e8e12a8c1ec319508881ae4a1de8cea18c1286f9167c00879243deed35a05"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.Vl4AKH-aborted/postmortem-limitations.json",
+      "bytes": 408,
+      "sha256": "f45863d52d394a161198812703c56d40d5e79ce24af74ed3d3691d5b0fbf1299"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.Vl4AKH-aborted/source-fingerprint.json",
+      "bytes": 82491,
+      "sha256": "b3e40c7813151ce6127329b4941daed19215cb10ef7300b06bf517d9ac7a6d47"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.Vl4AKH/abort-node0.json",
+      "bytes": 7492,
+      "sha256": "5b0d8ce2d8fdbcf44875af2a4d7a33ced57e8aa8e38bd4632cbc5ed7069e70be"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.Vl4AKH/aborted.json",
+      "bytes": 280,
+      "sha256": "cbf1b6e5261d8886ab7aea1538b59d3c14eabee4704a0c034d64bd197a1f1680"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.XfU5LF/binaries.sha256",
+      "bytes": 222,
+      "sha256": "e5eb20512232d4bdf390b132142a00dc124c1cde4007be8a29e09aeb58588eca"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.XfU5LF/build-metadata.txt",
+      "bytes": 9683,
+      "sha256": "dcb45dc4f6c0053de6cf2aed7860596032ea9ec919c79204522aebb32850501b"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.XfU5LF/final-node0.json",
+      "bytes": 22149,
+      "sha256": "4052f47e55b833ba0aaab71315aef985c2ec49c09faccef9b17c923fd01b7ab5"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.XfU5LF/lifecycle-result.json",
+      "bytes": 159,
+      "sha256": "316bc926cc46991fededf4425739beaedec7d381dff421db67556b077521920c"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.XfU5LF/monetary-replay.json",
+      "bytes": 382,
+      "sha256": "96516b0e96e25d02fb2e240086c675c573b5212c42665606d5c9dbbdb957ec0f"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.XfU5LF/node0-lifecycle.jsonl",
+      "bytes": 48815,
+      "sha256": "0cdd2043064bafa78ed9785b84f037438143ee65d208480f6053107f1be1fa6e"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.XfU5LF/node1-lifecycle.jsonl",
+      "bytes": 49076,
+      "sha256": "db3f8ee32c41adfcc953faa4f53d39901ea20ead4796b0c86f6602ad4c070aa5"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.XfU5LF/node2-lifecycle.jsonl",
+      "bytes": 42092,
+      "sha256": "230f7d7c0f5a3584cef0238711e6cbd13bd22c82e4551304dfc31fe257b51d98"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.XfU5LF/source-fingerprint.json",
+      "bytes": 82491,
+      "sha256": "6ec5e9d0fcae3fb9a4a6a088d81dd6b75d1448a619f7fe5bd0dd6f985ed68050"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.XfU5LF/tx-classify.json",
+      "bytes": 12339,
+      "sha256": "bd8fe9f288335ea05be82c8576ff39b333085bc4c338fab0062b2603083103e7"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.XfU5LF/tx-conflict0.json",
+      "bytes": 751,
+      "sha256": "808af2486b9f4bef83e93e1cdf6c68c16d6597f6aeb10fab88ce2c4aa186bced"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.XfU5LF/tx-conflict2.json",
+      "bytes": 751,
+      "sha256": "914f7478e48221d3d632f30296b3bc5c99bc25241a592deb410dc40c6675b3e0"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.XfU5LF/tx-lifecycle.json",
+      "bytes": 229229,
+      "sha256": "7ee77eb3a86cb4cd9228da4d4254130606fa73e942ed1beec848b01f2bb2a3ac"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.XfU5LF/tx-metrics.csv",
+      "bytes": 8841,
+      "sha256": "6f83335c26fdc9424b6e3df8ffd33674f6eee0e811d54c830423cd10b1897016"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.XfU5LF/tx-retarget.json",
+      "bytes": 14051,
+      "sha256": "ce52dde0981148d74bae3549678c6f78dbbba8db0feb47152483370b0fdd6f0b"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.XfU5LF/tx-summary.json",
+      "bytes": 14735,
+      "sha256": "9ea97288cb35ff1ab3b835415610a0f046ae89d59e3033acba447b150fcd070a"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.o3IYEq/binaries.sha256",
+      "bytes": 222,
+      "sha256": "c6840692916d34e4faff6d0970759748234bb75367cbaa772cdb57926723a7f7"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.o3IYEq/build-metadata.txt",
+      "bytes": 9683,
+      "sha256": "ea8ffef6354a79c56461ac01f2279c96e59060c3b10a8acc3bf86d46ee753143"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.o3IYEq/node0-lifecycle.jsonl",
+      "bytes": 47019,
+      "sha256": "a023c899690d9d2439e211c2ff45605ae67b026dd22047964b69418de003d100"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.o3IYEq/node1-lifecycle.jsonl",
+      "bytes": 42814,
+      "sha256": "8565fb2782fdcdaef74a57e90a40c56fcd811b893b31d1cdea53bed3eccfde16"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.o3IYEq/node2-lifecycle.jsonl",
+      "bytes": 38123,
+      "sha256": "2a79ee2ae21718a344943c0b50ef8cdafa7bc9c67477c5d78be2ff1f8952926a"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.o3IYEq/source-fingerprint.json",
+      "bytes": 82491,
+      "sha256": "563afbe2d155f146fdb33881a5faad2f66d396cd00ec98acf5aee943582cccd5"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.o3IYEq/tx-conflict0.json",
+      "bytes": 751,
+      "sha256": "8b871095aad8a14e980f0bf6e0ebeeca395e7b047ffe89004bde3a1ec3784770"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.o3IYEq/tx-conflict2.json",
+      "bytes": 751,
+      "sha256": "280013bc7c93590f507464fe72eca57723c9a0aeb9106072d0e785b07eb2ef05"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.o3IYEq/tx-metrics.csv",
+      "bytes": 11115,
+      "sha256": "546103579f0cb1c0159159c922d3634b97f167a895bc0aa6d697fd84cc810475"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.wHEYJ0/binaries.sha256",
+      "bytes": 222,
+      "sha256": "b31184ab3a634a1bf79ab4721f7fad76b1ac649fbdd4b8b2e0ec6e7d1dc6a280"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.wHEYJ0/build-metadata.txt",
+      "bytes": 9683,
+      "sha256": "484380e39cd7b6f5d06c2757ca9b8a0f48964837b6f64f29c080f888d84eb063"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.wHEYJ0/final-node0.json",
+      "bytes": 12983,
+      "sha256": "fab82b7898bd67e4ded65d7b487c6596bdb3d0640ea507af6e99f8db7ccd35b9"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.wHEYJ0/lifecycle-result.json",
+      "bytes": 107,
+      "sha256": "b55a7289ada6a8232a78b679f7c82398c25e9a318dcff38da1bf3101834d38d3"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.wHEYJ0/node0-lifecycle.jsonl",
+      "bytes": 25820,
+      "sha256": "2c39d0daead544c62a76eb56b3d58253c80063f9f4ee1119bdeb0d8c803b35b1"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.wHEYJ0/node1-lifecycle.jsonl",
+      "bytes": 25366,
+      "sha256": "473f9a0f5da72280adda4f1daf3a2e951669d1ba283a38f114e800c392416d2f"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.wHEYJ0/node2-lifecycle.jsonl",
+      "bytes": 22753,
+      "sha256": "ccd2b5c425cb9706826407b0f163a6821a9399c8a94e188be0a313837d61428e"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.wHEYJ0/source-fingerprint.json",
+      "bytes": 81937,
+      "sha256": "8618230a59693c4805adf896c6f118b0de3d5e104b791529b562cf27447a2315"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.wHEYJ0/tx-classify.json",
+      "bytes": 8096,
+      "sha256": "ab7f57d9aa7015d77c48e41ad37f5916134a33fb38162f4958c9273a1a2c6738"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.wHEYJ0/tx-conflict0.json",
+      "bytes": 751,
+      "sha256": "fe9a5378fe13e214c34a366c54e5fb02094d8ae169ee14ecc33b479020eea8a8"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.wHEYJ0/tx-conflict2.json",
+      "bytes": 751,
+      "sha256": "49619458a3af9ef907b324a6c91567fb10cbf618d2d72c56f7af3d46e3ef0306"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.wHEYJ0/tx-lifecycle.json",
+      "bytes": 122728,
+      "sha256": "6a56f181c4fb78d0a68be2de407d91e08c731b467c30cfca511c8a28586edd34"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.wHEYJ0/tx-metrics.csv",
+      "bytes": 6126,
+      "sha256": "c8cd0660dbbeb84d03c09c288abcfdd53075f17609938a7116c4dd7bf629f811"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.wHEYJ0/tx-retarget.json",
+      "bytes": 9853,
+      "sha256": "4820cca661f1993044d3a97d9f886f282a7a403115b17388faf0c7cd8fd17ea0"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.wHEYJ0/tx-summary.json",
+      "bytes": 9682,
+      "sha256": "68568efb998fc5d3d2a41a63386eb16a0390ea7f25ecb56711bb7c2367a7aea4"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.wSc9NA/binaries.sha256",
+      "bytes": 222,
+      "sha256": "e72168240906685ac86d9e331eb161ac6ae6a2624aeb4a636a07c268520e7f27"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.wSc9NA/build-metadata.txt",
+      "bytes": 9683,
+      "sha256": "17547dbe8eb577233b4deaae5e77210ce0e1e2eb524daf84228f55f0f3a94265"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.wSc9NA/cleanup.json",
+      "bytes": 60,
+      "sha256": "b2bc6234e55ff3b182757535f98c5f33d6719425b2e0e43a71d5e73cf6d90a18"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.wSc9NA/configuration.json",
+      "bytes": 244,
+      "sha256": "13bd1e051c0ff11e7bbe410543abd1bd794172276b35956d13b3c8ad9df28cdf"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.wSc9NA/exit-status.json",
+      "bytes": 35,
+      "sha256": "78e30e899f53bc35b34398e4b406dffe1277d6365d6bf90f2899720c615e96cb"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.wSc9NA/final-node0.json",
+      "bytes": 25997,
+      "sha256": "5c0defa088b28da3845e6edf75cb384169dde3589e3d8a503900e28d1af4c494"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.wSc9NA/final-node1.json",
+      "bytes": 25997,
+      "sha256": "bcbee8a6cb0540af64f1a3b13a86bf423d8f86489f4cc57582d43c02cdf3d95b"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.wSc9NA/final-node2.json",
+      "bytes": 25997,
+      "sha256": "76eff7934779ff5ec6b00159f82d7a26cecfc6ffe035bd9fc9332e2d9e12c1a1"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.wSc9NA/lifecycle-result.json",
+      "bytes": 92,
+      "sha256": "4d907a5eb5369a5e24ea050412777939877eeec6839b4bf199dbb29c639b0a85"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.wSc9NA/monetary-replay.json",
+      "bytes": 382,
+      "sha256": "1951da1bc8116b1d17aced3878764182396d54cd795d337ed6e6dc21f475e4a7"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.wSc9NA/node0-lifecycle.jsonl",
+      "bytes": 56964,
+      "sha256": "9bc8f9037d978763c6d617da2933ca616cff36f13509c3d9568a4e2fff4a976f"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.wSc9NA/node1-lifecycle.jsonl",
+      "bytes": 57205,
+      "sha256": "79dfb4458fdf8a46ded7c2cbbc56d3bb3dbb6890a3c2c4cea0539c7e13679b4c"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.wSc9NA/node2-lifecycle.jsonl",
+      "bytes": 49630,
+      "sha256": "616ac0d76900834136c27be2d151e828d57dfa379f54b46267b5c90d517bb9fa"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.wSc9NA/source-fingerprint.json",
+      "bytes": 84333,
+      "sha256": "8ec0819d810cb1887684887368ab68763d235fdb264439a5154154011f5ca4f3"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.wSc9NA/tx-classify.json",
+      "bytes": 15383,
+      "sha256": "d20ca803f1ad48fb749a61ceb61e8d2d94842c393783e28588f25f3076ceccbb"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.wSc9NA/tx-conflict0.json",
+      "bytes": 751,
+      "sha256": "932016c7eebfa099885199874ea2c0b8bb842916b06ecc5a4c8ed8733929bf25"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.wSc9NA/tx-conflict2.json",
+      "bytes": 751,
+      "sha256": "e809a4e6e96348b7955c0923285c9e3ffac27b36ebd54503318845de4ad78efc"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.wSc9NA/tx-lifecycle.json",
+      "bytes": 271612,
+      "sha256": "e93c2db94de1d5c474c9d331dc276d1785ef08ec2db28d544a46a9e2a7469071"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.wSc9NA/tx-metrics.csv",
+      "bytes": 11561,
+      "sha256": "fa39ed4a10972fa964e711341871b0b6fc11cf6d820f63c35f472a1227de89d1"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.wSc9NA/tx-retarget.json",
+      "bytes": 14058,
+      "sha256": "286c1b4744434bedf66b36a4772ed01c31df9979bfe388e44bc30e45bcad0a38"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.wSc9NA/tx-summary.json",
+      "bytes": 18364,
+      "sha256": "d12a0224f0b3e72bee83a42b86146ab323e310343056bda7a41054d6bb992c54"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/ix-14400/SHA256SUMS",
+      "bytes": 2284,
+      "sha256": "2fbc3fc9875f939d2e7ef1ced041dcce1df362e00ef49ac3760f9391044ff343"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/ix-14400/binaries.sha256",
+      "bytes": 222,
+      "sha256": "40b20bcaa3bce978223dfa04eb0147938be4706f05f232bb3aefd5c69808c10f"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/ix-14400/build-metadata.txt",
+      "bytes": 9683,
+      "sha256": "ba8fd94126590f23316ae73b09ed809458e6b7847f63fe2b7a661ac04bbb515d"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/ix-14400/competing-work.txt",
+      "bytes": 14,
+      "sha256": "8c4cc4121967a08f3c76b50d3f6121604a6146211843bc7ae69804dbfebbe8ae"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/ix-14400/conflict0.json",
+      "bytes": 751,
+      "sha256": "4e594859f6a8cfa5701063fa05dd6713af15e587deaf63ef64553b6fe5707ac9"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/ix-14400/conflict2.json",
+      "bytes": 751,
+      "sha256": "76c64fbe87ab3911a8fdec119094514dc740400d54b9c639a2094617adc17d25"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/ix-14400/exit-status.json",
+      "bytes": 35,
+      "sha256": "78e30e899f53bc35b34398e4b406dffe1277d6365d6bf90f2899720c615e96cb"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/ix-14400/lifecycle-result.json",
+      "bytes": 165,
+      "sha256": "2e87c7da3a827d73c747d92ccceeea6dca98a88f7722ec8a07bd11eedd376a8d"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/ix-14400/metrics.csv",
+      "bytes": 673382,
+      "sha256": "26cd9a7e23ddb609fb57e391269abf58219267d5a9cc08547b38fad39d45c24a"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/ix-14400/monetary-node0.json",
+      "bytes": 405,
+      "sha256": "2572a9d4f404e15e034ca7221e79c85d07b1bfdb5180c982ca6b0f74a34ed9fd"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/ix-14400/monetary-node1.json",
+      "bytes": 405,
+      "sha256": "2572a9d4f404e15e034ca7221e79c85d07b1bfdb5180c982ca6b0f74a34ed9fd"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/ix-14400/monetary-node2.json",
+      "bytes": 405,
+      "sha256": "2572a9d4f404e15e034ca7221e79c85d07b1bfdb5180c982ca6b0f74a34ed9fd"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/ix-14400/monetary-replay.json",
+      "bytes": 391,
+      "sha256": "502affe8fdc64bc6dfb04b171749b352e29027ebf293f472260d30c0ba812abb"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/ix-14400/node0-chainstate.json",
+      "bytes": 80,
+      "sha256": "0490bc0ab4f5e0162da20b227302a5c517d83a64a5400e71c2925ef5c72b871c"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/ix-14400/node1-chainstate.json",
+      "bytes": 80,
+      "sha256": "0490bc0ab4f5e0162da20b227302a5c517d83a64a5400e71c2925ef5c72b871c"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/ix-14400/node2-chainstate.json",
+      "bytes": 80,
+      "sha256": "0490bc0ab4f5e0162da20b227302a5c517d83a64a5400e71c2925ef5c72b871c"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/ix-14400/raw-evidence.json",
+      "bytes": 336331,
+      "sha256": "2fecaef7dee3b6fe8560d5ba893aa708eb674f13532fb45c8412fa22cc51f40d"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/ix-14400/replayed-node0.json",
+      "bytes": 367,
+      "sha256": "b6d19ddd29b598d9a3f8e0f7a62f347c0d0dc95f809f931a8f1674e86089cfdb"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/ix-14400/replayed-node1.json",
+      "bytes": 367,
+      "sha256": "b6d19ddd29b598d9a3f8e0f7a62f347c0d0dc95f809f931a8f1674e86089cfdb"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/ix-14400/replayed-node2.json",
+      "bytes": 367,
+      "sha256": "b6d19ddd29b598d9a3f8e0f7a62f347c0d0dc95f809f931a8f1674e86089cfdb"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/ix-14400/resources.json",
+      "bytes": 3653,
+      "sha256": "324ca317cd2d35bccbbf4e85efdc66a61e819cdcb6abedc4bbc34626211e2bc9"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/ix-14400/result.json",
+      "bytes": 2780,
+      "sha256": "dec62f20aa6c1d3f40c5bd413641922e82985efbe94c983ad2f14496876664a4"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/ix-14400/retarget-analysis.json",
+      "bytes": 52902,
+      "sha256": "a3983cc9c2ca4529e7686c741f020f69f82ffd9a4c112068aaa7161ad96744f2"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/ix-14400/retarget.json",
+      "bytes": 189395,
+      "sha256": "c39ee6e1b7730809a8c3355a3048366dec50b5a0165d808eb609b1292791c90a"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/ix-14400/run.log",
+      "bytes": 5163,
+      "sha256": "4b867c00bfbe812352fb60a7e40d8b5c002e7bc0b589a177a339b2c4e855df9a"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/ix-14400/source-fingerprint.json",
+      "bytes": 82773,
+      "sha256": "18cea9a7d9debfc2314f6d9315bee05110fb571ed4f5fc0ac5d8aef7a6a5ad53"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/ix-14400/transaction-dispositions.json",
+      "bytes": 1328711,
+      "sha256": "f1fe3c36824eb1d53425fde68e3d6eaa48df158b30d2e583f5253bf65811689b"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/ix-14400/tx-summary.json",
+      "bytes": 1152531,
+      "sha256": "cc5ea42cb85f5a79256f47f83be08bf4a980c5649dd60538c33115d425db6b09"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/tx-conflict0.json",
+      "bytes": 212,
+      "sha256": "7d0de9a3435c0db95055f3165904fd0e75171985da20665d7ed42256a71e1d59"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/tx-conflict2.json",
+      "bytes": 212,
+      "sha256": "1cd5afc6c3683df3ab9867e028404e5620e0be010036f11e23b1b7747f9f29ae"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/tx-metrics.csv",
+      "bytes": 304980,
+      "sha256": "26e7301160b614440a29b371853144259efd2274b4b6d39593b98e66540ebc71"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/tx-retarget.json",
+      "bytes": 115365,
+      "sha256": "c7ff95e4f768215954f4593dc7b0c4e8c24f834026c315ccc65953d146a20de0"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/tx-summary.json",
+      "bytes": 584974,
+      "sha256": "b950ecc2cdff344b7b698819aee20bc6a5fcbb24e41538becd893af4e5075559"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/vi-600/tx-metrics.csv",
+      "bytes": 25348,
+      "sha256": "69a72afadeb72514cf2b19192d0d46721d1144dafd296f31a57bd69973da6f5c"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/vi-600/tx-retarget.json",
+      "bytes": 191,
+      "sha256": "c1593f8c1ac828a7113dab3ccc516428be8fa119ee87987fc120b8aca4f8a5f0"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/vi-600/tx-smoke-90s-summary.json",
+      "bytes": 2750,
+      "sha256": "a0d0bd31877c842d262699a8723cd95d680f7519d32c0c94275532d118b6a5cb"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/vi-600/tx-summary.json",
+      "bytes": 11826,
+      "sha256": "1ac75c55a2248cfe883ee596cff1ee5091cf95d286491d710b02a8aa99419108"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/vii-3600/result.json",
+      "bytes": 4736,
+      "sha256": "9343f0c1f7043b701da02116fb0b32ca3a984a7e819b1f595366450fa9fa52d7"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/vii-3600/tx-conflict0.json",
+      "bytes": 212,
+      "sha256": "20b1e03a827ac7abde512f9a7fabd03b99668288176b25fac5476b3de59613c5"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/vii-3600/tx-conflict2.json",
+      "bytes": 212,
+      "sha256": "6ed6d0b203b97dad334e6e27d396854b2efe15a4c7fae4b00ee5f3e16cee4028"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/vii-3600/tx-metrics.csv",
+      "bytes": 151042,
+      "sha256": "3dc187025d0cd8c18a73a6ddce83200dfe6842c86aa2093bb79ffc31a47e8df6"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/vii-3600/tx-retarget.json",
+      "bytes": 58328,
+      "sha256": "44e879ae2ed61f82ef2e117985cd17feff946973f276c18585c6eb764ca5eab6"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/vii-3600/tx-summary.json",
+      "bytes": 231314,
+      "sha256": "d132c2bfc2f4f12fc9ec156f84ad6fa7e298751596e44968de5f525d8552ecb6"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/viii-7200-started.json",
+      "bytes": 1170,
+      "sha256": "1be7b464bd43ec5db7ed9b7c23cbd8f8fdf216c1e09019ff367695fa7cdb1924"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/viii-7200/result.json",
+      "bytes": 4746,
+      "sha256": "fac893825b1e2aa75d1f6f08bc4da069024287158eed8ad3262298a836c44836"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/viii-7200/tx-conflict0.json",
+      "bytes": 212,
+      "sha256": "7d0de9a3435c0db95055f3165904fd0e75171985da20665d7ed42256a71e1d59"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/viii-7200/tx-conflict2.json",
+      "bytes": 212,
+      "sha256": "1cd5afc6c3683df3ab9867e028404e5620e0be010036f11e23b1b7747f9f29ae"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/viii-7200/tx-metrics.csv",
+      "bytes": 304980,
+      "sha256": "26e7301160b614440a29b371853144259efd2274b4b6d39593b98e66540ebc71"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/viii-7200/tx-retarget.json",
+      "bytes": 115365,
+      "sha256": "c7ff95e4f768215954f4593dc7b0c4e8c24f834026c315ccc65953d146a20de0"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/viii-7200/tx-summary.json",
+      "bytes": 584974,
+      "sha256": "b950ecc2cdff344b7b698819aee20bc6a5fcbb24e41538becd893af4e5075559"
+    },
+    {
+      "path": "artifacts/hardening/verification/govulncheck-binary-viii.txt",
+      "bytes": 253,
+      "sha256": "9888a4c17df23f71c1ed1da0afde234014184ba2faaadd9b1322715076c1f30c"
+    },
+    {
+      "path": "artifacts/hardening/verification/govulncheck-viii.txt",
+      "bytes": 42,
+      "sha256": "927da5736325c967fdf0cd81333eb3b542fe49ba5c34a3184a24e2622113da3b"
+    },
+    {
+      "path": "artifacts/hardening/verification/ix/candidate-before-dependency-fix.json",
+      "bytes": 82839,
+      "sha256": "294803881dd76ea445f6c77f12cc4bb71383c2e62670193b20a85666587db7f6"
+    },
+    {
+      "path": "artifacts/hardening/verification/ix/candidate-identity.json",
+      "bytes": 83134,
+      "sha256": "ae90fa07f3ef8e92e183a55b0f6110e214628c4aca8b014c0076a093ea753a84"
+    },
+    {
+      "path": "artifacts/hardening/verification/ix/consolidated-input-delta.json",
+      "bytes": 665,
+      "sha256": "89f53e6baa3c34b53e67e1d54fcf234562908adec2d4f2f855eb7160bd4413f4"
+    },
+    {
+      "path": "artifacts/hardening/verification/ix/container-before-dependency-fix.json",
+      "bytes": 6875,
+      "sha256": "b1a18e21a47db79f7b2e21b2bb39da9716a2a83fe70169d5235e7553c0971c65"
+    },
+    {
+      "path": "artifacts/hardening/verification/ix/container-binary-vulnerability.txt",
+      "bytes": 26,
+      "sha256": "3016e51e4eac0d421674d2128bbbdefb2924b4646e0c14a1ab034977ad73fae5"
+    },
+    {
+      "path": "artifacts/hardening/verification/ix/container-final.json",
+      "bytes": 6850,
+      "sha256": "1195ea571145a1b25597ebf3369e819bbfb08b9737414532dbfc2d724120218d"
+    },
+    {
+      "path": "artifacts/hardening/verification/ix/container-vulnerability-final.json",
+      "bytes": 919192,
+      "sha256": "019bdd82e451dbffd015c1050bf996c12c5386022e4e6ae822132e83320dfd42"
+    },
+    {
+      "path": "artifacts/hardening/verification/ix/dependency-fix-source.json",
+      "bytes": 82491,
+      "sha256": "6ec5e9d0fcae3fb9a4a6a088d81dd6b75d1448a619f7fe5bd0dd6f985ed68050"
+    },
+    {
+      "path": "artifacts/hardening/verification/ix/directory-churn.json",
+      "bytes": 343,
+      "sha256": "3f309ab924518e635464421b2f52ca05e06a70af1ddbbcb7aafb8f8b5850efaa"
+    },
+    {
+      "path": "artifacts/hardening/verification/ix/disk-audit.json",
+      "bytes": 1199,
+      "sha256": "b569e024fdae99ff19edc07303b4ba9a874463fc29d9a7ef2b7939a70a79411c"
+    },
+    {
+      "path": "artifacts/hardening/verification/ix/docker-running.txt",
+      "bytes": 365,
+      "sha256": "e851b6c1e0a1d76bf55f0ed41928d9ff3cd0808d732297b86d7977156a716d09"
+    },
+    {
+      "path": "artifacts/hardening/verification/ix/docker-usage.txt",
+      "bytes": 287,
+      "sha256": "8dc99e12b858ba028d5db06a8c8861d66c35fa36861e8a26e591fd17eca1ac44"
+    },
+    {
+      "path": "artifacts/hardening/verification/ix/four-hour-running.json",
+      "bytes": 565,
+      "sha256": "01816056dac218cf443e809b18fe952d91711a27a5c0097b43536f68225bba5a"
+    },
+    {
+      "path": "artifacts/hardening/verification/ix/harness-fixed-source.json",
+      "bytes": 82773,
+      "sha256": "2deaa39f16e2d1493696d888259ad3ad2c803d553db18cd19bde3e2d9f5dc299"
+    },
+    {
+      "path": "artifacts/hardening/verification/ix/image-identity.txt",
+      "bytes": 108,
+      "sha256": "fc95a7442b04f0af9c63ef6e2f17f510cf42c82a172b811c7dd0e0775580b3f6"
+    },
+    {
+      "path": "artifacts/hardening/verification/ix/native-qualification.json",
+      "bytes": 8348,
+      "sha256": "c124d6c35f3f8e8ff3c820b07cdcd28f6035afd167a8c31de8dadd0aa1288ce6"
+    },
+    {
+      "path": "artifacts/hardening/verification/ix/native-vulnerability.json",
+      "bytes": 919192,
+      "sha256": "019bdd82e451dbffd015c1050bf996c12c5386022e4e6ae822132e83320dfd42"
+    },
+    {
+      "path": "artifacts/hardening/verification/ix/pre-verification-source.json",
+      "bytes": 81937,
+      "sha256": "43565e043030708d3d9a1d3a574a042afc0df5f59a52b55c0a0296f34365d5c7"
+    },
+    {
+      "path": "artifacts/hardening/verification/ix/prior-run-reconciliation.json",
+      "bytes": 1423,
+      "sha256": "35378cb810acfb30a5383c9861130b241f68331b6f8f2b780e97ce6dc742e353"
+    },
+    {
+      "path": "artifacts/hardening/verification/ix/qualification-gates.json",
+      "bytes": 2201,
+      "sha256": "190f859f6e9ced9c76a28454331dde0505664e6ddc28158eb7e504f778e263c2"
+    },
+    {
+      "path": "artifacts/hardening/verification/ix/release-bundle.json",
+      "bytes": 373,
+      "sha256": "735032fa2f01e22dfdec7a2fd9f126ce48dfaf4e34b18cd9d9ce181b5bf85226"
+    },
+    {
+      "path": "artifacts/hardening/verification/ix/release-consolidated-identity.json",
+      "bytes": 83134,
+      "sha256": "ae90fa07f3ef8e92e183a55b0f6110e214628c4aca8b014c0076a093ea753a84"
+    },
+    {
+      "path": "artifacts/hardening/verification/ix/release-fixed-identity.json",
+      "bytes": 82845,
+      "sha256": "67a3c72a32b9cafdd1f2cd52b0c562dc26d38727ecdf7406f5f3d4b2e33ef985"
+    },
+    {
+      "path": "artifacts/hardening/verification/ix/release-identity.json",
+      "bytes": 82839,
+      "sha256": "294803881dd76ea445f6c77f12cc4bb71383c2e62670193b20a85666587db7f6"
+    },
+    {
+      "path": "artifacts/hardening/verification/ix/resource-current.json",
+      "bytes": 398,
+      "sha256": "67c9614234e7d4c768fbf22b6a5a8d47a68dc2e704cd300526b24f368eb77a2f"
+    },
+    {
+      "path": "artifacts/hardening/verification/ix/six-absent-contextual.json",
+      "bytes": 896,
+      "sha256": "c077d52cf40cca30cfd770db030b57d203457472c7b873da5995bbb8ae644fc7"
+    },
+    {
+      "path": "artifacts/hardening/verification/ix/six-absent.json",
+      "bytes": 12847,
+      "sha256": "1ec6c3489a9a56ff41aacdd678ea1d552023f875fd1cf2ba15ee620bb1ac6244"
+    },
+    {
+      "path": "artifacts/hardening/verification/ix/source-before-suite.json",
+      "bytes": 81937,
+      "sha256": "8618230a59693c4805adf896c6f118b0de3d5e104b791529b562cf27447a2315"
+    },
+    {
+      "path": "artifacts/hardening/verification/ix/source-current.json",
+      "bytes": 82351,
+      "sha256": "17702589f98990a7069974fba377dbd0ef3bdccfd59e8898046519b9ce6ba5af"
+    },
+    {
+      "path": "artifacts/hardening/verification/ix/source-final-candidate.json",
+      "bytes": 82491,
+      "sha256": "b3e40c7813151ce6127329b4941daed19215cb10ef7300b06bf517d9ac7a6d47"
+    },
+    {
+      "path": "artifacts/hardening/verification/ix/toolchain-profile.json",
+      "bytes": 1041,
+      "sha256": "8c70dc775f312ff006962f6cac0f2362c62ac249529c96b75e2afe991899e95f"
+    },
+    {
+      "path": "artifacts/hardening/verification/ix/two-hour-independent-money.json",
+      "bytes": 391,
+      "sha256": "8aae0286fc0303e7542c5142708e72f766459ed1282cf9e26f52b410d4ea874b"
+    },
+    {
+      "path": "artifacts/hardening/verification/ix/verification-before-dependency-fix.json",
+      "bytes": 2063,
+      "sha256": "2ffedf85580a4806b6db117ab55bf81597f60753cb7f48fa493486d3f66bd57e"
+    },
+    {
+      "path": "artifacts/hardening/verification/ix/verification-final-exits.txt",
+      "bytes": 228,
+      "sha256": "ef5ee882cf56d8b7248793019109c6dd685ec94e5c32381b2b8046ad0038ce8b"
+    },
+    {
+      "path": "artifacts/hardening/verification/ix/verification-first-exits.txt",
+      "bytes": 228,
+      "sha256": "b359567b1d95accb626bd70f67ef36139d10e71c4991be6ed93727cdbc9eb311"
+    },
+    {
+      "path": "artifacts/hardening/verification/ix/verification-input-delta.json",
+      "bytes": 704,
+      "sha256": "78e6ad3895851d3cb233960338fef07861e74d060176a1aa198a774c45d6e255"
+    },
+    {
+      "path": "artifacts/hardening/verification/ix/verification.json",
+      "bytes": 798,
+      "sha256": "8acb9a0172fbd314d758bbc3858b489db6d42ad95d56080ac69bed657da86c43"
+    },
+    {
+      "path": "artifacts/hardening/verification/ix/vulnerability-final.json",
+      "bytes": 785,
+      "sha256": "1e9dd4477ef9317231aeb0dd1dbc112928dc0bf3520067eaf63cb922f198f4e7"
+    },
+    {
+      "path": "artifacts/hardening/verification/source-fingerprint-viii.json",
+      "bytes": 822,
+      "sha256": "c3c67430c401cb6fed6dda635d6d920f49b25e6e3e95d23a5bf2d7aed0d6f488"
+    },
+    {
+      "path": "artifacts/hardening/verification/verify-vii.json",
+      "bytes": 1163,
+      "sha256": "45175a77f8f986364a083c1978c2879f9bcece566821ce3973a802bc0292097f"
+    },
+    {
+      "path": "artifacts/hardening/verification/vulnerability-inventory-viii.json",
+      "bytes": 2755,
+      "sha256": "8c46df9ebf9eca6023d6a0ffe10e5a6d86fac4f5e304756d97a42252cfd4cbd9"
+    },
+    {
+      "path": "artifacts/hardening/verification/x/24-hour-preparation.json",
+      "bytes": 471,
+      "sha256": "1c4c85c30015d344f54201701ecd87216801dac05d11a592ed29c1f86f9dc9bf"
+    },
+    {
+      "path": "artifacts/hardening/verification/x/advisory-summary.json",
+      "bytes": 1302,
+      "sha256": "fa8b58eee878af2fdaf2f10ac8f648bb59c8eb77b9c9598f38605e3d5347c0b8"
+    },
+    {
+      "path": "artifacts/hardening/verification/x/bridge-final.log",
+      "bytes": 1069,
+      "sha256": "7258f68f1a6c7c78457fa1f7aa0339317add33f50d8b8dba3825eb8fbc84b8d5"
+    },
+    {
+      "path": "artifacts/hardening/verification/x/bridge-first-failed.log",
+      "bytes": 2552,
+      "sha256": "6785cb0fd5acd7a04730066f9ca2aaf3606e4ae2f165d8b54d393a7277206e9d"
+    },
+    {
+      "path": "artifacts/hardening/verification/x/cancellation-result.json",
+      "bytes": 325,
+      "sha256": "17cee51e494b30d586f0782bdbbc419ede1388efc7beea43fabfe55ffeb8ca07"
+    },
+    {
+      "path": "artifacts/hardening/verification/x/cancellation.log",
+      "bytes": 1486,
+      "sha256": "2d49911fce2e3ed0dd110a4262665050799c7b53022fda5a22b114b2801ca52e"
+    },
+    {
+      "path": "artifacts/hardening/verification/x/container-image.json",
+      "bytes": 1945,
+      "sha256": "fd1ef78d6d834413179ef586c1b44b460303e909259807b604e501d470fd2ea7"
+    },
+    {
+      "path": "artifacts/hardening/verification/x/container-supply-chain.json",
+      "bytes": 12897,
+      "sha256": "c165fd548d82d9a79c6caa2a8c940aff193ebf0adea72164523bc1d941f0d482"
+    },
+    {
+      "path": "artifacts/hardening/verification/x/demo-final.log",
+      "bytes": 5043,
+      "sha256": "944150e7377af5f96da20cfbe23be02ef4dbb2aa1d754d6c21a3e25a43cc50c8"
+    },
+    {
+      "path": "artifacts/hardening/verification/x/demo-node0.json",
+      "bytes": 1015,
+      "sha256": "853fa7a0ff3e2661d4791861cf8fe531b87304228293f575458f41a08622b2b8"
+    },
+    {
+      "path": "artifacts/hardening/verification/x/demo-node1.json",
+      "bytes": 1015,
+      "sha256": "7899ac411c5894cf27ffa7b3f720d8861dfa6e47bf7f03a495f436d3e64e7521"
+    },
+    {
+      "path": "artifacts/hardening/verification/x/demo-node2.json",
+      "bytes": 1015,
+      "sha256": "5993ac6f1a10cad41dac51988c852bbc330d22e129f3459b2a698d2a8e7e0cd5"
+    },
+    {
+      "path": "artifacts/hardening/verification/x/demo-result.json",
+      "bytes": 950,
+      "sha256": "9e32f2fb1696269f6c4fbc4549e51c25b8fefbeacfb6b18922684bda4fdfe385"
+    },
+    {
+      "path": "artifacts/hardening/verification/x/demo-short-drain-failed.log",
+      "bytes": 5421,
+      "sha256": "4184c56cf91234a8b1fa711eccb20c76dcfa3d0401ee5c5443d3b811b21547fa"
+    },
+    {
+      "path": "artifacts/hardening/verification/x/difficulty-time-observation.json",
+      "bytes": 715,
+      "sha256": "efb643094331d83a6a54527aa8bb142aacb14e3c29f12e2049170931de8b10ce"
+    },
+    {
+      "path": "artifacts/hardening/verification/x/docker-storage-final.txt",
+      "bytes": 285,
+      "sha256": "1f7b5d0adc1c3f7892d1a30b9fe4ad80779112b9006dc3839cba00b0ef6a486c"
+    },
+    {
+      "path": "artifacts/hardening/verification/x/docs-link-audit-final.json",
+      "bytes": 214,
+      "sha256": "e34d741c3c93a528f21fa6078b760e9a8967c06121b1d15ea723d65b9d8628a9"
+    },
+    {
+      "path": "artifacts/hardening/verification/x/docs-link-audit-initial.json",
+      "bytes": 4660,
+      "sha256": "7eb35502c0f269248866d8ad73c9950986bf392e973ca5d8fb49175ba7273b92"
+    },
+    {
+      "path": "artifacts/hardening/verification/x/docs-link-fixes.json",
+      "bytes": 1891,
+      "sha256": "c4c68717cc6e277b0a43d855c747a96cde21bf98ff03b5800aca68fa6e0f7315"
+    },
+    {
+      "path": "artifacts/hardening/verification/x/documentation-complete-audit.json",
+      "bytes": 204,
+      "sha256": "1d7ff108b9cc91ab35a420645bfd76771108a3655a3344f6a6c16419ddb560d8"
+    },
+    {
+      "path": "artifacts/hardening/verification/x/effective-modules.jsonl",
+      "bytes": 79941,
+      "sha256": "7c0d9b1261bb15d93fdeb5524f3a66250f8c72fac8853f997688bc675ab379fe"
+    },
+    {
+      "path": "artifacts/hardening/verification/x/final-package-check.json",
+      "bytes": 596,
+      "sha256": "8afd7750ac234b80f1b2566233f734a51645351c685d4387c2f87b3f5008e72c"
+    },
+    {
+      "path": "artifacts/hardening/verification/x/four-hour-final-pointer.json",
+      "bytes": 351,
+      "sha256": "c1d5c17dbced369e8859908e46f14142f1167112da5befaed424fab230b7108e"
+    },
+    {
+      "path": "artifacts/hardening/verification/x/handoff-verification.json",
+      "bytes": 596,
+      "sha256": "8afd7750ac234b80f1b2566233f734a51645351c685d4387c2f87b3f5008e72c"
+    },
+    {
+      "path": "artifacts/hardening/verification/x/host-toolchain.json",
+      "bytes": 450,
+      "sha256": "414ae9a27d4017df80397ed52266e901e121952d186e8a917707cf190dfc7c13"
+    },
+    {
+      "path": "artifacts/hardening/verification/x/image-build.log",
+      "bytes": 3425,
+      "sha256": "c03bc0b0cf15aa672e72e78ede05b6039d4af2a85ac790dedfabfbbab10b3eed"
+    },
+    {
+      "path": "artifacts/hardening/verification/x/initial-delta.json",
+      "bytes": 282,
+      "sha256": "c899d482e1be48642dda8ed2df6bc4b1bd0dae840667bf0c06897010c6733e6d"
+    },
+    {
+      "path": "artifacts/hardening/verification/x/initial-source.json",
+      "bytes": 82915,
+      "sha256": "60c52b2bb85bf9075f115b8fedbb6241c28a35e249b75a44bccbf04b7caf8da3"
+    },
+    {
+      "path": "artifacts/hardening/verification/x/longest-block-gaps.json",
+      "bytes": 2128,
+      "sha256": "d031706aebf9dba0c6bc85db50d700644ab96e86ad6f326374b7b0fb893e4c0c"
+    },
+    {
+      "path": "artifacts/hardening/verification/x/native-build-metadata.txt",
+      "bytes": 9683,
+      "sha256": "ba8fd94126590f23316ae73b09ed809458e6b7847f63fe2b7a661ac04bbb515d"
+    },
+    {
+      "path": "artifacts/hardening/verification/x/native-input-association.json",
+      "bytes": 422,
+      "sha256": "2fe0db46f6684e3459f116a7db3690c65d1c851de7e666160816f7352852f4fa"
+    },
+    {
+      "path": "artifacts/hardening/verification/x/native-replay-agreement.json",
+      "bytes": 410,
+      "sha256": "4f33a637452a33cfd24a932ff8daa082654509f00b07383ead998ac93c1bc959"
+    },
+    {
+      "path": "artifacts/hardening/verification/x/native-replay-exits.json",
+      "bytes": 132,
+      "sha256": "81bc6899a54c3a02c72401507e8f7577811b05c7c51acc5342e344d03eb2da5b"
+    },
+    {
+      "path": "artifacts/hardening/verification/x/new-tool-verification.json",
+      "bytes": 2534,
+      "sha256": "c0ddbeaef1b20a1cad5b363c27015b1779cab093290ab09b86f0b9b401bbeed3"
+    },
+    {
+      "path": "artifacts/hardening/verification/x/operator-final.log",
+      "bytes": 507,
+      "sha256": "c3f709d50ef187d3d3de9912005f9ab9999becda335ed5900958c0b08e478eab"
+    },
+    {
+      "path": "artifacts/hardening/verification/x/operator-first-failed.log",
+      "bytes": 4256,
+      "sha256": "91adfaec0f54ec3470fa70b800f4aaee7b9d712eb35439a1458149d429f3f916"
+    },
+    {
+      "path": "artifacts/hardening/verification/x/operator-schema-final.log",
+      "bytes": 507,
+      "sha256": "480d63ee30e0443d37033614ddbf47b77220c9dda26131596af2b7f63ef1f74f"
+    },
+    {
+      "path": "artifacts/hardening/verification/x/prepared-24-hour-profile.json",
+      "bytes": 3748,
+      "sha256": "a6be55e60aba25d0df1832e706fe7f80426aa479d5799f80c7797c7a36bd5b0d"
+    },
+    {
+      "path": "artifacts/hardening/verification/x/process-cleanup-check.json",
+      "bytes": 438,
+      "sha256": "b614b5e9f7a18e1999d0447f8a9ec6536309f48e8a0dc7f7a48944c4684e09b4"
+    },
+    {
+      "path": "artifacts/hardening/verification/x/qualification-gates.json",
+      "bytes": 4187,
+      "sha256": "620f146c3f9024a55655c2d1b42da21309a25aeadad10b8315304d644ff222dc"
+    },
+    {
+      "path": "artifacts/hardening/verification/x/release-adreno-x-release-5det0t0c.json",
+      "bytes": 2987,
+      "sha256": "71eb13958058849f1d47067592b9486762e074530a413f6dad330bfefa55f0ff"
+    },
+    {
+      "path": "artifacts/hardening/verification/x/release-adreno-x-release-879_0zvz.json",
+      "bytes": 2987,
+      "sha256": "b18ed6026446a9e8cb54e6075bc4999f950c25b6ce42cb549bcbc01249e693ae"
+    },
+    {
+      "path": "artifacts/hardening/verification/x/release-adreno-x-release-iv90a1eu.json",
+      "bytes": 2987,
+      "sha256": "e745497f328ce0555f72a9bf1e1e331d93be593321f29351d68716373c8ef807"
+    },
+    {
+      "path": "artifacts/hardening/verification/x/release-manifest.json",
+      "bytes": 307520,
+      "sha256": "6cb932f8bb55fee463027a8fbe772f7bc26d1cf7da17d52c50bf54db4396de5c"
+    },
+    {
+      "path": "artifacts/hardening/verification/x/replay-source-vulnerability.txt",
+      "bytes": 26,
+      "sha256": "3016e51e4eac0d421674d2128bbbdefb2924b4646e0c14a1ab034977ad73fae5"
+    },
+    {
+      "path": "artifacts/hardening/verification/x/retarget-crosscheck.json",
+      "bytes": 181,
+      "sha256": "c5b46ce291626f5bd4e34807f97900024cc4cead0e7168a874376dafcd798da6"
+    },
+    {
+      "path": "artifacts/hardening/verification/x/source-before-package.json",
+      "bytes": 220251,
+      "sha256": "b340032c318fd7970f95c8da1151a81739ac5cd93b42edd7cb01aac60fafd24a"
+    },
+    {
+      "path": "artifacts/hardening/verification/x/storage-final.txt",
+      "bytes": 204,
+      "sha256": "64130aa558ac32a903f08ae93199056dd165789b9bde0e299a8ac6c6dd6bc559"
+    },
+    {
+      "path": "cmd/devnet-txwork/balance.go",
+      "bytes": 2272,
+      "sha256": "f6491cae31c3154ced82b3bd6df620f76b9692498387cb27e2c400df16f705f9"
+    },
+    {
+      "path": "cmd/devnet-txwork/balance_test.go",
+      "bytes": 1529,
+      "sha256": "b37d5bbb582d54d93954f27ede07ef529b6e810c8ef30579961354845ffaed66"
+    },
+    {
+      "path": "cmd/devnet-txwork/faucet.go",
+      "bytes": 10170,
+      "sha256": "09d1a27e700d381175fc1ed9c09f4bc9d86edbc3e4ba3378097585eceff01afd"
+    },
+    {
+      "path": "cmd/devnet-txwork/faucet_test.go",
+      "bytes": 5836,
+      "sha256": "adfa86d81e5283e347fd4414d14d5f16a7a804d2a40e0f8d080108ac56d84983"
+    },
+    {
+      "path": "cmd/devnet-txwork/lifecycle_test.go",
+      "bytes": 998,
+      "sha256": "f554b795a25e1b04780d037669691043cb2f5fd6a86794cb3979762e9d53f30d"
+    },
+    {
+      "path": "cmd/devnet-txwork/main.go",
+      "bytes": 24617,
+      "sha256": "85e93880f36b64d29a8af38c502eb6f0c33382031722c5b1af6a35377c0f73ec"
+    },
+    {
+      "path": "cmd/devnet-txwork/workflow.go",
+      "bytes": 4480,
+      "sha256": "95ae969b10220e513c65ade4ae3bad5f683c5f337bb8d7a7d4fdc3d526d99b58"
+    },
+    {
+      "path": "cmd/gochain/control.go",
+      "bytes": 15673,
+      "sha256": "6dc443a13cac701f9a012000dc14485e170246edbb297b60f59f4e2e6179d049"
+    },
+    {
+      "path": "cmd/gochain/health_test.go",
+      "bytes": 1478,
+      "sha256": "8211006fec61598b126ec659c8b11e3af4e43632b199f45f681ca28c4bab9435"
+    },
+    {
+      "path": "cmd/gochain/lookup_test.go",
+      "bytes": 4812,
+      "sha256": "f085adbd4d21c7f7080140b48244b5dc7742b4eefced59c1d00671fa87b470ff"
+    },
+    {
+      "path": "cmd/gochain/main.go",
+      "bytes": 38821,
+      "sha256": "312aa79af21ae3b7745a16a5f99eb37eaf86caddc79a31a1c825573078e11d7e"
+    },
+    {
+      "path": "cmd/gochain/main_test.go",
+      "bytes": 28151,
+      "sha256": "1d107ccb47bc51cbfe78f087d78374a1288b0ff3b6fbb83994e4e4908e6f0fb0"
+    },
+    {
+      "path": "deploy/private/Dockerfile",
+      "bytes": 1196,
+      "sha256": "61fab0841d7e037f52c80391e9d86a98bbe56a55e64a9d71d0779a41e7a45d24"
+    },
+    {
+      "path": "deploy/private/adrenochain.service.example",
+      "bytes": 568,
+      "sha256": "97b3f57ff2f857fc216fd60d8914715597d23fed74efb6c60e01084e0ca1d89b"
+    },
+    {
+      "path": "deploy/private/compose.yml",
+      "bytes": 622,
+      "sha256": "6d0b13a03e4d6b6d4b07e809a51fe29f925f4602e282f206523f245949ecb8ad"
+    },
+    {
+      "path": "deploy/private/node.example.json",
+      "bytes": 665,
+      "sha256": "cce6412bfd415a76cf97a5f7b09d0af0dd1911b9f458b22e8fdc230bbf3e6f36"
+    },
+    {
+      "path": "deploy/private/operator-evidence.schema.json",
+      "bytes": 1666,
+      "sha256": "ecd67ca48bac8ddb5d2c14eb1896650d63c6b660a7f0292d89b48fe8394e80e4"
+    },
+    {
+      "path": "docs/ADVANCED_TRADING_GUIDE.md",
+      "bytes": 22703,
+      "sha256": "b9005534409ea720034383afaac2337a08cd12f514d8645194a932d4be54f75c"
+    },
+    {
+      "path": "docs/AI_ML_INTEGRATION.md",
+      "bytes": 18346,
+      "sha256": "b6f4fbd227078b479a8987c0409df29ea190666a84ae0ffb773a5d0f6bca50ea"
+    },
+    {
+      "path": "docs/API.md",
+      "bytes": 1446,
+      "sha256": "9f201b192201879ea44b7f1f8454a81512523eccde620d02bc9af4517e441362"
+    },
+    {
+      "path": "docs/ARCHITECTURE.md",
+      "bytes": 2665,
+      "sha256": "ed88e1c7c026d44f2daec3885b1aad4b0c683d096530eae2cbe5f85c33b432d0"
+    },
+    {
+      "path": "docs/BENCHMARKING_AND_SECURITY.md",
+      "bytes": 11487,
+      "sha256": "2d7750b1c27e9e9296ad63538b9bf11331e56d3acee4dc3b8a8c082134df677d"
+    },
+    {
+      "path": "docs/CLUSTER_ROUTER_API.md",
+      "bytes": 23695,
+      "sha256": "29e8d0deb3513efc2c0d9dba8ce38f6d001b98c0474cf4de75824c81379c2cee"
+    },
+    {
+      "path": "docs/CLUSTER_ROUTER_ARCHITECTURE.md",
+      "bytes": 38385,
+      "sha256": "c8c853303dbb6b920299db832957c4abdf276adaa335e86081d38ca4722e6996"
+    },
+    {
+      "path": "docs/CLUSTER_ROUTER_DEPLOYMENT.md",
+      "bytes": 18847,
+      "sha256": "e02a9d9d843815c02d61b9aee7aad9f06ec1592a72c955ce9dee74862e0db5c8"
+    },
+    {
+      "path": "docs/COMPREHENSIVE_OVERVIEW.md",
+      "bytes": 15433,
+      "sha256": "e402c1c536505f4765f1bbe99fae35ebdca799636dceb831871c6f820e92226b"
+    },
+    {
+      "path": "docs/COMPREHENSIVE_TESTING.md",
+      "bytes": 16319,
+      "sha256": "fe18c549100dc155ad0756591c5587300940bf0e61b385db430db556198d02fd"
+    },
+    {
+      "path": "docs/CROSS_CHAIN_INFRASTRUCTURE.md",
+      "bytes": 18301,
+      "sha256": "b90c47615f987042584113f73c1db602f61fbc5fc3e215fe82160bb7976a9aee"
+    },
+    {
+      "path": "docs/DEFI_DEVELOPMENT.md",
+      "bytes": 56781,
+      "sha256": "980f41c3ab48c1fdf7e948412b49b884583db1683b53181e54728e8620ce4ebd"
+    },
+    {
+      "path": "docs/DEPLOYMENT.md",
+      "bytes": 514,
+      "sha256": "9ea00edd391b8858fa0abcac4362e497592387c44f1f6d94b7557ed48e4c3f79"
+    },
+    {
+      "path": "docs/DEVELOPER_GUIDE.md",
+      "bytes": 5931,
+      "sha256": "6d264bf00f650641b118f9534c2b27bce96ca4127083871fcf730ac17535e597"
+    },
+    {
+      "path": "docs/GOVERNANCE_DAO.md",
+      "bytes": 18708,
+      "sha256": "d13e9c17b9fdfc8b2066374497031b044e2a572649cc094411f20bd719d2864e"
+    },
+    {
+      "path": "docs/LAYER2_SOLUTIONS.md",
+      "bytes": 20670,
+      "sha256": "afacb6a3d8b07a09bc09e631d3e3d9a6d36192d20aaa44f9a916866e73a01fe0"
+    },
+    {
+      "path": "docs/OPERATIONS_HARDENING.md",
+      "bytes": 5722,
+      "sha256": "3f7cd7de9db565d43dfaa453a2dc026acbf94321ce93913e00acfb06546a568d"
+    },
+    {
+      "path": "docs/PDF_UPLOAD_GUIDE.md",
+      "bytes": 13954,
+      "sha256": "72adc26b7eed7ff19ebbfe28e64e75edfe4f52d1880bbd6783b32dc7e8471d23"
+    },
+    {
+      "path": "docs/PERFORMANCE.md",
+      "bytes": 24557,
+      "sha256": "d6757d922b35df07400a7a4348751d34520a53cef8107869f9b5e9b5975d9b5d"
+    },
+    {
+      "path": "docs/PRIVACY_ZK_LAYER.md",
+      "bytes": 15290,
+      "sha256": "baa3e587e899094b19091de55ce3b53f1bafd3a580b16004c661ebf1028e8730"
+    },
+    {
+      "path": "docs/PROJECT_REVIEW.md",
+      "bytes": 19231,
+      "sha256": "f8a96e01147fafa18559b18916bfc44e881b3e3f8d899adea71916ed9c30f8cb"
+    },
+    {
+      "path": "docs/QUICKSTART.md",
+      "bytes": 513,
+      "sha256": "a9cfb6d593cc99428d6f61272ddf9745780a96ec4c0d85329c7bc42ece6503c1"
+    },
+    {
+      "path": "docs/README.md",
+      "bytes": 1709,
+      "sha256": "2490fbf6a7b47fdd2de73aa2a4079897f6cd71110175b6d2c5ef783b446d44b0"
+    },
+    {
+      "path": "docs/REVIEW_RACE_FINDINGS.md",
+      "bytes": 8606,
+      "sha256": "57f1896f387750b931175f0f467d1c9368f8cb8f7c5977f604b4ad267f67d112"
+    },
+    {
+      "path": "docs/SMART_CONTRACTS.md",
+      "bytes": 21865,
+      "sha256": "db514d0e635eb35d0465eb70ac442533d4dcb36d556f5f45429ef3110b794d40"
+    },
+    {
+      "path": "docs/TESTING.md",
+      "bytes": 30223,
+      "sha256": "afe9745d23bbc110a7330ea88d6a90187a23adfe32547d91b1fa3460e2125bfa"
+    },
+    {
+      "path": "docs/WHITEPAPER.md",
+      "bytes": 13416,
+      "sha256": "7e54c9a412c8a9312f2e25ed4f6afe8a586ea374436efc4d201208686b1681ad"
+    },
+    {
+      "path": "docs/hardening/AUTHORITATIVE_VALIDATION_MATRIX.md",
+      "bytes": 702,
+      "sha256": "e5d9b048bcd25ea1f3d6a60a516360073c16706fcacf280963ecbab786e89b81"
+    },
+    {
+      "path": "docs/hardening/CAPABILITY_MATRIX.md",
+      "bytes": 3162,
+      "sha256": "26b0b2a9d28c28a0aa5b674606ed8c1a7a9a3f4afc0856a29cd2eee1dba4ed2c"
+    },
+    {
+      "path": "docs/hardening/CHECKPOINT.md",
+      "bytes": 3240,
+      "sha256": "3b7e522d1292b16e76622420b533504033f989136ce867b0205de1546e163d62"
+    },
+    {
+      "path": "docs/hardening/CONTINUATION_IX.md",
+      "bytes": 22670,
+      "sha256": "9099ccf091335373228c0fbc30c92eebc1586dcb159bab3bd35e00e012746484"
+    },
+    {
+      "path": "docs/hardening/CONTINUATION_X.md",
+      "bytes": 23631,
+      "sha256": "dc99df9deb8563afafe090a89c4cbaa7b4220a5bb3c1ecdc768872cd91650b01"
+    },
+    {
+      "path": "docs/hardening/DEFECT_REGISTER.md",
+      "bytes": 8904,
+      "sha256": "496884d49317267e08a8315a5915a1c06b92276c359d57063a5397a5d9988bd7"
+    },
+    {
+      "path": "docs/hardening/DEMONSTRATION.md",
+      "bytes": 2878,
+      "sha256": "f9676e85348f5de5b2e32346c184ef6adb3e730f7448b562ce494af4f42f481f"
+    },
+    {
+      "path": "docs/hardening/DEPLOYMENT.md",
+      "bytes": 3411,
+      "sha256": "a08e35781b23202b9add5c5a94c7ca9d4a91f5d45265ac64eb39ba36a4be2654"
+    },
+    {
+      "path": "docs/hardening/DOCUMENTATION_STATUS.md",
+      "bytes": 1060,
+      "sha256": "671cf27097de4a1e1ffb1776b75b10dd85d11b61d3af9dcf5d98f8d60570dcb1"
+    },
+    {
+      "path": "docs/hardening/ECONOMIC_SECURITY.md",
+      "bytes": 2252,
+      "sha256": "0bc6b3f27014170190c599d2d73592e832a629404b7c35319fb8fbc2fc46b99f"
+    },
+    {
+      "path": "docs/hardening/ENDURANCE_VALIDATION.md",
+      "bytes": 1383,
+      "sha256": "e5037b9fafde0701bdf5451197f1660810ff178ee63e89e4d5b85edc26f70e84"
+    },
+    {
+      "path": "docs/hardening/EXTENDED_QUALIFICATION.md",
+      "bytes": 7649,
+      "sha256": "7a6f9eb109399c32de6c50c1746109637d7c8759292bcc6a3f813d8f61e5bcea"
+    },
+    {
+      "path": "docs/hardening/FOUR_HOUR_FINAL.md",
+      "bytes": 10165,
+      "sha256": "ffb6968a99439480fd9c40db58c7d56f95f3b69bb98a82ae11fad4d0c4b2c9fd"
+    },
+    {
+      "path": "docs/hardening/HANDOFF.md",
+      "bytes": 1080,
+      "sha256": "9601d32a0193e6bc387dae9143e5e563884ffa222dcad5695c0b3a147fb95e69"
+    },
+    {
+      "path": "docs/hardening/INCIDENT_RESPONSE.md",
+      "bytes": 3118,
+      "sha256": "3eedf46c51ccbc50e3db52cbcd046dda5a3600496a38e145b3daa2b371108824"
+    },
+    {
+      "path": "docs/hardening/INTERFACES.md",
+      "bytes": 2179,
+      "sha256": "a93bdd557faedfdcd60cd488aab66c6d87946b5b0284463cc9de140dc2604454"
+    },
+    {
+      "path": "docs/hardening/LEDGER.md",
+      "bytes": 2230,
+      "sha256": "c4fe312d16036701203baa8412eda314c16f4503d1d7db648bd673b829c6e739"
+    },
+    {
+      "path": "docs/hardening/MASTER_PLAN.md",
+      "bytes": 3518,
+      "sha256": "985192b1498d63d62aae2b54e508c7543aa83b9636be831a45916e2fe7884338"
+    },
+    {
+      "path": "docs/hardening/MULTI_HOST_RUNBOOK.md",
+      "bytes": 7973,
+      "sha256": "b7bf580db9e6a0fce655f804bee93cf220fe00202f605d16f782fc6ac0dc7e91"
+    },
+    {
+      "path": "docs/hardening/NETWORK_FAULTS.md",
+      "bytes": 2047,
+      "sha256": "15f4d1337f7eda1f9360950e6fdc644e6141c98c1805d1fdca39548e9c5a796d"
+    },
+    {
+      "path": "docs/hardening/PERSISTENT_NETWORK.md",
+      "bytes": 5330,
+      "sha256": "8229859073ace0603242727332b4b2d6d092e2b48d83577e81c86a69f60dad7e"
+    },
+    {
+      "path": "docs/hardening/PRIVATE_TESTNET_QUALIFICATION.md",
+      "bytes": 1405,
+      "sha256": "70cfc74a8c5d13c16d4bc861ab6e99747d1d73c459f3950080e057bc40d6c79b"
+    },
+    {
+      "path": "docs/hardening/PRIVATE_TESTNET_RUNBOOK.md",
+      "bytes": 543,
+      "sha256": "18964bdac287d0ba9179d3457a5695fb5f3ceb8bb63ac1bb57ed6a00ad623f75"
+    },
+    {
+      "path": "docs/hardening/PROTOCOL_REFERENCE.md",
+      "bytes": 2398,
+      "sha256": "c9572a01c761702111f2e556624e77c5a91f88ab628e0a7072a55dda16fbe894"
+    },
+    {
+      "path": "docs/hardening/PUBLIC_TESTNET_CHECKLIST.md",
+      "bytes": 1288,
+      "sha256": "febfb02f0f1d6c03add176628df36e7cfee576c6a5acdff859bdd6e4f05689ab"
+    },
+    {
+      "path": "docs/hardening/RELEASE_ENGINEERING.md",
+      "bytes": 4748,
+      "sha256": "1a012ea5d281fe7b9df6a82df0d443201a79fc8c2cd33f0be9494e1bc7d6f89e"
+    },
+    {
+      "path": "docs/hardening/RELEASE_QUALIFICATION.md",
+      "bytes": 3871,
+      "sha256": "9e1160af3296d1e0094325f700070aadd1d3764a4d0e53b96448a1e7f51274f9"
+    },
+    {
+      "path": "docs/hardening/REMAINING_RISKS.md",
+      "bytes": 4314,
+      "sha256": "ab8dbdbbd39c4fe6d2558d582aa5713a1a4d610a19622abd66d11a9ef2b37901"
+    },
+    {
+      "path": "docs/hardening/RESOURCE_ANALYSIS_X.md",
+      "bytes": 6918,
+      "sha256": "f9c21a4c15ac9061661d89081331eb22e54e95532a1298bc6e46386a00aefbb8"
+    },
+    {
+      "path": "docs/hardening/RESOURCE_SAFETY.md",
+      "bytes": 7823,
+      "sha256": "c221b6c373fffc67c0ddd2e517e097bd90dc70cab0af0ad04c4462a51aa84e45"
+    },
+    {
+      "path": "docs/hardening/RETARGET_INVESTIGATION.md",
+      "bytes": 5540,
+      "sha256": "e9d6067a360ee92a0ef6fad0bd4a4f83f2d1f5b06025d9b45de62e1f2f5505b3"
+    },
+    {
+      "path": "docs/hardening/REVIEW_SCOPE.md",
+      "bytes": 4635,
+      "sha256": "21e4f3f411b4ee92496c25eb840cfbb3b7fbd89a5d21c1484c09d42146df9eb6"
+    },
+    {
+      "path": "docs/hardening/TESTNET_READINESS.md",
+      "bytes": 534,
+      "sha256": "8b084777a9216feae4b508b7520466c089b0f1fc8c90a26fedb9ad0b6770fb19"
+    },
+    {
+      "path": "docs/hardening/TESTNET_TOOLING.md",
+      "bytes": 4847,
+      "sha256": "e893689ee7bf44d2003dc690859d57b92de1d2790b42c702de7e458943fc2bc5"
+    },
+    {
+      "path": "docs/hardening/THREAT_MODEL.md",
+      "bytes": 4425,
+      "sha256": "1152963bc77befd205f530aefc9ef1a1b36b78bd0643b7774f359b72373e6b17"
+    },
+    {
+      "path": "docs/hardening/TIMESTAMP_POLICY.md",
+      "bytes": 1889,
+      "sha256": "b52d38cd93aca2ea53505ec4b1354dfca1d3ac08df1219e932a6610cab055c5f"
+    },
+    {
+      "path": "docs/hardening/UPGRADE_POLICY.md",
+      "bytes": 1900,
+      "sha256": "3e8a625c311aa3b7ab930a6f4cf3ec7621029b3d141566fbe8645d1cb3def7a1"
+    },
+    {
+      "path": "docs/hardening/history/DEFECT_REGISTER_IX.md",
+      "bytes": 17820,
+      "sha256": "7685aaf749e10d3995d490afc7e413a44ed2ce48cc7b3a843709753710e5de58"
+    },
+    {
+      "path": "docs/research/INDEPENDENT_VALIDATION_FUNDING.md",
+      "bytes": 5197,
+      "sha256": "34f479fe6fa2c263601e28e2a386a499b8114367ffda2c93cbb519e3285ce1f8"
+    },
+    {
+      "path": "pkg/account/abstraction/README.md",
+      "bytes": 2111,
+      "sha256": "fa4bc1c4e4412ecb4bb5cf6c855b3d2e9c2b11d8ee3cb635c581fc98a56c1d02"
+    },
+    {
+      "path": "pkg/block/block.go",
+      "bytes": 25662,
+      "sha256": "1a35f2e23d6b67a385f57bf81e6dc4ed862bad8fd1a1e159a8253f63fdefd1b5"
+    },
+    {
+      "path": "pkg/block/version_test.go",
+      "bytes": 432,
+      "sha256": "a2c795247e51ffb815a4a02acf22c3ee3a4692c6bedd5d6d6d2cdd9bb18b14ea"
+    },
+    {
+      "path": "pkg/chain/capacity_test.go",
+      "bytes": 2266,
+      "sha256": "2a1a592f78d86d788068b1b491e46a6d49e6886eecb6d89ea9a00178a5cd4971"
+    },
+    {
+      "path": "pkg/chain/chain.go",
+      "bytes": 26578,
+      "sha256": "daa71eb273a159ef19f18af0908b98edc1f2e17ace42785eb0ba1ee220534371"
+    },
+    {
+      "path": "pkg/chain/forkchoice.go",
+      "bytes": 21842,
+      "sha256": "d3e07930a5be0d2e2ae8faa4f51e8e805ca066869c6c8f741e200cffbb85915d"
+    },
+    {
+      "path": "pkg/chain/protocol_vectors_test.go",
+      "bytes": 14943,
+      "sha256": "32a45af081b323e511e614d2344c263ba55aa1489249179d694a6f60181631c3"
+    },
+    {
+      "path": "pkg/chain/restore_test.go",
+      "bytes": 5993,
+      "sha256": "10d3e02e5c9a77d4c75c4bd939d4312962714aae38573e01d07307b193dc58cb"
+    },
+    {
+      "path": "pkg/chain/storage_recovery_test.go",
+      "bytes": 3907,
+      "sha256": "333165d02f438827ee2124b3c6c8d775b9f2bb37639e599429496a53c33c8762"
+    },
+    {
+      "path": "pkg/compliance/README.md",
+      "bytes": 1621,
+      "sha256": "251c3b808e4bfcc3a529344faf2a0492a742bb057b8e75ababf58d8b34ef16ce"
+    },
+    {
+      "path": "pkg/compliance/sanctions/README.md",
+      "bytes": 1625,
+      "sha256": "315f0a1afd9e84b4a25be34e564f5d71df634438f08ec895c76db4cd13a26691"
+    },
+    {
+      "path": "pkg/compliance/travelrule/README.md",
+      "bytes": 2748,
+      "sha256": "e768f4b149cfd63acb2ed06bfbc4eac75f4dae910e1029c59080eec4af6d3377"
+    },
+    {
+      "path": "pkg/config/init.go",
+      "bytes": 7061,
+      "sha256": "e4a92f6f27e29a7825826511945755ac88491308e5e7606268928de441e236b8"
+    },
+    {
+      "path": "pkg/consensus/consensus.go",
+      "bytes": 21115,
+      "sha256": "3778c5a2055e0452ca0ce2c77fd40c03f816a6374a3ff74ca99e437a0ea1ffeb"
+    },
+    {
+      "path": "pkg/consensus/difficulty_sim_test.go",
+      "bytes": 6759,
+      "sha256": "f81af3aca3f959acafbdfcb26ce34a49945e359400a0d9de8d8d9333baca807e"
+    },
+    {
+      "path": "pkg/consensus/future_test.go",
+      "bytes": 791,
+      "sha256": "4c008607b5c6020b52bb7c7dabe3b29de5d43d46c88fc7dd86717d61f5976208"
+    },
+    {
+      "path": "pkg/crypto/pqc/README.md",
+      "bytes": 2469,
+      "sha256": "adce134698c6d64ed74c33d1c5737e5e0e65e3326b24f79dbfda49200eee326f"
+    },
+    {
+      "path": "pkg/crypto/stealth/README.md",
+      "bytes": 2601,
+      "sha256": "7c249171aabc7df4449b9d7650f3b756983effdfb6081aae07166cb560280e70"
+    },
+    {
+      "path": "pkg/explorer/web/README.md",
+      "bytes": 6321,
+      "sha256": "da7b0e9bffe855beb3583d616bcdd49fc7b27a1cce6c7693d9bed4b15e3dcf20"
+    },
+    {
+      "path": "pkg/health/blockchain_checks.go",
+      "bytes": 4140,
+      "sha256": "bcfd40be26f01099accf7cc0b9011439a0d8f5bb2b1dd3a3fc4ca5607e6f04cd"
+    },
+    {
+      "path": "pkg/mempool/lifecycle.go",
+      "bytes": 979,
+      "sha256": "a813a7fb3c8c5aa60aa224475bf349ac9d30972ab2416b85e6aa87fbcf0b4627"
+    },
+    {
+      "path": "pkg/mempool/mempool.go",
+      "bytes": 25865,
+      "sha256": "34cb44aea1cc4b30e99dbe041bc63b99cf1335201dc81a1e3419acf8b0a5680f"
+    },
+    {
+      "path": "pkg/mempool/reconcile.go",
+      "bytes": 5547,
+      "sha256": "3c17e9aadc49e29fdbe25c2eef4f9d095ca7a1608a97013cb3a7aa0d5bbe2be5"
+    },
+    {
+      "path": "pkg/mempool/reconcile_test.go",
+      "bytes": 12120,
+      "sha256": "da3062b94a51e874703a88d609bcbf81d216dbb6b3e0dbfc675f89293138d75e"
+    },
+    {
+      "path": "pkg/mev/README.md",
+      "bytes": 3016,
+      "sha256": "54fbe5c32a5b8dd9bf57873a378155930e682fa43377ff678f0575ece2f4c887"
+    },
+    {
+      "path": "pkg/miner/miner.go",
+      "bytes": 12364,
+      "sha256": "add796009e36912753c50cbb509af5d9a83a19f794937cf2dd38bf506b514820"
+    },
+    {
+      "path": "pkg/miner/reject_test.go",
+      "bytes": 6145,
+      "sha256": "72544a2ed292d4fb7880a0cf741c94050c2e49f13c059a0a91498a70f3df98be"
+    },
+    {
+      "path": "pkg/monitoring/service.go",
+      "bytes": 13645,
+      "sha256": "1911c3193058a2226373931ca3392cbf4c0e97084dcd83597e96ee28485f6fc8"
+    },
+    {
+      "path": "pkg/multichain/README.md",
+      "bytes": 2060,
+      "sha256": "2fa923edd89796622c796b0d0887b909f6c76540e62319dcbf04c4ecc6cab240"
+    },
+    {
+      "path": "pkg/multichain/solana/README.md",
+      "bytes": 3283,
+      "sha256": "bce1687740e99ba73382124c31f61fecea2fb80fd45e9855ab3b5f71467b8cba"
+    },
+    {
+      "path": "pkg/net/identity.go",
+      "bytes": 1966,
+      "sha256": "2f3dd1c2348fbd72273dbdcd637062266f150ce9fc5f3ab0a5b796c8b168dcaf"
+    },
+    {
+      "path": "pkg/net/identity_test.go",
+      "bytes": 3483,
+      "sha256": "1e651441fcfe03530598c28ae4cad98ec2d997622db5a5a8580afff6e79965e8"
+    },
+    {
+      "path": "pkg/net/network.go",
+      "bytes": 23489,
+      "sha256": "78cc9a45339f9fbdcc8ff32e8697e8070e6be166e12b28483996f94aed758032"
+    },
+    {
+      "path": "pkg/oracle/README.md",
+      "bytes": 2122,
+      "sha256": "2f7f41f5e30a2410c85130feecf2b1d4f16d2f4e72cde2996ed6618436ba4ec4"
+    },
+    {
+      "path": "pkg/resilience/circuitbreaker/README.md",
+      "bytes": 1308,
+      "sha256": "edbff54530c2a08704d120072536c79229b45b7d542c10e3248844e24170622b"
+    },
+    {
+      "path": "pkg/router/README.md",
+      "bytes": 15434,
+      "sha256": "11dd61224eed1b5f6fc01a215b03ba0022e642bd70b83713f872db4580dde8e5"
+    },
+    {
+      "path": "pkg/rwa/README.md",
+      "bytes": 4265,
+      "sha256": "a13a7e2c56c88491faf56dda3174d6a8250ad8e21ab3eb6dbe2d41465600669d"
+    },
+    {
+      "path": "pkg/storage/capacity_test.go",
+      "bytes": 1954,
+      "sha256": "27bf6bdb2f0eeb6218ed6693e2b7a09c29742d078393bbb2eb9bec18f7895a26"
+    },
+    {
+      "path": "pkg/storage/interface.go",
+      "bytes": 1832,
+      "sha256": "5c503e5613d67f2bf3298e3731d7bdf0dd8b1b8fdafb0b1a3510ced068d0ea48"
+    },
+    {
+      "path": "pkg/storage/leveldb_storage.go",
+      "bytes": 8200,
+      "sha256": "12b9973dad43329d7047497954c92cf71df95af0b73c0e046220e3de9c62082e"
+    },
+    {
+      "path": "pkg/storage/storage.go",
+      "bytes": 12779,
+      "sha256": "05e14152331f39a42a4bd898a2e5d187cbbb8e1f53a2094bd550c85127bb7572"
+    },
+    {
+      "path": "pkg/sync/txrelay.go",
+      "bytes": 2602,
+      "sha256": "4356dc2e7387fb93a290dfc8ebcb0833501a07179dde678b0c0e4b5f33138e5d"
+    },
+    {
+      "path": "pkg/utxo/duplicate_input_test.go",
+      "bytes": 691,
+      "sha256": "20387a37c6289bb3bf79e70560e74f5ec5715cc817b9fe5b416fd541e8f84126"
+    },
+    {
+      "path": "pkg/utxo/fee_regression_test.go",
+      "bytes": 3196,
+      "sha256": "db47473453bd6951e45eac553418a5030c241762c200d0dbb3b2daf2db9d1111"
+    },
+    {
+      "path": "pkg/utxo/utxo.go",
+      "bytes": 32283,
+      "sha256": "9ddd3023e5c22e10762a48175ee832f21f9ab4ed21a786c96746dd04b8e19442"
+    },
+    {
+      "path": "pkg/version/version.go",
+      "bytes": 398,
+      "sha256": "e8395440a4f30775d3871c6ff6c5fc8318f7c1e3597c6d4c3c0c41fce3b022a6"
+    },
+    {
+      "path": "pkg/wallet/hd/README.md",
+      "bytes": 2747,
+      "sha256": "9cbe726437f7cdf67347ff41bf7ba51c82d6d53d5710b0d6ae1440efb4a38aa4"
+    },
+    {
+      "path": "pkg/wallet/wallet.go",
+      "bytes": 33098,
+      "sha256": "cc2c45f24f1cd3f20662f2d9959c2ebcac7b43b9bfc8c4bdc28a127489017e61"
+    },
+    {
+      "path": "pkg/xintent/README.md",
+      "bytes": 3203,
+      "sha256": "3e6d15a30f9271e29657389da3f41ae74d9c02855eae9f18d536c437d9e85890"
+    },
+    {
+      "path": "pkg/zk/README.md",
+      "bytes": 3510,
+      "sha256": "de7404291240d6b0f1ebe12ec16bbe33393b31f53856d39c0857c9b7dba6d644"
+    },
+    {
+      "path": "scripts/README.md",
+      "bytes": 2005,
+      "sha256": "acf5cb75ccba7c270a7c91ad045ce58f36815c111cfb30626a1b0efbd9495b30"
+    },
+    {
+      "path": "scripts/adversarial-regression.sh",
+      "bytes": 728,
+      "sha256": "72e364cfd09c130395077538d17d3c38893005ddd4afd3d92d15aa9bed94c6e1"
+    },
+    {
+      "path": "scripts/analyze-endurance.py",
+      "bytes": 20129,
+      "sha256": "ba94b318a460b5de39660d0bb40000d2de45c2b7ae65029e5f3f0bddbc40dec0"
+    },
+    {
+      "path": "scripts/audit-tx-lifecycle.py",
+      "bytes": 3600,
+      "sha256": "07f1d818b013ddf17a6058571501d0c8721415f6d55c90c301439a481217e657"
+    },
+    {
+      "path": "scripts/build-experimental.py",
+      "bytes": 8863,
+      "sha256": "a1b7043dbdd2d319fd04d169d6ab8da0916e3b3d3166e86d4fa9d6c8ed168a66"
+    },
+    {
+      "path": "scripts/comprehensive_validation_test.sh",
+      "bytes": 26574,
+      "sha256": "646f96273958186e842c5e5ad26ad2c8e74edabd19d43ae804f80e65fbff86bd"
+    },
+    {
+      "path": "scripts/demo-native.sh",
+      "bytes": 946,
+      "sha256": "c35daadf65ced18e1133ad7d1598b53da890eef9952c206b7ef2bc91530fa681"
+    },
+    {
+      "path": "scripts/deployment/k8s/README.md",
+      "bytes": 2399,
+      "sha256": "8fda326e62786a0fb973a5ee90777ae47eb590969f4d9f043d219ae24183e31c"
+    },
+    {
+      "path": "scripts/derive-tx-summary.py",
+      "bytes": 1250,
+      "sha256": "99093a6752d0ff7b36b5b8abd8d1ac658b5762e671ab95b884a9b68344e5fdeb"
+    },
+    {
+      "path": "scripts/devnet-endurance.sh",
+      "bytes": 11497,
+      "sha256": "1d869a0a12017d0fcf0aaf297bc7d504bdcfe20aadb1363dc9c83da98f72a70a"
+    },
+    {
+      "path": "scripts/devnet-resource-pressure.sh",
+      "bytes": 7573,
+      "sha256": "d2af433c84d420cddbb17c6eea76c3c2df96baeeb3bd6d01d0e6ad364e34485d"
+    },
+    {
+      "path": "scripts/devnet-tx-endurance.sh",
+      "bytes": 31169,
+      "sha256": "92524efa0083f0d1e5fcdd88dabf2bbfca2bddf355e73f4ce4552a498bf89934"
+    },
+    {
+      "path": "scripts/directory-usage.py",
+      "bytes": 855,
+      "sha256": "217ed2c5483886678f3ac07807708914b055a17d3ac7e7a9ee49316bacaf1859"
+    },
+    {
+      "path": "scripts/docker_test_suite.sh",
+      "bytes": 24527,
+      "sha256": "4d24a6e646a182e4e4f78f31989508fe3d3ae7d6285ebe0a016a1a9ad254935c"
+    },
+    {
+      "path": "scripts/extended-qualification.py",
+      "bytes": 5924,
+      "sha256": "8be8d457f32c0879e53f1bf5f2e5c8b759723b04ff088276bf97c4d7d329b487"
+    },
+    {
+      "path": "scripts/inspect-private-image.py",
+      "bytes": 2372,
+      "sha256": "9db0467b88e94f3acfc18fd5e2a663218bf7d7a3788323ac49ecf1fce8be9446"
+    },
+    {
+      "path": "scripts/native-explorer.py",
+      "bytes": 3465,
+      "sha256": "de1106c1408c10f0dfa9aae7aaf25275bf59890f8ce2efec6804b6d39d37465e"
+    },
+    {
+      "path": "scripts/operator-evidence.py",
+      "bytes": 4090,
+      "sha256": "5b337fad18cf4c2d06a222a9f58f7376e8997a748ee405686b9879ddf6700245"
+    },
+    {
+      "path": "scripts/prepare-checkpoint.py",
+      "bytes": 4907,
+      "sha256": "be176dd0772ec23d3ee2a01b05c2b32506030906e8925c5992d9e917a5383abb"
+    },
+    {
+      "path": "scripts/private-node.py",
+      "bytes": 6228,
+      "sha256": "9266b22ee92507812750d883a131684962f2b69c58c828785795d942eb6bc050"
+    },
+    {
+      "path": "scripts/qualify-container.py",
+      "bytes": 5917,
+      "sha256": "c37da1e75ea8d1c9c4ef3bfb69ed4a729c6cb41a9473f792a891dab5e4c06c8c"
+    },
+    {
+      "path": "scripts/qualify-native.py",
+      "bytes": 12330,
+      "sha256": "9a9c3855499056f801b744bab38acb5a66b4fe2cd20911333f3c8a4fa4a36783"
+    },
+    {
+      "path": "scripts/reconcile-endurance.py",
+      "bytes": 2825,
+      "sha256": "de53429d9145ae147af95f4779967308d1235fd6d5c8c01fe06c17c12c0a96fa"
+    },
+    {
+      "path": "scripts/reconcile-money.py",
+      "bytes": 2156,
+      "sha256": "35ebfb5209e096e3c4e18db262be6bc8fec51a87aa4b104c72c588cfa0dc9403"
+    },
+    {
+      "path": "scripts/rehearse-private-network.py",
+      "bytes": 8995,
+      "sha256": "69669f0a50ca38ced24bae73a9e3933686432524d7e59dbbab9aba8cf82c3d79"
+    },
+    {
+      "path": "scripts/release-identity.py",
+      "bytes": 3485,
+      "sha256": "b6893daae5295c9132d03b35894356d24af51c6fec3ee1433cdb1b17e1388cb9"
+    },
+    {
+      "path": "scripts/reproduce-build.py",
+      "bytes": 3303,
+      "sha256": "4b57422e9f09a6afd9270bd8f7da623b70504afa97fa89bb1d51bbb1a0db898b"
+    },
+    {
+      "path": "scripts/resource-guard.py",
+      "bytes": 2377,
+      "sha256": "787114e2b897c48a8e08bb0504dc51dd8b1f163797de515a29b3af6afc3e1f92"
+    },
+    {
+      "path": "scripts/run_benchmarks.sh",
+      "bytes": 1053,
+      "sha256": "96bf99114d5a8e8b7911a781d227ee7fd639302581a238d5f38a2abfcdf91ec2"
+    },
+    {
+      "path": "scripts/run_comprehensive_audit.sh",
+      "bytes": 12374,
+      "sha256": "4c276f442584ca596f21e3dcd63bcc6865bfaf819ebcc99a622e90421d5405d1"
+    },
+    {
+      "path": "scripts/run_live_integration_test.sh",
+      "bytes": 11585,
+      "sha256": "9e0812f041609ae671b1c962f97933752c4f72c371d179f522ae4fe747195b55"
+    },
+    {
+      "path": "scripts/run_master_integration_test.sh",
+      "bytes": 11986,
+      "sha256": "a6abc9b5cb8f19ae1511e9f6f403765c65a95bb7743d026758e5effab4651200"
+    },
+    {
+      "path": "scripts/run_security_validation.sh",
+      "bytes": 1100,
+      "sha256": "d1d6c33cc81c11dad6341a7adb40f091d66026e41bf274fe5c50b1977ccea041"
+    },
+    {
+      "path": "scripts/source-identity.py",
+      "bytes": 1334,
+      "sha256": "cbbd76ceb1c8f1570a63b5dc07e9f547e22694b6554345336fee76abace8fbc9"
+    },
+    {
+      "path": "scripts/test-endurance-cancellation.py",
+      "bytes": 2049,
+      "sha256": "b2a7fd284a4ea5d510a06d83faedf86865d7ba55fe38491dee9dce2816cb69ad"
+    },
+    {
+      "path": "scripts/test_and_analyze.sh",
+      "bytes": 12261,
+      "sha256": "3188919ebc4e16f0ca22f89c42b80684f596596d131efa91c1e93d27c4db47b1"
+    },
+    {
+      "path": "scripts/test_suite.sh",
+      "bytes": 38817,
+      "sha256": "6dc88bbff743c151acb6b26b468e08fc9a7c3d04b589a54b3c3c9497afad709f"
+    },
+    {
+      "path": "scripts/tests/test_release_tools.py",
+      "bytes": 6285,
+      "sha256": "3408655daca2a479cba194ea8c23830ffbf57a44b2a8d5000ede87d8f254dfc2"
+    },
+    {
+      "path": "scripts/verify-native.sh",
+      "bytes": 1614,
+      "sha256": "91410775eeec15759074a73a7040df4152b7a334200e4081716903edec567567"
+    },
+    {
+      "path": "scripts/verify-release.sh",
+      "bytes": 3714,
+      "sha256": "169e55643523fc3de8b9b1d13a3716ba2838276018854f2d3157786bf5f2c375"
+    },
+    {
+      "path": "sdk/javascript/README.md",
+      "bytes": 6875,
+      "sha256": "43e63c52e642c57bafb04dc4fe3a53a045c969d271a3d18ee66c4a9b4f6f7cdd"
+    },
+    {
+      "path": "site/.gitignore",
+      "bytes": 88,
+      "sha256": "1db7a437d7691c0a05c675c77e67c2309e2ca5269818f9bbd975d4495f5230c7"
+    },
+    {
+      "path": "site/QA.md",
+      "bytes": 1725,
+      "sha256": "02aa8a2a2c1b4bf7f1279ca70b879aba2a88091152148cf15c0e099bb2f87ca3"
+    },
+    {
+      "path": "site/README.md",
+      "bytes": 1944,
+      "sha256": "935f12cbc0d0e318393283bdddfaed0af0934874caf30e388b3e9191347d49c3"
+    },
+    {
+      "path": "site/index.html",
+      "bytes": 21515,
+      "sha256": "5e2c1f244896c90f5ba6219032fa6721a5f6acccdb5f282a017a71a380a01ffb"
+    },
+    {
+      "path": "testdata/protocol/retarget-sim-v1.json",
+      "bytes": 80476,
+      "sha256": "b3e43a4f57e04f8f54d07e903ae95ea03091d2bfb53a86a9b7f5a025d0a495a1"
+    },
+    {
+      "path": "testdata/protocol/vectors-v1.json",
+      "bytes": 16826,
+      "sha256": "e3a4516afdad615d8d023cae1271e37789acf4d91249f682696a3209759ea91e"
+    },
+    {
+      "path": "tools/faultproxy/proxy.go",
+      "bytes": 5040,
+      "sha256": "288a24a891cd54c79ed5aff78392316550362a9f868e858e6d452a354d1aaa12"
+    },
+    {
+      "path": "tools/faultproxy/proxy_test.go",
+      "bytes": 3578,
+      "sha256": "3756579a0b0cc0a05abc802ded8bf7d8a9bfa6cd956b05f7d4f8d50dcabd1cfa"
+    },
+    {
+      "path": "tools/protocolref/adreno_ref.py",
+      "bytes": 29881,
+      "sha256": "40b84c8c40326f3e4c1be27ead192fa8213632c75229f498ea724873da1fd25c"
+    },
+    {
+      "path": "tools/replay-state/main.go",
+      "bytes": 3086,
+      "sha256": "042e38397e89540673c1a1654ea12a2f74e3342f2c02f00ab474611a44840dfe"
+    }
+  ],
+  "derived_files_without_self_hash": [
+    "artifacts/hardening/verification/x/SHA256SUMS",
+    "artifacts/hardening/verification/x/checkpoint-inventory.json",
+    "artifacts/hardening/verification/x/checkpoint-paths.nul",
+    "artifacts/hardening/verification/x/checkpoint-screen.json"
+  ],
+  "excluded": [
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.0xIX4i/exit-node0.err",
+      "reason": "noncompact artifact type"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.0xIX4i/exit-node1.err",
+      "reason": "noncompact artifact type"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.0xIX4i/exit-node2.err",
+      "reason": "noncompact artifact type"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.IA8JV2/exit-node0.err",
+      "reason": "noncompact artifact type"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.IA8JV2/exit-node1.err",
+      "reason": "noncompact artifact type"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.IA8JV2/exit-node2.err",
+      "reason": "noncompact artifact type"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.KHfYoV/binaries.sha256",
+      "reason": "duplicate/raw four-hour data; sanitized archive and compact ix-14400 evidence retained"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.KHfYoV/build-metadata.txt",
+      "reason": "duplicate/raw four-hour data; sanitized archive and compact ix-14400 evidence retained"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.KHfYoV/exit-status.json",
+      "reason": "duplicate/raw four-hour data; sanitized archive and compact ix-14400 evidence retained"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.KHfYoV/final-node0.json",
+      "reason": "duplicate/raw four-hour data; sanitized archive and compact ix-14400 evidence retained"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.KHfYoV/lifecycle-result.json",
+      "reason": "duplicate/raw four-hour data; sanitized archive and compact ix-14400 evidence retained"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.KHfYoV/monetary-replay.json",
+      "reason": "duplicate/raw four-hour data; sanitized archive and compact ix-14400 evidence retained"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.KHfYoV/node0-lifecycle.jsonl",
+      "reason": "duplicate/raw four-hour data; sanitized archive and compact ix-14400 evidence retained"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.KHfYoV/node1-lifecycle.jsonl",
+      "reason": "duplicate/raw four-hour data; sanitized archive and compact ix-14400 evidence retained"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.KHfYoV/node2-lifecycle.jsonl",
+      "reason": "duplicate/raw four-hour data; sanitized archive and compact ix-14400 evidence retained"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.KHfYoV/source-fingerprint.json",
+      "reason": "duplicate/raw four-hour data; sanitized archive and compact ix-14400 evidence retained"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.KHfYoV/tx-classify.json",
+      "reason": "duplicate/raw four-hour data; sanitized archive and compact ix-14400 evidence retained"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.KHfYoV/tx-conflict0.json",
+      "reason": "duplicate/raw four-hour data; sanitized archive and compact ix-14400 evidence retained"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.KHfYoV/tx-conflict2.json",
+      "reason": "duplicate/raw four-hour data; sanitized archive and compact ix-14400 evidence retained"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.KHfYoV/tx-lifecycle.json",
+      "reason": "duplicate/raw four-hour data; sanitized archive and compact ix-14400 evidence retained"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.KHfYoV/tx-metrics.csv",
+      "reason": "duplicate/raw four-hour data; sanitized archive and compact ix-14400 evidence retained"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.KHfYoV/tx-retarget.json",
+      "reason": "duplicate/raw four-hour data; sanitized archive and compact ix-14400 evidence retained"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.KHfYoV/tx-summary.json",
+      "reason": "duplicate/raw four-hour data; sanitized archive and compact ix-14400 evidence retained"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.OQFlpT/exit-node0.err",
+      "reason": "noncompact artifact type"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.OQFlpT/exit-node1.err",
+      "reason": "noncompact artifact type"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.OQFlpT/exit-node2.err",
+      "reason": "noncompact artifact type"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/adreno-tx-endurance.Vl4AKH-aborted/tx-loop.err",
+      "reason": "noncompact artifact type"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/ix-14400-analysis-attempt1/monetary-node0.json",
+      "reason": "duplicate/raw four-hour data; sanitized archive and compact ix-14400 evidence retained"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/ix-14400-analysis-attempt1/monetary-node1.json",
+      "reason": "duplicate/raw four-hour data; sanitized archive and compact ix-14400 evidence retained"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/ix-14400-analysis-attempt1/monetary-node2.json",
+      "reason": "duplicate/raw four-hour data; sanitized archive and compact ix-14400 evidence retained"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/ix-14400-analysis-attempt1/replayed-node0.json",
+      "reason": "duplicate/raw four-hour data; sanitized archive and compact ix-14400 evidence retained"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/ix-14400-analysis-attempt1/replayed-node1.json",
+      "reason": "duplicate/raw four-hour data; sanitized archive and compact ix-14400 evidence retained"
+    },
+    {
+      "path": "artifacts/hardening/verification/endurance/ix-14400-analysis-attempt1/replayed-node2.json",
+      "reason": "duplicate/raw four-hour data; sanitized archive and compact ix-14400 evidence retained"
+    },
+    {
+      "path": "artifacts/hardening/verification/x/native-replay-node0.err",
+      "reason": "noncompact artifact type"
+    },
+    {
+      "path": "artifacts/hardening/verification/x/native-replay-node0.json",
+      "reason": "full replay UTXOs retained separately; agreement and summaries are compact"
+    },
+    {
+      "path": "artifacts/hardening/verification/x/native-replay-node1.err",
+      "reason": "noncompact artifact type"
+    },
+    {
+      "path": "artifacts/hardening/verification/x/native-replay-node1.json",
+      "reason": "full replay UTXOs retained separately; agreement and summaries are compact"
+    },
+    {
+      "path": "artifacts/hardening/verification/x/native-replay-node2.err",
+      "reason": "noncompact artifact type"
+    },
+    {
+      "path": "artifacts/hardening/verification/x/native-replay-node2.json",
+      "reason": "full replay UTXOs retained separately; agreement and summaries are compact"
+    }
+  ],
+  "secret_screen": {
+    "scope": "Explicit proposed path list only; high-confidence credential patterns and runtime path exclusions. Not a comprehensive entropy/history scan.",
+    "findings": [],
+    "raw_values_printed": false
+  },
+  "tracked_diff_stat": " .github/workflows/ci.yaml                          |    70 +\n .gitignore                                         |    18 +-\n Dockerfile                                         |    23 +-\n README.md                                          |  1254 +-\n SECURITY.md                                        |   148 +-\n apps/web-wallet/README.md                          |     2 +\n artifacts/hardening/distributed/results.json       |   576 +-\n .../verification/endurance/tx-metrics.csv          |   781 +-\n .../verification/endurance/tx-retarget.json        |  3291 +++-\n .../verification/endurance/tx-summary.json         | 15406 ++++++++++++++++++-\n cmd/devnet-txwork/main.go                          |   412 +-\n cmd/gochain/control.go                             |   274 +-\n cmd/gochain/main.go                                |   160 +-\n cmd/gochain/main_test.go                           |    21 +-\n docs/ADVANCED_TRADING_GUIDE.md                     |     8 +-\n docs/AI_ML_INTEGRATION.md                          |     2 +\n docs/API.md                                        |  1061 +-\n docs/ARCHITECTURE.md                               |   700 +-\n docs/BENCHMARKING_AND_SECURITY.md                  |     2 +\n docs/CLUSTER_ROUTER_API.md                         |     2 +\n docs/CLUSTER_ROUTER_ARCHITECTURE.md                |     8 +-\n docs/CLUSTER_ROUTER_DEPLOYMENT.md                  |     6 +-\n docs/COMPREHENSIVE_OVERVIEW.md                     |     2 +\n docs/COMPREHENSIVE_TESTING.md                      |     2 +\n docs/CROSS_CHAIN_INFRASTRUCTURE.md                 |     2 +\n docs/DEFI_DEVELOPMENT.md                           |     4 +-\n docs/DEPLOYMENT.md                                 |   524 +-\n docs/DEVELOPER_GUIDE.md                            |   908 +-\n docs/GOVERNANCE_DAO.md                             |     2 +\n docs/LAYER2_SOLUTIONS.md                           |     2 +\n docs/OPERATIONS_HARDENING.md                       |     2 +\n docs/PDF_UPLOAD_GUIDE.md                           |     6 +-\n docs/PERFORMANCE.md                                |     2 +\n docs/PRIVACY_ZK_LAYER.md                           |     2 +\n docs/PROJECT_REVIEW.md                             |     2 +\n docs/QUICKSTART.md                                 |   234 +-\n docs/README.md                                     |   228 +-\n docs/REVIEW_RACE_FINDINGS.md                       |     2 +\n docs/SMART_CONTRACTS.md                            |     2 +\n docs/TESTING.md                                    |     4 +-\n docs/WHITEPAPER.md                                 |   428 +-\n docs/hardening/AUTHORITATIVE_VALIDATION_MATRIX.md  |   143 +-\n docs/hardening/CAPABILITY_MATRIX.md                |    34 +-\n docs/hardening/CHECKPOINT.md                       |    80 +-\n docs/hardening/DEFECT_REGISTER.md                  |    89 +-\n docs/hardening/ENDURANCE_VALIDATION.md             |    63 +-\n docs/hardening/HANDOFF.md                          |   132 +-\n docs/hardening/LEDGER.md                           |   107 +-\n docs/hardening/MASTER_PLAN.md                      |     2 +\n docs/hardening/PRIVATE_TESTNET_QUALIFICATION.md    |    26 +-\n docs/hardening/PRIVATE_TESTNET_RUNBOOK.md          |    56 +-\n docs/hardening/REMAINING_RISKS.md                  |    49 +-\n docs/hardening/RESOURCE_SAFETY.md                  |    38 +-\n docs/hardening/TESTNET_READINESS.md                |     6 +-\n docs/hardening/THREAT_MODEL.md                     |    49 +-\n pkg/account/abstraction/README.md                  |     2 +\n pkg/block/block.go                                 |     8 +-\n pkg/chain/chain.go                                 |    37 +-\n pkg/chain/forkchoice.go                            |    78 +-\n pkg/compliance/README.md                           |     2 +\n pkg/compliance/sanctions/README.md                 |     2 +\n pkg/compliance/travelrule/README.md                |     2 +\n pkg/consensus/consensus.go                         |    94 +-\n pkg/consensus/difficulty_sim_test.go               |    39 +\n pkg/crypto/pqc/README.md                           |     2 +\n pkg/crypto/stealth/README.md                       |     2 +\n pkg/explorer/web/README.md                         |     2 +\n pkg/health/blockchain_checks.go                    |    18 +-\n pkg/mempool/mempool.go                             |    31 +-\n pkg/mempool/reconcile.go                           |    16 +\n pkg/mempool/reconcile_test.go                      |    22 +\n pkg/mev/README.md                                  |     2 +\n pkg/miner/miner.go                                 |    65 +-\n pkg/miner/reject_test.go                           |    65 +\n pkg/monitoring/service.go                          |     3 +-\n pkg/multichain/README.md                           |     2 +\n pkg/multichain/solana/README.md                    |     2 +\n pkg/net/network.go                                 |   195 +-\n pkg/oracle/README.md                               |     2 +\n pkg/resilience/circuitbreaker/README.md            |     2 +\n pkg/router/README.md                               |     2 +\n pkg/rwa/README.md                                  |     2 +\n pkg/storage/interface.go                           |    12 +-\n pkg/storage/leveldb_storage.go                     |    11 +\n pkg/storage/storage.go                             |   117 +-\n pkg/sync/txrelay.go                                |     5 +-\n pkg/utxo/utxo.go                                   |     9 +\n pkg/wallet/hd/README.md                            |     2 +\n pkg/wallet/wallet.go                               |     6 +\n pkg/xintent/README.md                              |     2 +\n pkg/zk/README.md                                   |     2 +\n scripts/README.md                                  |   442 +-\n scripts/adversarial-regression.sh                  |     6 +\n scripts/comprehensive_validation_test.sh           |     6 +\n scripts/deployment/k8s/README.md                   |     2 +\n scripts/devnet-endurance.sh                        |     8 +-\n scripts/devnet-tx-endurance.sh                     |   321 +-\n scripts/docker_test_suite.sh                       |     6 +\n scripts/run_benchmarks.sh                          |     6 +\n scripts/run_comprehensive_audit.sh                 |     6 +\n scripts/run_live_integration_test.sh               |     6 +\n scripts/run_master_integration_test.sh             |     6 +\n scripts/run_security_validation.sh                 |     6 +\n scripts/test_and_analyze.sh                        |     6 +\n scripts/test_suite.sh                              |     6 +\n scripts/verify-native.sh                           |    12 +-\n sdk/javascript/README.md                           |     2 +\n 107 files changed, 21998 insertions(+), 7171 deletions(-)\n",
+  "staging_command": "git add -f --pathspec-from-file=artifacts/hardening/verification/x/checkpoint-paths.nul --pathspec-file-nul",
+  "optional_commit": "git commit -m \"Consolidate experimental native release and private deployment qualification\"",
+  "optional_push": "git push origin HEAD:main",
+  "authorization": "Commit and push require explicit owner authorization; neither executed."
+}

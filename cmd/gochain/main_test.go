@@ -115,6 +115,13 @@ func TestRunNodeWithCustomConfig(t *testing.T) {
 }
 
 // TestCreateWalletCmd tests wallet creation command
+func TestControlBindRejectsPublicHost(t *testing.T) {
+	assert.Equal(t, "127.0.0.1:9090", controlBind("0.0.0.0:9090", 1))
+	assert.Equal(t, "127.0.0.1:8080", controlBind(":8080", 8080))
+	assert.Equal(t, "127.0.0.1:8081", controlBind("", 8081))
+	assert.Equal(t, "127.0.0.1:9090", controlBind("127.0.0.1:9090", 1))
+}
+
 func TestCreateWalletCmd(t *testing.T) {
 	// Test wallet creation command
 	cmd := createWalletCmd()
@@ -155,7 +162,7 @@ func TestCreateTransactionCmd(t *testing.T) {
 	cmd := createTransactionCmd()
 	assert.NotNil(t, cmd)
 	assert.Equal(t, "send", cmd.Use)
-	assert.Equal(t, "Send a transaction", cmd.Short)
+	assert.Equal(t, "Construct a development transaction locally", cmd.Short)
 
 	// Test that flags exist
 	assert.NotNil(t, cmd.Flags().Lookup("from"))
@@ -180,7 +187,7 @@ func TestGetBalanceCmd(t *testing.T) {
 	cmd := getBalanceCmd()
 	assert.NotNil(t, cmd)
 	assert.Equal(t, "balance", cmd.Use)
-	assert.Equal(t, "Get account balance", cmd.Short)
+	assert.Equal(t, "Refuse a local balance that is not chain state", cmd.Short)
 
 	// Test that flag exists
 	assert.NotNil(t, cmd.Flags().Lookup("address"))
@@ -451,9 +458,10 @@ func TestGetBalanceCmdExecution(t *testing.T) {
 	// Set required flag
 	cmd.Flags().Set("address", "15RNVZPhR4veJ5Won1XaFhJGCLZwWgNQ1D")
 
-	// Execute the command
+	// The local command must not report an empty wallet set as a chain balance.
 	err = cmd.RunE(cmd, []string{})
-	assert.NoError(t, err)
+	assert.Error(t, err)
+	assert.Contains(t, err.Error(), "does not read chain state")
 }
 
 // TestGetBlockchainInfoCmdExecution tests the actual execution of getBlockchainInfoCmd
@@ -496,8 +504,7 @@ func TestCreateTransactionCmdErrorHandling(t *testing.T) {
 	// Don't set any flags - this should fail
 	err := cmd.RunE(cmd, []string{})
 	assert.Error(t, err)
-	// The actual error message is about account not found, not wallet storage
-	assert.Contains(t, err.Error(), "failed to create transaction")
+	assert.Contains(t, err.Error(), "network-digest")
 }
 
 // TestGetBalanceCmdErrorHandling tests error handling in getBalanceCmd
@@ -876,7 +883,7 @@ func TestCreateTransactionCmdEdgeCases(t *testing.T) {
 		cmd := createTransactionCmd()
 		assert.NotNil(t, cmd)
 		assert.Equal(t, "send", cmd.Use)
-		assert.Equal(t, "Send a transaction", cmd.Short)
+		assert.Equal(t, "Construct a development transaction locally", cmd.Short)
 	})
 
 	t.Run("create_transaction_cmd_validation", func(t *testing.T) {

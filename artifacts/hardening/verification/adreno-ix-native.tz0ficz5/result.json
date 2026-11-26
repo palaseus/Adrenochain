@@ -1,0 +1,251 @@
+{
+  "work": "/tmp/adreno-ix-native.tz0ficz5",
+  "scope": "single host loopback",
+  "binary_sha256": "4c2170c3c8030a565f925feca86ac1335b1997f5f61feb2db249c125bf870ac0",
+  "checks": [
+    {
+      "name": "automatic_initial_bootstrap",
+      "n1": 1,
+      "n2": 1
+    },
+    {
+      "name": "authorized_funding",
+      "height": 5,
+      "outstanding": 5000005
+    },
+    {
+      "name": "faucet_peer_propagation",
+      "tx": "8d7b977cefcbadb6588e5f470ebd3fab1c32b7ed5c9cbef6105118d38608f11c",
+      "peer": "n1"
+    },
+    {
+      "name": "funded_faucet_confirmed",
+      "tx": "8d7b977cefcbadb6588e5f470ebd3fab1c32b7ed5c9cbef6105118d38608f11c",
+      "recipient_balance": 1000,
+      "fee": 546,
+      "lookup": {
+        "canonical": true,
+        "confirmations": 0,
+        "declared_fee": 546,
+        "finality": "not_irreversible",
+        "found": true,
+        "height": 6,
+        "index": 1,
+        "inputs": 1,
+        "lock_time": 0,
+        "outputs": [
+          {
+            "index": 0,
+            "script": "cf050dc82a82daab11b3305263375d4f9f696553",
+            "value": 1000
+          },
+          {
+            "index": 1,
+            "script": "4e66357f1cfe90480e945b57dfad80e3614f865c",
+            "value": 998454
+          }
+        ],
+        "tip_scope": "local",
+        "tx": "8d7b977cefcbadb6588e5f470ebd3fab1c32b7ed5c9cbef6105118d38608f11c",
+        "version": 1
+      }
+    },
+    {
+      "name": "faucet_duplicate_request",
+      "same_tx": "8d7b977cefcbadb6588e5f470ebd3fab1c32b7ed5c9cbef6105118d38608f11c"
+    },
+    {
+      "name": "faucet_wrong_network",
+      "reply": {
+        "accepted": false,
+        "address": "1Kscvrd4MSotxESfj4CeHiXgv6SygzsWfP",
+        "allow_network": "0000000000000000000000000000000000000000000000000000000000000000",
+        "amount": 1000,
+        "distributed": 1000,
+        "error": "network mismatch",
+        "note": "development-network faucet; spends an existing wallet; not a production service",
+        "request_id": "wrong_network"
+      }
+    },
+    {
+      "name": "faucet_invalid_recipient",
+      "reply": {
+        "accepted": false,
+        "address": "invalid",
+        "allow_network": "93a0f6883c7d33aa3e31216563cdcb6c91abb338d45133a56abe8492193561f1",
+        "amount": 1000,
+        "distributed": 1000,
+        "error": "invalid address",
+        "note": "development-network faucet; spends an existing wallet; not a production service",
+        "request_id": "invalid_recipient"
+      }
+    },
+    {
+      "name": "faucet_excessive",
+      "reply": {
+        "accepted": false,
+        "address": "1Kscvrd4MSotxESfj4CeHiXgv6SygzsWfP",
+        "allow_network": "93a0f6883c7d33aa3e31216563cdcb6c91abb338d45133a56abe8492193561f1",
+        "amount": 1001,
+        "distributed": 1000,
+        "error": "amount is outside the faucet cap",
+        "note": "development-network faucet; spends an existing wallet; not a production service",
+        "request_id": "excessive"
+      }
+    },
+    {
+      "name": "faucet_insufficient",
+      "reply": {
+        "accepted": false,
+        "address": "1Kscvrd4MSotxESfj4CeHiXgv6SygzsWfP",
+        "allow_network": "93a0f6883c7d33aa3e31216563cdcb6c91abb338d45133a56abe8492193561f1",
+        "amount": 1000,
+        "constructed": 0,
+        "distributed": 1000,
+        "error": "no unlocked output for sender",
+        "note": "development-network faucet; spends an existing wallet; not a production service",
+        "request_id": "insufficient",
+        "submitted": 0,
+        "tx": ""
+      }
+    },
+    {
+      "name": "faucet_rate_limit",
+      "reply": {
+        "accepted": false,
+        "address": "1Kscvrd4MSotxESfj4CeHiXgv6SygzsWfP",
+        "allow_network": "93a0f6883c7d33aa3e31216563cdcb6c91abb338d45133a56abe8492193561f1",
+        "amount": 1000,
+        "distributed": 1000,
+        "error": "faucet rate limit",
+        "note": "development-network faucet; spends an existing wallet; not a production service",
+        "request_id": "rate-limit"
+      }
+    },
+    {
+      "name": "faucet_concurrent",
+      "replies": [
+        {
+          "accepted": false,
+          "error": "faucet lock is busy",
+          "note": "development-network faucet; spends an existing wallet; not a production service"
+        },
+        {
+          "accepted": true,
+          "address": "1Kscvrd4MSotxESfj4CeHiXgv6SygzsWfP",
+          "allow_network": "93a0f6883c7d33aa3e31216563cdcb6c91abb338d45133a56abe8492193561f1",
+          "amount": 1000,
+          "constructed": 1,
+          "distributed": 2000,
+          "note": "development-network faucet; spends an existing wallet; not a production service",
+          "request_id": "concurrent",
+          "submitted": 1,
+          "tx": "1f5c0a3065c71ecfccbd6e36c693c4827bc9f130625faf0646977c1b5323bbd8"
+        }
+      ]
+    },
+    {
+      "name": "ordinary_prepare_review_submit_confirm",
+      "prepared": {
+        "amount": 2000,
+        "broadcast": false,
+        "fee": 546,
+        "network": "93a0f6883c7d33aa3e31216563cdcb6c91abb338d45133a56abe8492193561f1",
+        "recipient": "1Kscvrd4MSotxESfj4CeHiXgv6SygzsWfP",
+        "signed_file": "/tmp/adreno-ix-native.tz0ficz5/reviewed.json",
+        "tx": "e737faef9a69e8e9b5d30ae3bd6aae44324382f1829b4ab96fe4e8944c34751a"
+      },
+      "submitted": {
+        "accepted": true,
+        "error": "",
+        "tx": "e737faef9a69e8e9b5d30ae3bd6aae44324382f1829b4ab96fe4e8944c34751a"
+      }
+    },
+    {
+      "name": "faucet_and_workflow_accounting",
+      "recipient": 4000,
+      "faucet_remaining": 8996000,
+      "fees": 1638,
+      "height": 9,
+      "outstanding": 9000005
+    },
+    {
+      "name": "persistent_identity_restart_automatic_reconnect_and_faucet_restart",
+      "peer_id": "12D3KooWKKrNQJuHQ3JEAH7Ja8ZLKW7TMSNEEJAygj6ycRaQgqUw",
+      "before_return_dials": 3,
+      "after_return_dials": 4,
+      "state": "cc18e1de80ac3c1e018fb0c1c01bbf9952f13cf5aab73277090a9a20f2cb4895"
+    },
+    {
+      "name": "intentional_partition_does_not_redial",
+      "paused_dials": 4
+    },
+    {
+      "name": "multiple_unavailable_incorrect_identity_bounded_retry",
+      "attempts": 6,
+      "peers": 0,
+      "configured_peers": [
+        "/ip4/127.0.0.1/tcp/47423/p2p/12D3KooWM45wtkymSR2u9zgCfULdqBdPSS6XMRFnHR18nytqtoNn",
+        "/ip4/127.0.0.1/tcp/33995/p2p/12D3KooWM45wtkymSR2u9zgCfULdqBdPSS6XMRFnHR18nytqtoNn",
+        "/ip4/127.0.0.1/tcp/1/p2p/12D3KooWKKrNQJuHQ3JEAH7Ja8ZLKW7TMSNEEJAygj6ycRaQgqUw",
+        "/ip4/127.0.0.1/tcp/47423/p2p/12D3KooWM45wtkymSR2u9zgCfULdqBdPSS6XMRFnHR18nytqtoNn"
+      ]
+    },
+    {
+      "name": "duplicate_identity_cannot_peer_with_itself",
+      "peer_id": "12D3KooWKKrNQJuHQ3JEAH7Ja8ZLKW7TMSNEEJAygj6ycRaQgqUw"
+    },
+    {
+      "name": "proxy_slow_sync_asymmetric_chunk_delay",
+      "client_to_upstream_ms": 40,
+      "upstream_to_client_ms": 120,
+      "height": 8
+    },
+    {
+      "name": "proxy_delayed_blocks_and_recovery",
+      "before": "46ef4b94b25d025654c72d7d47cb1b8b60867c2eea3ff5b1b3e121d7a6def97b",
+      "after": "426d9222d5a724a74881cb5fbf83d1027c9bf753869a0cffb898a58b2fd4c5a4"
+    },
+    {
+      "name": "proxy_delayed_transaction_delivery",
+      "tx": "72836f48f09461dd9564abfc2f5bf958467a2a629436d8ca90bf86f35c94a8fd"
+    },
+    {
+      "name": "proxy_connection_churn",
+      "cycle": 1,
+      "height": 12
+    },
+    {
+      "name": "proxy_connection_churn",
+      "cycle": 2,
+      "height": 13
+    },
+    {
+      "name": "proxy_connection_churn",
+      "cycle": 3,
+      "height": 14
+    },
+    {
+      "name": "proxy_competing_histories_recovery_monetary_integrity",
+      "competing_tips": [
+        "7845b9b28d939ac1435ba7f210205c94a9a722b6aea3f947bfdb39f5aeea2d7c",
+        "26f5631a298432fd78dc56db812493821f5fc320a3840db4d24f3b1ed7680185"
+      ],
+      "final_tip": "7845b9b28d939ac1435ba7f210205c94a9a722b6aea3f947bfdb39f5aeea2d7c",
+      "height": 17,
+      "outstanding": 17000005,
+      "digest": "6da67ce9802d86802b0f7be76e2b1f7205f9c19fd8b8e4dd11ca2e0ea3880b1a"
+    },
+    {
+      "name": "proxy_native_traffic_observed",
+      "stats": [
+        "PROXY_STOP bytes=21571 connections=1",
+        "PROXY_STOP bytes=11157 connections=1",
+        "PROXY_STOP bytes=11708 connections=1",
+        "PROXY_STOP bytes=12199 connections=1",
+        "PROXY_STOP bytes=13822 connections=1"
+      ]
+    }
+  ],
+  "result": "PASS"
+}

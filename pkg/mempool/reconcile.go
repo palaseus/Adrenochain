@@ -37,6 +37,7 @@ func (mp *Mempool) CanonicalCommitted(change chain.CanonicalChange) error {
 			continue
 		}
 		confirmed[string(tx.Hash)] = struct{}{}
+		mp.event(tx, "confirmed", "")
 		for _, input := range tx.Inputs {
 			if input == nil {
 				continue
@@ -55,6 +56,7 @@ func (mp *Mempool) CanonicalCommitted(change chain.CanonicalChange) error {
 			continue
 		}
 		if spendsConfirmed(tx, spent) {
+			mp.event(tx, "invalidated_by_conflicting_spend", "input consumed by connected canonical transaction")
 			continue
 		}
 		if _, ok := seen[string(tx.Hash)]; ok {
@@ -64,6 +66,7 @@ func (mp *Mempool) CanonicalCommitted(change chain.CanonicalChange) error {
 		candidates = append(candidates, tx)
 	}
 	for _, tx := range change.Disconnected {
+		mp.event(tx, "displaced", "")
 		if tx == nil || tx.IsCoinbase() || len(tx.Hash) == 0 {
 			continue
 		}
@@ -71,6 +74,7 @@ func (mp *Mempool) CanonicalCommitted(change chain.CanonicalChange) error {
 			continue
 		}
 		if spendsConfirmed(tx, spent) {
+			mp.event(tx, "invalidated_by_conflicting_spend", "input consumed by connected canonical transaction")
 			continue
 		}
 		if _, ok := seen[string(tx.Hash)]; ok {
@@ -85,6 +89,11 @@ func (mp *Mempool) CanonicalCommitted(change chain.CanonicalChange) error {
 	accepted, err := mp.selectEligible(candidates)
 	if err != nil {
 		return err
+	}
+	for _, tx := range accepted {
+		if _, present := mp.transactions[string(tx.Hash)]; !present {
+			mp.event(tx, "recovered", "")
+		}
 	}
 	mp.install(accepted)
 	return nil
@@ -111,6 +120,13 @@ func (mp *Mempool) selectEligible(candidates []*block.Transaction) ([]*block.Tra
 			progressed = true
 		}
 		if !progressed {
+			for _, tx := range next {
+				reason := "recovery policy or dependency rejection"
+				if err := staged.ValidateTransaction(tx); err != nil {
+					reason = err.Error()
+				}
+				mp.event(tx, "rejected_following_contextual_revalidation", reason)
+			}
 			break
 		}
 		pending = next

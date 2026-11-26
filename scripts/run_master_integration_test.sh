@@ -1,4 +1,10 @@
 #!/bin/bash
+# Reserve capacity on verification filesystems before starting expensive work.
+script_path=$(readlink -f "$0")
+if [ "${ADRENO_RESOURCE_GUARDED:-}" != "$script_path" ]; then
+  export ADRENO_RESOURCE_GUARDED="$script_path"
+  exec python3 "$(dirname "$script_path")/resource-guard.py" bash "$script_path" "$@"
+fi
 
 # Master Integration Test Runner
 # This script runs the comprehensive end-to-end blockchain test suite

@@ -1,0 +1,23 @@
+{
+  "filesystems": [
+    {
+      "path": "/media/genius/INTERNAL SSD/Adrenochain",
+      "available_bytes": 91260309504,
+      "available_inodes": 89549244
+    },
+    {
+      "path": "/tmp",
+      "available_bytes": 53588860928,
+      "available_inodes": 7332228
+    }
+  ],
+  "cpu_online": 8,
+  "ram": [
+    "MemTotal:       65769924 kB",
+    "MemAvailable:   43899164 kB"
+  ],
+  "cache_usage": "859M\t/tmp/adreno-go/mod\n2.7G\t/tmp/adreno-go/build",
+  "docker": "TYPE            TOTAL     ACTIVE    SIZE      RECLAIMABLE\nImages          44        16        15.25GB   3.309GB (21%)\nContainers      55        7         1.315MB   770kB (58%)\nLocal Volumes   56        39        1.362GB   598.4MB (43%)\nBuild Cache     0         0         0B        0B",
+  "checked_launch_profile": "qualification-24h/profile.json",
+  "run_started": false
+}

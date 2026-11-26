@@ -1,0 +1,10 @@
+{
+  "steady_seconds": "240",
+  "drain_seconds": "600",
+  "min_steady_confirmed": "20",
+  "seed": "20261124",
+  "every": "2s",
+  "amount": "1000",
+  "fee": "546",
+  "network": "f63e8a72241547e49292cf64d4181baaf9c6091fad7592930747bbb26aef920e"
+}

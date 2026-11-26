@@ -1,3 +1,5 @@
+> Release context: this package/application guide does not establish a supported native network capability or production assurance. See the [current release scope](../../docs/hardening/CAPABILITY_MATRIX.md) and [Continuation X](../../docs/hardening/CONTINUATION_X.md). Research features and historical package metrics do not imply validated native financial execution.
+
 # Adrenochain JavaScript/TypeScript SDK
 
 A comprehensive SDK for interacting with the Adrenochain blockchain network, providing easy-to-use interfaces for wallet management, transaction creation, DeFi operations, and blockchain exploration.

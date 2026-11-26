@@ -1,0 +1,7 @@
+{
+  "supersedes_status_file": "artifacts/hardening/verification/ix/four-hour-running.json",
+  "historical_status": "RUNNING",
+  "final_result": "PASS",
+  "authoritative_result": "artifacts/hardening/verification/endurance/ix-14400/result.json",
+  "cleanup_verification": "recorded experiment processes absent after completion; x process inspection"
+}

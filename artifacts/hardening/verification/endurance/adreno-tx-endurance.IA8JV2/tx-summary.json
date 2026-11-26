@@ -1,0 +1,10 @@
+{
+  "schema": "incomplete-run-derived-receipts",
+  "run_result": "INCOMPLETE",
+  "accepted_txs": [],
+  "unique_accepted": 0,
+  "accepted": 0,
+  "receipt_count": 0,
+  "additional_node_observed_acceptances": 0,
+  "note": "Only the controlled workload and two explicitly excluded conflict probes submit ordinary transactions in this isolated harness."
+}

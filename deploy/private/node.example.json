@@ -1,0 +1,19 @@
+{
+  "schema": "adrenochain-private-node-v1",
+  "operator_node_id": "REPLACE_WITH_PUBLIC_NODE_LABEL",
+  "binary": "REPLACE_WITH_ABSOLUTE_RELEASE_BINARY",
+  "binary_sha256": "REPLACE_WITH_REVIEWED_SHA256",
+  "expected_network": "018f085062046746fec23741a6cbd52f63bde293d8661474fd16c8f477ea55b4",
+  "profile": "devnet",
+  "data_dir": "REPLACE_WITH_UNIQUE_ABSOLUTE_DATA_DIRECTORY",
+  "listen_ip": "127.0.0.1",
+  "p2p_port": 30303,
+  "advertise_addresses": [],
+  "bootstrap_peers": [],
+  "control": "127.0.0.1:18080",
+  "mining": false,
+  "coinbase_script_hex": "",
+  "data_budget_bytes": 1073741824,
+  "min_free_bytes": 2147483648,
+  "external_p2p_authorized": false
+}

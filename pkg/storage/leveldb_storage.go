@@ -297,3 +297,14 @@ func ensureDir(dir string) error {
 	filePerms := os.FileMode(config.Storage.FilePermissions)
 	return os.MkdirAll(dir, filePerms)
 }
+
+// CountBlockRecords includes undecodable records to protect incomplete inventories.
+func (s *LevelDBStorage) CountBlockRecords() (int, error) {
+	iter := s.db.NewIterator(util.BytesPrefix([]byte("block:")), nil)
+	defer iter.Release()
+	count := 0
+	for iter.Next() {
+		count++
+	}
+	return count, iter.Error()
+}

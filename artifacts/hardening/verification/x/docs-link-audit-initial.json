@@ -1,0 +1,189 @@
+{
+  "checked": 258,
+  "broken": [
+    {
+      "file": "README.md",
+      "target": "docs/hardening/CONTINUATION_X.md"
+    },
+    {
+      "file": "docs/DEVELOPER_GUIDE.md",
+      "target": "hardening/CONTINUATION_X.md"
+    },
+    {
+      "file": "docs/ADVANCED_TRADING_GUIDE.md",
+      "target": "hardening/CONTINUATION_X.md"
+    },
+    {
+      "file": "docs/ADVANCED_TRADING_GUIDE.md",
+      "target": "../examples/options_trading/"
+    },
+    {
+      "file": "docs/ADVANCED_TRADING_GUIDE.md",
+      "target": "../examples/risk_management/"
+    },
+    {
+      "file": "docs/ADVANCED_TRADING_GUIDE.md",
+      "target": "../examples/algo_trading/"
+    },
+    {
+      "file": "docs/AI_ML_INTEGRATION.md",
+      "target": "hardening/CONTINUATION_X.md"
+    },
+    {
+      "file": "docs/ARCHITECTURE.md",
+      "target": "hardening/CONTINUATION_X.md"
+    },
+    {
+      "file": "docs/BENCHMARKING_AND_SECURITY.md",
+      "target": "hardening/CONTINUATION_X.md"
+    },
+    {
+      "file": "docs/CLUSTER_ROUTER_API.md",
+      "target": "hardening/CONTINUATION_X.md"
+    },
+    {
+      "file": "docs/CLUSTER_ROUTER_ARCHITECTURE.md",
+      "target": "hardening/CONTINUATION_X.md"
+    },
+    {
+      "file": "docs/CLUSTER_ROUTER_ARCHITECTURE.md",
+      "target": "./CONFIGURATION.md"
+    },
+    {
+      "file": "docs/CLUSTER_ROUTER_ARCHITECTURE.md",
+      "target": "./TROUBLESHOOTING.md"
+    },
+    {
+      "file": "docs/CLUSTER_ROUTER_ARCHITECTURE.md",
+      "target": "../pkg/router/benchmark_test.go"
+    },
+    {
+      "file": "docs/CLUSTER_ROUTER_DEPLOYMENT.md",
+      "target": "hardening/CONTINUATION_X.md"
+    },
+    {
+      "file": "docs/CLUSTER_ROUTER_DEPLOYMENT.md",
+      "target": "./CONFIGURATION.md"
+    },
+    {
+      "file": "docs/CLUSTER_ROUTER_DEPLOYMENT.md",
+      "target": "./TROUBLESHOOTING.md"
+    },
+    {
+      "file": "docs/COMPREHENSIVE_OVERVIEW.md",
+      "target": "hardening/CONTINUATION_X.md"
+    },
+    {
+      "file": "docs/COMPREHENSIVE_TESTING.md",
+      "target": "hardening/CONTINUATION_X.md"
+    },
+    {
+      "file": "docs/CROSS_CHAIN_INFRASTRUCTURE.md",
+      "target": "hardening/CONTINUATION_X.md"
+    },
+    {
+      "file": "docs/DEFI_DEVELOPMENT.md",
+      "target": "hardening/CONTINUATION_X.md"
+    },
+    {
+      "file": "docs/DEFI_DEVELOPMENT.md",
+      "target": "SECURITY.md"
+    },
+    {
+      "file": "docs/GOVERNANCE_DAO.md",
+      "target": "hardening/CONTINUATION_X.md"
+    },
+    {
+      "file": "docs/LAYER2_SOLUTIONS.md",
+      "target": "hardening/CONTINUATION_X.md"
+    },
+    {
+      "file": "docs/OPERATIONS_HARDENING.md",
+      "target": "hardening/CONTINUATION_X.md"
+    },
+    {
+      "file": "docs/PDF_UPLOAD_GUIDE.md",
+      "target": "hardening/CONTINUATION_X.md"
+    },
+    {
+      "file": "docs/PDF_UPLOAD_GUIDE.md",
+      "target": "CONTRIBUTING.md"
+    },
+    {
+      "file": "docs/PDF_UPLOAD_GUIDE.md",
+      "target": "LICENSE"
+    },
+    {
+      "file": "docs/PERFORMANCE.md",
+      "target": "hardening/CONTINUATION_X.md"
+    },
+    {
+      "file": "docs/PRIVACY_ZK_LAYER.md",
+      "target": "hardening/CONTINUATION_X.md"
+    },
+    {
+      "file": "docs/PROJECT_REVIEW.md",
+      "target": "hardening/CONTINUATION_X.md"
+    },
+    {
+      "file": "docs/README.md",
+      "target": "hardening/CONTINUATION_X.md"
+    },
+    {
+      "file": "docs/REVIEW_RACE_FINDINGS.md",
+      "target": "hardening/CONTINUATION_X.md"
+    },
+    {
+      "file": "docs/SMART_CONTRACTS.md",
+      "target": "hardening/CONTINUATION_X.md"
+    },
+    {
+      "file": "docs/TESTING.md",
+      "target": "hardening/CONTINUATION_X.md"
+    },
+    {
+      "file": "docs/TESTING.md",
+      "target": "SECURITY.md"
+    },
+    {
+      "file": "docs/hardening/AUTHORITATIVE_VALIDATION_MATRIX.md",
+      "target": "CONTINUATION_X.md"
+    },
+    {
+      "file": "docs/hardening/CONTINUATION_IX.md",
+      "target": "CONTINUATION_X.md"
+    },
+    {
+      "file": "docs/hardening/DEPLOYMENT.md",
+      "target": "CONTINUATION_X.md"
+    },
+    {
+      "file": "docs/hardening/HANDOFF.md",
+      "target": "CONTINUATION_X.md"
+    },
+    {
+      "file": "docs/hardening/LEDGER.md",
+      "target": "CONTINUATION_X.md"
+    },
+    {
+      "file": "docs/hardening/MASTER_PLAN.md",
+      "target": "CONTINUATION_X.md"
+    },
+    {
+      "file": "docs/hardening/REMAINING_RISKS.md",
+      "target": "CONTINUATION_X.md"
+    },
+    {
+      "file": "docs/hardening/RESOURCE_SAFETY.md",
+      "target": "CONTINUATION_X.md"
+    },
+    {
+      "file": "docs/hardening/RETARGET_INVESTIGATION.md",
+      "target": "CONTINUATION_X.md"
+    },
+    {
+      "file": "docs/hardening/THREAT_MODEL.md",
+      "target": "CONTINUATION_X.md"
+    }
+  ]
+}

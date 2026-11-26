@@ -1,0 +1,62 @@
+[
+  {
+    "file": "docs/ADVANCED_TRADING_GUIDE.md",
+    "target": "../examples/options_trading/",
+    "action": "identify unavailable historical reference without a broken link"
+  },
+  {
+    "file": "docs/ADVANCED_TRADING_GUIDE.md",
+    "target": "../examples/risk_management/",
+    "action": "identify unavailable historical reference without a broken link"
+  },
+  {
+    "file": "docs/ADVANCED_TRADING_GUIDE.md",
+    "target": "../examples/algo_trading/",
+    "action": "identify unavailable historical reference without a broken link"
+  },
+  {
+    "file": "docs/CLUSTER_ROUTER_ARCHITECTURE.md",
+    "target": "./CONFIGURATION.md",
+    "action": "identify unavailable historical reference without a broken link"
+  },
+  {
+    "file": "docs/CLUSTER_ROUTER_ARCHITECTURE.md",
+    "target": "./TROUBLESHOOTING.md",
+    "action": "identify unavailable historical reference without a broken link"
+  },
+  {
+    "file": "docs/CLUSTER_ROUTER_ARCHITECTURE.md",
+    "target": "../pkg/router/benchmark_test.go",
+    "action": "identify unavailable historical reference without a broken link"
+  },
+  {
+    "file": "docs/CLUSTER_ROUTER_DEPLOYMENT.md",
+    "target": "./CONFIGURATION.md",
+    "action": "identify unavailable historical reference without a broken link"
+  },
+  {
+    "file": "docs/CLUSTER_ROUTER_DEPLOYMENT.md",
+    "target": "./TROUBLESHOOTING.md",
+    "action": "identify unavailable historical reference without a broken link"
+  },
+  {
+    "file": "docs/DEFI_DEVELOPMENT.md",
+    "target": "SECURITY.md",
+    "action": "correct relative path"
+  },
+  {
+    "file": "docs/PDF_UPLOAD_GUIDE.md",
+    "target": "CONTRIBUTING.md",
+    "action": "correct relative path"
+  },
+  {
+    "file": "docs/PDF_UPLOAD_GUIDE.md",
+    "target": "LICENSE",
+    "action": "correct relative path"
+  },
+  {
+    "file": "docs/TESTING.md",
+    "target": "SECURITY.md",
+    "action": "correct relative path"
+  }
+]

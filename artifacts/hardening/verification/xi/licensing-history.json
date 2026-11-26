@@ -1,0 +1,515 @@
+{
+  "local_commits": 119,
+  "license_versions": {
+    "b3578ed6b2a4c0de7eb9ba8dbe356e1ffb1e69d6": {
+      "sha256": "2f3bb1c94e16d975bc21d4d2a2ded6aa8d0647516fd970304e0d4c665c1e9ba4",
+      "text": "MIT License\n\nCopyright (c) 2024 GoChain Contributors\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE. "
+    },
+    "1118596f0c7502aa2dfb651f0eb48ad3b2956a62": {
+      "sha256": "89fa94bfaed97456d2e3fb9243e7d48b9ffe79c55f7c7ddf8eb8d9ec41088a8c",
+      "text": "MIT License\n\nCopyright (c) 2024 Adrenochain Contributors\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE. "
+    }
+  },
+  "commit_license_inventory": [
+    {
+      "commit": "81d1c7d70bd923a82d477edf5586f9e95dd46c0c",
+      "license_blob": null
+    },
+    {
+      "commit": "a7d73d01c9c2d829d634392ee054127187e58c87",
+      "license_blob": null
+    },
+    {
+      "commit": "8cfa9e8150353513811c62942e68532e83d028dd",
+      "license_blob": null
+    },
+    {
+      "commit": "e696e634972ee68b39ec47257a4b9f6be52a6b79",
+      "license_blob": null
+    },
+    {
+      "commit": "2d6a71e5fda375f6c7002a1950559ad12a9b0c85",
+      "license_blob": null
+    },
+    {
+      "commit": "f9545e3179432e1b310912920eb0228e67f85435",
+      "license_blob": null
+    },
+    {
+      "commit": "976088bfa39b0c26cb7c5eac149ff650997ff80d",
+      "license_blob": null
+    },
+    {
+      "commit": "864996bd48e6dae37d0c8cec9a2024d4086943bb",
+      "license_blob": null
+    },
+    {
+      "commit": "7e53d92d6fa3d0155ac655afb1f6879aea5a4a9c",
+      "license_blob": null
+    },
+    {
+      "commit": "50ea8e7a88587ec97583daaf8b8842563251f56d",
+      "license_blob": null
+    },
+    {
+      "commit": "fccc2438da1a2c462fdabab2f4988d34b322503e",
+      "license_blob": null
+    },
+    {
+      "commit": "5c7087d7266916a8dfdf590102a97bc938fc63ca",
+      "license_blob": null
+    },
+    {
+      "commit": "2deb74c96dac364cb8cb4d136b20d8afdbdf0530",
+      "license_blob": null
+    },
+    {
+      "commit": "668f40fd4e55374020026af8473ce7fb5f0e4999",
+      "license_blob": null
+    },
+    {
+      "commit": "2f7da0658d7194656892c0020660723da43035b3",
+      "license_blob": "b3578ed6b2a4c0de7eb9ba8dbe356e1ffb1e69d6"
+    },
+    {
+      "commit": "47ffadc48966dc64d4b0bccfe2fe596fe9564fe4",
+      "license_blob": "b3578ed6b2a4c0de7eb9ba8dbe356e1ffb1e69d6"
+    },
+    {
+      "commit": "6ec2f823c91673bda5ebac732ec614d54df627bd",
+      "license_blob": "b3578ed6b2a4c0de7eb9ba8dbe356e1ffb1e69d6"
+    },
+    {
+      "commit": "477eb92bbab8c41b384943f537ce7be435a504f8",
+      "license_blob": "b3578ed6b2a4c0de7eb9ba8dbe356e1ffb1e69d6"
+    },
+    {
+      "commit": "f6d0cc5bf5720b3ca29890602d7459b19c2181f1",
+      "license_blob": "b3578ed6b2a4c0de7eb9ba8dbe356e1ffb1e69d6"
+    },
+    {
+      "commit": "a44bf441a18570d088ff67147954e6efa72dbc1e",
+      "license_blob": "b3578ed6b2a4c0de7eb9ba8dbe356e1ffb1e69d6"
+    },
+    {
+      "commit": "2f26219e40e0c01b8ce94b0e418dd45b0abaa9be",
+      "license_blob": "b3578ed6b2a4c0de7eb9ba8dbe356e1ffb1e69d6"
+    },
+    {
+      "commit": "37ca8ad15503cb7ba90e2f90f311a4b1b6b01047",
+      "license_blob": "b3578ed6b2a4c0de7eb9ba8dbe356e1ffb1e69d6"
+    },
+    {
+      "commit": "a66b21dbc2540674ff4fbace34afbf69cf4a20d9",
+      "license_blob": "b3578ed6b2a4c0de7eb9ba8dbe356e1ffb1e69d6"
+    },
+    {
+      "commit": "052c8f5370d9d8eabc8c547602d4a3a23e522762",
+      "license_blob": "b3578ed6b2a4c0de7eb9ba8dbe356e1ffb1e69d6"
+    },
+    {
+      "commit": "8fe1b56e1657d6f69dd130273adfc169f6295fd0",
+      "license_blob": "b3578ed6b2a4c0de7eb9ba8dbe356e1ffb1e69d6"
+    },
+    {
+      "commit": "400c40256a3ebc3f1586af44586dbd8849f8d6f4",
+      "license_blob": "b3578ed6b2a4c0de7eb9ba8dbe356e1ffb1e69d6"
+    },
+    {
+      "commit": "42933be72c325af1e14f49f59482bc1161636e56",
+      "license_blob": "b3578ed6b2a4c0de7eb9ba8dbe356e1ffb1e69d6"
+    },
+    {
+      "commit": "0c2e035389f14c8ff581de4fa862fe27a3cf6110",
+      "license_blob": "b3578ed6b2a4c0de7eb9ba8dbe356e1ffb1e69d6"
+    },
+    {
+      "commit": "81a89f4dc1d6841cce9c0ebcd24597064cbcdc62",
+      "license_blob": "b3578ed6b2a4c0de7eb9ba8dbe356e1ffb1e69d6"
+    },
+    {
+      "commit": "bab3218cdb3d1f2671f9311e20dce8a48aad0bbc",
+      "license_blob": "b3578ed6b2a4c0de7eb9ba8dbe356e1ffb1e69d6"
+    },
+    {
+      "commit": "a78b9742d115cafa516c2ee22a1ca952c460e56b",
+      "license_blob": "b3578ed6b2a4c0de7eb9ba8dbe356e1ffb1e69d6"
+    },
+    {
+      "commit": "23590ed4f5fe892c8b6f683c4a924951d033a522",
+      "license_blob": "b3578ed6b2a4c0de7eb9ba8dbe356e1ffb1e69d6"
+    },
+    {
+      "commit": "35b3b0aafefa6f6563139d4a25b915b282afc3c5",
+      "license_blob": "b3578ed6b2a4c0de7eb9ba8dbe356e1ffb1e69d6"
+    },
+    {
+      "commit": "d7af431cb34967f63346378379de4fb439e372c0",
+      "license_blob": "b3578ed6b2a4c0de7eb9ba8dbe356e1ffb1e69d6"
+    },
+    {
+      "commit": "ce0e62bc1c5b900de517450387bbd72e1781e4ab",
+      "license_blob": "b3578ed6b2a4c0de7eb9ba8dbe356e1ffb1e69d6"
+    },
+    {
+      "commit": "6410003dd1877d8d41ed6315a49d1051be6f33fa",
+      "license_blob": "b3578ed6b2a4c0de7eb9ba8dbe356e1ffb1e69d6"
+    },
+    {
+      "commit": "f9b74d282e530b9bdc689c00bfadb48bd33f6e06",
+      "license_blob": "b3578ed6b2a4c0de7eb9ba8dbe356e1ffb1e69d6"
+    },
+    {
+      "commit": "80931c181a26a45d1f249e8d6003d8dcca5c39b5",
+      "license_blob": "b3578ed6b2a4c0de7eb9ba8dbe356e1ffb1e69d6"
+    },
+    {
+      "commit": "b1c76deac7d4ed378d63254853babd0ae67cbc0c",
+      "license_blob": "b3578ed6b2a4c0de7eb9ba8dbe356e1ffb1e69d6"
+    },
+    {
+      "commit": "6cdc99223a5b8b7283253091926b497c11afe093",
+      "license_blob": "b3578ed6b2a4c0de7eb9ba8dbe356e1ffb1e69d6"
+    },
+    {
+      "commit": "c34910042e996063926dd121a0510cad0310a7a0",
+      "license_blob": "b3578ed6b2a4c0de7eb9ba8dbe356e1ffb1e69d6"
+    },
+    {
+      "commit": "0afe7f365992de7e46dd8d83304acb6b07cdb894",
+      "license_blob": "b3578ed6b2a4c0de7eb9ba8dbe356e1ffb1e69d6"
+    },
+    {
+      "commit": "552e768ab23f8e0f763e25560dc132e4d0169bd5",
+      "license_blob": "b3578ed6b2a4c0de7eb9ba8dbe356e1ffb1e69d6"
+    },
+    {
+      "commit": "ebc7f30d198cc351f4fcd7ccdaaefeb879a96a9c",
+      "license_blob": "b3578ed6b2a4c0de7eb9ba8dbe356e1ffb1e69d6"
+    },
+    {
+      "commit": "c1b0203398e8a7b48c04d05383975a5b701d65a7",
+      "license_blob": "b3578ed6b2a4c0de7eb9ba8dbe356e1ffb1e69d6"
+    },
+    {
+      "commit": "ddb50b28c27ced2378e4ac79aa11594ccfb4845b",
+      "license_blob": "b3578ed6b2a4c0de7eb9ba8dbe356e1ffb1e69d6"
+    },
+    {
+      "commit": "8df06791a4e3220275df165484bd3d3b6a10ed61",
+      "license_blob": "b3578ed6b2a4c0de7eb9ba8dbe356e1ffb1e69d6"
+    },
+    {
+      "commit": "d342de6ed6ba2d2b878d3c0fcc60b1b6c47bd55c",
+      "license_blob": "b3578ed6b2a4c0de7eb9ba8dbe356e1ffb1e69d6"
+    },
+    {
+      "commit": "9390083b14ef9f43d668cf4c11e4d801eca8aa6c",
+      "license_blob": "b3578ed6b2a4c0de7eb9ba8dbe356e1ffb1e69d6"
+    },
+    {
+      "commit": "328630904c9c4d798723476b2fcc87d3fe9aaeab",
+      "license_blob": "b3578ed6b2a4c0de7eb9ba8dbe356e1ffb1e69d6"
+    },
+    {
+      "commit": "917f1c6538d49ce9b2b543fbb927ffe397fc109f",
+      "license_blob": "b3578ed6b2a4c0de7eb9ba8dbe356e1ffb1e69d6"
+    },
+    {
+      "commit": "deaf9885fbf84072172ff52bb8ca07834719e697",
+      "license_blob": "b3578ed6b2a4c0de7eb9ba8dbe356e1ffb1e69d6"
+    },
+    {
+      "commit": "6e720f699b5a98788521df81d2b3e194f19b7219",
+      "license_blob": "b3578ed6b2a4c0de7eb9ba8dbe356e1ffb1e69d6"
+    },
+    {
+      "commit": "df586ac8d5f628180e43c32c9610aa6060c3dc5c",
+      "license_blob": "b3578ed6b2a4c0de7eb9ba8dbe356e1ffb1e69d6"
+    },
+    {
+      "commit": "61953ba242301102874c8c9a177f8e3c7cd37b38",
+      "license_blob": "1118596f0c7502aa2dfb651f0eb48ad3b2956a62"
+    },
+    {
+      "commit": "e1b534c84b808c52fc1bc01dc5f5314b98c98b13",
+      "license_blob": "1118596f0c7502aa2dfb651f0eb48ad3b2956a62"
+    },
+    {
+      "commit": "5a5e2451852fa8942f35685ec4767263f25a6dc8",
+      "license_blob": "1118596f0c7502aa2dfb651f0eb48ad3b2956a62"
+    },
+    {
+      "commit": "7ffdd5e06adec74b66e173d4b69f2fe997155671",
+      "license_blob": "1118596f0c7502aa2dfb651f0eb48ad3b2956a62"
+    },
+    {
+      "commit": "508ad13db6a28915b5032d27e2946c4a934f9ffd",
+      "license_blob": "1118596f0c7502aa2dfb651f0eb48ad3b2956a62"
+    },
+    {
+      "commit": "c330ddfadc34125e188e46c6272a05def0f6f0a1",
+      "license_blob": "1118596f0c7502aa2dfb651f0eb48ad3b2956a62"
+    },
+    {
+      "commit": "5b560e198c6945c44215303dcab990f9f9820da7",
+      "license_blob": "1118596f0c7502aa2dfb651f0eb48ad3b2956a62"
+    },
+    {
+      "commit": "addeac34ff95098134130de665b6687a5bf907e4",
+      "license_blob": "1118596f0c7502aa2dfb651f0eb48ad3b2956a62"
+    },
+    {
+      "commit": "d65255ce2da2345a31e9aec63b820a18e2318374",
+      "license_blob": "1118596f0c7502aa2dfb651f0eb48ad3b2956a62"
+    },
+    {
+      "commit": "e11ee5ba70002d6f1c341c77d2b20fa02f534e04",
+      "license_blob": "1118596f0c7502aa2dfb651f0eb48ad3b2956a62"
+    },
+    {
+      "commit": "30f8a949b75e94490b1fac88baf8d0ce684074d2",
+      "license_blob": "1118596f0c7502aa2dfb651f0eb48ad3b2956a62"
+    },
+    {
+      "commit": "8e74ed2850ba49fdb0d95d6e8e46598b8e4af8cf",
+      "license_blob": "1118596f0c7502aa2dfb651f0eb48ad3b2956a62"
+    },
+    {
+      "commit": "00925eaaabf0b730e1eb3b01be574a73b399d7c2",
+      "license_blob": "1118596f0c7502aa2dfb651f0eb48ad3b2956a62"
+    },
+    {
+      "commit": "a29e20f16099a71320e65c3c777dc91ee5e9608b",
+      "license_blob": "1118596f0c7502aa2dfb651f0eb48ad3b2956a62"
+    },
+    {
+      "commit": "44fd3005b4241527fa0a18600b9166b157ff4c53",
+      "license_blob": "1118596f0c7502aa2dfb651f0eb48ad3b2956a62"
+    },
+    {
+      "commit": "d28c6692bcbe6cd05d7fc7470bf04cc814b66a2c",
+      "license_blob": "1118596f0c7502aa2dfb651f0eb48ad3b2956a62"
+    },
+    {
+      "commit": "3581f9b64999843ce32ee713cb0c36187adbfbfd",
+      "license_blob": "1118596f0c7502aa2dfb651f0eb48ad3b2956a62"
+    },
+    {
+      "commit": "c01018cc09af05341ab365e64c68bdc89f9beb1f",
+      "license_blob": "1118596f0c7502aa2dfb651f0eb48ad3b2956a62"
+    },
+    {
+      "commit": "0e25e1adff7e8e7624258c0971ac9f512826dfb6",
+      "license_blob": "1118596f0c7502aa2dfb651f0eb48ad3b2956a62"
+    },
+    {
+      "commit": "4d045020fe2f3723fd72a1dc71e55d491900d198",
+      "license_blob": "1118596f0c7502aa2dfb651f0eb48ad3b2956a62"
+    },
+    {
+      "commit": "dbc6ef798486386b89b2771b65061adf2db0a0f0",
+      "license_blob": "1118596f0c7502aa2dfb651f0eb48ad3b2956a62"
+    },
+    {
+      "commit": "3f918f5d2d8acf0f5d5db32a8f3e16632bb87b32",
+      "license_blob": "1118596f0c7502aa2dfb651f0eb48ad3b2956a62"
+    },
+    {
+      "commit": "7f0acfe43178cf7843ec60cac5681c9190b3b29e",
+      "license_blob": "1118596f0c7502aa2dfb651f0eb48ad3b2956a62"
+    },
+    {
+      "commit": "13f9e932284d5ae4e5b8c5b031de0ab82576c9a7",
+      "license_blob": "1118596f0c7502aa2dfb651f0eb48ad3b2956a62"
+    },
+    {
+      "commit": "b663227582f2591161bce1f3b46673be3acc90cf",
+      "license_blob": "1118596f0c7502aa2dfb651f0eb48ad3b2956a62"
+    },
+    {
+      "commit": "8e4122e1ffa30ba17a6c8cb2b46e2f54d866607e",
+      "license_blob": "1118596f0c7502aa2dfb651f0eb48ad3b2956a62"
+    },
+    {
+      "commit": "c0970b25fc7fd3840fad1e921738d7f0c8db84eb",
+      "license_blob": "1118596f0c7502aa2dfb651f0eb48ad3b2956a62"
+    },
+    {
+      "commit": "13d09016a4a071606d03157496f3ae702390ebe8",
+      "license_blob": "1118596f0c7502aa2dfb651f0eb48ad3b2956a62"
+    },
+    {
+      "commit": "512f95d6cfcb22e3369c9042d690f35e967e71c5",
+      "license_blob": "1118596f0c7502aa2dfb651f0eb48ad3b2956a62"
+    },
+    {
+      "commit": "d2d75719d3a21fdd52c62af052437d23d3bc0d2b",
+      "license_blob": "1118596f0c7502aa2dfb651f0eb48ad3b2956a62"
+    },
+    {
+      "commit": "f388b48dd8d3464053ee2b775ffe32af97691a53",
+      "license_blob": "1118596f0c7502aa2dfb651f0eb48ad3b2956a62"
+    },
+    {
+      "commit": "27ae3ab3869b2f1f190a68a35f8b83f04723006b",
+      "license_blob": "1118596f0c7502aa2dfb651f0eb48ad3b2956a62"
+    },
+    {
+      "commit": "de3b510fac89bc50b85826fa6e2cea5a97d79bde",
+      "license_blob": "1118596f0c7502aa2dfb651f0eb48ad3b2956a62"
+    },
+    {
+      "commit": "20ea7f314ee561424e11767a35fd937d451d9c55",
+      "license_blob": "1118596f0c7502aa2dfb651f0eb48ad3b2956a62"
+    },
+    {
+      "commit": "d11acf1e8b83ef182d5c532df1444ff30b5651e2",
+      "license_blob": "1118596f0c7502aa2dfb651f0eb48ad3b2956a62"
+    },
+    {
+      "commit": "4c48702b09aa9617ac6ef1eb46896ef6a7417f52",
+      "license_blob": "1118596f0c7502aa2dfb651f0eb48ad3b2956a62"
+    },
+    {
+      "commit": "e2139b20a2f1e623e2147e49ab3b6c55302323c0",
+      "license_blob": "1118596f0c7502aa2dfb651f0eb48ad3b2956a62"
+    },
+    {
+      "commit": "233eb88a28f0fd7b3c8535e51277427af5845d67",
+      "license_blob": "1118596f0c7502aa2dfb651f0eb48ad3b2956a62"
+    },
+    {
+      "commit": "c0dbfbec54df28526e77846e14c43581ec343648",
+      "license_blob": "1118596f0c7502aa2dfb651f0eb48ad3b2956a62"
+    },
+    {
+      "commit": "42e13d81f885f5d5e85fbec68255d8c9655e8aad",
+      "license_blob": "1118596f0c7502aa2dfb651f0eb48ad3b2956a62"
+    },
+    {
+      "commit": "e7d1e460a19f5d5f955077e719ea6f0054e6ea10",
+      "license_blob": "1118596f0c7502aa2dfb651f0eb48ad3b2956a62"
+    },
+    {
+      "commit": "aa3b96db36042e052e0b5a9f15a963e7c2c60eaf",
+      "license_blob": "1118596f0c7502aa2dfb651f0eb48ad3b2956a62"
+    },
+    {
+      "commit": "0bbcf35b150bd5a8f974b84d4e57553d0876cd6c",
+      "license_blob": "1118596f0c7502aa2dfb651f0eb48ad3b2956a62"
+    },
+    {
+      "commit": "e877b90086c55b805d6aedb9f0f1af56dd6dbde7",
+      "license_blob": "1118596f0c7502aa2dfb651f0eb48ad3b2956a62"
+    },
+    {
+      "commit": "1bc9488abe39bf8940d796de98c992e4bdac2f10",
+      "license_blob": "1118596f0c7502aa2dfb651f0eb48ad3b2956a62"
+    },
+    {
+      "commit": "9854484bd51063973d6f1db3e467d8318f3eec4c",
+      "license_blob": "1118596f0c7502aa2dfb651f0eb48ad3b2956a62"
+    },
+    {
+      "commit": "fadf63a0d63d89e732c50b1c1470ef29d7dc5901",
+      "license_blob": "1118596f0c7502aa2dfb651f0eb48ad3b2956a62"
+    },
+    {
+      "commit": "878aea3a2f9e7f82223ff2032408af4a759d8248",
+      "license_blob": "1118596f0c7502aa2dfb651f0eb48ad3b2956a62"
+    },
+    {
+      "commit": "9182997fd9cbbfd98aa70683fea281d42bfb205c",
+      "license_blob": "1118596f0c7502aa2dfb651f0eb48ad3b2956a62"
+    },
+    {
+      "commit": "b2e9ef205d828dac8747d397ae62009757119659",
+      "license_blob": "1118596f0c7502aa2dfb651f0eb48ad3b2956a62"
+    },
+    {
+      "commit": "b5a2b5e0cfb3d11519949053a904cd4466208b78",
+      "license_blob": "1118596f0c7502aa2dfb651f0eb48ad3b2956a62"
+    },
+    {
+      "commit": "75486ceaffdcbeb99b350d93fb6ec949fcd99e1b",
+      "license_blob": "1118596f0c7502aa2dfb651f0eb48ad3b2956a62"
+    },
+    {
+      "commit": "4988a94c2598a343f1ccadcb54d78f2b5f25ff81",
+      "license_blob": "1118596f0c7502aa2dfb651f0eb48ad3b2956a62"
+    },
+    {
+      "commit": "e2160b55a16a1c28b61c8937f7a36c5eddeadb03",
+      "license_blob": "1118596f0c7502aa2dfb651f0eb48ad3b2956a62"
+    },
+    {
+      "commit": "6725089c469cc7adf66c894238148e859ec5aaba",
+      "license_blob": "1118596f0c7502aa2dfb651f0eb48ad3b2956a62"
+    },
+    {
+      "commit": "8bfa199295154400570f00e6a671674dfdd5832e",
+      "license_blob": "1118596f0c7502aa2dfb651f0eb48ad3b2956a62"
+    },
+    {
+      "commit": "b6f45f6099a155342a6a25de981fbca0701ae279",
+      "license_blob": "1118596f0c7502aa2dfb651f0eb48ad3b2956a62"
+    },
+    {
+      "commit": "d78c6748e80abc8507b1995cc388059f263999b5",
+      "license_blob": "1118596f0c7502aa2dfb651f0eb48ad3b2956a62"
+    },
+    {
+      "commit": "e535a81a17bd5ed31fed9f88a056ecab02b702db",
+      "license_blob": "1118596f0c7502aa2dfb651f0eb48ad3b2956a62"
+    },
+    {
+      "commit": "ae23e3fad629dc73f4d72def8eebd34552cd0ed0",
+      "license_blob": "1118596f0c7502aa2dfb651f0eb48ad3b2956a62"
+    },
+    {
+      "commit": "1dfa395008e330a25810a88acb169e647796a9f4",
+      "license_blob": "1118596f0c7502aa2dfb651f0eb48ad3b2956a62"
+    },
+    {
+      "commit": "c7c8cf329b053fc1cbee6a01df06a1d0a2ebd7d0",
+      "license_blob": "1118596f0c7502aa2dfb651f0eb48ad3b2956a62"
+    },
+    {
+      "commit": "4634bd2c8073cb7c8fbc9602cc2a2fafcc87f751",
+      "license_blob": "1118596f0c7502aa2dfb651f0eb48ad3b2956a62"
+    },
+    {
+      "commit": "e21d8b8716d5f3cd25a3be5569d96affd87ff2bd",
+      "license_blob": "1118596f0c7502aa2dfb651f0eb48ad3b2956a62"
+    },
+    {
+      "commit": "5ced7eecb0a6ace7131eb4c1c0e6502e04afacc4",
+      "license_blob": "1118596f0c7502aa2dfb651f0eb48ad3b2956a62"
+    }
+  ],
+  "author_labels": [
+    {
+      "label": "Adrenochain Maintainer",
+      "commits": 28,
+      "ownership": "UNRESOLVED: metadata is not title or identity proof",
+      "human_or_ai_authorship": "NOT_INFERRED"
+    },
+    {
+      "label": "palaseus",
+      "commits": 79,
+      "ownership": "UNRESOLVED: metadata is not title or identity proof",
+      "human_or_ai_authorship": "NOT_INFERRED"
+    },
+    {
+      "label": "Kevin Brady McLean",
+      "commits": 12,
+      "ownership": "UNRESOLVED: metadata is not title or identity proof",
+      "human_or_ai_authorship": "NOT_INFERRED"
+    }
+  ],
+  "tags": [],
+  "known_current_ai_assistance": "Human-directed AI-assisted continuations documented in repository/session. Per-line human authorship not established.",
+  "first_license_commit": "2f7da0658d7194656892c0020660723da43035b3",
+  "distribution_caveat": "Local Git chronology does not prove public release dates, contributor authority, or external release assets."
+}

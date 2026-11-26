@@ -1,0 +1,35 @@
+{
+  "scope": "read-only storage audit; no data or caches deleted",
+  "filesystems": [
+    {
+      "path": "/media/genius/INTERNAL SSD/Adrenochain",
+      "available_bytes": 93239226368,
+      "available_inodes": 91489450
+    },
+    {
+      "path": "/tmp",
+      "available_bytes": 58398642176,
+      "available_inodes": 7382878
+    }
+  ],
+  "test_owned_sizes": {
+    "/tmp/adreno-go/mod": "859M\t/tmp/adreno-go/mod",
+    "/tmp/adreno-go/build": "2.3G\t/tmp/adreno-go/build",
+    "/tmp/adreno-go/tmp": "77M\t/tmp/adreno-go/tmp",
+    "/tmp/adreno-viii-src": "86M\t/tmp/adreno-viii-src",
+    "artifacts": "6.2M\tartifacts",
+    "logs": "4.2M\tlogs"
+  },
+  "safe_reclaim_candidates": [
+    "/tmp/adreno-go/build: dedicated rebuildable Go build cache, retain until verification completes",
+    "/tmp/go-build372956517: stale compiler temporary directory if no process references it",
+    "duplicate clean source reconstructions: retain manifests, hashes and logs before considering deletion"
+  ],
+  "preserved": [
+    "all prior experiment artifacts",
+    "all native chain directories",
+    "all wallet directories",
+    "unrelated project caches",
+    "all Docker images, volumes and containers"
+  ]
+}

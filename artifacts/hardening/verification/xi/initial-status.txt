@@ -1,0 +1,229 @@
+ M .github/workflows/ci.yaml
+ M .gitignore
+ M Dockerfile
+ M README.md
+ M SECURITY.md
+ M apps/web-wallet/README.md
+ M artifacts/hardening/distributed/results.json
+ M artifacts/hardening/verification/endurance/tx-metrics.csv
+ M artifacts/hardening/verification/endurance/tx-retarget.json
+ M artifacts/hardening/verification/endurance/tx-summary.json
+ M cmd/devnet-txwork/main.go
+ M cmd/gochain/control.go
+ M cmd/gochain/main.go
+ M cmd/gochain/main_test.go
+ M docs/ADVANCED_TRADING_GUIDE.md
+ M docs/AI_ML_INTEGRATION.md
+ M docs/API.md
+ M docs/ARCHITECTURE.md
+ M docs/BENCHMARKING_AND_SECURITY.md
+ M docs/CLUSTER_ROUTER_API.md
+ M docs/CLUSTER_ROUTER_ARCHITECTURE.md
+ M docs/CLUSTER_ROUTER_DEPLOYMENT.md
+ M docs/COMPREHENSIVE_OVERVIEW.md
+ M docs/COMPREHENSIVE_TESTING.md
+ M docs/CROSS_CHAIN_INFRASTRUCTURE.md
+ M docs/DEFI_DEVELOPMENT.md
+ M docs/DEPLOYMENT.md
+ M docs/DEVELOPER_GUIDE.md
+ M docs/GOVERNANCE_DAO.md
+ M docs/LAYER2_SOLUTIONS.md
+ M docs/OPERATIONS_HARDENING.md
+ M docs/PDF_UPLOAD_GUIDE.md
+ M docs/PERFORMANCE.md
+ M docs/PRIVACY_ZK_LAYER.md
+ M docs/PROJECT_REVIEW.md
+ M docs/QUICKSTART.md
+ M docs/README.md
+ M docs/REVIEW_RACE_FINDINGS.md
+ M docs/SMART_CONTRACTS.md
+ M docs/TESTING.md
+ M docs/WHITEPAPER.md
+ M docs/hardening/AUTHORITATIVE_VALIDATION_MATRIX.md
+ M docs/hardening/CAPABILITY_MATRIX.md
+ M docs/hardening/CHECKPOINT.md
+ M docs/hardening/DEFECT_REGISTER.md
+ M docs/hardening/ENDURANCE_VALIDATION.md
+ M docs/hardening/HANDOFF.md
+ M docs/hardening/LEDGER.md
+ M docs/hardening/MASTER_PLAN.md
+ M docs/hardening/PRIVATE_TESTNET_QUALIFICATION.md
+ M docs/hardening/PRIVATE_TESTNET_RUNBOOK.md
+ M docs/hardening/REMAINING_RISKS.md
+ M docs/hardening/RESOURCE_SAFETY.md
+ M docs/hardening/TESTNET_READINESS.md
+ M docs/hardening/THREAT_MODEL.md
+ M pkg/account/abstraction/README.md
+ M pkg/block/block.go
+ M pkg/chain/chain.go
+ M pkg/chain/forkchoice.go
+ M pkg/compliance/README.md
+ M pkg/compliance/sanctions/README.md
+ M pkg/compliance/travelrule/README.md
+ M pkg/consensus/consensus.go
+ M pkg/consensus/difficulty_sim_test.go
+ M pkg/crypto/pqc/README.md
+ M pkg/crypto/stealth/README.md
+ M pkg/explorer/web/README.md
+ M pkg/health/blockchain_checks.go
+ M pkg/mempool/mempool.go
+ M pkg/mempool/reconcile.go
+ M pkg/mempool/reconcile_test.go
+ M pkg/mev/README.md
+ M pkg/miner/miner.go
+ M pkg/miner/reject_test.go
+ M pkg/monitoring/service.go
+ M pkg/multichain/README.md
+ M pkg/multichain/solana/README.md
+ M pkg/net/network.go
+ M pkg/oracle/README.md
+ M pkg/resilience/circuitbreaker/README.md
+ M pkg/router/README.md
+ M pkg/rwa/README.md
+ M pkg/storage/interface.go
+ M pkg/storage/leveldb_storage.go
+ M pkg/storage/storage.go
+ M pkg/sync/txrelay.go
+ M pkg/utxo/utxo.go
+ M pkg/wallet/hd/README.md
+ M pkg/wallet/wallet.go
+ M pkg/xintent/README.md
+ M pkg/zk/README.md
+ M scripts/README.md
+ M scripts/adversarial-regression.sh
+ M scripts/comprehensive_validation_test.sh
+ M scripts/deployment/k8s/README.md
+ M scripts/devnet-endurance.sh
+ M scripts/devnet-tx-endurance.sh
+ M scripts/docker_test_suite.sh
+ M scripts/run_benchmarks.sh
+ M scripts/run_comprehensive_audit.sh
+ M scripts/run_live_integration_test.sh
+ M scripts/run_master_integration_test.sh
+ M scripts/run_security_validation.sh
+ M scripts/test_and_analyze.sh
+ M scripts/test_suite.sh
+ M scripts/verify-native.sh
+ M sdk/javascript/README.md
+?? .dockerignore
+?? CONTRIBUTING.md
+?? artifacts/hardening/verification/adreno-ix-container.759uv3w7/
+?? artifacts/hardening/verification/adreno-ix-container.9kggumwk/
+?? artifacts/hardening/verification/adreno-ix-container.e26okvlu/
+?? artifacts/hardening/verification/adreno-ix-container.f367n3fd/
+?? artifacts/hardening/verification/adreno-ix-container.zhmkqr63/
+?? artifacts/hardening/verification/adreno-ix-native.9tmio3sq/
+?? artifacts/hardening/verification/adreno-ix-native.ghsgjbco/
+?? artifacts/hardening/verification/adreno-ix-native.ntqfp7zv/
+?? artifacts/hardening/verification/adreno-ix-native.svo90nz9/
+?? artifacts/hardening/verification/adreno-ix-native.tz0ficz5/
+?? artifacts/hardening/verification/adreno-ix-repro.aj_e024c/
+?? artifacts/hardening/verification/adreno-ix-repro.c6pi38p2/
+?? artifacts/hardening/verification/adreno-ix-repro.j3u8qrup/
+?? artifacts/hardening/verification/adreno-ix-repro.r9gj1fao/
+?? artifacts/hardening/verification/adreno-x-bridge-40st3eap/
+?? artifacts/hardening/verification/adreno-x-bridge-dt4z0rr_/
+?? artifacts/hardening/verification/endurance/adreno-tx-endurance.0xIX4i/
+?? artifacts/hardening/verification/endurance/adreno-tx-endurance.7mhYWO/
+?? artifacts/hardening/verification/endurance/adreno-tx-endurance.IA8JV2/
+?? artifacts/hardening/verification/endurance/adreno-tx-endurance.KHfYoV/
+?? artifacts/hardening/verification/endurance/adreno-tx-endurance.OQFlpT/
+?? artifacts/hardening/verification/endurance/adreno-tx-endurance.Vl4AKH-aborted/
+?? artifacts/hardening/verification/endurance/adreno-tx-endurance.Vl4AKH/
+?? artifacts/hardening/verification/endurance/adreno-tx-endurance.XfU5LF/
+?? artifacts/hardening/verification/endurance/adreno-tx-endurance.o3IYEq/
+?? artifacts/hardening/verification/endurance/adreno-tx-endurance.wHEYJ0/
+?? artifacts/hardening/verification/endurance/adreno-tx-endurance.wSc9NA/
+?? artifacts/hardening/verification/endurance/ix-14400-analysis-attempt1/
+?? artifacts/hardening/verification/endurance/ix-14400/
+?? artifacts/hardening/verification/endurance/tx-conflict0.json
+?? artifacts/hardening/verification/endurance/tx-conflict2.json
+?? artifacts/hardening/verification/endurance/vi-600/
+?? artifacts/hardening/verification/endurance/vii-3600/
+?? artifacts/hardening/verification/endurance/viii-7200-started.json
+?? artifacts/hardening/verification/endurance/viii-7200/
+?? artifacts/hardening/verification/govulncheck-binary-viii.txt
+?? artifacts/hardening/verification/govulncheck-viii.txt
+?? artifacts/hardening/verification/ix/
+?? artifacts/hardening/verification/source-fingerprint-viii.json
+?? artifacts/hardening/verification/verify-vii.json
+?? artifacts/hardening/verification/vulnerability-inventory-viii.json
+?? artifacts/hardening/verification/x/
+?? cmd/devnet-txwork/balance.go
+?? cmd/devnet-txwork/balance_test.go
+?? cmd/devnet-txwork/faucet.go
+?? cmd/devnet-txwork/faucet_test.go
+?? cmd/devnet-txwork/lifecycle_test.go
+?? cmd/devnet-txwork/workflow.go
+?? cmd/gochain/health_test.go
+?? cmd/gochain/lookup_test.go
+?? deploy/
+?? docs/hardening/CONTINUATION_IX.md
+?? docs/hardening/CONTINUATION_X.md
+?? docs/hardening/DEMONSTRATION.md
+?? docs/hardening/DEPLOYMENT.md
+?? docs/hardening/DOCUMENTATION_STATUS.md
+?? docs/hardening/ECONOMIC_SECURITY.md
+?? docs/hardening/EXTENDED_QUALIFICATION.md
+?? docs/hardening/FOUR_HOUR_FINAL.md
+?? docs/hardening/INCIDENT_RESPONSE.md
+?? docs/hardening/INTERFACES.md
+?? docs/hardening/MULTI_HOST_RUNBOOK.md
+?? docs/hardening/NETWORK_FAULTS.md
+?? docs/hardening/PERSISTENT_NETWORK.md
+?? docs/hardening/PROTOCOL_REFERENCE.md
+?? docs/hardening/PUBLIC_TESTNET_CHECKLIST.md
+?? docs/hardening/RELEASE_ENGINEERING.md
+?? docs/hardening/RELEASE_QUALIFICATION.md
+?? docs/hardening/RESOURCE_ANALYSIS_X.md
+?? docs/hardening/RETARGET_INVESTIGATION.md
+?? docs/hardening/REVIEW_SCOPE.md
+?? docs/hardening/TESTNET_TOOLING.md
+?? docs/hardening/TIMESTAMP_POLICY.md
+?? docs/hardening/UPGRADE_POLICY.md
+?? docs/hardening/history/
+?? docs/research/
+?? pkg/block/version_test.go
+?? pkg/chain/capacity_test.go
+?? pkg/chain/protocol_vectors_test.go
+?? pkg/chain/restore_test.go
+?? pkg/chain/storage_recovery_test.go
+?? pkg/config/
+?? pkg/consensus/future_test.go
+?? pkg/mempool/lifecycle.go
+?? pkg/net/identity.go
+?? pkg/net/identity_test.go
+?? pkg/storage/capacity_test.go
+?? pkg/utxo/duplicate_input_test.go
+?? pkg/utxo/fee_regression_test.go
+?? pkg/version/
+?? scripts/analyze-endurance.py
+?? scripts/audit-tx-lifecycle.py
+?? scripts/build-experimental.py
+?? scripts/demo-native.sh
+?? scripts/derive-tx-summary.py
+?? scripts/devnet-resource-pressure.sh
+?? scripts/directory-usage.py
+?? scripts/extended-qualification.py
+?? scripts/inspect-private-image.py
+?? scripts/native-explorer.py
+?? scripts/operator-evidence.py
+?? scripts/prepare-checkpoint.py
+?? scripts/private-node.py
+?? scripts/qualify-container.py
+?? scripts/qualify-native.py
+?? scripts/reconcile-endurance.py
+?? scripts/reconcile-money.py
+?? scripts/rehearse-private-network.py
+?? scripts/release-identity.py
+?? scripts/reproduce-build.py
+?? scripts/resource-guard.py
+?? scripts/source-identity.py
+?? scripts/test-endurance-cancellation.py
+?? scripts/tests/
+?? scripts/verify-release.sh
+?? site/
+?? testdata/
+?? tools/faultproxy/
+?? tools/protocolref/
+?? tools/replay-state/

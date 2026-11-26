@@ -1,6 +1,8 @@
 package chain
 
 import (
+	"encoding/hex"
+	"errors"
 	"fmt"
 	"math/big"
 
@@ -118,6 +120,10 @@ func (c *Chain) hitCommitProbe(stage string) error {
 // Mempool reconciliation runs after the commit lock is released, and only when
 // the canonical tip actually changed.
 func (c *Chain) AddBlock(b *block.Block) error {
+	// Keep notifications in commit order and prevent reconciliation against a
+	// later tip's UTXO set. Readers and observer chain queries remain unlocked.
+	c.commitObserverMu.Lock()
+	defer c.commitObserverMu.Unlock()
 	if b == nil {
 		return fmt.Errorf("cannot add nil block")
 	}
@@ -274,8 +280,8 @@ func (c *Chain) commitExtension(b *block.Block, hash []byte, totalWork *big.Int,
 	if err := c.hitCommitProbe(CommitBeforeStore); err != nil {
 		return err
 	}
-	if err := c.storage.StoreBlock(b); err != nil {
-		return fmt.Errorf("failed to store block: %w", err)
+	if err := c.storeBlockOperational(b, true); err != nil {
+		return err
 	}
 	if err := c.hitCommitProbe(CommitAfterStore); err != nil {
 		return err
@@ -304,13 +310,73 @@ func (c *Chain) storeSideBranch(b *block.Block, hash []byte, totalWork *big.Int,
 	if err := c.applyBlock(parentState, b); err != nil {
 		return fmt.Errorf("chain validation failed: %w", err)
 	}
-	if err := c.storage.StoreBlock(b); err != nil {
-		return fmt.Errorf("failed to store block: %w", err)
+	if err := c.storeBlockOperational(b, false); err != nil {
+		return err
 	}
 	c.mu.Lock()
 	c.blocks[string(hash)] = b
 	c.chainWork[string(hash)] = new(big.Int).Set(totalWork)
 	c.mu.Unlock()
+	return nil
+}
+
+// storeBlockOperational persists a validated block. A full disk or a full
+// data budget returns an operational error and does not publish a new tip.
+// Canonical history is never deleted. Non-canonical bodies may be removed to
+// make room; a peer can send those blocks again.
+func (c *Chain) storeBlockOperational(b *block.Block, canonical bool) error {
+	err := c.storage.StoreBlock(b)
+	if err == nil {
+		return nil
+	}
+	if !errors.Is(err, storage.ErrOperationalCapacity) {
+		return fmt.Errorf("failed to store block: %w", err)
+	}
+	// A canonical extension may drop side-branch files. Those bodies can be
+	// requested again. A side-branch store only drops files already evicted
+	// from memory, so a retained competing tip is not deleted to admit another.
+	if recErr := c.reclaimSideFiles(!canonical); recErr != nil && c.logger != nil {
+		c.logger.Warn("side-branch reclaim failed: %v", recErr)
+	}
+	if retry := c.storage.StoreBlock(b); retry != nil {
+		return fmt.Errorf("operational storage capacity: %w", retry)
+	}
+	return nil
+}
+
+func (c *Chain) reclaimSideFiles(keepIndexed bool) error {
+	files, ok := c.storage.(*storage.Storage)
+	if !ok || files == nil {
+		return nil
+	}
+	sizes, err := files.BlockFileSizes()
+	if err != nil {
+		return err
+	}
+	c.mu.RLock()
+	canonicalRaw, _ := c.canonicalSetLocked()
+	canonical := make(map[string]struct{}, len(canonicalRaw))
+	for key := range canonicalRaw {
+		canonical[hex.EncodeToString([]byte(key))] = struct{}{}
+	}
+	indexed := make(map[string]struct{}, len(c.blocks))
+	for key := range c.blocks {
+		indexed[hex.EncodeToString([]byte(key))] = struct{}{}
+	}
+	c.mu.RUnlock()
+	for name := range sizes {
+		if _, keep := canonical[name]; keep {
+			continue
+		}
+		if keepIndexed {
+			if _, live := indexed[name]; live {
+				continue
+			}
+		}
+		if err := files.RemoveBlockFile(name); err != nil {
+			return err
+		}
+	}
 	return nil
 }
 
@@ -493,8 +559,8 @@ func (c *Chain) reorganizeTo(b *block.Block, hash []byte, totalWork *big.Int) er
 		return err
 	}
 	for _, block := range connect {
-		if err := c.storage.StoreBlock(block); err != nil {
-			return fmt.Errorf("failed to store block: %w", err)
+		if err := c.storeBlockOperational(block, true); err != nil {
+			return err
 		}
 	}
 	if err := c.hitCommitProbe(CommitAfterStore); err != nil {

@@ -1,0 +1,54 @@
+[
+    {
+        "Architecture": "amd64",
+        "Config": {
+            "Cmd": [
+                "--data-dir",
+                "/state",
+                "--listen-ip",
+                "127.0.0.1",
+                "--no-discovery",
+                "--network",
+                "devnet",
+                "--control",
+                "127.0.0.1:18080"
+            ],
+            "Entrypoint": [
+                "/usr/local/bin/adrenochain"
+            ],
+            "Env": [
+                "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+            ],
+            "User": "1000:1000",
+            "WorkingDir": "/state"
+        },
+        "Created": "2026-11-25T18:01:05.153240581-06:00",
+        "Descriptor": {
+            "digest": "sha256:2e7def018244abd7198536e9b5210bfefc7deea14bd9183174be23cd15a942c4",
+            "mediaType": "application/vnd.oci.image.manifest.v1+json",
+            "size": 1197
+        },
+        "Id": "sha256:2e7def018244abd7198536e9b5210bfefc7deea14bd9183174be23cd15a942c4",
+        "Metadata": {
+            "LastTagTime": "2026-11-26T00:01:05.401114294Z"
+        },
+        "Os": "linux",
+        "Parent": "sha256:5ab4067a214182a05657b7a8d07cc0f6563c0140ae6107e6086c22a053eadf2b",
+        "RepoDigests": [
+            "adrenochain@sha256:2e7def018244abd7198536e9b5210bfefc7deea14bd9183174be23cd15a942c4"
+        ],
+        "RepoTags": [
+            "adrenochain:experimental-x-local"
+        ],
+        "RootFS": {
+            "Layers": [
+                "sha256:75f1d9657d880da5f75298e8f40e9928bb6e260c50d26f97af196845307e3064",
+                "sha256:c5e6ee6002e7d3bb307acfa565d9ba334cc53d4f65ab1842f7e4c314a89c0934",
+                "sha256:525a33135266ca1302932c7f07d1d6950d42c584af534e3a754e2608d16e1a5b",
+                "sha256:b86d5539ac2287e94cb83f113426eb30d4fb95b89235c20304ddee39f74afb82"
+            ],
+            "Type": "layers"
+        },
+        "Size": 31367617
+    }
+]

@@ -1,0 +1,10 @@
+{
+  "sampler_result": "PASS",
+  "samples": 300,
+  "maximum_bytes": 270336,
+  "legacy_du_failures": 144,
+  "legacy_example": [
+    "du: cannot access '/tmp/adreno-ix-directory-churn.tfz20gei/.pending-39': No such file or directory",
+    "du: cannot access '/tmp/adreno-ix-directory-churn.tfz20gei/.pending-32': No such file or directory"
+  ]
+}

@@ -2,11 +2,11 @@ package net
 
 import (
 	"context"
-	"crypto/rand"
 	"fmt"
 	"os"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -152,6 +152,8 @@ type Network struct {
 	mu             sync.RWMutex
 	host           host.Host
 	pubsub         *pubsub.PubSub
+	blockTopic     *pubsub.Topic
+	txTopic        *pubsub.Topic
 	peers          map[peer.ID]*PeerInfo
 	bootstrapPeers []multiaddr.Multiaddr
 	config         *NetworkConfig
@@ -172,6 +174,9 @@ type Network struct {
 	blockedPeers   map[peer.ID]time.Time
 	peerBlacklist  map[peer.ID]bool
 	onConnected    func(peer.ID)
+
+	bootstrapPaused atomic.Bool
+	bootstrapDials  atomic.Uint64
 }
 
 // ConnectionPool manages connections to a peer
@@ -351,15 +356,25 @@ type NetworkConfig struct {
 	ListenPort int
 	// ListenIP is the IPv4 address for the TCP and websocket listeners.
 	// Empty means 127.0.0.1. 0.0.0.0 is an explicit public bind.
-	ListenIP          string
-	BootstrapPeers    []string
-	EnableMDNS        bool
-	EnableRelay       bool
-	MaxPeers          int
-	ConnectionTimeout time.Duration
+	ListenIP           string
+	BootstrapPeers     []string
+	AdvertiseAddresses []string
+	EnableMDNS         bool
+	EnableRelay        bool
+	MaxPeers           int
+	ConnectionTimeout  time.Duration
 	// DisableDiscovery turns off mDNS. The supported node does not run a
 	// Kademlia DHT. Explicit bootstrap dials still run.
 	DisableDiscovery bool
+	// IdentityPath persists the libp2p key. Empty generates an ephemeral key.
+	// Copying this file copies the peer identity.
+	IdentityPath string
+	// BootstrapInitialBackoff is the delay after a dial pass. Empty uses 2s.
+	BootstrapInitialBackoff time.Duration
+	// BootstrapMaxBackoff caps the retry delay. Empty uses 30s.
+	BootstrapMaxBackoff time.Duration
+	// BootstrapDialTimeout bounds one dial. Empty uses 3s.
+	BootstrapDialTimeout time.Duration
 	// BeforeBootstrap runs after the host exists and before any bootstrap dial.
 	BeforeBootstrap func(host.Host)
 }
@@ -387,11 +402,10 @@ func NewNetwork(config *NetworkConfig, chain *chain.Chain, mempool *mempool.Memp
 		Level:  logger.INFO,
 	})
 
-	// Generate a new key pair
-	priv, _, err := crypto.GenerateKeyPairWithReader(crypto.Ed25519, 2048, rand.Reader)
+	priv, err := identityFromConfig(config.IdentityPath)
 	if err != nil {
 		cancel()
-		return nil, fmt.Errorf("failed to generate key pair: %w", err)
+		return nil, err
 	}
 
 	listenIP := "127.0.0.1"
@@ -407,6 +421,21 @@ func NewNetwork(config *NetworkConfig, chain *chain.Chain, mempool *mempool.Memp
 		libp2p.Transport(tcp.NewTCPTransport),
 		libp2p.Transport(websocket.New),
 		libp2p.EnableHolePunching(),
+	}
+
+	if len(config.AdvertiseAddresses) > 0 {
+		advertised := make([]multiaddr.Multiaddr, 0, len(config.AdvertiseAddresses))
+		for _, text := range config.AdvertiseAddresses {
+			addr, err := multiaddr.NewMultiaddr(text)
+			if err != nil {
+				cancel()
+				return nil, fmt.Errorf("advertise address: %w", err)
+			}
+			advertised = append(advertised, addr)
+		}
+		hostOpts = append(hostOpts, libp2p.AddrsFactory(func(_ []multiaddr.Multiaddr) []multiaddr.Multiaddr {
+			return append([]multiaddr.Multiaddr(nil), advertised...)
+		}))
 	}
 
 	// Only enable NAT port mapping if not in test mode
@@ -430,6 +459,19 @@ func NewNetwork(config *NetworkConfig, chain *chain.Chain, mempool *mempool.Memp
 		return nil, fmt.Errorf("failed to create pubsub: %w", err)
 	}
 
+	blockTopic, err := pubsub.Join("blocks")
+	if err != nil {
+		cancel()
+		host.Close()
+		return nil, err
+	}
+	txTopic, err := pubsub.Join("transactions")
+	if err != nil {
+		cancel()
+		host.Close()
+		return nil, err
+	}
+
 	// Parse bootstrap peers
 	var bootstrapPeers []multiaddr.Multiaddr
 	for _, addr := range config.BootstrapPeers {
@@ -441,8 +483,9 @@ func NewNetwork(config *NetworkConfig, chain *chain.Chain, mempool *mempool.Memp
 	}
 
 	network := &Network{
-		host:           host,
-		pubsub:         pubsub,
+		host:       host,
+		pubsub:     pubsub,
+		blockTopic: blockTopic, txTopic: txTopic,
 		peers:          make(map[peer.ID]*PeerInfo),
 		bootstrapPeers: bootstrapPeers,
 		config:         config,
@@ -472,8 +515,9 @@ func NewNetwork(config *NetworkConfig, chain *chain.Chain, mempool *mempool.Memp
 		return nil, fmt.Errorf("failed to start peer discovery: %w", err)
 	}
 
-	// Connect to bootstrap peers
-	go network.connectToBootstrapPeers()
+	// Retry configured peers until the process stops. DisconnectAll pauses the
+	// loop so an explicit partition is not healed by the retry.
+	go network.runBootstrap()
 
 	return network, nil
 }
@@ -567,14 +611,121 @@ func (n *Network) Connect(ctx context.Context, addr string) error {
 	return nil
 }
 
-// DisconnectAll closes every current remote connection. It does not delete
-// stored blocks or change the canonical chain.
+// DisconnectAll closes every current remote connection and pauses bootstrap
+// retries. Stored blocks and the canonical chain are unchanged. Call
+// ResumeBootstrap to allow configured peers to be dialed again.
 func (n *Network) DisconnectAll() {
 	if n == nil || n.host == nil {
 		return
 	}
+	n.bootstrapPaused.Store(true)
 	for _, id := range n.host.Network().Peers() {
 		_ = n.host.Network().ClosePeer(id)
+	}
+}
+
+// PauseBootstrap stops automatic dials to configured peers.
+func (n *Network) PauseBootstrap() {
+	if n != nil {
+		n.bootstrapPaused.Store(true)
+	}
+}
+
+// ResumeBootstrap allows automatic dials after PauseBootstrap or DisconnectAll.
+func (n *Network) ResumeBootstrap() {
+	if n != nil {
+		n.bootstrapPaused.Store(false)
+	}
+}
+
+// BootstrapPaused reports whether automatic bootstrap dials are suspended.
+func (n *Network) BootstrapPaused() bool {
+	return n != nil && n.bootstrapPaused.Load()
+}
+
+// BootstrapDials is the number of automatic dial attempts since startup.
+func (n *Network) BootstrapDials() uint64 {
+	if n == nil {
+		return 0
+	}
+	return n.bootstrapDials.Load()
+}
+
+func (n *Network) runBootstrap() {
+	if n == nil || n.config == nil || len(n.bootstrapPeers) == 0 {
+		return
+	}
+	initial := n.config.BootstrapInitialBackoff
+	if initial <= 0 {
+		initial = 2 * time.Second
+	}
+	maxBackoff := n.config.BootstrapMaxBackoff
+	if maxBackoff < initial {
+		maxBackoff = 30 * time.Second
+	}
+	dialTimeout := n.config.BootstrapDialTimeout
+	if dialTimeout <= 0 {
+		dialTimeout = 3 * time.Second
+	}
+	backoff := initial
+	for {
+		if n.ctx.Err() != nil {
+			return
+		}
+		if n.BootstrapPaused() {
+			if !sleepContext(n.ctx, 50*time.Millisecond) {
+				return
+			}
+			continue
+		}
+		progressed := false
+		seen := map[peer.ID]struct{}{}
+		for _, addr := range n.bootstrapPeers {
+			if n.ctx.Err() != nil || n.BootstrapPaused() {
+				break
+			}
+			info, err := peer.AddrInfoFromP2pAddr(addr)
+			if err != nil || info == nil || info.ID == "" {
+				continue
+			}
+			if _, ok := seen[info.ID]; ok {
+				continue
+			}
+			seen[info.ID] = struct{}{}
+			if n.host.Network().Connectedness(info.ID) == network.Connected {
+				progressed = true
+				continue
+			}
+			n.bootstrapDials.Add(1)
+			dialCtx, cancel := context.WithTimeout(n.ctx, dialTimeout)
+			err = n.host.Connect(dialCtx, *info)
+			cancel()
+			if err == nil {
+				progressed = true
+			}
+		}
+		if progressed {
+			backoff = initial
+		} else if backoff < maxBackoff {
+			backoff *= 2
+			if backoff > maxBackoff {
+				backoff = maxBackoff
+			}
+		}
+		if !sleepContext(n.ctx, backoff) {
+			return
+		}
+	}
+}
+
+func sleepContext(ctx context.Context, delay time.Duration) bool {
+	timer := time.NewTimer(delay)
+	defer timer.Stop()
+	select {
+	case <-ctx.Done():
+		return false
+	case <-timer.C:
+		return true
 	}
 }
 
@@ -609,12 +760,12 @@ func (n *Network) GetContext() context.Context {
 
 // SubscribeToBlocks subscribes to the blocks topic
 func (n *Network) SubscribeToBlocks() (*pubsub.Subscription, error) {
-	return n.pubsub.Subscribe("blocks")
+	return n.blockTopic.Subscribe()
 }
 
 // SubscribeToTransactions subscribes to the transactions topic
 func (n *Network) SubscribeToTransactions() (*pubsub.Subscription, error) {
-	return n.pubsub.Subscribe("transactions")
+	return n.txTopic.Subscribe()
 }
 
 // PublishBlock publishes a block to the network
@@ -660,7 +811,9 @@ func (n *Network) PublishBlock(blockData []byte) error {
 		return fmt.Errorf("failed to marshal block message: %w", err)
 	}
 
-	return n.pubsub.Publish("blocks", data)
+	ctx, cancel := context.WithTimeout(n.ctx, 2*time.Second)
+	defer cancel()
+	return n.blockTopic.Publish(ctx, data)
 }
 
 // PublishTransaction publishes a transaction to the network
@@ -706,7 +859,9 @@ func (n *Network) PublishTransaction(txData []byte) error {
 		return fmt.Errorf("failed to marshal transaction message: %w", err)
 	}
 
-	return n.pubsub.Publish("transactions", data)
+	ctx, cancel := context.WithTimeout(n.ctx, 2*time.Second)
+	defer cancel()
+	return n.txTopic.Publish(ctx, data)
 }
 
 // isTestEnvironment checks if the code is running in a test environment

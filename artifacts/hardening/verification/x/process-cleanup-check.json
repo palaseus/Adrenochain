@@ -1,0 +1,16 @@
+{
+  "exit_code": 1,
+  "output": "    PID    PPID                  STARTED     ELAPSED COMMAND\n",
+  "checked_at": "2026-11-26 00:24:29 UTC",
+  "pids": [
+    2973865,
+    2973948,
+    2973950,
+    2973955,
+    2974105,
+    2983680,
+    3026166
+  ],
+  "result": "RECORDED_PIDS_ABSENT",
+  "scope": "Retrospective PID absence; original successful-run cleanup did not retain a separate wait result. No process was terminated by this check."
+}

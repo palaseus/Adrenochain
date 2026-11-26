@@ -1,5 +1,5 @@
 {
-  "binary": "/tmp/adreno-go/tmp/TestDistributedNativeNodes3086773579/001/adrenochain",
+  "binary": "/tmp/adreno-go/tmp/TestDistributedNativeNodes3066946331/001/adrenochain",
   "experiments": [
     {
       "detail": "three processes synchronized to one tip",
@@ -7,14 +7,22 @@
       "final": [
         {
           "network": "018f085062046746fec23741a6cbd52f63bde293d8661474fd16c8f477ea55b4",
-          "tip": "6636eefcc425ea0032eb107ea187f6fbfdba486c4a5d8854f60436930518ea28",
-          "height": 2,
-          "work": "6",
-          "state_digest": "261a1faa972b0f447b38fc71b7b9cc2d282350468726ca7c639b3b68adf2fbd2",
-          "outstanding": 2000005,
-          "coinbase_paid": 2000005,
+          "tip": "1311ab3b17f3ba528c670bebb2039cde0c6b272ef069bb1e0a743b36890aef43",
+          "height": 3,
+          "work": "8",
+          "state_digest": "65ba0440120197dfe04d622532dc3f29c8cc6d6c0ff2a4b88b26527702b7edb7",
+          "outstanding": 3000005,
+          "coinbase_paid": 3000005,
           "mempool": [],
           "utxos": [
+            {
+              "tx_hash": "0a00a2aa1710fafe0d3e7ac6b1ba7ec544f892804fe1a439fc19b189a48a2fab",
+              "index": 0,
+              "value": 1000000,
+              "script": "7efcc0d2812c0fc2e32c7f8e0f8b3a1a090d4ae1",
+              "coinbase": true,
+              "height": 2
+            },
             {
               "tx_hash": "1d3c1f3597a5cc00ecb59c72bcd3ff420fce4320e52e1d2fd8ce9cef47c55231",
               "index": 0,
@@ -24,33 +32,41 @@
               "height": 0
             },
             {
-              "tx_hash": "2494e629418ef75f665189243c57f3cd15bfdb3087da4878e5de7c5dd6520e34",
+              "tx_hash": "1e1b310684b543874c6b828793ee33952cb447d3374dd5571d96834036f76cb7",
               "index": 0,
               "value": 1000000,
-              "script": "dad556eba81bbdaeea37d1d3d370da73c3f59b60",
+              "script": "7efcc0d2812c0fc2e32c7f8e0f8b3a1a090d4ae1",
               "coinbase": true,
-              "height": 1
+              "height": 3
             },
             {
-              "tx_hash": "5e52a16dd832b79b6fe43bd347a93696fd19f25b23bde37bf8ee74083faf209a",
+              "tx_hash": "c4009c389da9feb6a460c7c9797793ec8907dd73851e0acc6adf3e0ce8b48436",
               "index": 0,
               "value": 1000000,
-              "script": "dad556eba81bbdaeea37d1d3d370da73c3f59b60",
+              "script": "7efcc0d2812c0fc2e32c7f8e0f8b3a1a090d4ae1",
               "coinbase": true,
-              "height": 2
+              "height": 1
             }
           ]
         },
         {
           "network": "018f085062046746fec23741a6cbd52f63bde293d8661474fd16c8f477ea55b4",
-          "tip": "6636eefcc425ea0032eb107ea187f6fbfdba486c4a5d8854f60436930518ea28",
-          "height": 2,
-          "work": "6",
-          "state_digest": "261a1faa972b0f447b38fc71b7b9cc2d282350468726ca7c639b3b68adf2fbd2",
-          "outstanding": 2000005,
-          "coinbase_paid": 2000005,
+          "tip": "1311ab3b17f3ba528c670bebb2039cde0c6b272ef069bb1e0a743b36890aef43",
+          "height": 3,
+          "work": "8",
+          "state_digest": "65ba0440120197dfe04d622532dc3f29c8cc6d6c0ff2a4b88b26527702b7edb7",
+          "outstanding": 3000005,
+          "coinbase_paid": 3000005,
           "mempool": [],
           "utxos": [
+            {
+              "tx_hash": "0a00a2aa1710fafe0d3e7ac6b1ba7ec544f892804fe1a439fc19b189a48a2fab",
+              "index": 0,
+              "value": 1000000,
+              "script": "7efcc0d2812c0fc2e32c7f8e0f8b3a1a090d4ae1",
+              "coinbase": true,
+              "height": 2
+            },
             {
               "tx_hash": "1d3c1f3597a5cc00ecb59c72bcd3ff420fce4320e52e1d2fd8ce9cef47c55231",
               "index": 0,
@@ -60,33 +76,41 @@
               "height": 0
             },
             {
-              "tx_hash": "2494e629418ef75f665189243c57f3cd15bfdb3087da4878e5de7c5dd6520e34",
+              "tx_hash": "1e1b310684b543874c6b828793ee33952cb447d3374dd5571d96834036f76cb7",
               "index": 0,
               "value": 1000000,
-              "script": "dad556eba81bbdaeea37d1d3d370da73c3f59b60",
+              "script": "7efcc0d2812c0fc2e32c7f8e0f8b3a1a090d4ae1",
               "coinbase": true,
-              "height": 1
+              "height": 3
             },
             {
-              "tx_hash": "5e52a16dd832b79b6fe43bd347a93696fd19f25b23bde37bf8ee74083faf209a",
+              "tx_hash": "c4009c389da9feb6a460c7c9797793ec8907dd73851e0acc6adf3e0ce8b48436",
               "index": 0,
               "value": 1000000,
-              "script": "dad556eba81bbdaeea37d1d3d370da73c3f59b60",
+              "script": "7efcc0d2812c0fc2e32c7f8e0f8b3a1a090d4ae1",
               "coinbase": true,
-              "height": 2
+              "height": 1
             }
           ]
         },
         {
           "network": "018f085062046746fec23741a6cbd52f63bde293d8661474fd16c8f477ea55b4",
-          "tip": "6636eefcc425ea0032eb107ea187f6fbfdba486c4a5d8854f60436930518ea28",
-          "height": 2,
-          "work": "6",
-          "state_digest": "261a1faa972b0f447b38fc71b7b9cc2d282350468726ca7c639b3b68adf2fbd2",
-          "outstanding": 2000005,
-          "coinbase_paid": 2000005,
+          "tip": "1311ab3b17f3ba528c670bebb2039cde0c6b272ef069bb1e0a743b36890aef43",
+          "height": 3,
+          "work": "8",
+          "state_digest": "65ba0440120197dfe04d622532dc3f29c8cc6d6c0ff2a4b88b26527702b7edb7",
+          "outstanding": 3000005,
+          "coinbase_paid": 3000005,
           "mempool": [],
           "utxos": [
+            {
+              "tx_hash": "0a00a2aa1710fafe0d3e7ac6b1ba7ec544f892804fe1a439fc19b189a48a2fab",
+              "index": 0,
+              "value": 1000000,
+              "script": "7efcc0d2812c0fc2e32c7f8e0f8b3a1a090d4ae1",
+              "coinbase": true,
+              "height": 2
+            },
             {
               "tx_hash": "1d3c1f3597a5cc00ecb59c72bcd3ff420fce4320e52e1d2fd8ce9cef47c55231",
               "index": 0,
@@ -96,42 +120,42 @@
               "height": 0
             },
             {
-              "tx_hash": "2494e629418ef75f665189243c57f3cd15bfdb3087da4878e5de7c5dd6520e34",
+              "tx_hash": "1e1b310684b543874c6b828793ee33952cb447d3374dd5571d96834036f76cb7",
               "index": 0,
               "value": 1000000,
-              "script": "dad556eba81bbdaeea37d1d3d370da73c3f59b60",
+              "script": "7efcc0d2812c0fc2e32c7f8e0f8b3a1a090d4ae1",
               "coinbase": true,
-              "height": 1
+              "height": 3
             },
             {
-              "tx_hash": "5e52a16dd832b79b6fe43bd347a93696fd19f25b23bde37bf8ee74083faf209a",
+              "tx_hash": "c4009c389da9feb6a460c7c9797793ec8907dd73851e0acc6adf3e0ce8b48436",
               "index": 0,
               "value": 1000000,
-              "script": "dad556eba81bbdaeea37d1d3d370da73c3f59b60",
+              "script": "7efcc0d2812c0fc2e32c7f8e0f8b3a1a090d4ae1",
               "coinbase": true,
-              "height": 2
+              "height": 1
             }
           ]
         }
       ],
       "nodes": [
         {
-          "control": "127.0.0.1:41363",
+          "control": "127.0.0.1:38823",
           "log": "artifacts/hardening/distributed/logs/A/0.log",
           "network": "018f085062046746fec23741a6cbd52f63bde293d8661474fd16c8f477ea55b4",
-          "peer": "/ip4/127.0.0.1/tcp/36441/p2p/12D3KooWLBs9RYGxBfbjkZ4NF2yBPRDrwYcnXD4YpttohnpvSehv"
+          "peer": "/ip4/127.0.0.1/tcp/43815/p2p/12D3KooWEdpFJswsXCmBcUNiCun63wfPL1KH5TCs3exDEf6phSqS"
         },
         {
-          "control": "127.0.0.1:37083",
+          "control": "127.0.0.1:33249",
           "log": "artifacts/hardening/distributed/logs/A/1.log",
           "network": "018f085062046746fec23741a6cbd52f63bde293d8661474fd16c8f477ea55b4",
-          "peer": "/ip4/127.0.0.1/tcp/34301/p2p/12D3KooWAkeHAbDd8G1pzxjWjqGgYvBDnZ6NwGq6fGTwR4BxScjF"
+          "peer": "/ip4/127.0.0.1/tcp/43665/p2p/12D3KooWPaYoorrVRDEZLPxP9REu4VBZ7chEfa6KALJS5g5oSFzD"
         },
         {
-          "control": "127.0.0.1:39403",
+          "control": "127.0.0.1:42535",
           "log": "artifacts/hardening/distributed/logs/A/2.log",
           "network": "018f085062046746fec23741a6cbd52f63bde293d8661474fd16c8f477ea55b4",
-          "peer": "/ip4/127.0.0.1/tcp/43189/p2p/12D3KooWGtJVCJ31Mb2oXDaugCJeF1DF34mFMiby4TsArn93BZbH"
+          "peer": "/ip4/127.0.0.1/tcp/43581/p2p/12D3KooWRDNggix6a1bgyn6F9QdjjuigDwSmmgaVxD5LxGJ56jye"
         }
       ],
       "process": 3,
@@ -143,14 +167,22 @@
       "final": [
         {
           "network": "018f085062046746fec23741a6cbd52f63bde293d8661474fd16c8f477ea55b4",
-          "tip": "1d85bd817faa2422c21af75ed91c407ac9cfb593a2d075ceeb2599a5335574c9",
+          "tip": "4bfa9099d9cf02ba43651136b8998725ffef12850dc1acd8585df529a17e2b46",
           "height": 3,
           "work": "8",
-          "state_digest": "7ed50b323b39d7e18231725ad70938db96598b9afaf65d652c63e1272c1d7a21",
+          "state_digest": "5f701312e26b5150b7f816f0550aba41a33eb3f27540c434eb46d9f64fb954da",
           "outstanding": 3000005,
           "coinbase_paid": 3000005,
           "mempool": [],
           "utxos": [
+            {
+              "tx_hash": "0a00a2aa1710fafe0d3e7ac6b1ba7ec544f892804fe1a439fc19b189a48a2fab",
+              "index": 0,
+              "value": 1000000,
+              "script": "7efcc0d2812c0fc2e32c7f8e0f8b3a1a090d4ae1",
+              "coinbase": true,
+              "height": 2
+            },
             {
               "tx_hash": "1d3c1f3597a5cc00ecb59c72bcd3ff420fce4320e52e1d2fd8ce9cef47c55231",
               "index": 0,
@@ -160,41 +192,41 @@
               "height": 0
             },
             {
-              "tx_hash": "2494e629418ef75f665189243c57f3cd15bfdb3087da4878e5de7c5dd6520e34",
+              "tx_hash": "1e1b310684b543874c6b828793ee33952cb447d3374dd5571d96834036f76cb7",
               "index": 0,
               "value": 1000000,
-              "script": "dad556eba81bbdaeea37d1d3d370da73c3f59b60",
-              "coinbase": true,
-              "height": 1
-            },
-            {
-              "tx_hash": "5e52a16dd832b79b6fe43bd347a93696fd19f25b23bde37bf8ee74083faf209a",
-              "index": 0,
-              "value": 1000000,
-              "script": "dad556eba81bbdaeea37d1d3d370da73c3f59b60",
-              "coinbase": true,
-              "height": 2
-            },
-            {
-              "tx_hash": "6bb95ddcd59f70ffa6f6e91c6b71d06a1a041271c4ffed409bf871bd2257c15c",
-              "index": 0,
-              "value": 1000000,
-              "script": "dad556eba81bbdaeea37d1d3d370da73c3f59b60",
+              "script": "7efcc0d2812c0fc2e32c7f8e0f8b3a1a090d4ae1",
               "coinbase": true,
               "height": 3
+            },
+            {
+              "tx_hash": "c4009c389da9feb6a460c7c9797793ec8907dd73851e0acc6adf3e0ce8b48436",
+              "index": 0,
+              "value": 1000000,
+              "script": "7efcc0d2812c0fc2e32c7f8e0f8b3a1a090d4ae1",
+              "coinbase": true,
+              "height": 1
             }
           ]
         },
         {
           "network": "018f085062046746fec23741a6cbd52f63bde293d8661474fd16c8f477ea55b4",
-          "tip": "1d85bd817faa2422c21af75ed91c407ac9cfb593a2d075ceeb2599a5335574c9",
+          "tip": "4bfa9099d9cf02ba43651136b8998725ffef12850dc1acd8585df529a17e2b46",
           "height": 3,
           "work": "8",
-          "state_digest": "7ed50b323b39d7e18231725ad70938db96598b9afaf65d652c63e1272c1d7a21",
+          "state_digest": "5f701312e26b5150b7f816f0550aba41a33eb3f27540c434eb46d9f64fb954da",
           "outstanding": 3000005,
           "coinbase_paid": 3000005,
           "mempool": [],
           "utxos": [
+            {
+              "tx_hash": "0a00a2aa1710fafe0d3e7ac6b1ba7ec544f892804fe1a439fc19b189a48a2fab",
+              "index": 0,
+              "value": 1000000,
+              "script": "7efcc0d2812c0fc2e32c7f8e0f8b3a1a090d4ae1",
+              "coinbase": true,
+              "height": 2
+            },
             {
               "tx_hash": "1d3c1f3597a5cc00ecb59c72bcd3ff420fce4320e52e1d2fd8ce9cef47c55231",
               "index": 0,
@@ -204,44 +236,36 @@
               "height": 0
             },
             {
-              "tx_hash": "2494e629418ef75f665189243c57f3cd15bfdb3087da4878e5de7c5dd6520e34",
+              "tx_hash": "1e1b310684b543874c6b828793ee33952cb447d3374dd5571d96834036f76cb7",
               "index": 0,
               "value": 1000000,
-              "script": "dad556eba81bbdaeea37d1d3d370da73c3f59b60",
-              "coinbase": true,
-              "height": 1
-            },
-            {
-              "tx_hash": "5e52a16dd832b79b6fe43bd347a93696fd19f25b23bde37bf8ee74083faf209a",
-              "index": 0,
-              "value": 1000000,
-              "script": "dad556eba81bbdaeea37d1d3d370da73c3f59b60",
-              "coinbase": true,
-              "height": 2
-            },
-            {
-              "tx_hash": "6bb95ddcd59f70ffa6f6e91c6b71d06a1a041271c4ffed409bf871bd2257c15c",
-              "index": 0,
-              "value": 1000000,
-              "script": "dad556eba81bbdaeea37d1d3d370da73c3f59b60",
+              "script": "7efcc0d2812c0fc2e32c7f8e0f8b3a1a090d4ae1",
               "coinbase": true,
               "height": 3
+            },
+            {
+              "tx_hash": "c4009c389da9feb6a460c7c9797793ec8907dd73851e0acc6adf3e0ce8b48436",
+              "index": 0,
+              "value": 1000000,
+              "script": "7efcc0d2812c0fc2e32c7f8e0f8b3a1a090d4ae1",
+              "coinbase": true,
+              "height": 1
             }
           ]
         }
       ],
       "nodes": [
         {
-          "control": "127.0.0.1:38757",
+          "control": "127.0.0.1:42351",
           "log": "artifacts/hardening/distributed/logs/B/0.log",
           "network": "018f085062046746fec23741a6cbd52f63bde293d8661474fd16c8f477ea55b4",
-          "peer": "/ip4/127.0.0.1/tcp/36541/p2p/12D3KooWSb7qEamKCAgHtG13aWLZyjmpWc1gdfSFVeYjMocEJh5X"
+          "peer": "/ip4/127.0.0.1/tcp/45883/p2p/12D3KooWNJ5icCTonGvpVuwBuTWitgKMQZfKnHnsaGf3dgfhrydd"
         },
         {
-          "control": "127.0.0.1:44311",
+          "control": "127.0.0.1:46847",
           "log": "artifacts/hardening/distributed/logs/B/1.log",
           "network": "018f085062046746fec23741a6cbd52f63bde293d8661474fd16c8f477ea55b4",
-          "peer": "/ip4/127.0.0.1/tcp/32983/p2p/12D3KooWC9RUxKdtCoGEzsNfSDhvyHkpy8YrpHSBcYCshRecTPoy"
+          "peer": "/ip4/127.0.0.1/tcp/35449/p2p/12D3KooWBXhCKwGgnDk5QBbSv2HqpYHSJkAkJ1xL8BnjMGnpubXw"
         }
       ],
       "process": 2,
@@ -253,14 +277,22 @@
       "final": [
         {
           "network": "018f085062046746fec23741a6cbd52f63bde293d8661474fd16c8f477ea55b4",
-          "tip": "098b67606520b485a0db661f7663919c2705f50b64e59d6a864f004b41eacd9b",
+          "tip": "319ce44c916b4fb104666b026046858076bddcb73796940ad4340ac0a63b1a26",
           "height": 3,
           "work": "8",
-          "state_digest": "d0146cf64524905b00bafd2caa882aa21022f674ff2395f483ef7c642cc2fb7e",
+          "state_digest": "364d5aba888b6c2fc1e6636bc7d42216990d94446f8d52cb6157f1524f335361",
           "outstanding": 3000005,
           "coinbase_paid": 3000005,
           "mempool": [],
           "utxos": [
+            {
+              "tx_hash": "0a00a2aa1710fafe0d3e7ac6b1ba7ec544f892804fe1a439fc19b189a48a2fab",
+              "index": 0,
+              "value": 1000000,
+              "script": "7efcc0d2812c0fc2e32c7f8e0f8b3a1a090d4ae1",
+              "coinbase": true,
+              "height": 2
+            },
             {
               "tx_hash": "1d3c1f3597a5cc00ecb59c72bcd3ff420fce4320e52e1d2fd8ce9cef47c55231",
               "index": 0,
@@ -270,41 +302,41 @@
               "height": 0
             },
             {
-              "tx_hash": "2494e629418ef75f665189243c57f3cd15bfdb3087da4878e5de7c5dd6520e34",
+              "tx_hash": "1e1b310684b543874c6b828793ee33952cb447d3374dd5571d96834036f76cb7",
               "index": 0,
               "value": 1000000,
-              "script": "dad556eba81bbdaeea37d1d3d370da73c3f59b60",
-              "coinbase": true,
-              "height": 1
-            },
-            {
-              "tx_hash": "5e52a16dd832b79b6fe43bd347a93696fd19f25b23bde37bf8ee74083faf209a",
-              "index": 0,
-              "value": 1000000,
-              "script": "dad556eba81bbdaeea37d1d3d370da73c3f59b60",
-              "coinbase": true,
-              "height": 2
-            },
-            {
-              "tx_hash": "6bb95ddcd59f70ffa6f6e91c6b71d06a1a041271c4ffed409bf871bd2257c15c",
-              "index": 0,
-              "value": 1000000,
-              "script": "dad556eba81bbdaeea37d1d3d370da73c3f59b60",
+              "script": "7efcc0d2812c0fc2e32c7f8e0f8b3a1a090d4ae1",
               "coinbase": true,
               "height": 3
+            },
+            {
+              "tx_hash": "c4009c389da9feb6a460c7c9797793ec8907dd73851e0acc6adf3e0ce8b48436",
+              "index": 0,
+              "value": 1000000,
+              "script": "7efcc0d2812c0fc2e32c7f8e0f8b3a1a090d4ae1",
+              "coinbase": true,
+              "height": 1
             }
           ]
         },
         {
           "network": "018f085062046746fec23741a6cbd52f63bde293d8661474fd16c8f477ea55b4",
-          "tip": "098b67606520b485a0db661f7663919c2705f50b64e59d6a864f004b41eacd9b",
+          "tip": "319ce44c916b4fb104666b026046858076bddcb73796940ad4340ac0a63b1a26",
           "height": 3,
           "work": "8",
-          "state_digest": "d0146cf64524905b00bafd2caa882aa21022f674ff2395f483ef7c642cc2fb7e",
+          "state_digest": "364d5aba888b6c2fc1e6636bc7d42216990d94446f8d52cb6157f1524f335361",
           "outstanding": 3000005,
           "coinbase_paid": 3000005,
           "mempool": [],
           "utxos": [
+            {
+              "tx_hash": "0a00a2aa1710fafe0d3e7ac6b1ba7ec544f892804fe1a439fc19b189a48a2fab",
+              "index": 0,
+              "value": 1000000,
+              "script": "7efcc0d2812c0fc2e32c7f8e0f8b3a1a090d4ae1",
+              "coinbase": true,
+              "height": 2
+            },
             {
               "tx_hash": "1d3c1f3597a5cc00ecb59c72bcd3ff420fce4320e52e1d2fd8ce9cef47c55231",
               "index": 0,
@@ -314,41 +346,41 @@
               "height": 0
             },
             {
-              "tx_hash": "2494e629418ef75f665189243c57f3cd15bfdb3087da4878e5de7c5dd6520e34",
+              "tx_hash": "1e1b310684b543874c6b828793ee33952cb447d3374dd5571d96834036f76cb7",
               "index": 0,
               "value": 1000000,
-              "script": "dad556eba81bbdaeea37d1d3d370da73c3f59b60",
-              "coinbase": true,
-              "height": 1
-            },
-            {
-              "tx_hash": "5e52a16dd832b79b6fe43bd347a93696fd19f25b23bde37bf8ee74083faf209a",
-              "index": 0,
-              "value": 1000000,
-              "script": "dad556eba81bbdaeea37d1d3d370da73c3f59b60",
-              "coinbase": true,
-              "height": 2
-            },
-            {
-              "tx_hash": "6bb95ddcd59f70ffa6f6e91c6b71d06a1a041271c4ffed409bf871bd2257c15c",
-              "index": 0,
-              "value": 1000000,
-              "script": "dad556eba81bbdaeea37d1d3d370da73c3f59b60",
+              "script": "7efcc0d2812c0fc2e32c7f8e0f8b3a1a090d4ae1",
               "coinbase": true,
               "height": 3
+            },
+            {
+              "tx_hash": "c4009c389da9feb6a460c7c9797793ec8907dd73851e0acc6adf3e0ce8b48436",
+              "index": 0,
+              "value": 1000000,
+              "script": "7efcc0d2812c0fc2e32c7f8e0f8b3a1a090d4ae1",
+              "coinbase": true,
+              "height": 1
             }
           ]
         },
         {
           "network": "018f085062046746fec23741a6cbd52f63bde293d8661474fd16c8f477ea55b4",
-          "tip": "098b67606520b485a0db661f7663919c2705f50b64e59d6a864f004b41eacd9b",
+          "tip": "319ce44c916b4fb104666b026046858076bddcb73796940ad4340ac0a63b1a26",
           "height": 3,
           "work": "8",
-          "state_digest": "d0146cf64524905b00bafd2caa882aa21022f674ff2395f483ef7c642cc2fb7e",
+          "state_digest": "364d5aba888b6c2fc1e6636bc7d42216990d94446f8d52cb6157f1524f335361",
           "outstanding": 3000005,
           "coinbase_paid": 3000005,
           "mempool": [],
           "utxos": [
+            {
+              "tx_hash": "0a00a2aa1710fafe0d3e7ac6b1ba7ec544f892804fe1a439fc19b189a48a2fab",
+              "index": 0,
+              "value": 1000000,
+              "script": "7efcc0d2812c0fc2e32c7f8e0f8b3a1a090d4ae1",
+              "coinbase": true,
+              "height": 2
+            },
             {
               "tx_hash": "1d3c1f3597a5cc00ecb59c72bcd3ff420fce4320e52e1d2fd8ce9cef47c55231",
               "index": 0,
@@ -358,50 +390,42 @@
               "height": 0
             },
             {
-              "tx_hash": "2494e629418ef75f665189243c57f3cd15bfdb3087da4878e5de7c5dd6520e34",
+              "tx_hash": "1e1b310684b543874c6b828793ee33952cb447d3374dd5571d96834036f76cb7",
               "index": 0,
               "value": 1000000,
-              "script": "dad556eba81bbdaeea37d1d3d370da73c3f59b60",
-              "coinbase": true,
-              "height": 1
-            },
-            {
-              "tx_hash": "5e52a16dd832b79b6fe43bd347a93696fd19f25b23bde37bf8ee74083faf209a",
-              "index": 0,
-              "value": 1000000,
-              "script": "dad556eba81bbdaeea37d1d3d370da73c3f59b60",
-              "coinbase": true,
-              "height": 2
-            },
-            {
-              "tx_hash": "6bb95ddcd59f70ffa6f6e91c6b71d06a1a041271c4ffed409bf871bd2257c15c",
-              "index": 0,
-              "value": 1000000,
-              "script": "dad556eba81bbdaeea37d1d3d370da73c3f59b60",
+              "script": "7efcc0d2812c0fc2e32c7f8e0f8b3a1a090d4ae1",
               "coinbase": true,
               "height": 3
+            },
+            {
+              "tx_hash": "c4009c389da9feb6a460c7c9797793ec8907dd73851e0acc6adf3e0ce8b48436",
+              "index": 0,
+              "value": 1000000,
+              "script": "7efcc0d2812c0fc2e32c7f8e0f8b3a1a090d4ae1",
+              "coinbase": true,
+              "height": 1
             }
           ]
         }
       ],
       "nodes": [
         {
-          "control": "127.0.0.1:33491",
+          "control": "127.0.0.1:33445",
           "log": "artifacts/hardening/distributed/logs/C/0.log",
           "network": "018f085062046746fec23741a6cbd52f63bde293d8661474fd16c8f477ea55b4",
-          "peer": "/ip4/127.0.0.1/tcp/39511/p2p/12D3KooWQr9t1MKYworAFMLLda7rdjNyNtwDCSLQLriQLZ4QWtCm"
+          "peer": "/ip4/127.0.0.1/tcp/37995/p2p/12D3KooWBBKNdqX6tY7YgSAffzmwuX96z8ApuRQLJYBysmSYPeLp"
         },
         {
-          "control": "127.0.0.1:46749",
+          "control": "127.0.0.1:37069",
           "log": "artifacts/hardening/distributed/logs/C/1.log",
           "network": "018f085062046746fec23741a6cbd52f63bde293d8661474fd16c8f477ea55b4",
-          "peer": "/ip4/127.0.0.1/tcp/38833/p2p/12D3KooWCsw6rjsgEZSHU2xj2bJQbc7hVLdftip5qxV5XnxY6bqm"
+          "peer": "/ip4/127.0.0.1/tcp/44813/p2p/12D3KooW9wy6BtFM5F2wMxasMfmGFjEwLFgkvf9kHwuAg8bUdRA2"
         },
         {
-          "control": "127.0.0.1:43459",
+          "control": "127.0.0.1:37205",
           "log": "artifacts/hardening/distributed/logs/C/2.log",
           "network": "018f085062046746fec23741a6cbd52f63bde293d8661474fd16c8f477ea55b4",
-          "peer": "/ip4/127.0.0.1/tcp/37173/p2p/12D3KooWFCWtatpAf3Qch3gLpsmqKeisMtairB5gzSGbCZ9CR6cM"
+          "peer": "/ip4/127.0.0.1/tcp/36199/p2p/12D3KooWDD2TyQcwuthS5Jib3QhwiFX5Sb2JTVr9Mw4t9TkawJHy"
         }
       ],
       "process": 3,
@@ -413,10 +437,10 @@
       "final": [
         {
           "network": "018f085062046746fec23741a6cbd52f63bde293d8661474fd16c8f477ea55b4",
-          "tip": "1473ed9598d7b0e8fb0baa1e31a8e9486c3e576dc71b3890c5b87dc83ab6bf4f",
+          "tip": "6f33d2d5c3f25728ea3a707eb6b01cf8a3ac235d47a15641da6d993fea650ebb",
           "height": 3,
           "work": "8",
-          "state_digest": "edc2119265d1f2b6e209e161cbfb1dacafaccdef19bc0eaaa97fe317379fad06",
+          "state_digest": "866f77fe682c890ff6082b8f991cad9afc2d15873eac74182b3ec799ae580083",
           "outstanding": 3000005,
           "coinbase_paid": 3001005,
           "mempool": [],
@@ -430,37 +454,37 @@
               "height": 0
             },
             {
-              "tx_hash": "6bb95ddcd59f70ffa6f6e91c6b71d06a1a041271c4ffed409bf871bd2257c15c",
+              "tx_hash": "1e1b310684b543874c6b828793ee33952cb447d3374dd5571d96834036f76cb7",
               "index": 0,
               "value": 1000000,
-              "script": "dad556eba81bbdaeea37d1d3d370da73c3f59b60",
+              "script": "7efcc0d2812c0fc2e32c7f8e0f8b3a1a090d4ae1",
               "coinbase": true,
               "height": 3
             },
             {
-              "tx_hash": "8443052b388c02892bfeefbb854cc8b2622a37b8081b61c9ff3cf335b5ad795c",
+              "tx_hash": "2cbcce006375ffc457768c39c8de93c38adf2c059755f2dcd17011a46192deea",
               "index": 0,
-              "value": 999000,
-              "script": "dad556eba81bbdaeea37d1d3d370da73c3f59b60",
-              "coinbase": false,
+              "value": 1001000,
+              "script": "7efcc0d2812c0fc2e32c7f8e0f8b3a1a090d4ae1",
+              "coinbase": true,
               "height": 2
             },
             {
-              "tx_hash": "98d35826ba743e53fd7207d9ceaa657a80b1b4e4cf09acaeded40f06d66435f1",
+              "tx_hash": "7a9c27c86040b86caa0c23942f07f9d6d52816c067d52c2e360f73d53ca3396f",
               "index": 0,
-              "value": 1001000,
-              "script": "dad556eba81bbdaeea37d1d3d370da73c3f59b60",
-              "coinbase": true,
+              "value": 999000,
+              "script": "7efcc0d2812c0fc2e32c7f8e0f8b3a1a090d4ae1",
+              "coinbase": false,
               "height": 2
             }
           ]
         },
         {
           "network": "018f085062046746fec23741a6cbd52f63bde293d8661474fd16c8f477ea55b4",
-          "tip": "1473ed9598d7b0e8fb0baa1e31a8e9486c3e576dc71b3890c5b87dc83ab6bf4f",
+          "tip": "6f33d2d5c3f25728ea3a707eb6b01cf8a3ac235d47a15641da6d993fea650ebb",
           "height": 3,
           "work": "8",
-          "state_digest": "edc2119265d1f2b6e209e161cbfb1dacafaccdef19bc0eaaa97fe317379fad06",
+          "state_digest": "866f77fe682c890ff6082b8f991cad9afc2d15873eac74182b3ec799ae580083",
           "outstanding": 3000005,
           "coinbase_paid": 3001005,
           "mempool": [],
@@ -474,27 +498,27 @@
               "height": 0
             },
             {
-              "tx_hash": "6bb95ddcd59f70ffa6f6e91c6b71d06a1a041271c4ffed409bf871bd2257c15c",
+              "tx_hash": "1e1b310684b543874c6b828793ee33952cb447d3374dd5571d96834036f76cb7",
               "index": 0,
               "value": 1000000,
-              "script": "dad556eba81bbdaeea37d1d3d370da73c3f59b60",
+              "script": "7efcc0d2812c0fc2e32c7f8e0f8b3a1a090d4ae1",
               "coinbase": true,
               "height": 3
             },
             {
-              "tx_hash": "8443052b388c02892bfeefbb854cc8b2622a37b8081b61c9ff3cf335b5ad795c",
+              "tx_hash": "2cbcce006375ffc457768c39c8de93c38adf2c059755f2dcd17011a46192deea",
               "index": 0,
-              "value": 999000,
-              "script": "dad556eba81bbdaeea37d1d3d370da73c3f59b60",
-              "coinbase": false,
+              "value": 1001000,
+              "script": "7efcc0d2812c0fc2e32c7f8e0f8b3a1a090d4ae1",
+              "coinbase": true,
               "height": 2
             },
             {
-              "tx_hash": "98d35826ba743e53fd7207d9ceaa657a80b1b4e4cf09acaeded40f06d66435f1",
+              "tx_hash": "7a9c27c86040b86caa0c23942f07f9d6d52816c067d52c2e360f73d53ca3396f",
               "index": 0,
-              "value": 1001000,
-              "script": "dad556eba81bbdaeea37d1d3d370da73c3f59b60",
-              "coinbase": true,
+              "value": 999000,
+              "script": "7efcc0d2812c0fc2e32c7f8e0f8b3a1a090d4ae1",
+              "coinbase": false,
               "height": 2
             }
           ]
@@ -502,16 +526,16 @@
       ],
       "nodes": [
         {
-          "control": "127.0.0.1:42991",
+          "control": "127.0.0.1:37963",
           "log": "artifacts/hardening/distributed/logs/D/0.log",
           "network": "018f085062046746fec23741a6cbd52f63bde293d8661474fd16c8f477ea55b4",
-          "peer": "/ip4/127.0.0.1/tcp/36557/p2p/12D3KooWG98NNjvXw8AwNZpnk5yC2knrvYvZBGqdDZqHPJV8mzQB"
+          "peer": "/ip4/127.0.0.1/tcp/40583/p2p/12D3KooWQmQGF5PCRGsLeuKth8oX4fZFrWpoVZDJy4eSQtDrpX6T"
         },
         {
-          "control": "127.0.0.1:33835",
+          "control": "127.0.0.1:44443",
           "log": "artifacts/hardening/distributed/logs/D/1.log",
           "network": "018f085062046746fec23741a6cbd52f63bde293d8661474fd16c8f477ea55b4",
-          "peer": "/ip4/127.0.0.1/tcp/36861/p2p/12D3KooWRAwVD1ydzJr8uR8WcngPJatiLrGWYWd8drQ7WzE4hnee"
+          "peer": "/ip4/127.0.0.1/tcp/43309/p2p/12D3KooWMVNFZeZy8Jpa3HFzTJzzYHCoouU3c7QX2QpWKngCWP4C"
         }
       ],
       "process": 2,
@@ -523,14 +547,22 @@
       "final": [
         {
           "network": "018f085062046746fec23741a6cbd52f63bde293d8661474fd16c8f477ea55b4",
-          "tip": "74a215051150345c44cb5b81e8dc6b9f076f07fe26112ca796df5bf74619a2d4",
+          "tip": "39ed0acbf1f743b278a4614cba26cd1bb4d08721c2b4d31f780065f1e22d50bf",
           "height": 4,
           "work": "10",
-          "state_digest": "d1bf6173591412a133459c74c333575f7c9ce51a96486d4f4c747d8913dae21e",
+          "state_digest": "cf164b4cb61d74df7fbd6c5480160d2b605c6307be3110401d85620acc73b57d",
           "outstanding": 4000005,
           "coinbase_paid": 4001005,
           "mempool": [],
           "utxos": [
+            {
+              "tx_hash": "0a00a2aa1710fafe0d3e7ac6b1ba7ec544f892804fe1a439fc19b189a48a2fab",
+              "index": 0,
+              "value": 1000000,
+              "script": "7efcc0d2812c0fc2e32c7f8e0f8b3a1a090d4ae1",
+              "coinbase": true,
+              "height": 2
+            },
             {
               "tx_hash": "1d3c1f3597a5cc00ecb59c72bcd3ff420fce4320e52e1d2fd8ce9cef47c55231",
               "index": 0,
@@ -540,49 +572,49 @@
               "height": 0
             },
             {
-              "tx_hash": "5e52a16dd832b79b6fe43bd347a93696fd19f25b23bde37bf8ee74083faf209a",
+              "tx_hash": "1e1b310684b543874c6b828793ee33952cb447d3374dd5571d96834036f76cb7",
               "index": 0,
               "value": 1000000,
-              "script": "dad556eba81bbdaeea37d1d3d370da73c3f59b60",
-              "coinbase": true,
-              "height": 2
-            },
-            {
-              "tx_hash": "6bb95ddcd59f70ffa6f6e91c6b71d06a1a041271c4ffed409bf871bd2257c15c",
-              "index": 0,
-              "value": 1000000,
-              "script": "dad556eba81bbdaeea37d1d3d370da73c3f59b60",
+              "script": "7efcc0d2812c0fc2e32c7f8e0f8b3a1a090d4ae1",
               "coinbase": true,
               "height": 3
             },
             {
-              "tx_hash": "9f745f0908727f2eb390f6096aa2608b9b24f3000165e0c4a8ee4552fe290e5a",
+              "tx_hash": "4f06a01cd71df0748af04bcd310ecf5b3f16401a1d300f9de328ad4d8209fe65",
               "index": 0,
-              "value": 1001000,
-              "script": "dad556eba81bbdaeea37d1d3d370da73c3f59b60",
-              "coinbase": true,
+              "value": 999000,
+              "script": "7efcc0d2812c0fc2e32c7f8e0f8b3a1a090d4ae1",
+              "coinbase": false,
               "height": 4
             },
             {
-              "tx_hash": "fb726c2c9cc3b4381de5920ee011a54a829fecc92f1a2f4eb4d72aca0447018f",
+              "tx_hash": "73fad18c4f6bf39e90ec6c99e0df9cc72cbb0d839dd223f48043d13a664396aa",
               "index": 0,
-              "value": 999000,
-              "script": "dad556eba81bbdaeea37d1d3d370da73c3f59b60",
-              "coinbase": false,
+              "value": 1001000,
+              "script": "7efcc0d2812c0fc2e32c7f8e0f8b3a1a090d4ae1",
+              "coinbase": true,
               "height": 4
             }
           ]
         },
         {
           "network": "018f085062046746fec23741a6cbd52f63bde293d8661474fd16c8f477ea55b4",
-          "tip": "74a215051150345c44cb5b81e8dc6b9f076f07fe26112ca796df5bf74619a2d4",
+          "tip": "39ed0acbf1f743b278a4614cba26cd1bb4d08721c2b4d31f780065f1e22d50bf",
           "height": 4,
           "work": "10",
-          "state_digest": "d1bf6173591412a133459c74c333575f7c9ce51a96486d4f4c747d8913dae21e",
+          "state_digest": "cf164b4cb61d74df7fbd6c5480160d2b605c6307be3110401d85620acc73b57d",
           "outstanding": 4000005,
           "coinbase_paid": 4001005,
           "mempool": [],
           "utxos": [
+            {
+              "tx_hash": "0a00a2aa1710fafe0d3e7ac6b1ba7ec544f892804fe1a439fc19b189a48a2fab",
+              "index": 0,
+              "value": 1000000,
+              "script": "7efcc0d2812c0fc2e32c7f8e0f8b3a1a090d4ae1",
+              "coinbase": true,
+              "height": 2
+            },
             {
               "tx_hash": "1d3c1f3597a5cc00ecb59c72bcd3ff420fce4320e52e1d2fd8ce9cef47c55231",
               "index": 0,
@@ -592,35 +624,27 @@
               "height": 0
             },
             {
-              "tx_hash": "5e52a16dd832b79b6fe43bd347a93696fd19f25b23bde37bf8ee74083faf209a",
+              "tx_hash": "1e1b310684b543874c6b828793ee33952cb447d3374dd5571d96834036f76cb7",
               "index": 0,
               "value": 1000000,
-              "script": "dad556eba81bbdaeea37d1d3d370da73c3f59b60",
-              "coinbase": true,
-              "height": 2
-            },
-            {
-              "tx_hash": "6bb95ddcd59f70ffa6f6e91c6b71d06a1a041271c4ffed409bf871bd2257c15c",
-              "index": 0,
-              "value": 1000000,
-              "script": "dad556eba81bbdaeea37d1d3d370da73c3f59b60",
+              "script": "7efcc0d2812c0fc2e32c7f8e0f8b3a1a090d4ae1",
               "coinbase": true,
               "height": 3
             },
             {
-              "tx_hash": "9f745f0908727f2eb390f6096aa2608b9b24f3000165e0c4a8ee4552fe290e5a",
+              "tx_hash": "4f06a01cd71df0748af04bcd310ecf5b3f16401a1d300f9de328ad4d8209fe65",
               "index": 0,
-              "value": 1001000,
-              "script": "dad556eba81bbdaeea37d1d3d370da73c3f59b60",
-              "coinbase": true,
+              "value": 999000,
+              "script": "7efcc0d2812c0fc2e32c7f8e0f8b3a1a090d4ae1",
+              "coinbase": false,
               "height": 4
             },
             {
-              "tx_hash": "fb726c2c9cc3b4381de5920ee011a54a829fecc92f1a2f4eb4d72aca0447018f",
+              "tx_hash": "73fad18c4f6bf39e90ec6c99e0df9cc72cbb0d839dd223f48043d13a664396aa",
               "index": 0,
-              "value": 999000,
-              "script": "dad556eba81bbdaeea37d1d3d370da73c3f59b60",
-              "coinbase": false,
+              "value": 1001000,
+              "script": "7efcc0d2812c0fc2e32c7f8e0f8b3a1a090d4ae1",
+              "coinbase": true,
               "height": 4
             }
           ]
@@ -628,16 +652,16 @@
       ],
       "nodes": [
         {
-          "control": "127.0.0.1:36533",
+          "control": "127.0.0.1:45963",
           "log": "artifacts/hardening/distributed/logs/E/0.log",
           "network": "018f085062046746fec23741a6cbd52f63bde293d8661474fd16c8f477ea55b4",
-          "peer": "/ip4/127.0.0.1/tcp/34057/p2p/12D3KooWLdZz7XHEn9PNrkVLCS8GQ9GqYFd8ztWFVDngYhST5ogf"
+          "peer": "/ip4/127.0.0.1/tcp/38167/p2p/12D3KooWJKic7DEk2wr9KBQHVtqvfdq5t1ms7H4w624ixNdeXA8C"
         },
         {
-          "control": "127.0.0.1:39909",
+          "control": "127.0.0.1:42873",
           "log": "artifacts/hardening/distributed/logs/E/1.log",
           "network": "018f085062046746fec23741a6cbd52f63bde293d8661474fd16c8f477ea55b4",
-          "peer": "/ip4/127.0.0.1/tcp/44707/p2p/12D3KooWHacqQzSRLA2u6prm9CGhcQdXmJc3qYZqgWJn82ot7UEP"
+          "peer": "/ip4/127.0.0.1/tcp/45461/p2p/12D3KooWPvTshLKnG6n7WZuXuz7umAFru2zw75v3nvxU2vwY1qdy"
         }
       ],
       "process": 2,
@@ -649,14 +673,22 @@
       "final": [
         {
           "network": "018f085062046746fec23741a6cbd52f63bde293d8661474fd16c8f477ea55b4",
-          "tip": "61b9bb499ad9faef1ede077a728251fecaaff3ee38fd45eea67339a54839b1a6",
+          "tip": "008f87e64a8b1759b839c809da8ba3c91f9687199c8462962ef5c6a7cc732333",
           "height": 3,
           "work": "8",
-          "state_digest": "2bad809c3b9fd923356792f25515b96cec9f7d2244b7cbab084032cbcefe4580",
+          "state_digest": "7e9cbe211ff0cc6dc7dfc91cd00d132106c230aa80c106395a986cf68ac41f43",
           "outstanding": 3000005,
           "coinbase_paid": 3000005,
           "mempool": [],
           "utxos": [
+            {
+              "tx_hash": "0a00a2aa1710fafe0d3e7ac6b1ba7ec544f892804fe1a439fc19b189a48a2fab",
+              "index": 0,
+              "value": 1000000,
+              "script": "7efcc0d2812c0fc2e32c7f8e0f8b3a1a090d4ae1",
+              "coinbase": true,
+              "height": 2
+            },
             {
               "tx_hash": "1d3c1f3597a5cc00ecb59c72bcd3ff420fce4320e52e1d2fd8ce9cef47c55231",
               "index": 0,
@@ -666,41 +698,41 @@
               "height": 0
             },
             {
-              "tx_hash": "2494e629418ef75f665189243c57f3cd15bfdb3087da4878e5de7c5dd6520e34",
+              "tx_hash": "1e1b310684b543874c6b828793ee33952cb447d3374dd5571d96834036f76cb7",
               "index": 0,
               "value": 1000000,
-              "script": "dad556eba81bbdaeea37d1d3d370da73c3f59b60",
-              "coinbase": true,
-              "height": 1
-            },
-            {
-              "tx_hash": "5e52a16dd832b79b6fe43bd347a93696fd19f25b23bde37bf8ee74083faf209a",
-              "index": 0,
-              "value": 1000000,
-              "script": "dad556eba81bbdaeea37d1d3d370da73c3f59b60",
-              "coinbase": true,
-              "height": 2
-            },
-            {
-              "tx_hash": "6bb95ddcd59f70ffa6f6e91c6b71d06a1a041271c4ffed409bf871bd2257c15c",
-              "index": 0,
-              "value": 1000000,
-              "script": "dad556eba81bbdaeea37d1d3d370da73c3f59b60",
+              "script": "7efcc0d2812c0fc2e32c7f8e0f8b3a1a090d4ae1",
               "coinbase": true,
               "height": 3
+            },
+            {
+              "tx_hash": "c4009c389da9feb6a460c7c9797793ec8907dd73851e0acc6adf3e0ce8b48436",
+              "index": 0,
+              "value": 1000000,
+              "script": "7efcc0d2812c0fc2e32c7f8e0f8b3a1a090d4ae1",
+              "coinbase": true,
+              "height": 1
             }
           ]
         },
         {
           "network": "018f085062046746fec23741a6cbd52f63bde293d8661474fd16c8f477ea55b4",
-          "tip": "61b9bb499ad9faef1ede077a728251fecaaff3ee38fd45eea67339a54839b1a6",
+          "tip": "008f87e64a8b1759b839c809da8ba3c91f9687199c8462962ef5c6a7cc732333",
           "height": 3,
           "work": "8",
-          "state_digest": "2bad809c3b9fd923356792f25515b96cec9f7d2244b7cbab084032cbcefe4580",
+          "state_digest": "7e9cbe211ff0cc6dc7dfc91cd00d132106c230aa80c106395a986cf68ac41f43",
           "outstanding": 3000005,
           "coinbase_paid": 3000005,
           "mempool": [],
           "utxos": [
+            {
+              "tx_hash": "0a00a2aa1710fafe0d3e7ac6b1ba7ec544f892804fe1a439fc19b189a48a2fab",
+              "index": 0,
+              "value": 1000000,
+              "script": "7efcc0d2812c0fc2e32c7f8e0f8b3a1a090d4ae1",
+              "coinbase": true,
+              "height": 2
+            },
             {
               "tx_hash": "1d3c1f3597a5cc00ecb59c72bcd3ff420fce4320e52e1d2fd8ce9cef47c55231",
               "index": 0,
@@ -710,44 +742,36 @@
               "height": 0
             },
             {
-              "tx_hash": "2494e629418ef75f665189243c57f3cd15bfdb3087da4878e5de7c5dd6520e34",
+              "tx_hash": "1e1b310684b543874c6b828793ee33952cb447d3374dd5571d96834036f76cb7",
               "index": 0,
               "value": 1000000,
-              "script": "dad556eba81bbdaeea37d1d3d370da73c3f59b60",
-              "coinbase": true,
-              "height": 1
-            },
-            {
-              "tx_hash": "5e52a16dd832b79b6fe43bd347a93696fd19f25b23bde37bf8ee74083faf209a",
-              "index": 0,
-              "value": 1000000,
-              "script": "dad556eba81bbdaeea37d1d3d370da73c3f59b60",
-              "coinbase": true,
-              "height": 2
-            },
-            {
-              "tx_hash": "6bb95ddcd59f70ffa6f6e91c6b71d06a1a041271c4ffed409bf871bd2257c15c",
-              "index": 0,
-              "value": 1000000,
-              "script": "dad556eba81bbdaeea37d1d3d370da73c3f59b60",
+              "script": "7efcc0d2812c0fc2e32c7f8e0f8b3a1a090d4ae1",
               "coinbase": true,
               "height": 3
+            },
+            {
+              "tx_hash": "c4009c389da9feb6a460c7c9797793ec8907dd73851e0acc6adf3e0ce8b48436",
+              "index": 0,
+              "value": 1000000,
+              "script": "7efcc0d2812c0fc2e32c7f8e0f8b3a1a090d4ae1",
+              "coinbase": true,
+              "height": 1
             }
           ]
         }
       ],
       "nodes": [
         {
-          "control": "127.0.0.1:36865",
+          "control": "127.0.0.1:38067",
           "log": "artifacts/hardening/distributed/logs/F/0.log",
           "network": "018f085062046746fec23741a6cbd52f63bde293d8661474fd16c8f477ea55b4",
-          "peer": "/ip4/127.0.0.1/tcp/38927/p2p/12D3KooWBnJf7P7SNwZ9ggnbePGEhWQ7sQEMPphDJDBE7576mcWD"
+          "peer": "/ip4/127.0.0.1/tcp/40837/p2p/12D3KooWSM53iY8Ns1KLn3TNbMbymef4C3G6vte187YMUE8nk1Ap"
         },
         {
-          "control": "127.0.0.1:33083",
+          "control": "127.0.0.1:36335",
           "log": "artifacts/hardening/distributed/logs/F/1.log",
           "network": "018f085062046746fec23741a6cbd52f63bde293d8661474fd16c8f477ea55b4",
-          "peer": "/ip4/127.0.0.1/tcp/38217/p2p/12D3KooWJUb34aE6iMRzAP2WNNUBqghB9mEhTosjBes7iX52AvEH"
+          "peer": "/ip4/127.0.0.1/tcp/37993/p2p/12D3KooWEw33TqFA38VABBwBNejh8Xk9cWixcAsUP6KhiNGjqhGn"
         }
       ],
       "process": 2,
@@ -759,14 +783,22 @@
       "final": [
         {
           "network": "018f085062046746fec23741a6cbd52f63bde293d8661474fd16c8f477ea55b4",
-          "tip": "19c28bdd125f275c119382a1caf06748454cc4a8492f3071b7f2241efe25f7d6",
-          "height": 2,
-          "work": "6",
-          "state_digest": "85bdfca859787dda883cffd282974b9a567f642ee6ba127d45d2e7650422cb63",
-          "outstanding": 2000005,
-          "coinbase_paid": 2000005,
+          "tip": "3a90ae4d747ca278a39004c8fe93c2a71c7dbb60646f38907800a70f94d71e16",
+          "height": 3,
+          "work": "8",
+          "state_digest": "c27d9de476a8a2e78e0a1a2144d2b84ae3332b842d2c9fd30d74ddceb9210bc9",
+          "outstanding": 3000005,
+          "coinbase_paid": 3000005,
           "mempool": [],
           "utxos": [
+            {
+              "tx_hash": "0a00a2aa1710fafe0d3e7ac6b1ba7ec544f892804fe1a439fc19b189a48a2fab",
+              "index": 0,
+              "value": 1000000,
+              "script": "7efcc0d2812c0fc2e32c7f8e0f8b3a1a090d4ae1",
+              "coinbase": true,
+              "height": 2
+            },
             {
               "tx_hash": "1d3c1f3597a5cc00ecb59c72bcd3ff420fce4320e52e1d2fd8ce9cef47c55231",
               "index": 0,
@@ -776,30 +808,30 @@
               "height": 0
             },
             {
-              "tx_hash": "2494e629418ef75f665189243c57f3cd15bfdb3087da4878e5de7c5dd6520e34",
+              "tx_hash": "1e1b310684b543874c6b828793ee33952cb447d3374dd5571d96834036f76cb7",
               "index": 0,
               "value": 1000000,
-              "script": "dad556eba81bbdaeea37d1d3d370da73c3f59b60",
+              "script": "7efcc0d2812c0fc2e32c7f8e0f8b3a1a090d4ae1",
               "coinbase": true,
-              "height": 1
+              "height": 3
             },
             {
-              "tx_hash": "5e52a16dd832b79b6fe43bd347a93696fd19f25b23bde37bf8ee74083faf209a",
+              "tx_hash": "c4009c389da9feb6a460c7c9797793ec8907dd73851e0acc6adf3e0ce8b48436",
               "index": 0,
               "value": 1000000,
-              "script": "dad556eba81bbdaeea37d1d3d370da73c3f59b60",
+              "script": "7efcc0d2812c0fc2e32c7f8e0f8b3a1a090d4ae1",
               "coinbase": true,
-              "height": 2
+              "height": 1
             }
           ]
         }
       ],
       "nodes": [
         {
-          "control": "127.0.0.1:39517",
+          "control": "127.0.0.1:44347",
           "log": "artifacts/hardening/distributed/logs/G/0.log",
           "network": "018f085062046746fec23741a6cbd52f63bde293d8661474fd16c8f477ea55b4",
-          "peer": "/ip4/127.0.0.1/tcp/34483/p2p/12D3KooWPoiqx99K4f8A3LskRgVJPwQsTKweB3YkNP1iQjCXKqE4"
+          "peer": "/ip4/127.0.0.1/tcp/45693/p2p/12D3KooWJt9jq6E7hxj75kebXphwfY3Lj3KuQoHQgTVSb2DHoaJZ"
         }
       ],
       "process": 1,
@@ -811,10 +843,10 @@
       "final": [
         {
           "network": "018f085062046746fec23741a6cbd52f63bde293d8661474fd16c8f477ea55b4",
-          "tip": "44fe9c6a486e4aef28b018b38e1e0a8aa603be2db6faffed22afc456d253b742",
+          "tip": "67f199f1f038e51f9995d5026957b99f8693ca91351bc536558a076ec2bc5af6",
           "height": 1,
           "work": "4",
-          "state_digest": "3c2ea06d17b91d62ea602d5755751b8c3f512c1a29038504769162fb95803572",
+          "state_digest": "434e4003c079c1b10eba7c4637dd924e0a3be3d663750da245d5833fb4f8d5fb",
           "outstanding": 1000005,
           "coinbase_paid": 1000005,
           "mempool": [],
@@ -828,10 +860,10 @@
               "height": 0
             },
             {
-              "tx_hash": "2494e629418ef75f665189243c57f3cd15bfdb3087da4878e5de7c5dd6520e34",
+              "tx_hash": "c4009c389da9feb6a460c7c9797793ec8907dd73851e0acc6adf3e0ce8b48436",
               "index": 0,
               "value": 1000000,
-              "script": "dad556eba81bbdaeea37d1d3d370da73c3f59b60",
+              "script": "7efcc0d2812c0fc2e32c7f8e0f8b3a1a090d4ae1",
               "coinbase": true,
               "height": 1
             }
@@ -860,16 +892,16 @@
       ],
       "nodes": [
         {
-          "control": "127.0.0.1:38797",
+          "control": "127.0.0.1:43953",
           "log": "artifacts/hardening/distributed/logs/H/0.log",
           "network": "018f085062046746fec23741a6cbd52f63bde293d8661474fd16c8f477ea55b4",
-          "peer": "/ip4/127.0.0.1/tcp/36265/p2p/12D3KooWNH4FoPjfTyTJdJKF6NEFby6nynmk2PiyeXuTBjD9anWv"
+          "peer": "/ip4/127.0.0.1/tcp/39325/p2p/12D3KooW9tzJvFCY348jeCDzprrDQrgJvs873pTT5pYf2HMvuJX7"
         },
         {
-          "control": "127.0.0.1:45915",
+          "control": "127.0.0.1:39777",
           "log": "artifacts/hardening/distributed/logs/H/1.log",
           "network": "9c007022d46f7275eb11605a3a3fb0a84fe9fa4b0084c9a93540de77f1115f15",
-          "peer": "/ip4/127.0.0.1/tcp/40173/p2p/12D3KooWCcvzrssuvi8ws95Vxyf9AHZYVdpLwc4cgDFvJEBjAZWz"
+          "peer": "/ip4/127.0.0.1/tcp/45365/p2p/12D3KooWQSyBnNPgud1LQG58kGzLrGwfbh7tx14FMkNN7SbYuFnY"
         }
       ],
       "process": 2,
@@ -954,16 +986,16 @@
       ],
       "nodes": [
         {
-          "control": "127.0.0.1:42895",
+          "control": "127.0.0.1:41383",
           "log": "artifacts/hardening/distributed/logs/I/0.log",
           "network": "f63e8a72241547e49292cf64d4181baaf9c6091fad7592930747bbb26aef920e",
-          "peer": "/ip4/127.0.0.1/tcp/33467/p2p/12D3KooWC3pNnysRo8BWWC4WdhrqHF6woLFkoo5eHK47ib2YCrtp"
+          "peer": "/ip4/127.0.0.1/tcp/46069/p2p/12D3KooWFBxYYBECjGMUfoha9B8VQRQqgc2mrhKFQxic9xjrQZW2"
         },
         {
-          "control": "127.0.0.1:38629",
+          "control": "127.0.0.1:34737",
           "log": "artifacts/hardening/distributed/logs/I/1.log",
           "network": "f63e8a72241547e49292cf64d4181baaf9c6091fad7592930747bbb26aef920e",
-          "peer": "/ip4/127.0.0.1/tcp/42713/p2p/12D3KooWSiz5gDhVEkaMGdkZoCr3dKyjbo6tXpKPzQwSM4xTQbD4"
+          "peer": "/ip4/127.0.0.1/tcp/35391/p2p/12D3KooWAq2o52kbbtZJG9SYCHseF8J4UJaPan3vGJFSA8wafF5k"
         }
       ],
       "process": 2,
@@ -1048,21 +1080,21 @@
       ],
       "nodes": [
         {
-          "control": "127.0.0.1:38451",
+          "control": "127.0.0.1:42653",
           "log": "artifacts/hardening/distributed/logs/J/0.log",
           "network": "018f085062046746fec23741a6cbd52f63bde293d8661474fd16c8f477ea55b4",
-          "peer": "/ip4/127.0.0.1/tcp/38055/p2p/12D3KooWLu9UoZipsRhHcVMgio9J9wyFcHfkN2LZieFJrfMThxMa"
+          "peer": "/ip4/127.0.0.1/tcp/45673/p2p/12D3KooWNDpDctT6SwwTLE3c5vDarrc12WQihkb6RdD9LCtzfHob"
         },
         {
-          "control": "127.0.0.1:41641",
+          "control": "127.0.0.1:33267",
           "log": "artifacts/hardening/distributed/logs/J/1.log",
           "network": "018f085062046746fec23741a6cbd52f63bde293d8661474fd16c8f477ea55b4",
-          "peer": "/ip4/127.0.0.1/tcp/46535/p2p/12D3KooWGAR4V8T4f2LFhe4WMAEJNRW68QTNQaQH9FsyKHqVg9Aw"
+          "peer": "/ip4/127.0.0.1/tcp/37993/p2p/12D3KooWMuAC9RHg8Z98xv8aPt37yXGJVsV5FFan495oUrUaRf7G"
         }
       ],
       "process": 2,
       "status": "PASS"
     }
   ],
-  "head": "e21d8b8716d5f3cd25a3be5569d96affd87ff2bd"
+  "head": "5ced7eecb0a6ace7131eb4c1c0e6502e04afacc4"
 }

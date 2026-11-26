@@ -20,6 +20,10 @@ type Block struct {
 // There is no version-upgrade or activation mechanism. Every other value fails closed.
 const SupportedHeaderVersion uint32 = 1
 
+// SupportedTransactionVersion is the only transaction version this protocol accepts.
+// A different version has a different canonical identifier and fails closed.
+const SupportedTransactionVersion uint32 = 1
+
 // CanonicalTimestamp is the consensus clock. Block hashes commit Unix seconds.
 // Nanoseconds and monotonic readings are not part of the protocol.
 func CanonicalTimestamp(t time.Time) time.Time {
@@ -223,8 +227,8 @@ func (tx *Transaction) IsValid() error {
 	if tx == nil {
 		return fmt.Errorf("transaction is nil")
 	}
-	if tx.Version == 0 {
-		return fmt.Errorf("invalid version: %d", tx.Version)
+	if tx.Version != SupportedTransactionVersion {
+		return fmt.Errorf("unsupported transaction version: %d", tx.Version)
 	}
 
 	if len(tx.Hash) != 32 {

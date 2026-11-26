@@ -1,0 +1,4 @@
+binary 41747dccc9d3e0bb37b33775b43262e72239b763eb3964e2b3147b8ad4e1ef95  /tmp/adreno-viii-bin
+scanner Go: go1.26.11 Scanner: govulncheck@v1.10.0 DB: https://vuln.go.dev DB updated: 2026-11-24 15:56:00 +0000 UTC
+No vulnerabilities found.
+VULN_BIN_EXIT 0

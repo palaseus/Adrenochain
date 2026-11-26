@@ -1,0 +1,193 @@
+{
+  "head": "5ced7eecb0a6ace7131eb4c1c0e6502e04afacc4",
+  "branch": "main",
+  "files": [
+    {
+      "path": "docs/governance/LICENSING_DECISION.md",
+      "sha256": "21fba4fc2ec1cd830aeb275629262d585d61c94ba90ca6d9526e6d2457b772bd",
+      "bytes": 9913,
+      "delta": "addition"
+    },
+    {
+      "path": "docs/governance/RELEASE_AUTHENTICITY.md",
+      "sha256": "e2bc8cd20699ce4696563676a61213a749cdf09025fd8458205b7e1094f75eb5",
+      "bytes": 2697,
+      "delta": "addition"
+    },
+    {
+      "path": "docs/governance/proposals/THIRD_PARTY_NOTICES.review.txt",
+      "sha256": "c95368c2ffd9791f42ab51924aa6b48385da71456b8617a6796d2bc8117ddec7",
+      "bytes": 354952,
+      "delta": "addition"
+    },
+    {
+      "path": "docs/hardening/CONTINUATION_XI.md",
+      "sha256": "58c9076a9de85002f46e5728786dd7af884ba622b015927f7f977c801539695e",
+      "bytes": 9200,
+      "delta": "addition"
+    },
+    {
+      "path": "docs/hardening/CONTINUATION_XI_OPERATIONS.md",
+      "sha256": "26f2a9eac2ebe387f8f7776c4b320ef6a47db44093122cf33fa14f50674391c0",
+      "bytes": 8307,
+      "delta": "addition"
+    },
+    {
+      "path": "docs/hardening/EXTENDED_QUALIFICATION.md",
+      "sha256": "edf8b9ec4b4b09f4ab01439b916899afcd6a35c437376b7a91790208bf3ee5d7",
+      "bytes": 8022,
+      "delta": "changed"
+    },
+    {
+      "path": "docs/hardening/HANDOFF.md",
+      "sha256": "15198f42d5441e1f7b626f9e24fbc143f763ba93b50e05e3710787f6a4337684",
+      "bytes": 852,
+      "delta": "changed"
+    },
+    {
+      "path": "docs/research/INDEPENDENT_REVIEW_XI.md",
+      "sha256": "07b221f612d5d0bf31dbf67383f57a411608dd4445b4ed5be8de9843782ed0c4",
+      "bytes": 3711,
+      "delta": "addition"
+    },
+    {
+      "path": "docs/research/INDEPENDENT_VALIDATION_FUNDING.md",
+      "sha256": "20c67219b8fe45100f1323b58593ec676709643d78bdd92f4d6681656237cd47",
+      "bytes": 8474,
+      "delta": "changed"
+    },
+    {
+      "path": "research/consensus-performance/REPORT.md",
+      "sha256": "f0aecb30a1a9863c377742edde36c695c1d6937599d1e4b86b0ad03ea644a5ab",
+      "bytes": 7524,
+      "delta": "addition"
+    },
+    {
+      "path": "research/consensus-performance/historical.py",
+      "sha256": "3f5a2802d3b6276f9ea4873774228c6d00c96cf86b430d18e59eb5980bee12a7",
+      "bytes": 3458,
+      "delta": "addition"
+    },
+    {
+      "path": "research/consensus-performance/simulate.py",
+      "sha256": "17b3cdeffc0cb75d36cdc3682da20a7fbc14d22c48b238b97bd3d04d931a8386",
+      "bytes": 11544,
+      "delta": "addition"
+    },
+    {
+      "path": "scripts/endurance-status.py",
+      "sha256": "b602f2c23c02fa435e052a2dfcfaf36b5cd44fa33498c6515848e9cf43c79d17",
+      "bytes": 2692,
+      "delta": "addition"
+    },
+    {
+      "path": "scripts/extended-qualification.py",
+      "sha256": "3ed463d7a3e4dbb7fb3774108b1f44906f27c9712dae621796e6dffa55318ea0",
+      "bytes": 7380,
+      "delta": "changed"
+    },
+    {
+      "path": "scripts/inventory-licenses.py",
+      "sha256": "d1589953e5abc79fa39a3b79cd4d9c58f6909dcc3aee54adae371981121a1b8a",
+      "bytes": 6734,
+      "delta": "addition"
+    },
+    {
+      "path": "artifacts/hardening/verification/xi/baseline-verification.json",
+      "sha256": "1bb8dc93c7be2252f96cc9fa122637e3b5bd5eeb36ebc88fe93bf0963dc4c4c5",
+      "bytes": 14603,
+      "delta": "addition"
+    },
+    {
+      "path": "artifacts/hardening/verification/xi/dependency-licenses.json",
+      "sha256": "7b2f7bfaa2f03a12cb193a6e445469d45f4e2730e8d7ab8b83c15b45a1aa5960",
+      "bytes": 197683,
+      "delta": "addition"
+    },
+    {
+      "path": "artifacts/hardening/verification/xi/final-identity-comparison.json",
+      "sha256": "c7a8fea06f6b4cefa082e525119d18ff2f1c8aebb6108a4eea7f9a15ac4c691f",
+      "bytes": 1651,
+      "delta": "addition"
+    },
+    {
+      "path": "artifacts/hardening/verification/xi/historical-timing.json",
+      "sha256": "4a04c3302e0e0974ae2cad40dadd953b524a67dbf9b401d6d6838e6c5f891920",
+      "bytes": 2190,
+      "delta": "addition"
+    },
+    {
+      "path": "artifacts/hardening/verification/xi/licensing-history.json",
+      "sha256": "40d98d298201c1566e24a735307adf263a742dbde66db5fef41486cc1ab34da1",
+      "bytes": 19473,
+      "delta": "addition"
+    },
+    {
+      "path": "artifacts/hardening/verification/xi/monitor-historical.json",
+      "sha256": "04c52ac75e8035c14231f05d40c2ffadaddc190cc98d2079b71d5101398bdc34",
+      "bytes": 1213846,
+      "delta": "addition"
+    },
+    {
+      "path": "artifacts/hardening/verification/xi/qualification-launch-checks.json",
+      "sha256": "04c0749b9021135fddf9cce5bbd37e93161f8bcbf2175e73dd7b1469e362bcde",
+      "bytes": 712,
+      "delta": "addition"
+    },
+    {
+      "path": "artifacts/hardening/verification/xi/qualification-gates.json",
+      "sha256": "9da5a4e8316f046b92f0fae756d7976eba9067490fdf3a529a779866d152af6c",
+      "bytes": 4656,
+      "delta": "addition"
+    },
+    {
+      "path": "artifacts/hardening/verification/xi/resource-preflight.json",
+      "sha256": "e6ebc9a12ce740380a1dd8b0dfa77a745056e79a31962d7503eae383bc091755",
+      "bytes": 842,
+      "delta": "addition"
+    },
+    {
+      "path": "artifacts/hardening/verification/xi/site-static-check.json",
+      "sha256": "fe8bbc18004db3e7457d4bd775024c30503b22a7de44db11b463c8f6b5cc5527",
+      "bytes": 111,
+      "delta": "addition"
+    },
+    {
+      "path": "artifacts/hardening/verification/xi/simulation/comparison.json",
+      "sha256": "16b632ae455367e393767f5736dac13b2b9e4ba22bcd5796979d8ecf16676b70",
+      "bytes": 386541,
+      "delta": "addition"
+    },
+    {
+      "path": "artifacts/hardening/verification/xi/simulation/run.json",
+      "sha256": "c7e6e935ac46ea0afa2d290d9881cf3633f6568ccdd121b00a64bf209ba13243",
+      "bytes": 1639,
+      "delta": "addition"
+    },
+    {
+      "path": "artifacts/hardening/verification/xi/simulation/validation.json",
+      "sha256": "1282a6e0aefcc3f92f8ec77f7093feea6ab0cdc994757e77106fdecfb1476515",
+      "bytes": 292,
+      "delta": "addition"
+    },
+    {
+      "path": "artifacts/hardening/verification/xi/qualification-24h/profile.json",
+      "sha256": "6e07a66562937e7547431bff5c3328e567329ae2776aac9171748aed856c88f5",
+      "bytes": 1462,
+      "delta": "addition"
+    }
+  ],
+  "status": "NOT_STAGED_NOT_COMMITTED",
+  "screen": "No high-confidence credential pattern matches in listed files.",
+  "base": "Historical Continuation X checkpoint. Review updated digests for changed paths.",
+  "tracked_diff_stat": ".github/workflows/ci.yaml                          |    70 +\n .gitignore                                         |    18 +-\n Dockerfile                                         |    23 +-\n README.md                                          |  1254 +-\n SECURITY.md                                        |   148 +-\n apps/web-wallet/README.md                          |     2 +\n artifacts/hardening/distributed/results.json       |   576 +-\n .../verification/endurance/tx-metrics.csv          |   781 +-\n .../verification/endurance/tx-retarget.json        |  3291 +++-\n .../verification/endurance/tx-summary.json         | 15406 ++++++++++++++++++-\n cmd/devnet-txwork/main.go                          |   412 +-\n cmd/gochain/control.go                             |   274 +-\n cmd/gochain/main.go                                |   160 +-\n cmd/gochain/main_test.go                           |    21 +-\n docs/ADVANCED_TRADING_GUIDE.md                     |     8 +-\n docs/AI_ML_INTEGRATION.md                          |     2 +\n docs/API.md                                        |  1061 +-\n docs/ARCHITECTURE.md                               |   700 +-\n docs/BENCHMARKING_AND_SECURITY.md                  |     2 +\n docs/CLUSTER_ROUTER_API.md                         |     2 +\n docs/CLUSTER_ROUTER_ARCHITECTURE.md                |     8 +-\n docs/CLUSTER_ROUTER_DEPLOYMENT.md                  |     6 +-\n docs/COMPREHENSIVE_OVERVIEW.md                     |     2 +\n docs/COMPREHENSIVE_TESTING.md                      |     2 +\n docs/CROSS_CHAIN_INFRASTRUCTURE.md                 |     2 +\n docs/DEFI_DEVELOPMENT.md                           |     4 +-\n docs/DEPLOYMENT.md                                 |   524 +-\n docs/DEVELOPER_GUIDE.md                            |   908 +-\n docs/GOVERNANCE_DAO.md                             |     2 +\n docs/LAYER2_SOLUTIONS.md                           |     2 +\n docs/OPERATIONS_HARDENING.md                       |     2 +\n docs/PDF_UPLOAD_GUIDE.md                           |     6 +-\n docs/PERFORMANCE.md                                |     2 +\n docs/PRIVACY_ZK_LAYER.md                           |     2 +\n docs/PROJECT_REVIEW.md                             |     2 +\n docs/QUICKSTART.md                                 |   234 +-\n docs/README.md                                     |   228 +-\n docs/REVIEW_RACE_FINDINGS.md                       |     2 +\n docs/SMART_CONTRACTS.md                            |     2 +\n docs/TESTING.md                                    |     4 +-\n docs/WHITEPAPER.md                                 |   428 +-\n docs/hardening/AUTHORITATIVE_VALIDATION_MATRIX.md  |   143 +-\n docs/hardening/CAPABILITY_MATRIX.md                |    34 +-\n docs/hardening/CHECKPOINT.md                       |    80 +-\n docs/hardening/DEFECT_REGISTER.md                  |    89 +-\n docs/hardening/ENDURANCE_VALIDATION.md             |    63 +-\n docs/hardening/HANDOFF.md                          |   132 +-\n docs/hardening/LEDGER.md                           |   107 +-\n docs/hardening/MASTER_PLAN.md                      |     2 +\n docs/hardening/PRIVATE_TESTNET_QUALIFICATION.md    |    26 +-\n docs/hardening/PRIVATE_TESTNET_RUNBOOK.md          |    56 +-\n docs/hardening/REMAINING_RISKS.md                  |    49 +-\n docs/hardening/RESOURCE_SAFETY.md                  |    38 +-\n docs/hardening/TESTNET_READINESS.md                |     6 +-\n docs/hardening/THREAT_MODEL.md                     |    49 +-\n pkg/account/abstraction/README.md                  |     2 +\n pkg/block/block.go                                 |     8 +-\n pkg/chain/chain.go                                 |    37 +-\n pkg/chain/forkchoice.go                            |    78 +-\n pkg/compliance/README.md                           |     2 +\n pkg/compliance/sanctions/README.md                 |     2 +\n pkg/compliance/travelrule/README.md                |     2 +\n pkg/consensus/consensus.go                         |    94 +-\n pkg/consensus/difficulty_sim_test.go               |    39 +\n pkg/crypto/pqc/README.md                           |     2 +\n pkg/crypto/stealth/README.md                       |     2 +\n pkg/explorer/web/README.md                         |     2 +\n pkg/health/blockchain_checks.go                    |    18 +-\n pkg/mempool/mempool.go                             |    31 +-\n pkg/mempool/reconcile.go                           |    16 +\n pkg/mempool/reconcile_test.go                      |    22 +\n pkg/mev/README.md                                  |     2 +\n pkg/miner/miner.go                                 |    65 +-\n pkg/miner/reject_test.go                           |    65 +\n pkg/monitoring/service.go                          |     3 +-\n pkg/multichain/README.md                           |     2 +\n pkg/multichain/solana/README.md                    |     2 +\n pkg/net/network.go                                 |   195 +-\n pkg/oracle/README.md                               |     2 +\n pkg/resilience/circuitbreaker/README.md            |     2 +\n pkg/router/README.md                               |     2 +\n pkg/rwa/README.md                                  |     2 +\n pkg/storage/interface.go                           |    12 +-\n pkg/storage/leveldb_storage.go                     |    11 +\n pkg/storage/storage.go                             |   117 +-\n pkg/sync/txrelay.go                                |     5 +-\n pkg/utxo/utxo.go                                   |     9 +\n pkg/wallet/hd/README.md                            |     2 +\n pkg/wallet/wallet.go                               |     6 +\n pkg/xintent/README.md                              |     2 +\n pkg/zk/README.md                                   |     2 +\n scripts/README.md                                  |   442 +-\n scripts/adversarial-regression.sh                  |     6 +\n scripts/comprehensive_validation_test.sh           |     6 +\n scripts/deployment/k8s/README.md                   |     2 +\n scripts/devnet-endurance.sh                        |     8 +-\n scripts/devnet-tx-endurance.sh                     |   321 +-\n scripts/docker_test_suite.sh                       |     6 +\n scripts/run_benchmarks.sh                          |     6 +\n scripts/run_comprehensive_audit.sh                 |     6 +\n scripts/run_live_integration_test.sh               |     6 +\n scripts/run_master_integration_test.sh             |     6 +\n scripts/run_security_validation.sh                 |     6 +\n scripts/test_and_analyze.sh                        |     6 +\n scripts/test_suite.sh                              |     6 +\n scripts/verify-native.sh                           |    12 +-\n sdk/javascript/README.md                           |     2 +\n 107 files changed, 21997 insertions(+), 7172 deletions(-)",
+  "proposed_message": "Document release licensing and qualify extended-run preparation",
+  "excluded": [
+    "portable profile executable and harness copies with duplicate material",
+    "full simulation JSONL",
+    "runtime data and secrets",
+    "deliverables mirrors",
+    "build and module caches",
+    "local host status snapshots"
+  ]
+}

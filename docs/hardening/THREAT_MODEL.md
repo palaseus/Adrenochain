@@ -1,19 +1,30 @@
-# Threat model
+# Experimental native threat model
 
-Scope: the native proof-of-work node as wired in `cmd/gochain`. This is not a rating. Residual risk is what remains after the changes in this tree.
+Scope: the frozen native PoW/UTXO candidate and prepared private operator boundary in [Continuation X](CONTINUATION_X.md). Production readiness and economic security are NOT_ESTABLISHED. Research modules are excluded authoritative engines, not implicitly trusted security mechanisms.
 
-| Threat | Asset | What exists | Residual risk | Evidence |
-| --- | --- | --- | --- | --- |
-| Competing miners | Canonical history | Heavier chain work replaces the tip, including a shorter chain. Equal work keeps the current tip and stores the sibling | A later heavier child of the sibling wins. Restart indexes a valid side branch and does not auto-adopt it | Experiment I. Experiment J. `TestPersistedSideBranchCanWinAfterRestart` |
-| Invalid block from a peer | State | Work-sync frames go through `AddBlock`. Invalid proof-of-work, difficulty, version, merkle, txid, parent, and economy failures leave the tip in place | `Consensus.ValidateBlock` alone skips signatures. The chain path checks them. The client applies frames even when advertised work is not greater | `TestAdversarialWorkSync` |
-| Coinbase inflation | Supply | Devnet policy caps coinbase value at subsidy plus fees. Over-subsidy is rejected on the work-sync stream | The schedule is not production policy. Unpaid subsidy is not created | M1 tests. Adversary excessive-coinbase case |
-| Double spend in one chain | UTXO set | Duplicate inputs and missing UTXOs fail. Reorg replay drops the old branch's outputs. Reconciliation drops conflicts and can return a disconnected spend | A spend that is valid on both branches is applied on the winner only | Experiment D and experiment E |
-| Crash during commit | Tip and balances | Marker write is the commit. SIGKILL at extension, startup, and reorg stages reloads the documented tip | Not power loss. Storage is temp, sync, rename, and directory sync, not a cross-file transaction | `/tmp/adreno-iv/protocol-crash.log` |
-| Reorg deeper than `MaxReorgDepth` | Convergence | Depth is not a consensus reject. `CleanupMemory` returns an error and deletes nothing. In-memory non-canonical tips are capped at 128 and can be reloaded from disk | Disk bodies of side branches are not capped by that memory limit. A peer can still send up to 10000 frames of 8 MiB. Confirmation depth is local and does not block a heavier fork | `TestCleanupMemoryDeletesNothing`. `TestSideBranchMemoryReloadsHeavierChild`. `docs/hardening/RESOURCE_SAFETY.md` |
-| PoS placeholder | Validator set | Non-PoW hybrid validation fails closed | Optimized hybrid file was not switched. Nothing in `cmd/gochain` calls either | Source plus hybrid test |
-| Clock manipulation | Retarget and acceptance | Retarget uses committed Unix seconds. Future blocks past two local hours are rejected | No median-time-past rule. A miner can still stamp timestamps inside the window | Source |
-| Majority hash power | History | Not mitigated. Proof of work has no finality | Confirmation depth is local only | Source |
-| Malformed EVM opcode | Contract state | Unknown switch arms now return `ErrInvalidOpcode` | `CALLCODE`, `DELEGATECALL`, and `CREATE2` still share another opcode's implementation. The engine is not on the native UTXO path | `go test ./pkg/contracts/evm`. No differential suite |
-| Supply-chain pin | Build | Toolchain is go1.26.11. govulncheck v1.10.0, database `2026-11-24T15:56:00Z`, symbol scan and binary scan both exited 0 | GO-2024-3218 was removed with `go-libp2p-kad-dht`. No replace forces `klauspost/compress`. The main module does not import it. A clean scan is not an audit | `docs/hardening/DEPENDENCY_SECURITY.md`. `vulnerability-inventory-vi.json`. ADR 0004 |
+## Assets and trust boundaries
 
-`TestAdversarialWorkSync` is a local libp2p peer on the work-sync protocol. It is not an eclipse test and not a public-network test. Storage corruption beyond the recorded SIGKILL points was not tested.
+Protect native monetary/authorization integrity, compatible history selection, persisted data, peer identity, wallet signing keys, reproducible source/executable identity, and truthful experiment evidence. Each node independently validates its own history; bootstrap peers are connectivity hints, not financial authorities. A diagnostic digest compares executed local state but is not a header-enforced root. Operator records are unsigned observations unless an independently adopted authentication method is supplied.
+
+Untrusted inputs include P2P messages/histories/transactions, peer address announcements, stored corruption/incomplete restores, signed submission envelopes, hostile workloads, dependency/build inputs and external reports. Local control is privileged: loopback/OS account access is its authorization boundary. Private wallet/peer files must never enter repository, package or public evidence. A backup of a node's identity is private operational data; never run two nodes using the same copied key.
+
+## Main adversarial questions
+
+| Surface | Controls/evidence | Remaining exposure |
+| --- | --- | --- |
+| Unauthorized issuance/spends | Branch-specific canonical input/output/signature/coinbase checks, overflow/duplicate regressions, independent replay | New adversarial histories and independent review remain necessary |
+| Altered authorization or replay | Versioned domain/length preimages and network/input binding; frozen vectors | Key compromise/custody is outside test-wallet claims |
+| Fork/retarget/timestamp divergence | Explicit exponent/work math, branch validation, whole-second normalization, partition/reorg tests | Local future-time window, tie-order temporary divergence, retarget stalls/oscillation |
+| Malicious or unavailable peers | Native validation, bounded propagation, configured retry, adversarial/proxy/bridge tests | Internet resource exhaustion, kernel loss, eclipse/operator-peer concentration unqualified |
+| Storage failure | Fail-closed inventory/replay, tip publication ordering, process-crash/restore/quota tests | Power-loss durability, live backup and long-term corruption resistance not established |
+| Administrative exposure | Loopback-only controls/health/metrics, explicit P2P choice, wrapper disables generic API | Other local users, unsafe manual port publishing or broad tunnels |
+| Faucet abuse | Existing funds only, explicit digest, request caps/lock/idempotency, funded qualification | Broadcast/ledger-save crash window, public auth/abuse/availability not qualified |
+| Build/source substitution | Full inventory, dependency/toolchain/hash pinning, separate clean builds, SBOM/checksums | Unsigned checksums need trusted distribution; third-party modules/toolchain/OS repositories remain supply chain |
+| Misleading evidence | Unique runs, preserved failures, exact exits, transaction-specific attribution, independent arithmetic | Same-program authorship, original live snapshot gaps, no external audit/operator evidence |
+| Long-running supervision | Frozen prepared harness, reserve checks, explicit unit ownership, cancellation/final-state/cleanup records | SIGKILL/power loss can prevent finalization; longer memory/history behavior unqualified |
+
+## Excluded claims and review requirements
+
+The four-hour single-host result is not a Sybil/economic-resistance proof, an independent audit, financial settlement guarantee or public-network qualification. Hybrid/EVM/PQ/AI/bridges/L2/document systems do not supply authoritative native financial assurance. Mainnet monetary/mining/governance policy is unresolved.
+
+Before external deployment, operators must review identity/source, ports/firewall, independent keys/stores, resource budget, monitoring, stopped-backup ceremony and incident handling. Before public launch, require independent hosts/recovery/endurance, appropriately scoped external protocol/security review, adopted network/economic/upgrade decisions and owner authorization. [Reviewer questions](REVIEW_SCOPE.md) and [remaining risks](REMAINING_RISKS.md) define the next challenges.

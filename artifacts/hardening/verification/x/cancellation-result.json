@@ -1,0 +1,14 @@
+{
+  "result": "PASS",
+  "scope": "intentional cancellation, never an endurance PASS",
+  "supervisor_exit": 143,
+  "measurement": {
+    "exit_status": 143,
+    "completed": false
+  },
+  "cleanup": {
+    "owned_processes_exited": true,
+    "measurement_exit_status": 143
+  },
+  "directory": "/tmp/adreno-tx-endurance.IA8JV2"
+}

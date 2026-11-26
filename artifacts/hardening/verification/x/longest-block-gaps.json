@@ -1,0 +1,114 @@
+[
+  {
+    "height": 454,
+    "difficulty": 25,
+    "previous_difficulty": 27,
+    "seconds": 722.0,
+    "previous_timestamp": "2026-11-25T23:01:43Z",
+    "timestamp": "2026-11-25T23:13:45Z",
+    "next_difficulties": [
+      25,
+      24,
+      24,
+      25
+    ]
+  },
+  {
+    "height": 204,
+    "difficulty": 27,
+    "previous_difficulty": 28,
+    "seconds": 634.0,
+    "previous_timestamp": "2026-11-25T21:10:08Z",
+    "timestamp": "2026-11-25T21:20:42Z",
+    "next_difficulties": [
+      27,
+      25,
+      25,
+      23
+    ]
+  },
+  {
+    "height": 39,
+    "difficulty": 27,
+    "previous_difficulty": 27,
+    "seconds": 384.0,
+    "previous_timestamp": "2026-11-25T19:38:11Z",
+    "timestamp": "2026-11-25T19:44:35Z",
+    "next_difficulties": [
+      25,
+      25,
+      25,
+      25
+    ]
+  },
+  {
+    "height": 40,
+    "difficulty": 25,
+    "previous_difficulty": 27,
+    "seconds": 342.0,
+    "previous_timestamp": "2026-11-25T19:44:35Z",
+    "timestamp": "2026-11-25T19:50:17Z",
+    "next_difficulties": [
+      25,
+      25,
+      25,
+      24
+    ]
+  },
+  {
+    "height": 163,
+    "difficulty": 26,
+    "previous_difficulty": 26,
+    "seconds": 279.0,
+    "previous_timestamp": "2026-11-25T20:50:21Z",
+    "timestamp": "2026-11-25T20:55:00Z",
+    "next_difficulties": [
+      24,
+      24,
+      24,
+      24
+    ]
+  },
+  {
+    "height": 206,
+    "difficulty": 25,
+    "previous_difficulty": 27,
+    "seconds": 255.0,
+    "previous_timestamp": "2026-11-25T21:22:18Z",
+    "timestamp": "2026-11-25T21:26:33Z",
+    "next_difficulties": [
+      25,
+      23,
+      23,
+      23
+    ]
+  },
+  {
+    "height": 392,
+    "difficulty": 25,
+    "previous_difficulty": 27,
+    "seconds": 223.0,
+    "previous_timestamp": "2026-11-25T22:29:14Z",
+    "timestamp": "2026-11-25T22:32:57Z",
+    "next_difficulties": [
+      25,
+      24,
+      24,
+      23
+    ]
+  },
+  {
+    "height": 65,
+    "difficulty": 26,
+    "previous_difficulty": 26,
+    "seconds": 197.0,
+    "previous_timestamp": "2026-11-25T20:01:27Z",
+    "timestamp": "2026-11-25T20:04:44Z",
+    "next_difficulties": [
+      24,
+      24,
+      25,
+      25
+    ]
+  }
+]

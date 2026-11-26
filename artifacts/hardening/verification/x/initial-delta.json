@@ -1,0 +1,8 @@
+{
+  "run_identity": "135b39bed0d3092a6c05fe5034e4e87ee2eeca8662c6032fee9aff6e6b8331b3",
+  "current_identity": "1d51358762e9b5a514522dd28793df3b245328487819490e327f409cb332f2aa",
+  "changed": [
+    "scripts/analyze-endurance.py"
+  ],
+  "all_previous_native_inputs_unchanged": true
+}

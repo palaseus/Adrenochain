@@ -1,0 +1,2 @@
+# Root ignore rules exclude generated HTML; this is reviewed static source.
+!index.html

@@ -1,0 +1,45 @@
+{
+  "source_identity": "135b39bed0d3092a6c05fe5034e4e87ee2eeca8662c6032fee9aff6e6b8331b3",
+  "native_binary_sha256": "4c2170c3c8030a565f925feca86ac1335b1997f5f61feb2db249c125bf870ac0",
+  "classification": "EXPERIMENTAL_RELEASE_CANDIDATE_PENDING_FOUR_HOUR_RESULT",
+  "scope": "validated single-host private testnet; no independent multi-host operation or external security review",
+  "gates": {
+    "A": "PASS_LOCAL_MONETARY",
+    "B": "PASS_LOCAL_AUTHORIZATION",
+    "C": "PARTIAL_LOCAL_CLOCK_POLICY",
+    "D": "PASS_FILE_STORAGE; LEVELDB_EXPERIMENTAL",
+    "E": "PASS_LOCAL_VERIFICATION",
+    "F": "PASS_SINGLE_HOST_FAULTS",
+    "G": "PENDING_FOUR_HOUR",
+    "R1": "PASS_CONTENT_IDENTIFIED_NATIVE_SOURCE",
+    "R2": "PASS_LOCAL_SCANS; NO_EXTERNAL_REVIEW",
+    "R3": "PASS_BOUNDED_RESOURCE_PROFILE",
+    "R4": "RUNNING_FOUR_HOUR; 24_HOUR_NOT_RUN",
+    "R5": "PASS_REPRODUCIBLE_NATIVE_BINARIES_AND_LOCAL_CONTAINERS",
+    "R6": "REVIEWED_PROPOSAL_UNCOMMITTED",
+    "R7": "NOT_RUN_EXTERNAL_VERIFICATION",
+    "P1": "PARTIAL_SAME_AUTHOR_REFERENCE",
+    "P2": "PARTIAL_LOCAL_UNPUBLISHED_CANDIDATE",
+    "P3": "PARTIAL_SINGLE_HOST_PERSISTENCE",
+    "P4": "PARTIAL_TCP_FAULTS; KERNEL_PACKET_LOSS_NOT_RUN",
+    "P5": "PASS_LOCAL_PARTICIPANT_WORKFLOW",
+    "P6": "PARTIAL_LOCAL_FAUCET_AND_LOOKUPS",
+    "P7": "PASS_LOCAL_BINDINGS_AND_QUOTAS",
+    "P8": "NOT_RUN_INDEPENDENT_DEPLOYMENT",
+    "P9": "NOT_RUN_EXTERNAL_REVIEW",
+    "P10": "PARTIAL_UNADOPTED_LAUNCH_GOVERNANCE"
+  },
+  "remaining_native_qualification": [
+    "complete uninterrupted four-hour steady window, attributable transaction drain, independent replay and final agreement"
+  ],
+  "remaining_public_testnet_blockers": [
+    "independently operated multi-host trials",
+    "external security and protocol review",
+    "clock-skew/future-window policy qualification (M9)",
+    "public monetary/network parameters and adopted upgrade/incident governance",
+    "authenticated hardened public services and funded faucet operational durability",
+    "host/network fault classes beyond loopback TCP impairment",
+    "operator-owned infrastructure, monitoring, retention and recovery drills"
+  ],
+  "no_commit_push_publish_or_external_deploy": true
+}

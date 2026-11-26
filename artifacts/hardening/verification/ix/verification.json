@@ -1,0 +1,30 @@
+{
+  "result": "PASS",
+  "script_exit": 0,
+  "source_identity": "e31a73c62b8e31f416ed5d7544658ccf574478b2d68b3326f1229c6c85aecfd1",
+  "native_binary_sha256": "4c2170c3c8030a565f925feca86ac1335b1997f5f61feb2db249c125bf870ac0",
+  "actual_latest_race_exit": 0,
+  "source_unchanged_exit": 0,
+  "stages": {
+    "protocol_reference": 0,
+    "mod_verify": 0,
+    "build": 0,
+    "vet": 0,
+    "test": 0,
+    "cover": 0,
+    "frozen": 0,
+    "adversarial": 0,
+    "race": 0,
+    "fuzz_merkle": 0,
+    "fuzz_wire": 0,
+    "fuzz_difficulty": 0,
+    "dist": 0,
+    "native_build": 0,
+    "govulncheck_install": 0,
+    "vuln_source": 0,
+    "vuln_binary": 0,
+    "source_unchanged": 0
+  },
+  "driver_directory": "/tmp/adreno-ix-verify-dependent-20261125",
+  "all_results_rerun_after_material_miner_fix": true
+}

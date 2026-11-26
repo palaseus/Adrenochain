@@ -15,6 +15,7 @@ import (
 	"github.com/palaseus/adrenochain/pkg/chain"
 	"github.com/palaseus/adrenochain/pkg/health"
 	"github.com/palaseus/adrenochain/pkg/logger"
+	"github.com/palaseus/adrenochain/pkg/version"
 )
 
 // ChainInterface defines the interface for blockchain operations
@@ -124,7 +125,7 @@ func NewService(config *Config, chain ChainInterface, mempool MempoolInterface, 
 
 	// Create metrics and health
 	metrics := NewMetrics()
-	systemHealth := health.NewSystemHealth("1.0.0")
+	systemHealth := health.NewSystemHealth(version.Software)
 
 	ctx, cancel := context.WithCancel(context.Background())
 

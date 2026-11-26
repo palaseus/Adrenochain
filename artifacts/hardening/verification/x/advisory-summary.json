@@ -1,0 +1,40 @@
+[
+  {
+    "file": "artifacts/hardening/verification/ix/vulnerability-final.json",
+    "configs": [],
+    "finding_records": 0,
+    "scanner_note": "OSV advisory records without finding records are not affecting vulnerability findings"
+  },
+  {
+    "file": "artifacts/hardening/verification/ix/native-vulnerability.json",
+    "configs": [
+      {
+        "protocol_version": "v1.0.0",
+        "scanner_name": "govulncheck",
+        "scanner_version": "v1.10.0",
+        "db": "https://vuln.go.dev",
+        "db_last_modified": "2026-11-24T15:56:00Z",
+        "scan_level": "symbol",
+        "scan_mode": "binary"
+      }
+    ],
+    "finding_records": 0,
+    "scanner_note": "OSV advisory records without finding records are not affecting vulnerability findings"
+  },
+  {
+    "file": "artifacts/hardening/verification/ix/container-vulnerability-final.json",
+    "configs": [
+      {
+        "protocol_version": "v1.0.0",
+        "scanner_name": "govulncheck",
+        "scanner_version": "v1.10.0",
+        "db": "https://vuln.go.dev",
+        "db_last_modified": "2026-11-24T15:56:00Z",
+        "scan_level": "symbol",
+        "scan_mode": "binary"
+      }
+    ],
+    "finding_records": 0,
+    "scanner_note": "OSV advisory records without finding records are not affecting vulnerability findings"
+  }
+]

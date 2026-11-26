@@ -1,0 +1,81 @@
+{
+  "scope": "three containers on one host, host network, no published ports",
+  "image_tag": "adrenochain:rc-ix-local",
+  "work": "/tmp/adreno-ix-container.zhmkqr63",
+  "checks": [],
+  "image_id": "sha256:ea4cd59a3c87effa5c1746ff5fb0381ef6c1a2b965ad58ec21c6c6546150db43",
+  "image_inspect": {
+    "Architecture": "amd64",
+    "Config": {
+      "Cmd": [
+        "./adrenochain",
+        "--data-dir",
+        "/app/data",
+        "--listen-ip",
+        "127.0.0.1",
+        "--no-discovery",
+        "--network",
+        "devnet"
+      ],
+      "Env": [
+        "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+      ],
+      "ExposedPorts": {
+        "30303/tcp": {},
+        "8080/tcp": {},
+        "8081/tcp": {},
+        "9090/tcp": {}
+      },
+      "Healthcheck": {
+        "Interval": 30000000000,
+        "Retries": 3,
+        "StartPeriod": 20000000000,
+        "Test": [
+          "CMD-SHELL",
+          "wget --no-verbose --tries=1 --spider http://127.0.0.1:8081/health || exit 1"
+        ],
+        "Timeout": 10000000000
+      },
+      "User": "adrenochain",
+      "WorkingDir": "/app"
+    },
+    "Created": "2026-11-25T12:51:16.666040559-06:00",
+    "Descriptor": {
+      "digest": "sha256:ea4cd59a3c87effa5c1746ff5fb0381ef6c1a2b965ad58ec21c6c6546150db43",
+      "mediaType": "application/vnd.oci.image.manifest.v1+json",
+      "size": 2063
+    },
+    "Id": "sha256:ea4cd59a3c87effa5c1746ff5fb0381ef6c1a2b965ad58ec21c6c6546150db43",
+    "Metadata": {
+      "LastTagTime": "2026-11-25T18:51:16.949249315Z"
+    },
+    "Os": "linux",
+    "Parent": "sha256:6d969aabfb6d58cb657f8b7b55b0424bc97733928f282be3e4813a6f336e201d",
+    "RepoDigests": [
+      "adrenochain@sha256:ea4cd59a3c87effa5c1746ff5fb0381ef6c1a2b965ad58ec21c6c6546150db43"
+    ],
+    "RepoTags": [
+      "adrenochain:rc-ix-local"
+    ],
+    "RootFS": {
+      "Layers": [
+        "sha256:75f1d9657d880da5f75298e8f40e9928bb6e260c50d26f97af196845307e3064",
+        "sha256:9d13a2eab2aa71c6d934b954e2d3b4ea47ff8003ea5a4be228f4f6bf44aefc0e",
+        "sha256:96f517c7e53cbd5c46db25f4d45c648b4b5ef0b3630e3d334db8df61d33ddfc8",
+        "sha256:641d56ad8638769e395557ef166ed7d3f586ad1c2198f986dbf52f149507fb19",
+        "sha256:d798f43ece6175861ef5934ef1427c9b7b96df9537bc004d61b4b781d622b528",
+        "sha256:5a7546808b437591478fd3a54d7741ff11769c14a4ad4fbfafd2721a9e0efbb2",
+        "sha256:0e2615f89de55a6c25eb685f7284f354f255fe08e7f5125604fc9c9cc93cd0be",
+        "sha256:02dabaf31b9369c0f6b5f7954c2491fa09145b357d45d47c98ab698ad394ae12"
+      ],
+      "Type": "layers"
+    },
+    "Size": 48638306
+  },
+  "result": "FAIL",
+  "error": "TypeError(\"record() got multiple values for argument 'name'\")",
+  "containers": [
+    "adreno-ix-container-zhmkqr63-n0"
+  ],
+  "cleanup": "containers stopped; named volumes and chain data preserved"
+}

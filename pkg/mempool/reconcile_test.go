@@ -248,3 +248,25 @@ func mineSpendBlock(t *testing.T, node *chain.Chain, parent *block.Block, height
 	require.NoError(t, node.GetConsensus().MineBlock(b, nil))
 	return b
 }
+
+func TestLifecycleRecordsContextualInvalidation(t *testing.T) {
+	node, keys, alice, script, funded := fundedNode(t)
+	pool := NewMempool(DefaultMempoolConfig())
+	pool.SetUTXOSet(node.UTXOSet)
+	var events []LifecycleEvent
+	pool.SetLifecycleObserver(func(e LifecycleEvent) { events = append(events, e) })
+	tx := signSpend(t, keys, alice, funded.Transactions[0].Hash, script, consensus.DevNetInitialSubsidy-1000, 1000)
+	require.NoError(t, pool.AddTransaction(tx))
+	require.Equal(t, "accepted", events[0].State)
+	require.NotNil(t, node.UTXOSet.GetUTXO(funded.Transactions[0].Hash, 0))
+	// A connected rival spends that input. Its original transaction receives a
+	// specific invalidation observation, rather than simply disappearing.
+	rival := signSpend(t, keys, alice, funded.Transactions[0].Hash, bytes.Repeat([]byte{0x57}, 20), consensus.DevNetInitialSubsidy-1000, 1000)
+	require.NoError(t, pool.CanonicalCommitted(chain.CanonicalChange{Connected: []*block.Transaction{rival}}))
+	require.Nil(t, pool.GetTransaction(tx.Hash))
+	require.Equal(t, "invalidated_by_conflicting_spend", events[len(events)-1].State)
+	for i, e := range events {
+		require.Equal(t, uint64(i+1), e.Sequence)
+		require.NotEmpty(t, e.Tx)
+	}
+}

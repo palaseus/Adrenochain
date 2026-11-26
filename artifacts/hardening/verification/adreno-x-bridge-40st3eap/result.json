@@ -1,0 +1,97 @@
+{
+  "scope": "three container network namespaces on one host; internal Docker bridge; no host ports",
+  "work": "/tmp/adreno-x-bridge-40st3eap",
+  "checks": [
+    {
+      "name": "isolated_connectivity",
+      "nodes": [
+        {
+          "name": "adreno-x-bridge-40st3eap-n0-funded",
+          "volume": "adreno-x-bridge-40st3eap-n0-state",
+          "peer_id": "12D3KooWAaS2GgFuvyXNFtpYs88xDgsiRofYx1bAtswTkLCWnCn4"
+        },
+        {
+          "name": "adreno-x-bridge-40st3eap-n1",
+          "volume": "adreno-x-bridge-40st3eap-n1-state",
+          "peer_id": "12D3KooWCY5KoJxjssoST6deBZU32gfCKPrsAxM4ELgsPng74GoA"
+        },
+        {
+          "name": "adreno-x-bridge-40st3eap-n2",
+          "volume": "adreno-x-bridge-40st3eap-n2-state",
+          "peer_id": "12D3KooWCDw1PhQfYbrxsCBuo3XpZz4WBRoqmEct1AeHXASSLFb9"
+        }
+      ],
+      "network": "018f085062046746fec23741a6cbd52f63bde293d8661474fd16c8f477ea55b4"
+    },
+    {
+      "name": "signed_transaction_peer_propagation_confirmation",
+      "tx": "923decb34a506a3278f74fd8c84d7c76c171f3b614568109cf577cd0fb51e696",
+      "height": 9
+    },
+    {
+      "name": "restart_identity_persistence_and_catchup",
+      "peer_id": "12D3KooWCDw1PhQfYbrxsCBuo3XpZz4WBRoqmEct1AeHXASSLFb9",
+      "prior_height": 9
+    },
+    {
+      "name": "bridge_outage_and_configured_peer_retry",
+      "peer_id": "12D3KooWCY5KoJxjssoST6deBZU32gfCKPrsAxM4ELgsPng74GoA"
+    }
+  ],
+  "image_id": "sha256:2e7def018244abd7198536e9b5210bfefc7deea14bd9183174be23cd15a942c4",
+  "retained_extra_stopped_container": "adreno-x-bridge-40st3eap-n0",
+  "final": [
+    {
+      "network": "018f085062046746fec23741a6cbd52f63bde293d8661474fd16c8f477ea55b4",
+      "tip": "55d0e6ac30218caf3b7278b7b0bd77ced08f87d3f9ce870c400439d4c491369d",
+      "height": 16,
+      "work": "34",
+      "state_digest": "253e73dfcf3484107e7959ce4e302c2c59aa36bf9f0e4d0841f0d6dffdb60b47",
+      "peer_id": "12D3KooWAaS2GgFuvyXNFtpYs88xDgsiRofYx1bAtswTkLCWnCn4",
+      "peer_count": 2,
+      "outstanding": 16000005,
+      "coinbase_paid": 16000551
+    },
+    {
+      "network": "018f085062046746fec23741a6cbd52f63bde293d8661474fd16c8f477ea55b4",
+      "tip": "55d0e6ac30218caf3b7278b7b0bd77ced08f87d3f9ce870c400439d4c491369d",
+      "height": 16,
+      "work": "34",
+      "state_digest": "253e73dfcf3484107e7959ce4e302c2c59aa36bf9f0e4d0841f0d6dffdb60b47",
+      "peer_id": "12D3KooWCY5KoJxjssoST6deBZU32gfCKPrsAxM4ELgsPng74GoA",
+      "peer_count": 1,
+      "outstanding": 16000005,
+      "coinbase_paid": 16000551
+    },
+    {
+      "network": "018f085062046746fec23741a6cbd52f63bde293d8661474fd16c8f477ea55b4",
+      "tip": "55d0e6ac30218caf3b7278b7b0bd77ced08f87d3f9ce870c400439d4c491369d",
+      "height": 16,
+      "work": "34",
+      "state_digest": "253e73dfcf3484107e7959ce4e302c2c59aa36bf9f0e4d0841f0d6dffdb60b47",
+      "peer_id": "12D3KooWCDw1PhQfYbrxsCBuo3XpZz4WBRoqmEct1AeHXASSLFb9",
+      "peer_count": 1,
+      "outstanding": 16000005,
+      "coinbase_paid": 16000551
+    }
+  ],
+  "result": "PASS",
+  "cleanup": [
+    {
+      "name": "adreno-x-bridge-40st3eap-n0-funded",
+      "running": false,
+      "exit": 0
+    },
+    {
+      "name": "adreno-x-bridge-40st3eap-n1",
+      "running": false,
+      "exit": 0
+    },
+    {
+      "name": "adreno-x-bridge-40st3eap-n2",
+      "running": false,
+      "exit": 0
+    }
+  ],
+  "network": "adreno-x-bridge-40st3eap"
+}

@@ -1,0 +1,46 @@
+{
+  "retained_binary_sha256": "bb1ba0a985aa39b71864cb1cefc7c1d34935856e91bba1407b41c3c5ab3968c2",
+  "actual_markers": [
+    "STEADY_START 2026-11-25T06:49:16-06:00 mono=809477 seconds=7200",
+    "PARTITION node=2 at=2s height0=10 height2=10 peers2=0",
+    "HEAL node=2 at=30s",
+    "RESTART node=1 control=127.0.0.1:34733 peer=/ip4/127.0.0.1/tcp/43529/p2p/12D3KooWSvVWqkPpkqhrKeDrx5Q2B8jhZb1gHuJGJ5LzpJc6u9yN at=200s",
+    "PARTITION2 node=2 at=500s",
+    "HEAL2 node=2 at=560s",
+    "RESTART2 node=2 control=127.0.0.1:43367 peer=/ip4/127.0.0.1/tcp/46701/p2p/12D3KooWJBDEXf393ghoK7Wk2kGpZ1fCxYLid7xj6hbSqDnsK25A at=1200s",
+    "STEADY_END 2026-11-25T08:49:17-06:00 STEADY_ELAPSED 7201s",
+    "DRAIN_END mempool0=0",
+    "PASS dir=/tmp/adreno-tx-endurance.h8zmov steady=7200s"
+  ],
+  "second_partition_node0_peer_observations": [
+    {
+      "elapsed": 500,
+      "peers0": "2"
+    },
+    {
+      "elapsed": 510,
+      "peers0": "1"
+    },
+    {
+      "elapsed": 520,
+      "peers0": "1"
+    },
+    {
+      "elapsed": 530,
+      "peers0": "1"
+    },
+    {
+      "elapsed": 540,
+      "peers0": "1"
+    },
+    {
+      "elapsed": 550,
+      "peers0": "1"
+    },
+    {
+      "elapsed": 560,
+      "peers0": "1"
+    }
+  ],
+  "limitation": "First partition retains an explicit peers2=0 query. The second retains disconnect/event and node-0 peer samples; it does not retain the new harness explicit node-2 zero-peer assertion."
+}

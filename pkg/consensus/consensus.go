@@ -14,7 +14,25 @@ import (
 
 // maxFutureSeconds is the local wall-clock acceptance window for a block timestamp.
 // It is not a median-time rule and it is not part of the block hash.
+// A block rejected for being ahead of this window is not permanently invalid.
+// The next validation reads the clock again.
 const maxFutureSeconds int64 = 2 * 60 * 60
+
+// FutureTimestamp reports whether blockUnix is inside the local acceptance window.
+// nowUnix is the validating node's wall clock. The same blockUnix can pass later.
+func FutureTimestamp(blockUnix, nowUnix int64) error {
+	if blockUnix > nowUnix+maxFutureSeconds {
+		return fmt.Errorf("block timestamp unix %d is too far in the future", blockUnix)
+	}
+	return nil
+}
+
+func (c *Consensus) wall() time.Time {
+	if c != nil && c.now != nil {
+		return c.now()
+	}
+	return time.Now()
+}
 
 // ChainReader defines the methods from the chain that the consensus package needs
 // to interact with the blockchain state without creating circular dependencies.
@@ -28,6 +46,8 @@ type ChainReader interface {
 // Consensus represents the blockchain consensus mechanism.
 // It manages difficulty adjustment, proof-of-work validation, block mining, and finality rules.
 type Consensus struct {
+	// now is the local wall clock. Production leaves it nil, which uses time.Now.
+	now            func() time.Time
 	mu             sync.RWMutex     // mu protects concurrent access to consensus fields.
 	config         *ConsensusConfig // config holds the consensus configuration parameters.
 	difficulty     uint64           // difficulty is the current mining difficulty.
@@ -276,9 +296,8 @@ func (c *Consensus) ValidateBlock(block *block.Block, prevBlock *block.Block) er
 			return fmt.Errorf("block timestamp unix %d is before previous block unix %d",
 				block.Header.Timestamp.Unix(), prevBlock.Header.Timestamp.Unix())
 		}
-		if block.Header.Timestamp.Unix() > time.Now().Unix()+maxFutureSeconds {
-			return fmt.Errorf("block timestamp unix %d is too far in the future",
-				block.Header.Timestamp.Unix())
+		if err := FutureTimestamp(block.Header.Timestamp.Unix(), c.wall().Unix()); err != nil {
+			return err
 		}
 	}
 
@@ -432,51 +451,68 @@ func (c *Consensus) bytesEqual(a, b []byte) bool {
 	return result == 0
 }
 
-// ValidateProofOfWork validates the proof of work for a block.
-// It checks if the block's hash is less than or equal to the target derived from the current difficulty.
-func (c *Consensus) ValidateProofOfWork(block *block.Block) bool {
-	if block == nil || block.Header == nil || block.Header.Difficulty == 0 || block.Header.Difficulty > 256 {
+// ProofOfWorkMet reports whether hash is strictly below the target for difficulty.
+// The target is 2^(256-difficulty). A hash equal to the target is not enough.
+// Difficulty outside 1..256 never passes. This is the rule ValidateProofOfWork uses.
+func ProofOfWorkMet(hash []byte, difficulty uint64) bool {
+	target := powTarget(difficulty)
+	if target == nil || len(hash) != len(target) {
 		return false
 	}
-	return c.hashLessThan(block.CalculateHash(), c.calculateTarget(block.Header.Difficulty))
+	for i := range hash {
+		if hash[i] < target[i] {
+			return true
+		}
+		if hash[i] > target[i] {
+			return false
+		}
+	}
+	return false
+}
+
+func powTarget(difficulty uint64) []byte {
+	if difficulty == 0 || difficulty > powEncodingMax {
+		return nil
+	}
+	target := new(big.Int)
+	target.SetBit(target, int(256-difficulty), 1)
+	raw := target.Bytes()
+	if len(raw) > 32 {
+		return nil
+	}
+	out := make([]byte, 32)
+	copy(out[32-len(raw):], raw)
+	return out
+}
+
+// ValidateProofOfWork validates the proof of work for a block.
+// The block hash must be strictly less than 2^(256-difficulty).
+func (c *Consensus) ValidateProofOfWork(block *block.Block) bool {
+	if block == nil || block.Header == nil {
+		return false
+	}
+	return ProofOfWorkMet(block.CalculateHash(), block.Header.Difficulty)
 }
 
 // calculateTarget calculates the target hash for a given difficulty.
-// The target is a 32-byte array that the block's hash must be less than or equal to.
+// Callers that mine clamp an out-of-range difficulty before this returns.
+// The comparison against the result is strict: hash < target.
 func (c *Consensus) calculateTarget(difficulty uint64) []byte {
-	// Ensure difficulty is within valid range
-	if difficulty > 256 {
-		difficulty = 256
+	if difficulty > powEncodingMax {
+		difficulty = powEncodingMax
 	}
 	if difficulty == 0 {
 		difficulty = 1
 	}
-
-	// Target = 2^(256-difficulty)
-	target := new(big.Int)
-	target.SetBit(target, int(256-difficulty), 1)
-
-	// Convert to 32-byte array
-	targetBytes := target.Bytes()
-	if len(targetBytes) > 32 {
-		return targetBytes[:32]
-	}
-
-	// Pad with zeros if necessary
-	result := make([]byte, 32)
-	copy(result[32-len(targetBytes):], targetBytes)
-
-	return result
+	return powTarget(difficulty)
 }
 
 // hashLessThan checks if hash1 is lexicographically less than hash2.
-// This is used to determine if a block's hash meets the target difficulty.
+// Equal hashes return false.
 func (c *Consensus) hashLessThan(hash1, hash2 []byte) bool {
-	// Ensure both hashes have the same length for comparison
 	if len(hash1) != len(hash2) {
 		return false
 	}
-
 	for i := 0; i < len(hash1); i++ {
 		if hash1[i] < hash2[i] {
 			return true

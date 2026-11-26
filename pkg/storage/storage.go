@@ -6,15 +6,21 @@ import (
 	"crypto/rand"
 	"encoding/hex" // Added import
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"os"
 	"path/filepath"
+	"syscall"
 	"unicode"
 
 	"github.com/palaseus/adrenochain/pkg/block"
 	"github.com/palaseus/adrenochain/pkg/config"
 )
+
+// ErrOperationalCapacity means the node cannot persist the record.
+// It is not a consensus rejection. The previous committed file is left in place.
+var ErrOperationalCapacity = errors.New("operational storage capacity")
 
 // Storage implements a file-based storage for blocks and chain state.
 type Storage struct {
@@ -23,6 +29,8 @@ type Storage struct {
 	// SECURITY FIX: Encryption support
 	encryptionKey    []byte
 	enableEncryption bool
+	maxDataBytes     int64
+	minFreeBytes     int64
 }
 
 // StorageConfig holds configuration for storage.
@@ -32,6 +40,12 @@ type StorageConfig struct {
 	// SECURITY FIX: Encryption configuration
 	EnableEncryption bool
 	EncryptionKey    []byte
+
+	// MaxDataBytes limits the data directory. Zero means no extra quota.
+	// MinFreeBytes refuses a write when the filesystem has less free space.
+	// Zero skips that check. Neither value is a consensus rule.
+	MaxDataBytes int64
+	MinFreeBytes int64
 }
 
 // DefaultStorageConfig returns the default storage configuration.
@@ -42,10 +56,12 @@ func DefaultStorageConfig() *StorageConfig {
 
 // WithDataDir sets the data directory for the storage config.
 func (c *StorageConfig) WithDataDir(dataDir string) *StorageConfig {
-	newConfig := &StorageConfig{
-		DataDir: dataDir,
+	next := StorageConfig{}
+	if c != nil {
+		next = *c
 	}
-	return newConfig
+	next.DataDir = dataDir
+	return &next
 }
 
 // NewStorage creates a new file-based storage.
@@ -69,7 +85,18 @@ func NewStorage(storageConfig *StorageConfig) (*Storage, error) {
 		dataDir:          storageConfig.DataDir,
 		encryptionKey:    encryptionKey,
 		enableEncryption: storageConfig.EnableEncryption,
+		maxDataBytes:     storageConfig.MaxDataBytes,
+		minFreeBytes:     storageConfig.MinFreeBytes,
 	}, nil
+}
+
+// SetCapacity changes the operational quota. Zero disables that check.
+func (s *Storage) SetCapacity(maxDataBytes, minFreeBytes int64) {
+	if s == nil {
+		return
+	}
+	s.maxDataBytes = maxDataBytes
+	s.minFreeBytes = minFreeBytes
 }
 
 // StoreBlock stores a block to a file.
@@ -337,6 +364,74 @@ func hexBlockName(name string) bool {
 	return true
 }
 
+// RemoveBlockFile deletes one block body. It refuses chainstate and pending files.
+func (s *Storage) RemoveBlockFile(hexName string) error {
+	if !hexBlockName(hexName) {
+		return fmt.Errorf("refusing to remove %q", hexName)
+	}
+	err := os.Remove(filepath.Join(s.dataDir, hexName))
+	if errors.Is(err, os.ErrNotExist) {
+		return nil
+	}
+	return err
+}
+
+// BlockFileSizes returns persisted block bodies. Pending files are excluded.
+func (s *Storage) BlockFileSizes() (map[string]int64, error) {
+	entries, err := os.ReadDir(s.dataDir)
+	if err != nil {
+		return nil, err
+	}
+	sizes := make(map[string]int64)
+	for _, entry := range entries {
+		name := entry.Name()
+		if !hexBlockName(name) {
+			continue
+		}
+		info, err := entry.Info()
+		if err != nil {
+			return nil, err
+		}
+		sizes[name] = info.Size()
+	}
+	return sizes, nil
+}
+
+func (s *Storage) admitBytes(name string, newSize int64) error {
+	if s.maxDataBytes <= 0 && s.minFreeBytes <= 0 {
+		return nil
+	}
+	entries, err := os.ReadDir(s.dataDir)
+	if err != nil {
+		return err
+	}
+	var used int64
+	for _, entry := range entries {
+		info, err := entry.Info()
+		if err != nil {
+			return err
+		}
+		if entry.Name() == name || len(entry.Name()) >= 9 && entry.Name()[:9] == ".pending-" {
+			continue
+		}
+		used += info.Size()
+	}
+	if s.maxDataBytes > 0 && used+newSize > s.maxDataBytes {
+		return fmt.Errorf("%w: data directory would exceed %d bytes", ErrOperationalCapacity, s.maxDataBytes)
+	}
+	if s.minFreeBytes > 0 {
+		var stat syscall.Statfs_t
+		if err := syscall.Statfs(s.dataDir, &stat); err != nil {
+			return err
+		}
+		free := int64(stat.Bavail) * int64(stat.Bsize)
+		if free < s.minFreeBytes {
+			return fmt.Errorf("%w: filesystem has %d bytes free, minimum %d", ErrOperationalCapacity, free, s.minFreeBytes)
+		}
+	}
+	return nil
+}
+
 // writeJSONAtomic leaves the previous committed file intact if encoding or writing fails.
 func (s *Storage) writeJSONAtomic(name string, value interface{}) error {
 	file, err := os.CreateTemp(s.dataDir, ".pending-*")
@@ -352,6 +447,13 @@ func (s *Storage) writeJSONAtomic(name string, value interface{}) error {
 	if err := file.Sync(); err != nil {
 		return err
 	}
+	info, err := file.Stat()
+	if err != nil {
+		return err
+	}
+	if err := s.admitBytes(name, info.Size()); err != nil {
+		return err
+	}
 	if err := file.Close(); err != nil {
 		return err
 	}
@@ -365,3 +467,12 @@ func (s *Storage) writeJSONAtomic(name string, value interface{}) error {
 	defer dir.Close()
 	return dir.Sync()
 }
+
+// CountBlockRecords includes corrupt records so missing metadata cannot reset history.
+func (s *Storage) CountBlockRecords() (int, error) {
+	sizes, err := s.BlockFileSizes()
+	return len(sizes), err
+}
+
+// CheckCapacity reports local write capacity without mutating storage.
+func (s *Storage) CheckCapacity() error { return s.admitBytes("", 1) }

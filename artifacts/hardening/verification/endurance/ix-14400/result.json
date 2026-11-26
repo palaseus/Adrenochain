@@ -1,0 +1,81 @@
+{
+  "source_directory": "/tmp/adreno-tx-endurance.KHfYoV",
+  "historical_scope": "three loopback processes on one physical host",
+  "exit_status": {
+    "exit_status": 0,
+    "completed": true
+  },
+  "steady_start": "2026-11-25T13:35:31-06:00",
+  "steady_end": "2026-11-25T17:35:32-06:00",
+  "actual_elapsed_seconds": 14402,
+  "target_seconds": 14400,
+  "minimum_steady_confirmed": 2000,
+  "workload_seed": 20261124,
+  "submission_interval": "2s",
+  "amount": 1000,
+  "fee": 546,
+  "network": "f63e8a72241547e49292cf64d4181baaf9c6091fad7592930747bbb26aef920e",
+  "profile": {
+    "target_ns": 10000000000,
+    "interval": 2,
+    "min": 1,
+    "max": 256,
+    "factor": 4.0
+  },
+  "original_final_diagnostic_nodes": [
+    0
+  ],
+  "retrospective_evidence": "Independent replay of each separately persisted final chainstate and block history",
+  "implementation_intervention": "No native-input delta found against the retained run source manifest. Absence of operator intervention cannot be proved from these records alone.",
+  "final_agreement": {
+    "network": "f63e8a72241547e49292cf64d4181baaf9c6091fad7592930747bbb26aef920e",
+    "tip": "00000189770f27520023dd65aca7f091f3b283664f4a142d9a961360707808e2",
+    "height": 538,
+    "work": "13804852568",
+    "difficulty": 23,
+    "outstanding": 538000005,
+    "coinbase_paid": 541275459,
+    "state_digest": "749f3711d8b21a8e9578fee4cb59cb6c3b484e397a93ee4464894ea0e3032bc2"
+  },
+  "monetary": {
+    "result": "PASS",
+    "blocks": 539,
+    "ordinary_transactions": 5999,
+    "authorized_subsidies": 538000005,
+    "net_issued": 538000005,
+    "unclaimed_subsidy_and_fees": 0,
+    "fees": 3275454,
+    "coinbase_paid": 541275459,
+    "outstanding": 538000005,
+    "utxo_count": 6538,
+    "exact_full_subsidy_and_fees_claimed": true,
+    "method": "Python integers and independent Python protocol encoding; no Go helpers"
+  },
+  "lifecycle": {
+    "accepted": 6001,
+    "counts": {
+      "confirmed": 5994,
+      "reconfirmed": 4,
+      "rejected_following_contextual_revalidation": 3
+    },
+    "unique_events": 54038,
+    "unexplained_absences": 0,
+    "final_confirmed": 5998,
+    "extra_ordinary_canonical_transactions": [
+      "31dcf169875da291d05e857daf77fdc39f6dfcd4df7e11c2b413140f4ca0bf54"
+    ],
+    "conflicting_spends": [
+      {
+        "tx": "568bc8e3f4f68a7029fab27cd0cf68be279a46983e2e71268a94e07f055a7d78",
+        "canonical": false,
+        "outpoint": "1638d6548f46a2e942fbcf24313fab88fcb546dfdad17de9e804d50a362ce196:0"
+      },
+      {
+        "tx": "31dcf169875da291d05e857daf77fdc39f6dfcd4df7e11c2b413140f4ca0bf54",
+        "canonical": true,
+        "outpoint": "1638d6548f46a2e942fbcf24313fab88fcb546dfdad17de9e804d50a362ce196:0"
+      }
+    ]
+  },
+  "result": "PASS_RECONCILED_SINGLE_HOST_FOUR_HOUR"
+}

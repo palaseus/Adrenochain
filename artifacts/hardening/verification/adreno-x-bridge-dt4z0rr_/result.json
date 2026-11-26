@@ -1,0 +1,59 @@
+{
+  "scope": "three container network namespaces on one host; internal Docker bridge; no host ports",
+  "work": "/tmp/adreno-x-bridge-dt4z0rr_",
+  "checks": [
+    {
+      "name": "isolated_connectivity",
+      "nodes": [
+        {
+          "name": "adreno-x-bridge-dt4z0rr_-n0-funded",
+          "volume": "adreno-x-bridge-dt4z0rr_-n0-state",
+          "peer_id": "12D3KooWAG6J2ZmkhDTnhFrpgr6PRfm5UtWx81oot3UvMu3f6JxB"
+        },
+        {
+          "name": "adreno-x-bridge-dt4z0rr_-n1",
+          "volume": "adreno-x-bridge-dt4z0rr_-n1-state",
+          "peer_id": "12D3KooWMGe7gANPnZJMZtorD8nJYNgfBSDeHQTALXgEBuYRo3fb"
+        },
+        {
+          "name": "adreno-x-bridge-dt4z0rr_-n2",
+          "volume": "adreno-x-bridge-dt4z0rr_-n2-state",
+          "peer_id": "12D3KooWJ9MeP96RNij3ppYd6ruH4xjXhseDRFaWjTDzWQL5B3Fb"
+        }
+      ],
+      "network": "018f085062046746fec23741a6cbd52f63bde293d8661474fd16c8f477ea55b4"
+    },
+    {
+      "name": "signed_transaction_peer_propagation_confirmation",
+      "tx": "373488edfa3643f8eb8349cc0f2787207f0b802dc0a6935cae0f547ed631ec34",
+      "height": 6
+    },
+    {
+      "name": "restart_identity_persistence_and_catchup",
+      "peer_id": "12D3KooWJ9MeP96RNij3ppYd6ruH4xjXhseDRFaWjTDzWQL5B3Fb",
+      "prior_height": 6
+    }
+  ],
+  "image_id": "sha256:2e7def018244abd7198536e9b5210bfefc7deea14bd9183174be23cd15a942c4",
+  "retained_extra_stopped_container": "adreno-x-bridge-dt4z0rr_-n0",
+  "result": "FAIL",
+  "error": "CalledProcessError(1, ['docker', 'exec', 'adreno-x-bridge-dt4z0rr_-n1', 'wget', '-q', '-O', '-', '-T', '5', 'http://127.0.0.1:18080/v1/disconnect'])",
+  "cleanup": [
+    {
+      "name": "adreno-x-bridge-dt4z0rr_-n0-funded",
+      "running": false,
+      "exit": 0
+    },
+    {
+      "name": "adreno-x-bridge-dt4z0rr_-n1",
+      "running": false,
+      "exit": 0
+    },
+    {
+      "name": "adreno-x-bridge-dt4z0rr_-n2",
+      "running": false,
+      "exit": 0
+    }
+  ],
+  "network": "adreno-x-bridge-dt4z0rr_"
+}

@@ -1,67 +1,43 @@
-# Checkpoint
+# Proposed reviewed checkpoint — not staged or committed
 
-The owner authorized this commit and the push to `origin/main` on 2026-11-25. The parent revision is `e21d8b8716d5f3cd25a3be5569d96affd87ff2bd`. The checkpoint hash is the revision that contains this file.
+Actual base HEAD: `5ced7eecb0a6ace7131eb4c1c0e6502e04afacc4`, branch `main`. Native hardening from previous continuations remains dirty/untracked. Continuation X adds release/operator/evidence/documentation consolidation; it does not modify the qualified native/workload implementation inputs.
 
-The tree is one interdependent snapshot. Splitting it into commits that each compile was not verified, so the checkpoint is one commit of the source, docs, scripts, and the small JSON and CSV evidence. Verification logs and the coverage profile stay on disk and are ignored.
+## Exact review inventory
 
-## Include
+Generate/read `artifacts/hardening/verification/x/checkpoint-inventory.json`. It contains every proposed path, SHA-256/size where non-self-referential, current tracked diff statistics, explicit exclusions, credential-screen scope/findings and optional commands. `checkpoint-paths.nul` is the exact NUL-delimited staging path list; it handles spaces safely and never expands a directory recursively.
 
-Tracked modifications and untracked source:
+Included categories: native implementation fixes; regression tests; independent reference and frozen vectors; verification/harness/resource scripts; safe deployment configurations; licensing/security/contribution policy; coherent current docs and local website; compact identified successful/failed verification evidence. The source inventory includes previously hidden required `pkg/config` source and narrowly unignored website/Compose sources.
 
-- `.github/workflows/ci.yaml`, `Dockerfile`, `go.mod`, `go.sum`
-- `cmd/gochain/`, `cmd/devnet-txwork/`
-- `config/config.yaml`, `config/production.yaml`, `scripts/deployment/k8s/configmap.yaml`
-- `pkg/block`, `pkg/chain`, `pkg/consensus`, `pkg/utxo`, `pkg/mempool`, `pkg/miner`, `pkg/net`, `pkg/sync`, `pkg/storage`, `pkg/wallet`, `pkg/api`, `pkg/monitoring`
-- Experimental race fixes: `pkg/bridge`, `pkg/crosschain/validators`, `pkg/defi/lending/advanced`, `pkg/exchange`, `pkg/governance`, `pkg/layer2/sharding`, `pkg/layer2/sidechains`, `pkg/privacy/defi`, `pkg/security`, `pkg/testing`, `pkg/pdf`, `pkg/router`, `pkg/contracts/evm`, `pkg/crypto_utils`
-- `tests/`, `scripts/verify-native.sh`, `scripts/devnet-endurance.sh`, `scripts/devnet-tx-endurance.sh`, `scripts/adversarial-regression.sh`
-- `docs/hardening/`, `docs/protocol/`, `docs/adr/`, the README status lines
-- `artifacts/hardening/verification/**/*.json` and `**/*.csv`
+Excluded: private peer/wallet keys and runtime wallets, chain databases, source/build/module caches, binaries, package archives/Docker layers, duplicate/raw large lifecycle evidence and unrelated files. Public raw history is preserved separately in the ignored sanitized archive; the successful compact log, all transaction IDs/proofs, time series and checksums remain reviewable. Secret screening checks high-confidence credential patterns and runtime paths; it is not a comprehensive entropy/history security audit. No secret values are printed.
 
-## Exclude
+## Review and optional staging
 
-- `*.log` and `*.out` are already ignored. That covers `verify-native-vi.log`, `race-vi-first-rerun.log`, `post-v.log`, and `coverage-vi.out` (about 1.6 MB). They remain in the working directory.
-- `/tmp/adreno-go/gochain` and any other built executable.
-- Wallet keys and chain data under `/tmp/adreno-tx-endurance.*` and `/tmp/adreno-endurance.*`. Do not copy those directories into the repository.
-- Module and build caches under `/tmp/adreno-go/{mod,build,tmp,gopath}`.
-- `data/`, `logs/`, `wallet_data/`, and `*.db` are already ignored.
-
-Do not add a broader ignore that hides `pkg/` or `docs/`.
-
-## Commit message
-
-```text
-Record the hardened native checkpoint.
-
-Pin Go 1.26.11, remove Kademlia from the supported node, and keep explicit peers. Enforce canonical identifiers, sighash version 1, the devnet coinbase cap, and cumulative-work fork choice. Close the reported experimental data races. Add the local verification and transactional endurance evidence.
-
-This is not a production release.
+```bash
+git status --short
+git diff --check
+git diff --stat HEAD
+python3 scripts/prepare-checkpoint.py
+python3 -c 'import json; r=json.load(open("artifacts/hardening/verification/x/checkpoint-inventory.json")); print("\n".join(r["proposed_paths"]))'
+# After reviewing every proposed path and the screening report:
+git add -f --pathspec-from-file=artifacts/hardening/verification/x/checkpoint-paths.nul --pathspec-file-nul
+git diff --cached --check
+git diff --cached --stat
 ```
 
-## Logical groups inside that one commit
+The `-f` applies only to explicitly reviewed individual paths, including intentionally retained logs; do not replace this with `git add -A` or force-add an artifact directory. This continuation does **not** execute staging. If files change after inventory/package review, regenerate their identities, checks and inventory before staging. Inspect any preexisting staged changes separately.
 
-| Group | Paths | Why it is not its own commit |
-| --- | --- | --- |
-| Toolchain and discovery | `go.mod`, `go.sum`, `Dockerfile`, `.github/workflows/ci.yaml`, `pkg/net`, `cmd/gochain`, `docs/adr` | `cmd/gochain` calls chain APIs added in the same tree |
-| Consensus | `pkg/block`, `pkg/chain`, `pkg/consensus`, `pkg/utxo`, `pkg/mempool`, `pkg/miner`, `docs/protocol` | The node binary imports them together |
-| Experimental races | bridge, lending, exchange, governance, layer2, privacy, security, testing, pdf, router | Not on the native `AddBlock` path, but the race suite treats them as one result |
-| Evidence | `docs/hardening`, `scripts`, `tests`, `cmd/devnet-txwork`, `artifacts/hardening/verification` | Describes the code in the same snapshot |
+Proposed commit message: **Consolidate experimental native release and private deployment qualification**.
 
-## Changelog
+**Only after explicit owner authorization**, optional commit:
 
-- Supported peer discovery is explicit multiaddrs plus optional mDNS. `go-libp2p-kad-dht` is not a module requirement.
-- Go toolchain directive is 1.26.11. CI is pinned locally to 1.26.11 and was not executed remotely. The Docker tag exists and the image was not built here.
-- Devnet monetary policy, sighash version 1, and canonical identifiers are unchanged from the frozen vectors.
-- In-memory non-canonical tips are capped at 128. That cap is not a cumulative disk bound. `CleanupMemory` deletes nothing.
-- A 600-second transactional run on a custom profile confirmed 136 ordinary transactions. A separate mining-only devnet run reached height 2892. One continuous hour was not run.
+```bash
+git commit -m "Consolidate experimental native release and private deployment qualification"
+```
 
-## Known unresolved defects
+**Only after separate explicit owner authorization**, optional push:
 
-- M7 hybrid PoW retarget is still inverted and is not selected by `cmd/gochain`.
-- M8 EVM `CALLCODE`, `DELEGATECALL`, and `CREATE2` still delegate to other opcodes.
-- M9 block acceptance uses the local wall clock, with a 7200-second future window.
-- M15 PDF commitments are not chain-inclusion proofs.
-- Remote CI was not run. The Docker image was not built.
-- `ONE_HOUR_ENDURANCE` is NOT_RUN.
-- Displaced and recovered transaction counts were not measured in the 600-second run.
-- There is still no cumulative disk quota for distinct side-branch bodies.
-- The second full `go test ./... -race` exited 0. That result is not an unresolved race.
+```bash
+git push origin HEAD:main
+```
+
+Neither command was executed. No tag or official release version was created. A source archive/local package is review material, not a Git checkpoint or external publication.

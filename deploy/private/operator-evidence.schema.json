@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Adrenochain public operator evidence v1",
+  "type": "object",
+  "required": ["schema", "operator_node_id", "sampled_at", "software", "protocol", "release", "binary_sha256", "network", "genesis", "height", "tip", "work", "difficulty", "state_digest", "peer_id", "peer_count", "outstanding", "coinbase_paid", "uptime_seconds", "synchronization_result", "restart_result", "resource_observations"],
+  "$defs": {"hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"}},
+  "properties": {
+    "schema": {"const": "adrenochain-operator-evidence-v1"},
+    "operator_node_id": {"type": "string", "minLength": 1},
+    "sampled_at": {"type": "string", "format": "date-time"},
+    "software": {"type": "string"},
+    "protocol": {"const": "native-v1"},
+    "release": {"type": "string"},
+    "binary_sha256": {"$ref": "#/$defs/hash"},
+    "network": {"$ref": "#/$defs/hash"},
+    "genesis": {"$ref": "#/$defs/hash"},
+    "tip": {"$ref": "#/$defs/hash"},
+    "state_digest": {"$ref": "#/$defs/hash"},
+    "height": {"type": "integer", "minimum": 0},
+    "work": {"type": "string", "pattern": "^[0-9]+$"},
+    "difficulty": {"type": "integer", "minimum": 1, "maximum": 256},
+    "peer_id": {"type": "string"},
+    "peer_count": {"type": "integer", "minimum": 0},
+    "outstanding": {"type": "integer", "minimum": 0},
+    "coinbase_paid": {"type": "integer", "minimum": 0},
+    "uptime_seconds": {"type": ["integer", "null"], "minimum": 0},
+    "synchronization_result": {"type": "string"},
+    "restart_result": {"enum": ["PASS", "FAIL", "NOT_RUN"]},
+    "resource_observations": {"type": "object"}
+  }
+}

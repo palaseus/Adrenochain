@@ -1041,6 +1041,12 @@ func concatRS(r, s *big.Int) []byte {
 	return out
 }
 
+// PubKeyHashFromAddress checks the versioned base58 address encoding.
+// Success does not mean this process holds the corresponding private key.
+func PubKeyHashFromAddress(address string) ([]byte, error) {
+	return addressToPubKeyHash(address)
+}
+
 // addressToPubKeyHash converts a base58-encoded address string to its byte representation (public key hash)
 func addressToPubKeyHash(address string) ([]byte, error) {
 	// Since this is a package-level function, we need to create a temporary wallet instance

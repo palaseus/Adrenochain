@@ -1,3 +1,5 @@
+> Historical research context. This guide describes research components or earlier test notes, not the supported experimental native release. Current scope/evidence: [documentation index](README.md), [capability freeze](hardening/CAPABILITY_MATRIX.md), [Continuation X](hardening/CONTINUATION_X.md). Historical performance/completion claims below are not current qualification results.
+
 # Advanced Trading & Risk Management Guide 🚀
 
 This comprehensive guide covers advanced trading features, derivatives, risk management, and algorithmic trading on the adrenochain platform.
@@ -807,9 +809,9 @@ curl -X POST http://localhost:8080/api/v1/portfolio/alerts \
 - [Architecture Overview](ARCHITECTURE.md)
 
 ### **Examples**
-- [Options Trading Examples](../examples/options_trading/)
-- [Risk Management Examples](../examples/risk_management/)
-- [Algorithmic Trading Examples](../examples/algo_trading/)
+- Options Trading Examples (historical referenced file is not present)
+- Risk Management Examples (historical referenced file is not present)
+- Algorithmic Trading Examples (historical referenced file is not present)
 
 ### **Support**
 - [Community Forum](https://forum.adrenochain.io)

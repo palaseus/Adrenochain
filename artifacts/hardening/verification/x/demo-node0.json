@@ -1,0 +1,35 @@
+{
+  "bootstrap_dials": 0,
+  "bootstrap_paused": false,
+  "coinbase_paid": 41051875,
+  "difficulty": 25,
+  "goroutines": 79,
+  "health": {
+    "connectivity": {
+      "isolated": false,
+      "peers": 2
+    },
+    "global_readiness": "unknown",
+    "liveness": "live",
+    "mining": false,
+    "readiness": "connected_local",
+    "resource_limits": "available",
+    "scope": "local",
+    "storage_integrity": "startup_replay_verified",
+    "synchronization": "unknown"
+  },
+  "height": 41,
+  "mempool": [],
+  "network": "f63e8a72241547e49292cf64d4181baaf9c6091fad7592930747bbb26aef920e",
+  "outstanding": 41000005,
+  "peer_count": 2,
+  "peer_id": "12D3KooWJhaFSbT7hcFzFrXDcowhCDfXg8f9eBjmHDKZYmHwbUDD",
+  "protocol": "native-v1",
+  "release": "unreleased",
+  "software": "0.8.0-dev",
+  "state_digest": "7bed972622b414d6171cd97da9c55f73f00a224fa84067afeba3bc436e1ebf68",
+  "tip": "0000002f11e535e898e8e0ab260d2390ebaed68dea893f955f475567920370b0",
+  "tip_scope": "local",
+  "utxo_count": 137,
+  "work": "232084824"
+}

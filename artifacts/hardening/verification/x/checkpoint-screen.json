@@ -1,0 +1,5 @@
+{
+  "scope": "Explicit proposed path list only; high-confidence credential patterns and runtime path exclusions. Not a comprehensive entropy/history scan.",
+  "findings": [],
+  "raw_values_printed": false
+}

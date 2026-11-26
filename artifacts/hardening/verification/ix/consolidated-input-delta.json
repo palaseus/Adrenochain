@@ -1,0 +1,17 @@
+{
+  "tested_native_source_identity": "e31a73c62b8e31f416ed5d7544658ccf574478b2d68b3326f1229c6c85aecfd1",
+  "current_source_identity": "135b39bed0d3092a6c05fe5034e4e87ee2eeca8662c6032fee9aff6e6b8331b3",
+  "changed": [
+    "Dockerfile",
+    "scripts/derive-tx-summary.py",
+    "scripts/devnet-tx-endurance.sh",
+    "scripts/directory-usage.py"
+  ],
+  "all_go_module_config_and_frozen_data_hashes_unchanged": true,
+  "native_binary_sha256": "4c2170c3c8030a565f925feca86ac1335b1997f5f61feb2db249c125bf870ac0",
+  "new_harness_verified_by": [
+    "directory-churn.json",
+    "failure-path exit-status.json",
+    "live short two-partition/two-restart qualification"
+  ]
+}

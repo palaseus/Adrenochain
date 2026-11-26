@@ -94,6 +94,9 @@ mining_demo_db/
 
 # Build artifacts
 adrenochain
+/bin/
+/gochain
+/devnet-txwork
 
 # Documentation and planning files
 TODO.md
@@ -105,8 +108,7 @@ AUDIT_REPORT.md
 *.pdf
 !test.pdf
 
-# Generated config during audit process
-pkg/config/
+# Native pkg/config is required source and must be included in reconstructions.
 
 # PDF test files (generated during testing) - but allow actual test files
 # pkg/pdf/*_test.go
@@ -125,7 +127,6 @@ data/*.db
 docker-compose.override.yml
 docker-compose.*.yml
 .env.docker
-.dockerignore
 docker-data/
 docker-volumes/
 
@@ -176,3 +177,14 @@ temp/
 .nfs*
 .directory
 .Trash-*
+
+# Local candidate bundles; retain on disk, exclude executable artifacts from checkpoints.
+/artifacts/hardening/release/
+/artifacts/hardening/archives/
+# Source presentation and deployment examples must survive clean reconstruction.
+!site/*.html
+!deploy/private/*.yml
+# Peer identities and wallet runtime material never belong in checkpoints.
+**/p2p.key
+**/wallet.dat
+**/wallets/

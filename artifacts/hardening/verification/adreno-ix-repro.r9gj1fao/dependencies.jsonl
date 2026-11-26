@@ -1,0 +1,2274 @@
+{
+	"Path": "github.com/palaseus/adrenochain",
+	"Main": true,
+	"Dir": "/media/genius/INTERNAL SSD/Adrenochain",
+	"GoMod": "/media/genius/INTERNAL SSD/Adrenochain/go.mod",
+	"GoVersion": "1.26.6"
+}
+{
+	"Path": "cloud.google.com/go",
+	"Version": "v0.110.7",
+	"Time": "2023-07-31T19:09:50Z",
+	"Indirect": true
+}
+{
+	"Path": "cloud.google.com/go/bigquery",
+	"Version": "v1.8.0",
+	"Time": "2020-05-19T17:02:07Z",
+	"Indirect": true,
+	"GoMod": "/tmp/adreno-go/mod/cache/download/cloud.google.com/go/bigquery/@v/v1.8.0.mod",
+	"GoVersion": "1.11",
+	"GoModSum": "h1:J5hqkt3O0uAFnINi6JXValWIb1v0goeZM77hZzJN/fQ="
+}
+{
+	"Path": "cloud.google.com/go/compute",
+	"Version": "v1.23.0",
+	"Time": "2023-07-26T20:46:13Z",
+	"Indirect": true
+}
+{
+	"Path": "cloud.google.com/go/compute/metadata",
+	"Version": "v0.2.3",
+	"Time": "2022-12-15T21:47:22Z",
+	"Indirect": true
+}
+{
+	"Path": "cloud.google.com/go/datastore",
+	"Version": "v1.1.0",
+	"Time": "2020-02-12T23:20:43Z",
+	"Indirect": true,
+	"GoMod": "/tmp/adreno-go/mod/cache/download/cloud.google.com/go/datastore/@v/v1.1.0.mod",
+	"GoVersion": "1.11",
+	"GoModSum": "h1:umbIZjpQpHh4hmRpGhH4tLFup+FVzqBi1b3c64qFpCk="
+}
+{
+	"Path": "cloud.google.com/go/firestore",
+	"Version": "v1.13.0",
+	"Time": "2023-09-18T17:13:48Z",
+	"Indirect": true
+}
+{
+	"Path": "cloud.google.com/go/longrunning",
+	"Version": "v0.5.1",
+	"Time": "2023-06-20T22:03:08Z",
+	"Indirect": true
+}
+{
+	"Path": "cloud.google.com/go/pubsub",
+	"Version": "v1.3.1",
+	"Time": "2020-03-12T23:07:35Z",
+	"Indirect": true,
+	"GoMod": "/tmp/adreno-go/mod/cache/download/cloud.google.com/go/pubsub/@v/v1.3.1.mod",
+	"GoVersion": "1.11",
+	"GoModSum": "h1:i+ucay31+CNRpDW4Lu78I4xXG+O1r/MAHgjpRVR+TSU="
+}
+{
+	"Path": "cloud.google.com/go/storage",
+	"Version": "v1.14.0",
+	"Time": "2021-03-01T17:57:07Z",
+	"Indirect": true,
+	"GoMod": "/tmp/adreno-go/mod/cache/download/cloud.google.com/go/storage/@v/v1.14.0.mod",
+	"GoVersion": "1.11",
+	"GoModSum": "h1:GrKmX003DSIwi9o29oFT7YDnHYwZoctc3fOKtUw0Xmo="
+}
+{
+	"Path": "dmitri.shuralyov.com/gpu/mtl",
+	"Version": "v0.0.0-20190408044501-666a987793e9",
+	"Time": "2019-04-08T04:45:01Z",
+	"Indirect": true,
+	"GoMod": "/tmp/adreno-go/mod/cache/download/dmitri.shuralyov.com/gpu/mtl/@v/v0.0.0-20190408044501-666a987793e9.mod",
+	"GoModSum": "h1:H6x//7gZCb22OMCxBHrMx7a5I7Hp++hsVxbQ4BYO7hU="
+}
+{
+	"Path": "filippo.io/bigmod",
+	"Version": "v0.1.1-0.20260103110540-f8a47775ebe5",
+	"Time": "2026-01-03T11:05:40Z",
+	"Indirect": true,
+	"Dir": "/tmp/adreno-go/mod/filippo.io/bigmod@v0.1.1-0.20260103110540-f8a47775ebe5",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/filippo.io/bigmod/@v/v0.1.1-0.20260103110540-f8a47775ebe5.mod",
+	"GoVersion": "1.23",
+	"Sum": "h1:JA0fFr+kxpqTdxR9LOBiTWpGNchqmkcsgmdeJZRclZ0=",
+	"GoModSum": "h1:OjOXDNlClLblvXdwgFFOQFJEocLhhtai8vGLy0JCZlI="
+}
+{
+	"Path": "filippo.io/keygen",
+	"Version": "v1.0.0",
+	"Time": "2026-06-25T11:52:16Z",
+	"Indirect": true,
+	"Dir": "/tmp/adreno-go/mod/filippo.io/keygen@v1.0.0",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/filippo.io/keygen/@v/v1.0.0.mod",
+	"GoVersion": "1.24.0",
+	"Sum": "h1:u0/Fhxlgz3uPv+XxhfgTq3BJt5VesIPM5ue/OuG7qjQ=",
+	"GoModSum": "h1:9nnw1SlYHYuPSo/3wjQzNjSbeHlq2NsKo5iEtfJPWP0="
+}
+{
+	"Path": "github.com/BurntSushi/toml",
+	"Version": "v0.3.1",
+	"Time": "2018-08-15T10:47:33Z",
+	"Indirect": true,
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/!burnt!sushi/toml/@v/v0.3.1.mod",
+	"GoModSum": "h1:xHWCNGjB5oqiDr8zfno3MHue2Ht5sIBksp03qcyfWMU="
+}
+{
+	"Path": "github.com/BurntSushi/xgb",
+	"Version": "v0.0.0-20160522181843-27f122750802",
+	"Time": "2016-05-22T18:18:43Z",
+	"Indirect": true,
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/!burnt!sushi/xgb/@v/v0.0.0-20160522181843-27f122750802.mod",
+	"GoModSum": "h1:IVnqGOEym/WlBOVXweHU+Q+/VP0lqqI8lqeDx9IjBqo="
+}
+{
+	"Path": "github.com/alecthomas/kingpin/v2",
+	"Version": "v2.4.0",
+	"Time": "2023-09-30T22:59:49Z",
+	"Indirect": true
+}
+{
+	"Path": "github.com/alecthomas/units",
+	"Version": "v0.0.0-20240927000941-0f3dac36c52b",
+	"Time": "2024-09-27T00:09:41Z",
+	"Indirect": true
+}
+{
+	"Path": "github.com/armon/go-metrics",
+	"Version": "v0.4.1",
+	"Time": "2022-09-08T12:00:52Z",
+	"Indirect": true
+}
+{
+	"Path": "github.com/benbjohnson/clock",
+	"Version": "v1.3.5",
+	"Time": "2023-05-18T03:37:18Z",
+	"Indirect": true,
+	"Dir": "/tmp/adreno-go/mod/github.com/benbjohnson/clock@v1.3.5",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/benbjohnson/clock/@v/v1.3.5.mod",
+	"GoVersion": "1.15",
+	"Sum": "h1:VvXlSJBzZpA/zum6Sj74hxwYI2DIxRWuNIoXAzHZz5o=",
+	"GoModSum": "h1:J11/hYXuz8f4ySSvYwY0FKfm+ezbsZBKZxNJlLklBHA="
+}
+{
+	"Path": "github.com/beorn7/perks",
+	"Version": "v1.0.1",
+	"Time": "2019-07-31T12:00:54Z",
+	"Indirect": true,
+	"Dir": "/tmp/adreno-go/mod/github.com/beorn7/perks@v1.0.1",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/beorn7/perks/@v/v1.0.1.mod",
+	"GoVersion": "1.11",
+	"Sum": "h1:VlbKKnNfV8bJzeqoa4cOKqO6bYr3WgKZxO8Z16+hsOM=",
+	"GoModSum": "h1:G2ZrVWU2WbWT9wwq4/hrbKbnv/1ERSJQ0ibhJ6rlkpw="
+}
+{
+	"Path": "github.com/btcsuite/btcd/btcec/v2",
+	"Version": "v2.3.5",
+	"Time": "2025-06-03T23:44:36Z",
+	"Dir": "/tmp/adreno-go/mod/github.com/btcsuite/btcd/btcec/v2@v2.3.5",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/btcsuite/btcd/btcec/v2/@v/v2.3.5.mod",
+	"GoVersion": "1.22",
+	"Sum": "h1:dpAlnAwmT1yIBm3exhT1/8iUSD98RDJM5vqJVQDQLiU=",
+	"GoModSum": "h1:m22FrOAiuxl/tht9wIqAoGHcbnCCaPWyauO8y2LGGtQ="
+}
+{
+	"Path": "github.com/btcsuite/btcd/chaincfg/chainhash",
+	"Version": "v1.0.1",
+	"Time": "2022-03-16T01:34:59Z",
+	"Indirect": true,
+	"Dir": "/tmp/adreno-go/mod/github.com/btcsuite/btcd/chaincfg/chainhash@v1.0.1",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/btcsuite/btcd/chaincfg/chainhash/@v/v1.0.1.mod",
+	"GoVersion": "1.17",
+	"Sum": "h1:q0rUy8C/TYNBQS1+CGKw68tLOFYSNEs0TFnxxnS9+4U=",
+	"GoModSum": "h1:7SFka0XMvUgj3hfZtydOrQY2mwhPclbT2snogU7SQQc="
+}
+{
+	"Path": "github.com/canonical/go-sp800.90a-drbg",
+	"Version": "v0.0.0-20210314144037-6eeb1040d6c3",
+	"Time": "2021-03-14T14:40:37Z",
+	"Indirect": true,
+	"Dir": "/tmp/adreno-go/mod/github.com/canonical/go-sp800.90a-drbg@v0.0.0-20210314144037-6eeb1040d6c3",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/canonical/go-sp800.90a-drbg/@v/v0.0.0-20210314144037-6eeb1040d6c3.mod",
+	"GoVersion": "1.9",
+	"Sum": "h1:oe6fCvaEpkhyW3qAicT0TnGtyht/UrgvOwMcEgLb7Aw=",
+	"GoModSum": "h1:qdP0gaj0QtgX2RUZhnlVrceJ+Qln8aSlDyJwelLLFeM="
+}
+{
+	"Path": "github.com/census-instrumentation/opencensus-proto",
+	"Version": "v0.2.1",
+	"Time": "2019-07-18T16:27:18Z",
+	"Indirect": true,
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/census-instrumentation/opencensus-proto/@v/v0.2.1.mod",
+	"GoModSum": "h1:f6KPmirojxKA12rnyqOA5BBL4O983OfeGPqjHWSTneU="
+}
+{
+	"Path": "github.com/cespare/xxhash/v2",
+	"Version": "v2.3.0",
+	"Time": "2024-04-04T20:00:10Z",
+	"Indirect": true,
+	"Dir": "/tmp/adreno-go/mod/github.com/cespare/xxhash/v2@v2.3.0",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/cespare/xxhash/v2/@v/v2.3.0.mod",
+	"GoVersion": "1.11",
+	"Sum": "h1:UL815xU9SqsFlibzuggzjXhog7bL6oX9BbNZnL2UFvs=",
+	"GoModSum": "h1:VGX0DQ3Q6kWi7AoAeZDth3/j3BFtOZR5XLFGgcrjCOs="
+}
+{
+	"Path": "github.com/chzyer/logex",
+	"Version": "v1.1.10",
+	"Time": "2015-10-10T15:13:41Z",
+	"Indirect": true,
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/chzyer/logex/@v/v1.1.10.mod",
+	"GoModSum": "h1:+Ywpsq7O8HXn0nuIou7OrIPyXbp3wmkHB+jjWRnGsAI="
+}
+{
+	"Path": "github.com/chzyer/readline",
+	"Version": "v0.0.0-20180603132655-2972be24d48e",
+	"Time": "2018-06-03T13:26:55Z",
+	"Indirect": true,
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/chzyer/readline/@v/v0.0.0-20180603132655-2972be24d48e.mod",
+	"GoModSum": "h1:nSuG5e5PlCu98SY8svDHJxuZscDgtXS6KTTbou5AhLI="
+}
+{
+	"Path": "github.com/chzyer/test",
+	"Version": "v0.0.0-20180213035817-a1ea475d72b1",
+	"Time": "2018-02-13T03:58:17Z",
+	"Indirect": true,
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/chzyer/test/@v/v0.0.0-20180213035817-a1ea475d72b1.mod",
+	"GoModSum": "h1:Q3SI9o4m/ZMnBNeIyt5eFwwo7qiLfzFZmjNmxjkiQlU="
+}
+{
+	"Path": "github.com/client9/misspell",
+	"Version": "v0.3.4",
+	"Time": "2018-03-09T01:55:12Z",
+	"Indirect": true,
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/client9/misspell/@v/v0.3.4.mod",
+	"GoModSum": "h1:qj6jICC3Q7zFZvVWo7KLAzC3yx5G7kyvSDkc90ppPyw="
+}
+{
+	"Path": "github.com/cncf/udpa/go",
+	"Version": "v0.0.0-20201120205902-5459f2c99403",
+	"Time": "2020-11-20T20:59:02Z",
+	"Indirect": true,
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/cncf/udpa/go/@v/v0.0.0-20201120205902-5459f2c99403.mod",
+	"GoVersion": "1.11",
+	"GoModSum": "h1:WmhPx2Nbnhtbo57+VJT5O0JRkEi1Wbu0z5j0R8u5Hbk="
+}
+{
+	"Path": "github.com/coreos/go-semver",
+	"Version": "v0.3.0",
+	"Time": "2018-01-08T23:09:05Z",
+	"Indirect": true
+}
+{
+	"Path": "github.com/coreos/go-systemd/v22",
+	"Version": "v22.3.2",
+	"Time": "2021-05-03T07:14:32Z",
+	"Indirect": true
+}
+{
+	"Path": "github.com/cpuguy83/go-md2man/v2",
+	"Version": "v2.0.3",
+	"Time": "2023-10-10T18:05:46Z",
+	"Indirect": true,
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/cpuguy83/go-md2man/v2/@v/v2.0.3.mod",
+	"GoVersion": "1.11",
+	"GoModSum": "h1:tgQtvFlXSQOSOSIRvRPT7W67SCa46tRHOmNcaadrF8o="
+}
+{
+	"Path": "github.com/creack/pty",
+	"Version": "v1.1.9",
+	"Time": "2019-09-25T15:36:33Z",
+	"Indirect": true,
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/creack/pty/@v/v1.1.9.mod",
+	"GoVersion": "1.13",
+	"GoModSum": "h1:oKZEueFk5CKHvIhNR5MUki03XCEU+Q6VDXinZuGJ33E="
+}
+{
+	"Path": "github.com/davecgh/go-spew",
+	"Version": "v1.1.2-0.20180830191138-d8f796af33cc",
+	"Time": "2018-08-30T19:11:38Z",
+	"Indirect": true,
+	"Dir": "/tmp/adreno-go/mod/github.com/davecgh/go-spew@v1.1.2-0.20180830191138-d8f796af33cc",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/davecgh/go-spew/@v/v1.1.2-0.20180830191138-d8f796af33cc.mod",
+	"Sum": "h1:U9qPSI2PIWSS1VwoXQT9A3Wy9MM3WgvqSxFWenqJduM=",
+	"GoModSum": "h1:J7Y8YcW2NihsgmVo/mv3lAwl/skON4iLHjSsI+c5H38="
+}
+{
+	"Path": "github.com/davidlazar/go-crypto",
+	"Version": "v0.0.0-20200604182044-b73af7476f6c",
+	"Time": "2020-06-04T18:20:44Z",
+	"Indirect": true,
+	"Dir": "/tmp/adreno-go/mod/github.com/davidlazar/go-crypto@v0.0.0-20200604182044-b73af7476f6c",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/davidlazar/go-crypto/@v/v0.0.0-20200604182044-b73af7476f6c.mod",
+	"GoVersion": "1.14",
+	"Sum": "h1:pFUpOrbxDR6AkioZ1ySsx5yxlDQZ8stG2b88gTPxgJU=",
+	"GoModSum": "h1:6UhI8N9EjYm1c2odKpFpAYeR8dsBeM7PtzQhRgxRr9U="
+}
+{
+	"Path": "github.com/decred/dcrd/crypto/blake256",
+	"Version": "v1.1.0",
+	"Time": "2024-07-22T16:17:11Z",
+	"Indirect": true,
+	"Dir": "/tmp/adreno-go/mod/github.com/decred/dcrd/crypto/blake256@v1.1.0",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/decred/dcrd/crypto/blake256/@v/v1.1.0.mod",
+	"GoVersion": "1.17",
+	"Sum": "h1:zPMNGQCm0g4QTY27fOCorQW7EryeQ/U0x++OzVrdms8=",
+	"GoModSum": "h1:2OfgNZ5wDpcsFmHmCK5gZTPcCXqlm2ArzUIkw9czNJo="
+}
+{
+	"Path": "github.com/decred/dcrd/dcrec/secp256k1/v4",
+	"Version": "v4.4.1",
+	"Time": "2026-02-24T04:35:57Z",
+	"Dir": "/tmp/adreno-go/mod/github.com/decred/dcrd/dcrec/secp256k1/v4@v4.4.1",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/decred/dcrd/dcrec/secp256k1/v4/@v/v4.4.1.mod",
+	"GoVersion": "1.17",
+	"Sum": "h1:5RVFMOWjMyRy8cARdy79nAmgYw3hK/4HUq48LQ6Wwqo=",
+	"GoModSum": "h1:ZXNYxsqcloTdSy/rNShjYzMhyjf0LaoftYK0p+A3h40="
+}
+{
+	"Path": "github.com/dunglas/httpsfv",
+	"Version": "v1.1.2",
+	"Time": "2026-09-17T06:21:13Z",
+	"Indirect": true,
+	"Dir": "/tmp/adreno-go/mod/github.com/dunglas/httpsfv@v1.1.2",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/dunglas/httpsfv/@v/v1.1.2.mod",
+	"GoVersion": "1.14",
+	"Sum": "h1:432E+FKy2DLMbVcZeAnOuM7nhyJ4vTiH7b9iXJ/Dkmc=",
+	"GoModSum": "h1:zID2mqw9mFsnt7YC3vYQ9/cjq30q41W+1AnDwH8TiMg="
+}
+{
+	"Path": "github.com/envoyproxy/go-control-plane",
+	"Version": "v0.9.9-0.20201210154907-fd9021fe5dad",
+	"Time": "2020-12-10T15:49:07Z",
+	"Indirect": true,
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/envoyproxy/go-control-plane/@v/v0.9.9-0.20201210154907-fd9021fe5dad.mod",
+	"GoVersion": "1.11",
+	"GoModSum": "h1:cXg6YxExXjJnVBQHBLXeUAgxn2UodCpnH306RInaBQk="
+}
+{
+	"Path": "github.com/envoyproxy/protoc-gen-validate",
+	"Version": "v0.1.0",
+	"Time": "2019-06-13T14:36:32Z",
+	"Indirect": true,
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/envoyproxy/protoc-gen-validate/@v/v0.1.0.mod",
+	"GoModSum": "h1:iSmxcyjqTsJpI2R4NaDN7+kN2VEUnK/pcBlmesArF7c="
+}
+{
+	"Path": "github.com/fatih/color",
+	"Version": "v1.14.1",
+	"Time": "2023-01-23T15:54:00Z",
+	"Indirect": true
+}
+{
+	"Path": "github.com/filecoin-project/go-clock",
+	"Version": "v0.1.0",
+	"Time": "2024-07-15T18:34:37Z",
+	"Indirect": true,
+	"Dir": "/tmp/adreno-go/mod/github.com/filecoin-project/go-clock@v0.1.0",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/filecoin-project/go-clock/@v/v0.1.0.mod",
+	"GoVersion": "1.21",
+	"Sum": "h1:SFbYIM75M8NnFm1yMHhN9Ahy3W5bEZV9gd6MPfXbKVU=",
+	"GoModSum": "h1:4uB/O4PvOjlx1VCMdZ9MyDZXRm//gkj1ELEbxfI1AZs="
+}
+{
+	"Path": "github.com/flynn/noise",
+	"Version": "v1.1.0",
+	"Time": "2024-02-02T00:38:30Z",
+	"Indirect": true,
+	"Dir": "/tmp/adreno-go/mod/github.com/flynn/noise@v1.1.0",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/flynn/noise/@v/v1.1.0.mod",
+	"GoVersion": "1.16",
+	"Sum": "h1:KjPQoQCEFdZDiP03phOvGi11+SVVhBG2wOWAorLsstg=",
+	"GoModSum": "h1:xbMo+0i6+IGbYdJhF31t2eR1BIU0CYc12+BNAKwUTag="
+}
+{
+	"Path": "github.com/frankban/quicktest",
+	"Version": "v1.14.6",
+	"Time": "2023-08-01T06:27:26Z",
+	"Indirect": true,
+	"Dir": "/tmp/adreno-go/mod/github.com/frankban/quicktest@v1.14.6",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/frankban/quicktest/@v/v1.14.6.mod",
+	"GoVersion": "1.13",
+	"Sum": "h1:7Xjx+VpznH+oBnejlPUj8oUpdxnVs4f8XU8WnHkI4W8=",
+	"GoModSum": "h1:4ptaffx2x8+WTWXmUCuVU6aPUX1/Mz7zb5vbUoiM6w0="
+}
+{
+	"Path": "github.com/fsnotify/fsnotify",
+	"Version": "v1.6.0",
+	"Time": "2022-10-13T01:18:11Z",
+	"Indirect": true,
+	"Dir": "/tmp/adreno-go/mod/github.com/fsnotify/fsnotify@v1.6.0",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/fsnotify/fsnotify/@v/v1.6.0.mod",
+	"GoVersion": "1.16",
+	"Sum": "h1:n+5WquG0fcWoWp6xPWfHdbskMCQaFnG6PfBrh1Ky4HY=",
+	"GoModSum": "h1:sl3t1tCWJFWoRz9R8WJCbQihKKwmorjAbSClcnxKAGw="
+}
+{
+	"Path": "github.com/go-gl/glfw",
+	"Version": "v0.0.0-20190409004039-e6da0acd62b1",
+	"Time": "2019-04-09T00:40:39Z",
+	"Indirect": true,
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/go-gl/glfw/@v/v0.0.0-20190409004039-e6da0acd62b1.mod",
+	"GoModSum": "h1:vR7hzQXu2zJy9AVAgeJqvqgH9Q5CA+iKCZ2gyEVpxRU="
+}
+{
+	"Path": "github.com/go-gl/glfw/v3.3/glfw",
+	"Version": "v0.0.0-20200222043503-6f7a984d4dc4",
+	"Time": "2020-02-22T04:35:03Z",
+	"Indirect": true,
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/go-gl/glfw/v3.3/glfw/@v/v0.0.0-20200222043503-6f7a984d4dc4.mod",
+	"GoVersion": "1.10",
+	"GoModSum": "h1:tQ2UAYgL5IevRw8kRxooKSPJfGvJ9fJQFa0TUsXzTg8="
+}
+{
+	"Path": "github.com/gogo/protobuf",
+	"Version": "v1.3.2",
+	"Time": "2021-01-10T08:01:47Z",
+	"Indirect": true
+}
+{
+	"Path": "github.com/golang-jwt/jwt/v5",
+	"Version": "v5.3.1",
+	"Time": "2026-01-28T19:58:13Z",
+	"Indirect": true
+}
+{
+	"Path": "github.com/golang/glog",
+	"Version": "v0.0.0-20160126235308-23def4e6c14b",
+	"Time": "2016-01-26T23:53:08Z",
+	"Indirect": true,
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/golang/glog/@v/v0.0.0-20160126235308-23def4e6c14b.mod",
+	"GoModSum": "h1:SBH7ygxi8pfUlaOkMMuAQtPIUF8ecWP5IEl/CR7VP2Q="
+}
+{
+	"Path": "github.com/golang/groupcache",
+	"Version": "v0.0.0-20210331224755-41bb18bfe9da",
+	"Time": "2021-03-31T22:47:55Z",
+	"Indirect": true
+}
+{
+	"Path": "github.com/golang/mock",
+	"Version": "v1.4.4",
+	"Time": "2020-07-28T20:36:39Z",
+	"Indirect": true,
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/golang/mock/@v/v1.4.4.mod",
+	"GoVersion": "1.11",
+	"GoModSum": "h1:l3mdAwkq5BuhzHwde/uurv3sEJeZMXNpwsxVWU71h+4="
+}
+{
+	"Path": "github.com/golang/protobuf",
+	"Version": "v1.5.3",
+	"Time": "2021-09-16T00:37:10Z",
+	"Indirect": true
+}
+{
+	"Path": "github.com/golang/snappy",
+	"Version": "v0.0.5-0.20231225225746-43d5d4cd4e0e",
+	"Time": "2023-12-25T22:57:46Z",
+	"Indirect": true,
+	"Dir": "/tmp/adreno-go/mod/github.com/golang/snappy@v0.0.5-0.20231225225746-43d5d4cd4e0e",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/golang/snappy/@v/v0.0.5-0.20231225225746-43d5d4cd4e0e.mod",
+	"Sum": "h1:4bw4WeyTYPp0smaXiJZCNnLrvVBqirQVreixayXezGc=",
+	"GoModSum": "h1:/XxbfmMg8lxefKM7IXC3fBNl/7bRcc72aCRzEWrmP2Q="
+}
+{
+	"Path": "github.com/google/btree",
+	"Version": "v1.0.0",
+	"Time": "2018-08-13T15:31:12Z",
+	"Indirect": true,
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/google/btree/@v/v1.0.0.mod",
+	"GoModSum": "h1:lNA+9X1NB3Zf8V7Ke586lFgjr2dZNuvo3lPJSGZ5JPQ="
+}
+{
+	"Path": "github.com/google/go-cmp",
+	"Version": "v0.7.0",
+	"Time": "2025-01-14T18:15:44Z",
+	"Indirect": true,
+	"Dir": "/tmp/adreno-go/mod/github.com/google/go-cmp@v0.7.0",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/google/go-cmp/@v/v0.7.0.mod",
+	"GoVersion": "1.21",
+	"Sum": "h1:wk8382ETsv4JYUZwIsn6YpYiWiBsYLSJiTsyBybVuN8=",
+	"GoModSum": "h1:pXiqmnSA92OHEEa9HXL2W4E7lf9JzCmGVUdgjX3N/iU="
+}
+{
+	"Path": "github.com/google/martian",
+	"Version": "v2.1.0+incompatible",
+	"Time": "2018-09-28T21:15:21Z",
+	"Indirect": true,
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/google/martian/@v/v2.1.0+incompatible.mod",
+	"GoModSum": "h1:9I4somxYTbIHy5NJKHRl3wXiIaQGbYVAs8BPL6v8lEs="
+}
+{
+	"Path": "github.com/google/martian/v3",
+	"Version": "v3.1.0",
+	"Time": "2020-02-24T23:23:20Z",
+	"Indirect": true,
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/google/martian/v3/@v/v3.1.0.mod",
+	"GoVersion": "1.11",
+	"GoModSum": "h1:y5Zk1BBys9G+gd6Jrk0W3cC1+ELVxBWuIGO+w/tUAp0="
+}
+{
+	"Path": "github.com/google/pprof",
+	"Version": "v0.0.0-20201218002935-b9804c9f04c2",
+	"Time": "2020-12-18T00:29:35Z",
+	"Indirect": true,
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/google/pprof/@v/v0.0.0-20201218002935-b9804c9f04c2.mod",
+	"GoVersion": "1.14",
+	"GoModSum": "h1:kpwsk12EmLew5upagYY7GY0pfYCcupk39gWOCRROcvE="
+}
+{
+	"Path": "github.com/google/renameio",
+	"Version": "v0.1.0",
+	"Time": "2019-01-09T16:53:11Z",
+	"Indirect": true,
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/google/renameio/@v/v0.1.0.mod",
+	"GoModSum": "h1:KWCgfxg9yswjAJkECMjeO8J8rahYeXnNhOm40UhjYkI="
+}
+{
+	"Path": "github.com/google/s2a-go",
+	"Version": "v0.1.7",
+	"Time": "2023-09-01T22:54:12Z",
+	"Indirect": true
+}
+{
+	"Path": "github.com/google/uuid",
+	"Version": "v1.6.0",
+	"Time": "2024-01-23T18:54:04Z",
+	"Dir": "/tmp/adreno-go/mod/github.com/google/uuid@v1.6.0",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/google/uuid/@v/v1.6.0.mod",
+	"Sum": "h1:NIvaJDMOsjHA8n1jAhLSgzrAzy1Hgr+hNrb57e+94F0=",
+	"GoModSum": "h1:TIyPZe4MgqvfeYDBFedMoGGpEw/LqOeaOT+nhxU+yHo="
+}
+{
+	"Path": "github.com/googleapis/enterprise-certificate-proxy",
+	"Version": "v0.3.1",
+	"Time": "2023-09-21T21:03:07Z",
+	"Indirect": true
+}
+{
+	"Path": "github.com/googleapis/gax-go/v2",
+	"Version": "v2.12.0",
+	"Time": "2023-07-05T20:35:04Z",
+	"Indirect": true
+}
+{
+	"Path": "github.com/googleapis/google-cloud-go-testing",
+	"Version": "v0.0.0-20200911160855-bcd43fbb19e8",
+	"Time": "2020-09-11T16:08:55Z",
+	"Indirect": true,
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/googleapis/google-cloud-go-testing/@v/v0.0.0-20200911160855-bcd43fbb19e8.mod",
+	"GoVersion": "1.11",
+	"GoModSum": "h1:dvDLG8qkwmyD9a/MJJN3XJcT3xFxOKAvTZGvuZmac9g="
+}
+{
+	"Path": "github.com/gorilla/mux",
+	"Version": "v1.8.1",
+	"Time": "2023-10-18T11:23:00Z",
+	"Dir": "/tmp/adreno-go/mod/github.com/gorilla/mux@v1.8.1",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/gorilla/mux/@v/v1.8.1.mod",
+	"GoVersion": "1.20",
+	"Sum": "h1:TuBL49tXwgrFYWhqrNgrUNEY92u81SPhu7sTdzQEiWY=",
+	"GoModSum": "h1:AKf9I4AEqPTmMytcMc0KkNouC66V3BtZ4qD5fmWSiMQ="
+}
+{
+	"Path": "github.com/gorilla/websocket",
+	"Version": "v1.5.4-0.20240701034025-d67f41855da4",
+	"Time": "2024-07-01T03:40:25Z",
+	"Dir": "/tmp/adreno-go/mod/github.com/gorilla/websocket@v1.5.4-0.20240701034025-d67f41855da4",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/gorilla/websocket/@v/v1.5.4-0.20240701034025-d67f41855da4.mod",
+	"GoVersion": "1.20",
+	"Sum": "h1:PYKzliEgITjLJoJqbV90S0YRaG8LNAsICH6fp6MApC0=",
+	"GoModSum": "h1:r4w70xmWCQKmi1ONH4KIaBptdivuRPyosB9RmPlGEwA="
+}
+{
+	"Path": "github.com/hashicorp/consul/api",
+	"Version": "v1.25.1",
+	"Time": "2023-09-19T18:02:49Z",
+	"Indirect": true
+}
+{
+	"Path": "github.com/hashicorp/go-cleanhttp",
+	"Version": "v0.5.2",
+	"Time": "2021-02-03T18:51:13Z",
+	"Indirect": true
+}
+{
+	"Path": "github.com/hashicorp/go-hclog",
+	"Version": "v1.5.0",
+	"Time": "2023-03-20T20:29:19Z",
+	"Indirect": true
+}
+{
+	"Path": "github.com/hashicorp/go-immutable-radix",
+	"Version": "v1.3.1",
+	"Time": "2021-06-28T20:38:56Z",
+	"Indirect": true
+}
+{
+	"Path": "github.com/hashicorp/go-rootcerts",
+	"Version": "v1.0.2",
+	"Time": "2019-12-10T09:55:28Z",
+	"Indirect": true
+}
+{
+	"Path": "github.com/hashicorp/golang-lru",
+	"Version": "v0.5.4",
+	"Time": "2020-01-16T18:29:26Z",
+	"Indirect": true
+}
+{
+	"Path": "github.com/hashicorp/golang-lru/arc/v2",
+	"Version": "v2.0.7",
+	"Time": "2023-09-29T16:48:14Z",
+	"Indirect": true
+}
+{
+	"Path": "github.com/hashicorp/golang-lru/v2",
+	"Version": "v2.0.7",
+	"Time": "2023-09-21T18:26:40Z",
+	"Indirect": true,
+	"Dir": "/tmp/adreno-go/mod/github.com/hashicorp/golang-lru/v2@v2.0.7",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/hashicorp/golang-lru/v2/@v/v2.0.7.mod",
+	"GoVersion": "1.18",
+	"Sum": "h1:a+bsQ5rvGLjzHuww6tVxozPZFVghXaHOwFs4luLUK2k=",
+	"GoModSum": "h1:QeFd9opnmA6QUJc5vARoKUSoFhyfM2/ZepoAG6RGpeM="
+}
+{
+	"Path": "github.com/hashicorp/hcl",
+	"Version": "v1.0.0",
+	"Time": "2018-08-26T00:51:36Z",
+	"Indirect": true,
+	"Dir": "/tmp/adreno-go/mod/github.com/hashicorp/hcl@v1.0.0",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/hashicorp/hcl/@v/v1.0.0.mod",
+	"Sum": "h1:0Anlzjpi4vEasTeNFn2mLJgTSwt0+6sfsiTG8qcWGx4=",
+	"GoModSum": "h1:E5yfLk+7swimpb2L/Alb/PJmXilQ/rhwaUYs4T20WEQ="
+}
+{
+	"Path": "github.com/hashicorp/serf",
+	"Version": "v0.10.1",
+	"Time": "2022-10-04T18:07:28Z",
+	"Indirect": true
+}
+{
+	"Path": "github.com/hpcloud/tail",
+	"Version": "v1.0.0",
+	"Time": "2016-04-28T00:30:50Z",
+	"Indirect": true,
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/hpcloud/tail/@v/v1.0.0.mod",
+	"GoModSum": "h1:ab1qPbhIpdTxEkNHXyeSf5vhxWSCs/tWer42PpOxQnU="
+}
+{
+	"Path": "github.com/huin/goupnp",
+	"Version": "v1.3.1",
+	"Time": "2026-11-05T18:35:55Z",
+	"Indirect": true,
+	"Dir": "/tmp/adreno-go/mod/github.com/huin/goupnp@v1.3.1",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/huin/goupnp/@v/v1.3.1.mod",
+	"GoVersion": "1.14",
+	"Sum": "h1:n8259zVoE4BU7dBCQEUlwZK1h0Z3pxZ58ov0xbJuIQU=",
+	"GoModSum": "h1:gnGPsThkYa7bFi/KWmEysQRf48l2dvR5bxr2OFckNX8="
+}
+{
+	"Path": "github.com/ianlancetaylor/demangle",
+	"Version": "v0.0.0-20200824232613-28f6c0f3b639",
+	"Time": "2020-08-24T23:26:13Z",
+	"Indirect": true,
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/ianlancetaylor/demangle/@v/v0.0.0-20200824232613-28f6c0f3b639.mod",
+	"GoModSum": "h1:aSSvb/t6k1mPoxDqO4vJh6VOCGPwU4O0C2/Eqndh1Sc="
+}
+{
+	"Path": "github.com/inconshreveable/mousetrap",
+	"Version": "v1.1.0",
+	"Time": "2022-11-27T22:01:53Z",
+	"Indirect": true,
+	"Dir": "/tmp/adreno-go/mod/github.com/inconshreveable/mousetrap@v1.1.0",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/inconshreveable/mousetrap/@v/v1.1.0.mod",
+	"GoVersion": "1.18",
+	"Sum": "h1:wN+x4NVGpMsO7ErUn/mUI3vEoE6Jt13X2s0bqwp9tc8=",
+	"GoModSum": "h1:vpF70FUmC8bwa3OWnCshd2FqLfsEA9PFc4w1p2J65bw="
+}
+{
+	"Path": "github.com/ipfs/go-cid",
+	"Version": "v0.6.2",
+	"Time": "2026-07-07T14:22:29Z",
+	"Indirect": true,
+	"Dir": "/tmp/adreno-go/mod/github.com/ipfs/go-cid@v0.6.2",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/ipfs/go-cid/@v/v0.6.2.mod",
+	"GoVersion": "1.25.0",
+	"Sum": "h1:VuGwJd+KJTaMJ4S4d5EEf9SXc17YUblS5axCbocn9YE=",
+	"GoModSum": "h1:Xhwg8NzHeK9xPCEZkCw4idzPiuNMpX3fARuI5Iwj1Lo="
+}
+{
+	"Path": "github.com/ipfs/go-datastore",
+	"Version": "v0.9.2",
+	"Time": "2026-06-23T19:22:53Z",
+	"Indirect": true
+}
+{
+	"Path": "github.com/jackpal/go-nat-pmp",
+	"Version": "v1.1.0",
+	"Time": "2026-08-31T04:20:12Z",
+	"Indirect": true,
+	"Dir": "/tmp/adreno-go/mod/github.com/jackpal/go-nat-pmp@v1.1.0",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/jackpal/go-nat-pmp/@v/v1.1.0.mod",
+	"GoVersion": "1.21",
+	"Sum": "h1:UInMLPV1VQdP860ggNiz0YxGvJH/bWzxL099y+1EdCs=",
+	"GoModSum": "h1:m9o4DK1wHA4h2pPpErD5vwzWLf91tJcfNQ3QyUIbh5A="
+}
+{
+	"Path": "github.com/jbenet/go-temp-err-catcher",
+	"Version": "v0.1.0",
+	"Time": "2020-03-07T02:32:39Z",
+	"Indirect": true,
+	"Dir": "/tmp/adreno-go/mod/github.com/jbenet/go-temp-err-catcher@v0.1.0",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/jbenet/go-temp-err-catcher/@v/v0.1.0.mod",
+	"GoVersion": "1.13",
+	"Sum": "h1:zpb3ZH6wIE8Shj2sKS+khgRvf7T7RABoLk/+KKHggpk=",
+	"GoModSum": "h1:0kJRvmDZXNMIiJirNPEYfhpPwbGVtZVWC34vc5WLsDk="
+}
+{
+	"Path": "github.com/jordanlewis/gcassert",
+	"Version": "v0.0.0-20250430164644-389ef753e22e",
+	"Time": "2025-04-30T16:46:44Z",
+	"Indirect": true
+}
+{
+	"Path": "github.com/jpillora/backoff",
+	"Version": "v1.0.0",
+	"Time": "2019-10-03T12:57:08Z",
+	"Indirect": true
+}
+{
+	"Path": "github.com/json-iterator/go",
+	"Version": "v1.1.12",
+	"Time": "2021-09-11T02:17:26Z",
+	"Indirect": true
+}
+{
+	"Path": "github.com/jstemmer/go-junit-report",
+	"Version": "v0.9.1",
+	"Time": "2019-10-04T19:55:37Z",
+	"Indirect": true,
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/jstemmer/go-junit-report/@v/v0.9.1.mod",
+	"GoVersion": "1.2",
+	"GoModSum": "h1:Brl9GWCQeLvo8nXZwPNNblvFj/XSXhF0NWZEnDohbsk="
+}
+{
+	"Path": "github.com/julienschmidt/httprouter",
+	"Version": "v1.3.0",
+	"Time": "2019-09-29T23:21:22Z",
+	"Indirect": true
+}
+{
+	"Path": "github.com/kisielk/gotool",
+	"Version": "v1.0.0",
+	"Time": "2018-02-21T18:54:26Z",
+	"Indirect": true,
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/kisielk/gotool/@v/v1.0.0.mod",
+	"GoModSum": "h1:XhKaO+MFFWcvkIS/tQcRk01m1F5IRFswLeQ+oQHNcck="
+}
+{
+	"Path": "github.com/klauspost/compress",
+	"Version": "v1.20.1",
+	"Time": "2026-09-25T08:00:35Z",
+	"Indirect": true
+}
+{
+	"Path": "github.com/klauspost/cpuid/v2",
+	"Version": "v2.4.2",
+	"Time": "2026-10-20T14:49:17Z",
+	"Indirect": true,
+	"Dir": "/tmp/adreno-go/mod/github.com/klauspost/cpuid/v2@v2.4.2",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/klauspost/cpuid/v2/@v/v2.4.2.mod",
+	"GoVersion": "1.24.0",
+	"Sum": "h1:xRw7IZEsAgVCp6trS/DgWbTAqpixhmywgVgBjYGg1bQ=",
+	"GoModSum": "h1:19jmZ9mjzoF//ddRSUsv0zfBTJWh3QJh9FNxZTMrGxU="
+}
+{
+	"Path": "github.com/koron/go-ssdp",
+	"Version": "v0.9.2",
+	"Time": "2026-11-04T12:38:30Z",
+	"Indirect": true,
+	"Dir": "/tmp/adreno-go/mod/github.com/koron/go-ssdp@v0.9.2",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/koron/go-ssdp/@v/v0.9.2.mod",
+	"GoVersion": "1.26.0",
+	"Sum": "h1:s7YOSyV2Sch54U4+JGtiT+qgyUUKqbHbelgAV5PBCu0=",
+	"GoModSum": "h1:AfRmwB0yUX/pCcB5dI7Z3947zo+sC3lXmqQOW8VO/TA="
+}
+{
+	"Path": "github.com/kr/fs",
+	"Version": "v0.1.0",
+	"Time": "2018-05-06T03:17:01Z",
+	"Indirect": true,
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/kr/fs/@v/v0.1.0.mod",
+	"GoModSum": "h1:FFnZGqtBN9Gxj7eW1uZ42v5BccTP0vu6NEaFoC2HwRg="
+}
+{
+	"Path": "github.com/kr/pretty",
+	"Version": "v0.3.1",
+	"Time": "2022-08-29T23:03:05Z",
+	"Indirect": true,
+	"Dir": "/tmp/adreno-go/mod/github.com/kr/pretty@v0.3.1",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/kr/pretty/@v/v0.3.1.mod",
+	"GoVersion": "1.12",
+	"Sum": "h1:flRD4NNwYAUpkphVc1HcthR4KEIFJ65n8Mw5qdRn3LE=",
+	"GoModSum": "h1:hoEshYVHaxMs3cyo3Yncou5ZscifuDolrwPKZanG3xk="
+}
+{
+	"Path": "github.com/kr/pty",
+	"Version": "v1.1.1",
+	"Time": "2018-01-13T18:08:13Z",
+	"Indirect": true,
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/kr/pty/@v/v1.1.1.mod",
+	"GoModSum": "h1:pFQYn66WHrOpPYNljwOMqo10TkYh1fy3cYio2l3bCsQ="
+}
+{
+	"Path": "github.com/kr/text",
+	"Version": "v0.2.0",
+	"Time": "2020-02-14T20:31:06Z",
+	"Indirect": true,
+	"Dir": "/tmp/adreno-go/mod/github.com/kr/text@v0.2.0",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/kr/text/@v/v0.2.0.mod",
+	"Sum": "h1:5Nx0Ya0ZqY2ygV366QzturHI13Jq95ApcVaJBhpS+AY=",
+	"GoModSum": "h1:eLer722TekiGuMkidMxC/pM04lWEeraHUUmBw8l2grE="
+}
+{
+	"Path": "github.com/kylelemons/godebug",
+	"Version": "v1.1.0",
+	"Time": "2019-05-05T01:16:37Z",
+	"Indirect": true
+}
+{
+	"Path": "github.com/libp2p/go-buffer-pool",
+	"Version": "v0.1.0",
+	"Time": "2022-07-01T19:02:01Z",
+	"Indirect": true,
+	"Dir": "/tmp/adreno-go/mod/github.com/libp2p/go-buffer-pool@v0.1.0",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/libp2p/go-buffer-pool/@v/v0.1.0.mod",
+	"GoVersion": "1.17",
+	"Sum": "h1:oK4mSFcQz7cTQIfqbe4MIj9gLW+mnanjyFtc6cdF0Y8=",
+	"GoModSum": "h1:N+vh8gMqimBzdKkSMVuydVDq+UV5QTWy5HSiZacSbPg="
+}
+{
+	"Path": "github.com/libp2p/go-flow-metrics",
+	"Version": "v0.3.0",
+	"Time": "2025-05-22T07:57:20Z",
+	"Indirect": true,
+	"Dir": "/tmp/adreno-go/mod/github.com/libp2p/go-flow-metrics@v0.3.0",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/libp2p/go-flow-metrics/@v/v0.3.0.mod",
+	"GoVersion": "1.23",
+	"Sum": "h1:q31zcHUvHnwDO0SHaukewPYgwOBSxtt830uJtUx6784=",
+	"GoModSum": "h1:nuhlreIwEguM1IvHAew3ij7A8BMlyHQJ279ao24eZZo="
+}
+{
+	"Path": "github.com/libp2p/go-libp2p",
+	"Version": "v0.52.0",
+	"Time": "2026-11-14T15:29:03Z",
+	"Dir": "/tmp/adreno-go/mod/github.com/libp2p/go-libp2p@v0.52.0",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/libp2p/go-libp2p/@v/v0.52.0.mod",
+	"GoVersion": "1.26.0",
+	"Sum": "h1:jMnbVokEwR/XYnu7J9VCPClbtvlkWPvv4kFGO6r5aKY=",
+	"GoModSum": "h1:USTtm7OAlCwOlDlwGVgEGzKw4iizPcAFuZERQ+RWvtE="
+}
+{
+	"Path": "github.com/libp2p/go-libp2p-asn-util",
+	"Version": "v0.4.1",
+	"Time": "2023-12-19T13:39:09Z",
+	"Indirect": true,
+	"Dir": "/tmp/adreno-go/mod/github.com/libp2p/go-libp2p-asn-util@v0.4.1",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/libp2p/go-libp2p-asn-util/@v/v0.4.1.mod",
+	"GoVersion": "1.19",
+	"Sum": "h1:xqL7++IKD9TBFMgnLPZR6/6iYhawHKHl950SO9L6n94=",
+	"GoModSum": "h1:d/NI6XZ9qxw67b4e+NgpQexCIiFYJjErASrYW4PFDN8="
+}
+{
+	"Path": "github.com/libp2p/go-libp2p-pubsub",
+	"Version": "v0.19.0",
+	"Time": "2026-10-23T08:23:45Z",
+	"Dir": "/tmp/adreno-go/mod/github.com/libp2p/go-libp2p-pubsub@v0.19.0",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/libp2p/go-libp2p-pubsub/@v/v0.19.0.mod",
+	"GoVersion": "1.26.6",
+	"Sum": "h1:9eyitBeXjW09XyDQF+EYL6RGRJ50Df1G9aTjB3XOMQQ=",
+	"GoModSum": "h1:BfhG/m4TM39nKlcW6myqsoUjsJhOPpSLBCo4OtHLweI="
+}
+{
+	"Path": "github.com/libp2p/go-libp2p-testing",
+	"Version": "v0.12.0",
+	"Time": "2022-08-20T07:43:36Z",
+	"Indirect": true,
+	"Dir": "/tmp/adreno-go/mod/github.com/libp2p/go-libp2p-testing@v0.12.0",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/libp2p/go-libp2p-testing/@v/v0.12.0.mod",
+	"GoVersion": "1.17",
+	"Sum": "h1:EPvBb4kKMWO29qP4mZGyhVzUyR25dvfUIK5WDu6iPUA=",
+	"GoModSum": "h1:KcGDRXyN7sQCllucn1cOOS+Dmm7ujhfEyXQL5lvkcPg="
+}
+{
+	"Path": "github.com/libp2p/go-msgio",
+	"Version": "v0.3.0",
+	"Time": "2023-01-12T00:23:49Z",
+	"Indirect": true,
+	"Dir": "/tmp/adreno-go/mod/github.com/libp2p/go-msgio@v0.3.0",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/libp2p/go-msgio/@v/v0.3.0.mod",
+	"GoVersion": "1.18",
+	"Sum": "h1:mf3Z8B1xcFN314sWX+2vOTShIE0Mmn2TXn3YCUQGNj0=",
+	"GoModSum": "h1:nyRM819GmVaF9LX3l03RMh10QdOroF++NBbxAb0mmDM="
+}
+{
+	"Path": "github.com/libp2p/go-netroute",
+	"Version": "v0.4.0",
+	"Time": "2025-10-29T17:00:59Z",
+	"Indirect": true,
+	"Dir": "/tmp/adreno-go/mod/github.com/libp2p/go-netroute@v0.4.0",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/libp2p/go-netroute/@v/v0.4.0.mod",
+	"GoVersion": "1.24",
+	"Sum": "h1:sZZx9hyANYUx9PZyqcgE/E1GUG3iEtTZHUEvdtXT7/Q=",
+	"GoModSum": "h1:Nkd5ShYgSMS5MUKy/MU2T57xFoOKvvLR92Lic48LEyA="
+}
+{
+	"Path": "github.com/libp2p/go-reuseport",
+	"Version": "v0.4.0",
+	"Time": "2023-08-17T06:11:58Z",
+	"Indirect": true,
+	"Dir": "/tmp/adreno-go/mod/github.com/libp2p/go-reuseport@v0.4.0",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/libp2p/go-reuseport/@v/v0.4.0.mod",
+	"GoVersion": "1.20",
+	"Sum": "h1:nR5KU7hD0WxXCJbmw7r2rhRYruNRl2koHw8fQscQm2s=",
+	"GoModSum": "h1:ZtI03j/wO5hZVDFo2jKywN6bYKWLOy8Se6DrI2E1cLU="
+}
+{
+	"Path": "github.com/libp2p/go-yamux/v5",
+	"Version": "v5.1.0",
+	"Time": "2025-07-29T18:49:50Z",
+	"Indirect": true,
+	"Dir": "/tmp/adreno-go/mod/github.com/libp2p/go-yamux/v5@v5.1.0",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/libp2p/go-yamux/v5/@v/v5.1.0.mod",
+	"GoVersion": "1.23",
+	"Sum": "h1:8Qlxj4E9JGJAQVW6+uj2o7mqkqsIVlSUGmTWhlXzoHE=",
+	"GoModSum": "h1:tgIQ07ObtRR/I0IWsFOyQIL9/dR5UXgc2s8xKmNZv1o="
+}
+{
+	"Path": "github.com/libp2p/zeroconf/v2",
+	"Version": "v2.2.0",
+	"Time": "2022-08-07T19:54:55Z",
+	"Indirect": true,
+	"Dir": "/tmp/adreno-go/mod/github.com/libp2p/zeroconf/v2@v2.2.0",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/libp2p/zeroconf/v2/@v/v2.2.0.mod",
+	"GoVersion": "1.16",
+	"Sum": "h1:Cup06Jv6u81HLhIj1KasuNM/RHHrJ8T7wOTS4+Tv53Q=",
+	"GoModSum": "h1:fuJqLnUwZTshS3U/bMRJ3+ow/v9oid1n0DmyYyNO1Xs="
+}
+{
+	"Path": "github.com/magiconair/properties",
+	"Version": "v1.8.7",
+	"Time": "2022-12-08T14:25:49Z",
+	"Indirect": true,
+	"Dir": "/tmp/adreno-go/mod/github.com/magiconair/properties@v1.8.7",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/magiconair/properties/@v/v1.8.7.mod",
+	"GoVersion": "1.19",
+	"Sum": "h1:IeQXZAiQcpL9mgcAe1Nu6cX9LLw6ExEHKjN0VQdvPDY=",
+	"GoModSum": "h1:Dhd985XPs7jluiymwWYZ0G4Z61jb3vdS329zhj2hYo0="
+}
+{
+	"Path": "github.com/marcopolo/simnet",
+	"Version": "v0.0.7",
+	"Time": "2026-05-02T15:27:55Z",
+	"Indirect": true,
+	"Dir": "/tmp/adreno-go/mod/github.com/marcopolo/simnet@v0.0.7",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/marcopolo/simnet/@v/v0.0.7.mod",
+	"GoVersion": "1.24.6",
+	"Sum": "h1:DpH8BMGsF9+1w13L8rvCaAhb6nYJdY+dIXncDrssvUs=",
+	"GoModSum": "h1:tfQF1u2DmaB6WHODMtQaLtClEf3a296CKQLq5gAsIS0="
+}
+{
+	"Path": "github.com/marten-seemann/tcp",
+	"Version": "v0.0.0-20210406111302-dfbc87cc63fd",
+	"Time": "2021-04-06T11:13:02Z",
+	"Indirect": true,
+	"Dir": "/tmp/adreno-go/mod/github.com/marten-seemann/tcp@v0.0.0-20210406111302-dfbc87cc63fd",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/marten-seemann/tcp/@v/v0.0.0-20210406111302-dfbc87cc63fd.mod",
+	"GoVersion": "1.15",
+	"Sum": "h1:br0buuQ854V8u83wA0rVZ8ttrq5CpaPZdvrK0LP2lOk=",
+	"GoModSum": "h1:QuCEs1Nt24+FYQEqAAncTDPJIuGs+LxK1MCiFL25pMU="
+}
+{
+	"Path": "github.com/mattn/go-colorable",
+	"Version": "v0.1.13",
+	"Time": "2022-08-15T05:53:26Z",
+	"Indirect": true
+}
+{
+	"Path": "github.com/mattn/go-isatty",
+	"Version": "v0.0.17",
+	"Time": "2022-12-29T03:52:09Z",
+	"Indirect": true
+}
+{
+	"Path": "github.com/miekg/dns",
+	"Version": "v1.1.73",
+	"Time": "2026-08-19T05:07:32Z",
+	"Indirect": true,
+	"Dir": "/tmp/adreno-go/mod/github.com/miekg/dns@v1.1.73",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/miekg/dns/@v/v1.1.73.mod",
+	"GoVersion": "1.25.0",
+	"Sum": "h1:uhT8nJxmTrPJYClxVxTCX+CVn6qnzSiybRk72Z6DgrE=",
+	"GoModSum": "h1:RW2Obtfd5NZHvOFe3zYG0W8koWOQtAzyHaLo8vASBuQ="
+}
+{
+	"Path": "github.com/mikioh/tcp",
+	"Version": "v0.0.0-20190314235350-803a9b46060c",
+	"Time": "2019-03-14T23:53:50Z",
+	"Indirect": true,
+	"Dir": "/tmp/adreno-go/mod/github.com/mikioh/tcp@v0.0.0-20190314235350-803a9b46060c",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/mikioh/tcp/@v/v0.0.0-20190314235350-803a9b46060c.mod",
+	"Sum": "h1:bzE/A84HN25pxAuk9Eej1Kz9OUelF97nAc82bDquQI8=",
+	"GoModSum": "h1:0SQS9kMwD2VsyFEB++InYyBJroV/FRmBgcydeSUcJms="
+}
+{
+	"Path": "github.com/mikioh/tcpinfo",
+	"Version": "v0.0.0-20190314235526-30a79bb1804b",
+	"Time": "2019-03-14T23:55:26Z",
+	"Indirect": true,
+	"Dir": "/tmp/adreno-go/mod/github.com/mikioh/tcpinfo@v0.0.0-20190314235526-30a79bb1804b",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/mikioh/tcpinfo/@v/v0.0.0-20190314235526-30a79bb1804b.mod",
+	"Sum": "h1:z78hV3sbSMAUoyUMM0I83AUIT6Hu17AWfgjzIbtrYFc=",
+	"GoModSum": "h1:lxPUiZwKoFL8DUUmalo2yJJUCxbPKtm8OKfqr2/FTNU="
+}
+{
+	"Path": "github.com/mikioh/tcpopt",
+	"Version": "v0.0.0-20190314235656-172688c1accc",
+	"Time": "2019-03-14T23:56:56Z",
+	"Indirect": true,
+	"Dir": "/tmp/adreno-go/mod/github.com/mikioh/tcpopt@v0.0.0-20190314235656-172688c1accc",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/mikioh/tcpopt/@v/v0.0.0-20190314235656-172688c1accc.mod",
+	"Sum": "h1:PTfri+PuQmWDqERdnNMiD9ZejrlswWrCpBEZgWOiTrc=",
+	"GoModSum": "h1:cGKTAVKx4SxOuR/czcZ/E2RSJ3sfHs8FpHhQ5CWMf9s="
+}
+{
+	"Path": "github.com/minio/blake2b-simd",
+	"Version": "v0.0.0-20160723061019-3f5f724cb5b1",
+	"Time": "2016-07-23T06:10:19Z",
+	"Indirect": true,
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/minio/blake2b-simd/@v/v0.0.0-20160723061019-3f5f724cb5b1.mod",
+	"GoModSum": "h1:pD8RvIylQ358TN4wwqatJ8rNavkEINozVn9DtGI3dfQ="
+}
+{
+	"Path": "github.com/minio/highwayhash",
+	"Version": "v1.0.2",
+	"Time": "2021-03-25T15:26:29Z",
+	"Indirect": true
+}
+{
+	"Path": "github.com/minio/sha256-simd",
+	"Version": "v1.0.1",
+	"Time": "2023-02-22T11:48:20Z",
+	"Indirect": true,
+	"Dir": "/tmp/adreno-go/mod/github.com/minio/sha256-simd@v1.0.1",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/minio/sha256-simd/@v/v1.0.1.mod",
+	"GoVersion": "1.17",
+	"Sum": "h1:6kaan5IFmwTNynnKKpDHe6FWHohJOHhCPchzK49dzMM=",
+	"GoModSum": "h1:Pz6AKMiUdngCLpeTL/RJY1M9rUuPMYujV5xJjtbRSN8="
+}
+{
+	"Path": "github.com/mitchellh/go-homedir",
+	"Version": "v1.1.0",
+	"Time": "2019-01-27T04:21:35Z",
+	"Indirect": true
+}
+{
+	"Path": "github.com/mitchellh/mapstructure",
+	"Version": "v1.5.0",
+	"Time": "2022-04-20T22:31:31Z",
+	"Indirect": true,
+	"Dir": "/tmp/adreno-go/mod/github.com/mitchellh/mapstructure@v1.5.0",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/mitchellh/mapstructure/@v/v1.5.0.mod",
+	"GoVersion": "1.14",
+	"Sum": "h1:jeMsZIYE/09sWLaz43PL7Gy6RuMjD2eJVyuac5Z2hdY=",
+	"GoModSum": "h1:bFUtVrKA4DC2yAKiSyO/QUcy7e+RRV2QTWOzhPopBRo="
+}
+{
+	"Path": "github.com/modern-go/concurrent",
+	"Version": "v0.0.0-20180306012644-bacd9c7ef1dd",
+	"Time": "2018-03-06T01:26:44Z",
+	"Indirect": true
+}
+{
+	"Path": "github.com/modern-go/reflect2",
+	"Version": "v1.0.2",
+	"Time": "2021-09-11T02:10:30Z",
+	"Indirect": true
+}
+{
+	"Path": "github.com/mr-tron/base58",
+	"Version": "v1.3.0",
+	"Time": "2026-04-04T18:10:40Z",
+	"Dir": "/tmp/adreno-go/mod/github.com/mr-tron/base58@v1.3.0",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/mr-tron/base58/@v/v1.3.0.mod",
+	"GoVersion": "1.11",
+	"Sum": "h1:K6Y13R2h+dku0wOqKtecgRnBUBPrZzLZy5aIj8lCcJI=",
+	"GoModSum": "h1:2BuubE67DCSWwVfx37JWNG8emOC0sHEU4/HpcYgCLX8="
+}
+{
+	"Path": "github.com/multiformats/go-base32",
+	"Version": "v0.1.0",
+	"Time": "2022-08-25T05:50:59Z",
+	"Indirect": true,
+	"Dir": "/tmp/adreno-go/mod/github.com/multiformats/go-base32@v0.1.0",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/multiformats/go-base32/@v/v0.1.0.mod",
+	"GoVersion": "1.18",
+	"Sum": "h1:pVx9xoSPqEIQG8o+UbAe7DNi51oej1NtK+aGkbLYxPE=",
+	"GoModSum": "h1:Kj3tFY6zNr+ABYMqeUNeGvkIC/UYgtWibDcT0rExnbI="
+}
+{
+	"Path": "github.com/multiformats/go-base36",
+	"Version": "v0.2.0",
+	"Time": "2022-11-14T03:52:54Z",
+	"Indirect": true,
+	"Dir": "/tmp/adreno-go/mod/github.com/multiformats/go-base36@v0.2.0",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/multiformats/go-base36/@v/v0.2.0.mod",
+	"GoVersion": "1.18",
+	"Sum": "h1:lFsAbNOGeKtuKozrtBsAkSVhv1p9D0/qedU9rQyccr0=",
+	"GoModSum": "h1:qvnKE++v+2MWCfePClUEjE78Z7P2a1UV0xHgWc0hkp4="
+}
+{
+	"Path": "github.com/multiformats/go-multiaddr",
+	"Version": "v0.16.1",
+	"Time": "2025-08-07T15:32:21Z",
+	"Dir": "/tmp/adreno-go/mod/github.com/multiformats/go-multiaddr@v0.16.1",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/multiformats/go-multiaddr/@v/v0.16.1.mod",
+	"GoVersion": "1.23",
+	"Sum": "h1:fgJ0Pitow+wWXzN9do+1b8Pyjmo8m5WhGfzpL82MpCw=",
+	"GoModSum": "h1:JSVUmXDjsVFiW7RjIFMP7+Ev+h1DTbiJgVeTV/tcmP0="
+}
+{
+	"Path": "github.com/multiformats/go-multiaddr-dns",
+	"Version": "v0.6.0",
+	"Time": "2026-07-17T12:18:06Z",
+	"Indirect": true,
+	"Dir": "/tmp/adreno-go/mod/github.com/multiformats/go-multiaddr-dns@v0.6.0",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/multiformats/go-multiaddr-dns/@v/v0.6.0.mod",
+	"GoVersion": "1.25",
+	"Sum": "h1:yKIW08WJHSPJ8bDAT2O/5fypCaUu9Bjl8r/1eJ4XAW8=",
+	"GoModSum": "h1:dwIQwdORZfnNQCeS7xLXyn+7626oRmMsVP30Uronhf0="
+}
+{
+	"Path": "github.com/multiformats/go-multiaddr-fmt",
+	"Version": "v0.1.0",
+	"Time": "2019-09-19T01:35:45Z",
+	"Indirect": true,
+	"Dir": "/tmp/adreno-go/mod/github.com/multiformats/go-multiaddr-fmt@v0.1.0",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/multiformats/go-multiaddr-fmt/@v/v0.1.0.mod",
+	"GoVersion": "1.13",
+	"Sum": "h1:WLEFClPycPkp4fnIzoFoV9FVd49/eQsuaL3/CWe167E=",
+	"GoModSum": "h1:hGtDIW4PU4BqJ50gW2quDuPVjyWNZxToGUh/HwTZYJo="
+}
+{
+	"Path": "github.com/multiformats/go-multibase",
+	"Version": "v0.3.0",
+	"Time": "2026-04-07T23:44:46Z",
+	"Indirect": true,
+	"Dir": "/tmp/adreno-go/mod/github.com/multiformats/go-multibase@v0.3.0",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/multiformats/go-multibase/@v/v0.3.0.mod",
+	"GoVersion": "1.25",
+	"Sum": "h1:8helZD2+4Db7NNWFiktk2NePbF0boolBe6bDQvM4r68=",
+	"GoModSum": "h1:MoBLQPCkRTOL3eveIPO81860j2AQY8JwcnNlRkGRUfI="
+}
+{
+	"Path": "github.com/multiformats/go-multicodec",
+	"Version": "v0.10.0",
+	"Time": "2025-10-13T01:13:20Z",
+	"Indirect": true,
+	"Dir": "/tmp/adreno-go/mod/github.com/multiformats/go-multicodec@v0.10.0",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/multiformats/go-multicodec/@v/v0.10.0.mod",
+	"GoVersion": "1.24",
+	"Sum": "h1:UpP223cig/Cx8J76jWt91njpK3GTAO1w02sdcjZDSuc=",
+	"GoModSum": "h1:wg88pM+s2kZJEQfRCKBNU+g32F5aWBEjyFHXvZLTcLI="
+}
+{
+	"Path": "github.com/multiformats/go-multihash",
+	"Version": "v0.2.3",
+	"Time": "2023-06-12T07:48:41Z",
+	"Indirect": true,
+	"Dir": "/tmp/adreno-go/mod/github.com/multiformats/go-multihash@v0.2.3",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/multiformats/go-multihash/@v/v0.2.3.mod",
+	"GoVersion": "1.19",
+	"Sum": "h1:7Lyc8XfX/IY2jWb/gI7JP+o7JEq9hOa7BFvVU9RSh+U=",
+	"GoModSum": "h1:dXgKXCXjBzdscBLk9JkjINiEsCKRVch90MdaGiKsvSM="
+}
+{
+	"Path": "github.com/multiformats/go-multistream",
+	"Version": "v0.6.1",
+	"Time": "2025-06-03T23:36:39Z",
+	"Indirect": true,
+	"Dir": "/tmp/adreno-go/mod/github.com/multiformats/go-multistream@v0.6.1",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/multiformats/go-multistream/@v/v0.6.1.mod",
+	"GoVersion": "1.23",
+	"Sum": "h1:4aoX5v6T+yWmc2raBHsTvzmFhOI8WVOer28DeBBEYdQ=",
+	"GoModSum": "h1:ksQf6kqHAb6zIsyw7Zm+gAuVo57Qbq84E27YlYqavqw="
+}
+{
+	"Path": "github.com/multiformats/go-varint",
+	"Version": "v0.1.0",
+	"Time": "2025-08-19T01:41:14Z",
+	"Indirect": true,
+	"Dir": "/tmp/adreno-go/mod/github.com/multiformats/go-varint@v0.1.0",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/multiformats/go-varint/@v/v0.1.0.mod",
+	"GoVersion": "1.23",
+	"Sum": "h1:i2wqFp4sdl3IcIxfAonHQV9qU5OsZ4Ts9IOoETFs5dI=",
+	"GoModSum": "h1:5KVAVXegtfmNQQm/lCY+ATvDzvJJhSkUlGQV9wgObdI="
+}
+{
+	"Path": "github.com/munnerz/goautoneg",
+	"Version": "v0.0.0-20191010083416-a7dc8b61c822",
+	"Time": "2019-10-10T08:34:16Z",
+	"Indirect": true,
+	"Dir": "/tmp/adreno-go/mod/github.com/munnerz/goautoneg@v0.0.0-20191010083416-a7dc8b61c822",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/munnerz/goautoneg/@v/v0.0.0-20191010083416-a7dc8b61c822.mod",
+	"Sum": "h1:C3w9PqII01/Oq1c1nUAm88MOHcQC9l5mIlSMApZMrHA=",
+	"GoModSum": "h1:+n7T8mK8HuQTcFwEeznm/DIxMOiR9yIdICNftLE1DvQ="
+}
+{
+	"Path": "github.com/mwitkow/go-conntrack",
+	"Version": "v0.0.0-20190716064945-2f068394615f",
+	"Time": "2019-07-16T06:49:45Z",
+	"Indirect": true
+}
+{
+	"Path": "github.com/nats-io/jwt/v2",
+	"Version": "v2.4.1",
+	"Time": "2023-03-24T16:02:18Z",
+	"Indirect": true
+}
+{
+	"Path": "github.com/nats-io/nats.go",
+	"Version": "v1.30.2",
+	"Time": "2023-09-27T08:44:49Z",
+	"Indirect": true
+}
+{
+	"Path": "github.com/nats-io/nkeys",
+	"Version": "v0.4.5",
+	"Time": "2023-09-18T16:03:52Z",
+	"Indirect": true
+}
+{
+	"Path": "github.com/nats-io/nuid",
+	"Version": "v1.0.1",
+	"Time": "2019-04-10T00:38:38Z",
+	"Indirect": true
+}
+{
+	"Path": "github.com/nxadm/tail",
+	"Version": "v1.4.11",
+	"Time": "2023-10-10T14:11:07Z",
+	"Indirect": true,
+	"Dir": "/tmp/adreno-go/mod/github.com/nxadm/tail@v1.4.11",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/nxadm/tail/@v/v1.4.11.mod",
+	"GoVersion": "1.13",
+	"Sum": "h1:8feyoE3OzPrcshW5/MJ4sGESc5cqmGkGCWlco4l0bqY=",
+	"GoModSum": "h1:OTaG3NK980DZzxbRq6lEuzgU+mug70nY11sMd4JXXHc="
+}
+{
+	"Path": "github.com/onsi/ginkgo",
+	"Version": "v1.16.5",
+	"Time": "2021-10-11T17:27:58Z",
+	"Indirect": true,
+	"Dir": "/tmp/adreno-go/mod/github.com/onsi/ginkgo@v1.16.5",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/onsi/ginkgo/@v/v1.16.5.mod",
+	"GoVersion": "1.16",
+	"Sum": "h1:8xi0RTUf59SOSfEtZMvwTvXYMzG4gV23XVHOZiXNtnE=",
+	"GoModSum": "h1:+E8gABHa3K6zRBolWtd+ROzc/U5bkGt0FwiG042wbpU="
+}
+{
+	"Path": "github.com/onsi/gomega",
+	"Version": "v1.17.0",
+	"Time": "2021-11-07T19:22:36Z",
+	"Indirect": true,
+	"Dir": "/tmp/adreno-go/mod/github.com/onsi/gomega@v1.17.0",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/onsi/gomega/@v/v1.17.0.mod",
+	"GoVersion": "1.16",
+	"Sum": "h1:9Luw4uT5HTjHTN8+aNcSThgH1vdXnmdJ8xIfZ4wyTRE=",
+	"GoModSum": "h1:HnhC7FXeEQY45zxNK3PPoIUhzk/80Xly9PcubAlGdZY="
+}
+{
+	"Path": "github.com/pandatix/go-abnf",
+	"Version": "v0.5.5",
+	"Time": "2026-10-31T13:34:59Z",
+	"Indirect": true,
+	"Dir": "/tmp/adreno-go/mod/github.com/pandatix/go-abnf@v0.5.5",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/pandatix/go-abnf/@v/v0.5.5.mod",
+	"GoVersion": "1.26.0",
+	"Sum": "h1:EXex5KkRQx4Dm6GnpAcQnIMBs9KiK0uf8p/wq+4t9PM=",
+	"GoModSum": "h1:AE0KD3/VNoCjGzc1gqetRKshbI4SYErXQ/8kPenR5mc="
+}
+{
+	"Path": "github.com/pbnjay/memory",
+	"Version": "v0.0.0-20210728143218-7b4eea64cf58",
+	"Time": "2021-07-28T14:32:18Z",
+	"Indirect": true,
+	"Dir": "/tmp/adreno-go/mod/github.com/pbnjay/memory@v0.0.0-20210728143218-7b4eea64cf58",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/pbnjay/memory/@v/v0.0.0-20210728143218-7b4eea64cf58.mod",
+	"GoVersion": "1.16",
+	"Sum": "h1:onHthvaw9LFnH4t2DcNVpwGmV9E1BkGknEliJkfwQj0=",
+	"GoModSum": "h1:DXv8WO4yhMYhSNPKjeNKa5WY9YCIEBRbNzFFPJbWO6Y="
+}
+{
+	"Path": "github.com/pelletier/go-toml/v2",
+	"Version": "v2.1.0",
+	"Time": "2023-08-29T12:46:34Z",
+	"Indirect": true,
+	"Dir": "/tmp/adreno-go/mod/github.com/pelletier/go-toml/v2@v2.1.0",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/pelletier/go-toml/v2/@v/v2.1.0.mod",
+	"GoVersion": "1.16",
+	"Sum": "h1:FnwAJ4oYMvbT/34k9zzHuZNrhlz48GB3/s6at6/MHO4=",
+	"GoModSum": "h1:tJU2Z3ZkXwnxa4DPO899bsyIoywizdUvyaeZurnPPDc="
+}
+{
+	"Path": "github.com/pion/datachannel",
+	"Version": "v1.5.10",
+	"Time": "2024-12-10T05:44:02Z",
+	"Indirect": true,
+	"Dir": "/tmp/adreno-go/mod/github.com/pion/datachannel@v1.5.10",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/pion/datachannel/@v/v1.5.10.mod",
+	"GoVersion": "1.20",
+	"Sum": "h1:ly0Q26K1i6ZkGf42W7D4hQYR90pZwzFOjTq5AuCKk4o=",
+	"GoModSum": "h1:p/jJfC9arb29W7WrxyKbepTU20CFgyx5oLo8Rs4Py/M="
+}
+{
+	"Path": "github.com/pion/dtls/v3",
+	"Version": "v3.1.4",
+	"Time": "2026-06-06T09:33:28Z",
+	"Indirect": true,
+	"Dir": "/tmp/adreno-go/mod/github.com/pion/dtls/v3@v3.1.4",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/pion/dtls/v3/@v/v3.1.4.mod",
+	"GoVersion": "1.24.0",
+	"Sum": "h1:QhvtMflMfu9Kf0RcDC5BJBle4caPskByrKQR6uuYqpY=",
+	"GoModSum": "h1:cr/qotLISUw/9C1m83ZPNZtj9WnXkYLpfCptPqbkInc="
+}
+{
+	"Path": "github.com/pion/ice/v4",
+	"Version": "v4.0.10",
+	"Time": "2025-04-12T17:09:54Z",
+	"Indirect": true,
+	"Dir": "/tmp/adreno-go/mod/github.com/pion/ice/v4@v4.0.10",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/pion/ice/v4/@v/v4.0.10.mod",
+	"GoVersion": "1.20",
+	"Sum": "h1:P59w1iauC/wPk9PdY8Vjl4fOFL5B+USq1+xbDcN6gT4=",
+	"GoModSum": "h1:y3M18aPhIxLlcO/4dn9X8LzLLSma84cx6emMSu14FGw="
+}
+{
+	"Path": "github.com/pion/interceptor",
+	"Version": "v0.1.40",
+	"Time": "2025-06-10T06:30:54Z",
+	"Indirect": true,
+	"Dir": "/tmp/adreno-go/mod/github.com/pion/interceptor@v0.1.40",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/pion/interceptor/@v/v0.1.40.mod",
+	"GoVersion": "1.20",
+	"Sum": "h1:e0BjnPcGpr2CFQgKhrQisBU7V3GXK6wrfYrGYaU6Jq4=",
+	"GoModSum": "h1:Z6kqH7M/FYirg3frjGJ21VLSRJGBXB/KqaTIrdqnOic="
+}
+{
+	"Path": "github.com/pion/logging",
+	"Version": "v0.2.4",
+	"Time": "2025-06-22T20:07:28Z",
+	"Indirect": true,
+	"Dir": "/tmp/adreno-go/mod/github.com/pion/logging@v0.2.4",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/pion/logging/@v/v0.2.4.mod",
+	"GoVersion": "1.20",
+	"Sum": "h1:tTew+7cmQ+Mc1pTBLKH2puKsOvhm32dROumOZ655zB8=",
+	"GoModSum": "h1:DffhXTKYdNZU+KtJ5pyQDjvOAh/GsNSyv1lbkFbe3so="
+}
+{
+	"Path": "github.com/pion/mdns/v2",
+	"Version": "v2.0.7",
+	"Time": "2024-04-02T01:30:59Z",
+	"Indirect": true,
+	"Dir": "/tmp/adreno-go/mod/github.com/pion/mdns/v2@v2.0.7",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/pion/mdns/v2/@v/v2.0.7.mod",
+	"GoVersion": "1.19",
+	"Sum": "h1:c9kM8ewCgjslaAmicYMFQIde2H9/lrZpjBkN8VwoVtM=",
+	"GoModSum": "h1:vAdSYNAT0Jy3Ru0zl2YiW3Rm/fJCwIeM0nToenfOJKA="
+}
+{
+	"Path": "github.com/pion/randutil",
+	"Version": "v0.1.0",
+	"Time": "2020-07-13T14:37:39Z",
+	"Indirect": true,
+	"Dir": "/tmp/adreno-go/mod/github.com/pion/randutil@v0.1.0",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/pion/randutil/@v/v0.1.0.mod",
+	"GoVersion": "1.14",
+	"Sum": "h1:CFG1UdESneORglEsnimhUjf33Rwjubwj6xfiOXBa3mA=",
+	"GoModSum": "h1:XcJrSMMbbMRhASFVOlj/5hQial/Y8oH/HVo7TBZq+j8="
+}
+{
+	"Path": "github.com/pion/rtcp",
+	"Version": "v1.2.16",
+	"Time": "2025-10-11T20:21:53Z",
+	"Indirect": true,
+	"Dir": "/tmp/adreno-go/mod/github.com/pion/rtcp@v1.2.16",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/pion/rtcp/@v/v1.2.16.mod",
+	"GoVersion": "1.21",
+	"Sum": "h1:fk1B1dNW4hsI78XUCljZJlC4kZOPk67mNRuQ0fcEkSo=",
+	"GoModSum": "h1:/as7VKfYbs5NIb4h6muQ35kQF/J0ZVNz2Z3xKoCBYOo="
+}
+{
+	"Path": "github.com/pion/rtp",
+	"Version": "v1.8.21",
+	"Time": "2025-07-15T15:55:08Z",
+	"Indirect": true,
+	"Dir": "/tmp/adreno-go/mod/github.com/pion/rtp@v1.8.21",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/pion/rtp/@v/v1.8.21.mod",
+	"GoVersion": "1.20",
+	"Sum": "h1:3yrOwmZFyUpcIosNcWRpQaU+UXIJ6yxLuJ8Bx0mw37Y=",
+	"GoModSum": "h1:bAu2UFKScgzyFqvUKmbvzSdPr+NGbZtv6UB2hesqXBk="
+}
+{
+	"Path": "github.com/pion/sctp",
+	"Version": "v1.8.39",
+	"Time": "2025-04-25T18:07:46Z",
+	"Indirect": true,
+	"Dir": "/tmp/adreno-go/mod/github.com/pion/sctp@v1.8.39",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/pion/sctp/@v/v1.8.39.mod",
+	"GoVersion": "1.20",
+	"Sum": "h1:PJma40vRHa3UTO3C4MyeJDQ+KIobVYRZQZ0Nt7SjQnE=",
+	"GoModSum": "h1:cNiLdchXra8fHQwmIoqw0MbLLMs+f7uQ+dGMG2gWebE="
+}
+{
+	"Path": "github.com/pion/sdp/v3",
+	"Version": "v3.0.18",
+	"Time": "2026-02-11T10:39:55Z",
+	"Indirect": true,
+	"Dir": "/tmp/adreno-go/mod/github.com/pion/sdp/v3@v3.0.18",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/pion/sdp/v3/@v/v3.0.18.mod",
+	"GoVersion": "1.24",
+	"Sum": "h1:l0bAXazKHpepazVdp+tPYnrsy9dfh7ZbT8DxesH5ZnI=",
+	"GoModSum": "h1:ZREGo6A9ZygQ9XkqAj5xYCQtQpif0i6Pa81HOiAdqQ8="
+}
+{
+	"Path": "github.com/pion/srtp/v3",
+	"Version": "v3.0.6",
+	"Time": "2025-06-12T06:02:40Z",
+	"Indirect": true,
+	"Dir": "/tmp/adreno-go/mod/github.com/pion/srtp/v3@v3.0.6",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/pion/srtp/v3/@v/v3.0.6.mod",
+	"GoVersion": "1.20",
+	"Sum": "h1:E2gyj1f5X10sB/qILUGIkL4C2CqK269Xq167PbGCc/4=",
+	"GoModSum": "h1:BxvziG3v/armJHAaJ87euvkhHqWe9I7iiOy50K2QkhY="
+}
+{
+	"Path": "github.com/pion/stun/v3",
+	"Version": "v3.1.5",
+	"Time": "2026-06-06T09:42:56Z",
+	"Indirect": true,
+	"Dir": "/tmp/adreno-go/mod/github.com/pion/stun/v3@v3.1.5",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/pion/stun/v3/@v/v3.1.5.mod",
+	"GoVersion": "1.24.0",
+	"Sum": "h1:Y1FHlhaI6+4UoC5i/zQf4F7JvdZtB24/05oyy/GF1x8=",
+	"GoModSum": "h1:zRUghXSQU32Lx5orJsz3uYMkIihweXb3mu5gIns02fs="
+}
+{
+	"Path": "github.com/pion/transport/v3",
+	"Version": "v3.0.7",
+	"Time": "2024-08-02T16:07:08Z",
+	"Indirect": true,
+	"Dir": "/tmp/adreno-go/mod/github.com/pion/transport/v3@v3.0.7",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/pion/transport/v3/@v/v3.0.7.mod",
+	"GoVersion": "1.19",
+	"Sum": "h1:iRbMH05BzSNwhILHoBoAPxoB9xQgOaJk+591KC9P1o0=",
+	"GoModSum": "h1:YleKiTZ4vqNxVwh77Z0zytYi7rXHl7j6uPLGhhz9rwo="
+}
+{
+	"Path": "github.com/pion/transport/v4",
+	"Version": "v4.0.2",
+	"Time": "2026-05-28T08:30:14Z",
+	"Indirect": true,
+	"Dir": "/tmp/adreno-go/mod/github.com/pion/transport/v4@v4.0.2",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/pion/transport/v4/@v/v4.0.2.mod",
+	"GoVersion": "1.24.0",
+	"Sum": "h1:ifYlPqNwsy6aKQ9y8yzxXlHae5431ZrH2avkD/Rn6Tk=",
+	"GoModSum": "h1:06hFI+jCFcok2X2MekVufNZ/uzNZXivGBPfviSVcjgM="
+}
+{
+	"Path": "github.com/pion/turn/v4",
+	"Version": "v4.1.0",
+	"Time": "2025-08-05T08:12:37Z",
+	"Indirect": true,
+	"Dir": "/tmp/adreno-go/mod/github.com/pion/turn/v4@v4.1.0",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/pion/turn/v4/@v/v4.1.0.mod",
+	"GoVersion": "1.20",
+	"Sum": "h1:+J56+aS8Bi6B4zij3ah6VvJpRuy8W8FtExR0OJPiTdM=",
+	"GoModSum": "h1:2123tHk1O++vmjI5VSD0awT50NywDAq5A2NNNU4Jjs8="
+}
+{
+	"Path": "github.com/pion/webrtc/v4",
+	"Version": "v4.1.3",
+	"Time": "2025-06-30T08:14:49Z",
+	"Indirect": true,
+	"Dir": "/tmp/adreno-go/mod/github.com/pion/webrtc/v4@v4.1.3",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/pion/webrtc/v4/@v/v4.1.3.mod",
+	"GoVersion": "1.20",
+	"Sum": "h1:YZ67Boj9X/hk190jJZ8+HFGQ6DqSZ/fYP3sLAZv7c3c=",
+	"GoModSum": "h1:rsq+zQ82ryfR9vbb0L1umPJ6Ogq7zm8mcn9fcGnxomM="
+}
+{
+	"Path": "github.com/pkg/diff",
+	"Version": "v0.0.0-20210226163009-20ebb0f2a09e",
+	"Time": "2021-02-26T16:30:09Z",
+	"Indirect": true,
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/pkg/diff/@v/v0.0.0-20210226163009-20ebb0f2a09e.mod",
+	"GoVersion": "1.15",
+	"GoModSum": "h1:pJLUxLENpZxwdsKMEsNbx1VGcRFpLqf3715MtcvvzbA="
+}
+{
+	"Path": "github.com/pkg/errors",
+	"Version": "v0.9.1",
+	"Time": "2020-01-14T19:47:44Z",
+	"Indirect": true,
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/pkg/errors/@v/v0.9.1.mod",
+	"GoModSum": "h1:bwawxfHBFNV+L2hUp1rHADufV3IMtnDRdf1r5NINEl0="
+}
+{
+	"Path": "github.com/pkg/sftp",
+	"Version": "v1.13.1",
+	"Time": "2021-05-22T17:07:36Z",
+	"Indirect": true,
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/pkg/sftp/@v/v1.13.1.mod",
+	"GoVersion": "1.15",
+	"GoModSum": "h1:3HaPG6Dq1ILlpPZRO0HVMrsydcdLt6HRDccSgb87qRg="
+}
+{
+	"Path": "github.com/pmezard/go-difflib",
+	"Version": "v1.0.1-0.20181226105442-5d4384ee4fb2",
+	"Time": "2018-12-26T10:54:42Z",
+	"Indirect": true
+}
+{
+	"Path": "github.com/prometheus/client_golang",
+	"Version": "v1.25.0",
+	"Time": "2026-10-08T13:00:24Z",
+	"Indirect": true,
+	"Dir": "/tmp/adreno-go/mod/github.com/prometheus/client_golang@v1.25.0",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/prometheus/client_golang/@v/v1.25.0.mod",
+	"GoVersion": "1.26.0",
+	"Sum": "h1:cDtW1TcFsMi1RJc8khwCKB4VhzwV04aKqbYtNOXuiK0=",
+	"GoModSum": "h1:j2X/4/kaQHLPnmyEU8zjmkndo1T317VpCIQEml8LTKk="
+}
+{
+	"Path": "github.com/prometheus/client_model",
+	"Version": "v0.6.3",
+	"Time": "2026-08-31T09:02:46Z",
+	"Indirect": true,
+	"Dir": "/tmp/adreno-go/mod/github.com/prometheus/client_model@v0.6.3",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/prometheus/client_model/@v/v0.6.3.mod",
+	"GoVersion": "1.23",
+	"Sum": "h1:O0jaTVAYNxTHYInEPFJt5I3+sN8zqBtVMPTB1qyxiEo=",
+	"GoModSum": "h1:gpN5P9S7Rr6Yr92PiQ+Ixvhf6JZEkF1dnxsYL2aPBEM="
+}
+{
+	"Path": "github.com/prometheus/common",
+	"Version": "v0.74.0",
+	"Time": "2026-11-12T10:52:23Z",
+	"Indirect": true,
+	"Dir": "/tmp/adreno-go/mod/github.com/prometheus/common@v0.74.0",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/prometheus/common/@v/v0.74.0.mod",
+	"GoVersion": "1.26.0",
+	"Sum": "h1:6iYW8MsYvmEnXFD9zLGgF0qmReaRhs3OMONu1c/nrLI=",
+	"GoModSum": "h1:i/02C+FCst5B1etKgWesNrD49n+onplJCqUCtUKkOeA="
+}
+{
+	"Path": "github.com/prometheus/procfs",
+	"Version": "v0.23.0",
+	"Time": "2026-10-22T12:58:39Z",
+	"Indirect": true,
+	"Dir": "/tmp/adreno-go/mod/github.com/prometheus/procfs@v0.23.0",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/prometheus/procfs/@v/v0.23.0.mod",
+	"GoVersion": "1.26.0",
+	"Sum": "h1:ad+S6FTkzwaMgacKLM5h6bNKExS+DMH0YiUwXItH/o4=",
+	"GoModSum": "h1:3AVXO0FqLafyYFU/V/IQRZlC8Rgqz8Dm/x6pKLK+RIk="
+}
+{
+	"Path": "github.com/quic-go/go-ossfuzz-seeds",
+	"Version": "v0.1.0",
+	"Time": "2026-05-03T10:42:53Z",
+	"Indirect": true,
+	"Dir": "/tmp/adreno-go/mod/github.com/quic-go/go-ossfuzz-seeds@v0.1.0",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/quic-go/go-ossfuzz-seeds/@v/v0.1.0.mod",
+	"GoVersion": "1.25",
+	"Sum": "h1:APacT+iIaNF6fd8AGEiN3bT/Jtkd2jz4v4TzM7MFjy0=",
+	"GoModSum": "h1:3IOHRbJIc+L6YKMwfDtJAM9Vj9k0YY4muhuyUYk5tbk="
+}
+{
+	"Path": "github.com/quic-go/qpack",
+	"Version": "v0.6.0",
+	"Time": "2025-11-17T02:04:08Z",
+	"Indirect": true,
+	"Dir": "/tmp/adreno-go/mod/github.com/quic-go/qpack@v0.6.0",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/quic-go/qpack/@v/v0.6.0.mod",
+	"GoVersion": "1.24",
+	"Sum": "h1:g7W+BMYynC1LbYLSqRt8PBg5Tgwxn214ZZR34VIOjz8=",
+	"GoModSum": "h1:lUpLKChi8njB4ty2bFLX2x4gzDqXwUpaO1DP9qMDZII="
+}
+{
+	"Path": "github.com/quic-go/quic-go",
+	"Version": "v0.64.1",
+	"Time": "2026-10-19T10:31:19Z",
+	"Indirect": true,
+	"Dir": "/tmp/adreno-go/mod/github.com/quic-go/quic-go@v0.64.1",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/quic-go/quic-go/@v/v0.64.1.mod",
+	"GoVersion": "1.26.0",
+	"Sum": "h1:BCNTP+6x6++OPKrGST2FR3f1tycx8O3QOA3QQv09g70=",
+	"GoModSum": "h1:RAro2j2yN9a9EiPACLHT9IB2NXCvGQmmo/alT0yYI0w="
+}
+{
+	"Path": "github.com/quic-go/webtransport-go",
+	"Version": "v0.13.0",
+	"Time": "2026-08-30T07:43:28Z",
+	"Indirect": true,
+	"Dir": "/tmp/adreno-go/mod/github.com/quic-go/webtransport-go@v0.13.0",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/quic-go/webtransport-go/@v/v0.13.0.mod",
+	"GoVersion": "1.26.0",
+	"Sum": "h1:RJLrTUHlTj8jJaQlQJUy0z0Mf7u1fVM0I6L1b9pe2M0=",
+	"GoModSum": "h1:K83X9YHbAqgSLO6ikS6BXCMdWOvqh9JTHALulvb2JVk="
+}
+{
+	"Path": "github.com/rogpeppe/go-internal",
+	"Version": "v1.14.1",
+	"Time": "2025-02-25T12:37:03Z",
+	"Indirect": true,
+	"Dir": "/tmp/adreno-go/mod/github.com/rogpeppe/go-internal@v1.14.1",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/rogpeppe/go-internal/@v/v1.14.1.mod",
+	"GoVersion": "1.23",
+	"Sum": "h1:UQB4HGPB6osV0SQTLymcB4TgvyWu6ZyliaW0tI/otEQ=",
+	"GoModSum": "h1:MaRKkUm5W0goXpeCfT7UZI6fk/L7L7so1lCWt35ZSgc="
+}
+{
+	"Path": "github.com/russross/blackfriday/v2",
+	"Version": "v2.1.0",
+	"Time": "2020-10-27T03:47:54Z",
+	"Indirect": true,
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/russross/blackfriday/v2/@v/v2.1.0.mod",
+	"GoModSum": "h1:+Rmxgy9KzJVeS9/2gXHxylqXiyQDYRxCVz55jmeOWTM="
+}
+{
+	"Path": "github.com/sagikazarmark/crypt",
+	"Version": "v0.15.0",
+	"Time": "2023-09-27T20:14:20Z",
+	"Indirect": true
+}
+{
+	"Path": "github.com/sagikazarmark/locafero",
+	"Version": "v0.3.0",
+	"Time": "2023-09-13T14:06:36Z",
+	"Indirect": true,
+	"Dir": "/tmp/adreno-go/mod/github.com/sagikazarmark/locafero@v0.3.0",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/sagikazarmark/locafero/@v/v0.3.0.mod",
+	"GoVersion": "1.20",
+	"Sum": "h1:zT7VEGWC2DTflmccN/5T1etyKvxSxpHsjb9cJvm4SvQ=",
+	"GoModSum": "h1:w+v7UsPNFwzF1cHuOajOOzoq4U7v/ig1mpRjqV+Bu1U="
+}
+{
+	"Path": "github.com/sagikazarmark/slog-shim",
+	"Version": "v0.1.0",
+	"Time": "2023-09-10T13:00:30Z",
+	"Indirect": true,
+	"Dir": "/tmp/adreno-go/mod/github.com/sagikazarmark/slog-shim@v0.1.0",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/sagikazarmark/slog-shim/@v/v0.1.0.mod",
+	"GoVersion": "1.20",
+	"Sum": "h1:diDBnUNK9N/354PgrxMywXnAwEr1QZcOr6gto+ugjYE=",
+	"GoModSum": "h1:SrcSrq8aKtyuqEI1uvTDTK1arOWRIczQRv+GVI1AkeQ="
+}
+{
+	"Path": "github.com/sclevine/agouti",
+	"Version": "v3.0.0+incompatible",
+	"Time": "2018-03-04T02:55:30Z",
+	"Indirect": true
+}
+{
+	"Path": "github.com/sourcegraph/conc",
+	"Version": "v0.3.0",
+	"Time": "2023-02-25T04:04:07Z",
+	"Indirect": true,
+	"Dir": "/tmp/adreno-go/mod/github.com/sourcegraph/conc@v0.3.0",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/sourcegraph/conc/@v/v0.3.0.mod",
+	"GoVersion": "1.19",
+	"Sum": "h1:OQTbbt6P72L20UqAkXXuLOj79LfEanQ+YQFNpLA9ySo=",
+	"GoModSum": "h1:Sdozi7LEKbFPqYX2/J+iBAM6HpqSLTASQIKqDmF7Mt0="
+}
+{
+	"Path": "github.com/spaolacci/murmur3",
+	"Version": "v1.1.0",
+	"Time": "2018-01-18T20:28:30Z",
+	"Indirect": true,
+	"Dir": "/tmp/adreno-go/mod/github.com/spaolacci/murmur3@v1.1.0",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/spaolacci/murmur3/@v/v1.1.0.mod",
+	"Sum": "h1:7c1g84S4BPRrfL5Xrdp6fOJ206sU9y293DDHaoy0bLI=",
+	"GoModSum": "h1:JwIasOWyU6f++ZhiEuf87xNszmSA2myDM2Kzu9HwQUA="
+}
+{
+	"Path": "github.com/spf13/afero",
+	"Version": "v1.10.0",
+	"Time": "2023-09-22T14:18:35Z",
+	"Indirect": true,
+	"Dir": "/tmp/adreno-go/mod/github.com/spf13/afero@v1.10.0",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/spf13/afero/@v/v1.10.0.mod",
+	"GoVersion": "1.16",
+	"Sum": "h1:EaGW2JJh15aKOejeuJ+wpFSHnbd7GE6Wvp3TsNhb6LY=",
+	"GoModSum": "h1:UBogFpq8E9Hx+xc5CNTTEpTnuHVmXDwZcZcE1eb/UhQ="
+}
+{
+	"Path": "github.com/spf13/cast",
+	"Version": "v1.5.1",
+	"Time": "2023-05-15T08:28:46Z",
+	"Indirect": true,
+	"Dir": "/tmp/adreno-go/mod/github.com/spf13/cast@v1.5.1",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/spf13/cast/@v/v1.5.1.mod",
+	"GoVersion": "1.18",
+	"Sum": "h1:R+kOtfhWQE6TVQzY+4D7wJLBgkdVasCEFxSUBYBYIlA=",
+	"GoModSum": "h1:b9PdjNptOpzXr7Rq1q9gJML/2cdGQAo69NKzQ10KN48="
+}
+{
+	"Path": "github.com/spf13/cobra",
+	"Version": "v1.8.0",
+	"Time": "2023-11-02T15:23:08Z",
+	"Dir": "/tmp/adreno-go/mod/github.com/spf13/cobra@v1.8.0",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/spf13/cobra/@v/v1.8.0.mod",
+	"GoVersion": "1.15",
+	"Sum": "h1:7aJaZx1B85qltLMc546zn58BxxfZdR/W22ej9CFoEf0=",
+	"GoModSum": "h1:WXLWApfZ71AjXPya3WOlMsY9yMs7YeiHhFVlvLyhcho="
+}
+{
+	"Path": "github.com/spf13/pflag",
+	"Version": "v1.0.5",
+	"Time": "2019-09-18T19:59:20Z",
+	"Indirect": true,
+	"Dir": "/tmp/adreno-go/mod/github.com/spf13/pflag@v1.0.5",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/spf13/pflag/@v/v1.0.5.mod",
+	"GoVersion": "1.12",
+	"Sum": "h1:iy+VFUOCP1a+8yFto/drg2CJ5u0yRoB7fZw3DKv/JXA=",
+	"GoModSum": "h1:McXfInJRrz4CZXVZOBLb0bTZqETkiAhM9Iw0y3An2Bg="
+}
+{
+	"Path": "github.com/spf13/viper",
+	"Version": "v1.17.0",
+	"Time": "2023-10-06T12:22:22Z",
+	"Dir": "/tmp/adreno-go/mod/github.com/spf13/viper@v1.17.0",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/spf13/viper/@v/v1.17.0.mod",
+	"GoVersion": "1.18",
+	"Sum": "h1:I5txKw7MJasPL/BrfkbA0Jyo/oELqVmux4pR/UxOMfI=",
+	"GoModSum": "h1:BmMMMLQXSbcHK6KAOiFLz0l5JHrU89OdIRHvsk0+yVI="
+}
+{
+	"Path": "github.com/stretchr/objx",
+	"Version": "v0.5.3",
+	"Time": "2025-10-03T06:41:42Z",
+	"Indirect": true,
+	"Dir": "/tmp/adreno-go/mod/github.com/stretchr/objx@v0.5.3",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/stretchr/objx/@v/v0.5.3.mod",
+	"GoVersion": "1.20",
+	"Sum": "h1:jmXUvGomnU1o3W/V5h2VEradbpJDwGrzugQQvL0POH4=",
+	"GoModSum": "h1:rDQraq+vQZU7Fde9LOZLr8Tax6zZvy4kuNKF+QYS+U0="
+}
+{
+	"Path": "github.com/stretchr/testify",
+	"Version": "v1.12.1",
+	"Time": "2026-08-17T08:24:05Z",
+	"Dir": "/tmp/adreno-go/mod/github.com/stretchr/testify@v1.12.1",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/stretchr/testify/@v/v1.12.1.mod",
+	"GoVersion": "1.17",
+	"Sum": "h1:EuwCh5fleGS7H32xRwO3wRGT7DxrDhLAT6FF8MpWDWE=",
+	"GoModSum": "h1:MDEgiDPPsNp5cuIrHPPCyornHKgEVbtFUmoNlxoYthg="
+}
+{
+	"Path": "github.com/subosito/gotenv",
+	"Version": "v1.6.0",
+	"Time": "2023-08-15T12:05:45Z",
+	"Indirect": true,
+	"Dir": "/tmp/adreno-go/mod/github.com/subosito/gotenv@v1.6.0",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/subosito/gotenv/@v/v1.6.0.mod",
+	"GoVersion": "1.18",
+	"Sum": "h1:9NlTDc1FTs4qu0DDq7AEtTPNw6SVm7uBMsUCUjABIf8=",
+	"GoModSum": "h1:Dk4QP5c2W3ibzajGcXpNraDfq2IrhjMIvMSWPKKo0FU="
+}
+{
+	"Path": "github.com/syndtr/goleveldb",
+	"Version": "v1.0.0",
+	"Time": "2019-02-22T05:17:00Z",
+	"Dir": "/tmp/adreno-go/mod/github.com/syndtr/goleveldb@v1.0.0",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/syndtr/goleveldb/@v/v1.0.0.mod",
+	"Sum": "h1:fBdIW9lB4Iz0n9khmH8w27SJ3QEJ7+IgjPEwGSZiFdE=",
+	"GoModSum": "h1:ZVVdQEZoIme9iO1Ch2Jdy24qqXrMMOU6lpPAyBWyWuQ="
+}
+{
+	"Path": "github.com/wlynxg/anet",
+	"Version": "v0.0.5",
+	"Time": "2024-10-04T14:22:25Z",
+	"Indirect": true,
+	"Dir": "/tmp/adreno-go/mod/github.com/wlynxg/anet@v0.0.5",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/github.com/wlynxg/anet/@v/v0.0.5.mod",
+	"GoVersion": "1.20",
+	"Sum": "h1:J3VJGi1gvo0JwZ/P1/Yc/8p63SoW98B5dHkYDmpgvvU=",
+	"GoModSum": "h1:eay5PRQr7fIVAMbTbchTnO9gG65Hg/uYGdc7mguHxoA="
+}
+{
+	"Path": "github.com/xhit/go-str2duration/v2",
+	"Version": "v2.1.0",
+	"Time": "2022-12-07T00:32:32Z",
+	"Indirect": true
+}
+{
+	"Path": "github.com/yuin/goldmark",
+	"Version": "v1.4.13",
+	"Time": "2022-07-09T07:22:17Z",
+	"Indirect": true
+}
+{
+	"Path": "go.etcd.io/etcd/api/v3",
+	"Version": "v3.5.9",
+	"Time": "2023-05-11T11:39:43Z",
+	"Indirect": true
+}
+{
+	"Path": "go.etcd.io/etcd/client/pkg/v3",
+	"Version": "v3.5.9",
+	"Time": "2023-05-11T11:39:43Z",
+	"Indirect": true
+}
+{
+	"Path": "go.etcd.io/etcd/client/v2",
+	"Version": "v2.305.9",
+	"Time": "2023-05-11T11:39:43Z",
+	"Indirect": true
+}
+{
+	"Path": "go.etcd.io/etcd/client/v3",
+	"Version": "v3.5.9",
+	"Time": "2023-05-11T11:39:43Z",
+	"Indirect": true
+}
+{
+	"Path": "go.opencensus.io",
+	"Version": "v0.24.0",
+	"Time": "2022-11-03T20:13:50Z",
+	"Indirect": true
+}
+{
+	"Path": "go.uber.org/atomic",
+	"Version": "v1.9.0",
+	"Time": "2021-07-15T17:19:10Z",
+	"Indirect": true
+}
+{
+	"Path": "go.uber.org/dig",
+	"Version": "v1.19.0",
+	"Time": "2025-05-13T19:43:30Z",
+	"Indirect": true,
+	"Dir": "/tmp/adreno-go/mod/go.uber.org/dig@v1.19.0",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/go.uber.org/dig/@v/v1.19.0.mod",
+	"GoVersion": "1.20",
+	"Sum": "h1:BACLhebsYdpQ7IROQ1AGPjrXcP5dF80U3gKoFzbaq/4=",
+	"GoModSum": "h1:Us0rSJiThwCv2GteUN0Q7OKvU7n5J4dxZ9JKUXozFdE="
+}
+{
+	"Path": "go.uber.org/fx",
+	"Version": "v1.24.0",
+	"Time": "2025-05-13T22:11:49Z",
+	"Indirect": true,
+	"Dir": "/tmp/adreno-go/mod/go.uber.org/fx@v1.24.0",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/go.uber.org/fx/@v/v1.24.0.mod",
+	"GoVersion": "1.22",
+	"Sum": "h1:wE8mruvpg2kiiL1Vqd0CC+tr0/24XIB10Iwp2lLWzkg=",
+	"GoModSum": "h1:AmDeGyS+ZARGKM4tlH4FY2Jr63VjbEDJHtqXTGP5hbo="
+}
+{
+	"Path": "go.uber.org/goleak",
+	"Version": "v1.3.0",
+	"Time": "2023-10-24T16:28:03Z",
+	"Indirect": true,
+	"Dir": "/tmp/adreno-go/mod/go.uber.org/goleak@v1.3.0",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/go.uber.org/goleak/@v/v1.3.0.mod",
+	"GoVersion": "1.20",
+	"Sum": "h1:2K3zAYmnTNqV73imy9J1T3WC+gmCePx2hEGkimedGto=",
+	"GoModSum": "h1:CoHD4mav9JJNrW/WLlf7HGZPjdw8EucARQHekz1X6bE="
+}
+{
+	"Path": "go.uber.org/mock",
+	"Version": "v0.6.0",
+	"Time": "2025-08-18T14:58:04Z",
+	"Indirect": true,
+	"Dir": "/tmp/adreno-go/mod/go.uber.org/mock@v0.6.0",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/go.uber.org/mock/@v/v0.6.0.mod",
+	"GoVersion": "1.23.0",
+	"Sum": "h1:hyF9dfmbgIX5EfOdasqLsWD6xqpNZlXblLB/Dbnwv3Y=",
+	"GoModSum": "h1:KiVJ4BqZJaMj4svdfmHM0AUx4NJYO8ZNpPnZn1Z+BBU="
+}
+{
+	"Path": "go.uber.org/multierr",
+	"Version": "v1.11.0",
+	"Time": "2023-03-29T23:00:37Z",
+	"Indirect": true,
+	"Dir": "/tmp/adreno-go/mod/go.uber.org/multierr@v1.11.0",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/go.uber.org/multierr/@v/v1.11.0.mod",
+	"GoVersion": "1.19",
+	"Sum": "h1:blXXJkSxSSfBVBlC76pxqeO+LN3aDfLQo+309xJstO0=",
+	"GoModSum": "h1:20+QtiLqy0Nd6FdQB9TLXag12DsQkrbs3htMFfDN80Y="
+}
+{
+	"Path": "go.uber.org/zap",
+	"Version": "v1.28.0",
+	"Time": "2026-04-28T02:13:09Z",
+	"Indirect": true,
+	"Dir": "/tmp/adreno-go/mod/go.uber.org/zap@v1.28.0",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/go.uber.org/zap/@v/v1.28.0.mod",
+	"GoVersion": "1.19",
+	"Sum": "h1:IZzaP1Fv73/T/pBMLk4VutPl36uNC+OSUh3JLG3FIjo=",
+	"GoModSum": "h1:rDLpOi171uODNm/mxFcuYWxDsqWSAVkFdX4XojSKg/Q="
+}
+{
+	"Path": "go.yaml.in/yaml/v2",
+	"Version": "v2.4.5",
+	"Time": "2026-11-02T13:43:11Z",
+	"Indirect": true,
+	"Dir": "/tmp/adreno-go/mod/go.yaml.in/yaml/v2@v2.4.5",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/go.yaml.in/yaml/v2/@v/v2.4.5.mod",
+	"GoVersion": "1.15",
+	"Sum": "h1:a5nxWvYi94DRl6QSLlTbLpVmutgx2qg8EVjnJtuFpwI=",
+	"GoModSum": "h1:gMZqIpDtDqOfM0uNfy0SkpRhvUryYH0Z6wdMYcacYXQ="
+}
+{
+	"Path": "go.yaml.in/yaml/v3",
+	"Version": "v3.0.6",
+	"Time": "2026-10-13T18:50:51Z",
+	"Indirect": true,
+	"Dir": "/tmp/adreno-go/mod/go.yaml.in/yaml/v3@v3.0.6",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/go.yaml.in/yaml/v3/@v/v3.0.6.mod",
+	"GoVersion": "1.16",
+	"Sum": "h1:zcDfvjXEqTQmpjniUBLc91xYJMB2c4QOFxEF/LCEckM=",
+	"GoModSum": "h1:HVTZu1O7/Vkt2N+BFy8Zza+lnLsABggaTM2ZpNIGuKg="
+}
+{
+	"Path": "golang.org/x/crypto",
+	"Version": "v0.59.0",
+	"Time": "2026-11-11T07:23:42Z",
+	"Dir": "/tmp/adreno-go/mod/golang.org/x/crypto@v0.59.0",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/golang.org/x/crypto/@v/v0.59.0.mod",
+	"GoVersion": "1.26.0",
+	"Sum": "h1:xS2jhqYbzNrpvkWP2YTDf4TJwBy3ykR03i8vFDxEc7c=",
+	"GoModSum": "h1:veDyUwATGs3c+vN3VfTbzViMGXeTBk3WyhBOkn+F/4U="
+}
+{
+	"Path": "golang.org/x/exp",
+	"Version": "v0.0.0-20261120182113-8801fbdfac81",
+	"Time": "2026-11-20T18:21:13Z",
+	"Indirect": true,
+	"Dir": "/tmp/adreno-go/mod/golang.org/x/exp@v0.0.0-20261120182113-8801fbdfac81",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/golang.org/x/exp/@v/v0.0.0-20261120182113-8801fbdfac81.mod",
+	"GoVersion": "1.26.0",
+	"Sum": "h1:12mHPhk+V4p4okSYZrUlpauhJ0/KM4Y4FUMnsjdyia0=",
+	"GoModSum": "h1:xeYMf2GfgE/gQmBtvdPsBN608YETsXuvoiEhaOxGg/w="
+}
+{
+	"Path": "golang.org/x/image",
+	"Version": "v0.0.0-20190802002840-cff245a6509b",
+	"Time": "2019-08-02T00:28:40Z",
+	"Indirect": true,
+	"GoMod": "/tmp/adreno-go/mod/cache/download/golang.org/x/image/@v/v0.0.0-20190802002840-cff245a6509b.mod",
+	"GoVersion": "1.12",
+	"GoModSum": "h1:FeLwcggjj3mMvU+oOTbSwawSJRM1uh48EjtB4UJZlP0="
+}
+{
+	"Path": "golang.org/x/lint",
+	"Version": "v0.0.0-20201208152925-83fdc39ff7b5",
+	"Time": "2020-12-08T15:29:25Z",
+	"Indirect": true,
+	"GoMod": "/tmp/adreno-go/mod/cache/download/golang.org/x/lint/@v/v0.0.0-20201208152925-83fdc39ff7b5.mod",
+	"GoVersion": "1.11",
+	"GoModSum": "h1:3xt1FjdF8hUf6vQPIChWIBhFzV8gjjsPE/fR3IyQdNY="
+}
+{
+	"Path": "golang.org/x/mobile",
+	"Version": "v0.0.0-20190719004257-d2bd2a29d028",
+	"Time": "2019-07-19T00:42:57Z",
+	"Indirect": true,
+	"GoMod": "/tmp/adreno-go/mod/cache/download/golang.org/x/mobile/@v/v0.0.0-20190719004257-d2bd2a29d028.mod",
+	"GoVersion": "1.11",
+	"GoModSum": "h1:E/iHnbuqvinMTCcRqshq8CkpyQDoeVncDDYHnLhea+o="
+}
+{
+	"Path": "golang.org/x/mod",
+	"Version": "v0.43.0",
+	"Time": "2026-11-09T16:29:06Z",
+	"Indirect": true,
+	"Dir": "/tmp/adreno-go/mod/golang.org/x/mod@v0.43.0",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/golang.org/x/mod/@v/v0.43.0.mod",
+	"GoVersion": "1.26.0",
+	"Sum": "h1:MFuq5J6s35W9D3IjkwyWc9vHh0nENOrt5K8Iof4ofmg=",
+	"GoModSum": "h1:4ec1JnuyBz5+FIVhg86UsA39YG8BpnrZdJYSNHmGzHY="
+}
+{
+	"Path": "golang.org/x/net",
+	"Version": "v0.63.0",
+	"Time": "2026-11-17T18:09:36Z",
+	"Indirect": true,
+	"Dir": "/tmp/adreno-go/mod/golang.org/x/net@v0.63.0",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/golang.org/x/net/@v/v0.63.0.mod",
+	"GoVersion": "1.26.0",
+	"Sum": "h1:HCoTmNh9EpD1PpK8gBNFY4gcTY4N+KQEO8ylfIKqFJ0=",
+	"GoModSum": "h1:15JLg3IX1bLjHK264EZQEbIpTiR/KVLuo9CTRWd0pig="
+}
+{
+	"Path": "golang.org/x/oauth2",
+	"Version": "v0.38.0",
+	"Time": "2026-11-06T19:56:45Z",
+	"Indirect": true
+}
+{
+	"Path": "golang.org/x/sync",
+	"Version": "v0.25.0",
+	"Time": "2026-10-15T16:17:03Z",
+	"Indirect": true,
+	"Dir": "/tmp/adreno-go/mod/golang.org/x/sync@v0.25.0",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/golang.org/x/sync/@v/v0.25.0.mod",
+	"GoVersion": "1.26.0",
+	"Sum": "h1:dJnifr0nMV8/SBnBvdo4eSGGnrc3O4FFx6IqvtLcmRs=",
+	"GoModSum": "h1:sUUOizhqBxiL6pEWpqNLUiaJn1ShEbZ6BBqskPbjZm0="
+}
+{
+	"Path": "golang.org/x/sys",
+	"Version": "v0.50.0",
+	"Time": "2026-11-06T19:57:40Z",
+	"Indirect": true,
+	"Dir": "/tmp/adreno-go/mod/golang.org/x/sys@v0.50.0",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/golang.org/x/sys/@v/v0.50.0.mod",
+	"GoVersion": "1.26.0",
+	"Sum": "h1:dkKZEFTEKaLr1sjhs0WiKqoi8Jj5nHbS3Njmx1UoMJs=",
+	"GoModSum": "h1:hNLxWAXmnKAxqDtdwIYC4bM9oQPEecfsnNMuSxOs3og="
+}
+{
+	"Path": "golang.org/x/telemetry",
+	"Version": "v0.0.0-20261116191925-e77a43154acb",
+	"Time": "2026-11-16T19:19:25Z",
+	"Indirect": true,
+	"Dir": "/tmp/adreno-go/mod/golang.org/x/telemetry@v0.0.0-20261116191925-e77a43154acb",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/golang.org/x/telemetry/@v/v0.0.0-20261116191925-e77a43154acb.mod",
+	"GoVersion": "1.26.0",
+	"Sum": "h1:juaHO1dWannznOvpnfdTIjkqPDBsG9OcdkOBTBlcUCA=",
+	"GoModSum": "h1:frnW8knEsfI9dILitAKHe8/iQ1ycXgpvIjQ/xz9QFYk="
+}
+{
+	"Path": "golang.org/x/term",
+	"Version": "v0.48.0",
+	"Time": "2026-11-09T16:29:12Z",
+	"Indirect": true
+}
+{
+	"Path": "golang.org/x/text",
+	"Version": "v0.44.0",
+	"Time": "2026-11-09T16:29:39Z",
+	"Indirect": true,
+	"Dir": "/tmp/adreno-go/mod/golang.org/x/text@v0.44.0",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/golang.org/x/text/@v/v0.44.0.mod",
+	"GoVersion": "1.26.0",
+	"Sum": "h1:YItdp/mQNGnsmrgpcdA5yQ3bnRxCfo/Tj/iByGW9GGo=",
+	"GoModSum": "h1:S4FR1waQ9LbjQTls97SyRjDaUUVkaM+cXwwuG/G+MwY="
+}
+{
+	"Path": "golang.org/x/time",
+	"Version": "v0.16.0",
+	"Time": "2026-08-19T17:16:18Z",
+	"Indirect": true,
+	"Dir": "/tmp/adreno-go/mod/golang.org/x/time@v0.16.0",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/golang.org/x/time/@v/v0.16.0.mod",
+	"GoVersion": "1.26.0",
+	"Sum": "h1:vMb6ptszcQMkcwiRTAuNNU50gom6++Q/6gY2hDM6VDE=",
+	"GoModSum": "h1:rVKOqvZeKvrDKTQiAHJ7wmwP0RzleSphoEA9RcdLA0s="
+}
+{
+	"Path": "golang.org/x/tools",
+	"Version": "v0.53.0",
+	"Time": "2026-11-17T19:04:59Z",
+	"Indirect": true,
+	"Dir": "/tmp/adreno-go/mod/golang.org/x/tools@v0.53.0",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/golang.org/x/tools/@v/v0.53.0.mod",
+	"GoVersion": "1.26.0",
+	"Sum": "h1:T3bIVp3zjHG9/aEiFk6BXxFh5/Vcbk7JA5hRq1cG8IU=",
+	"GoModSum": "h1:vg+Vrb7y5mTTtxZLTdbTK8G745wcaLcsCtgCWgQONCI="
+}
+{
+	"Path": "golang.org/x/tools/go/expect",
+	"Version": "v0.1.1-deprecated",
+	"Time": "2025-06-13T18:44:18Z",
+	"Indirect": true
+}
+{
+	"Path": "golang.org/x/tools/go/packages/packagestest",
+	"Version": "v0.1.1-deprecated",
+	"Time": "2025-06-13T18:44:18Z",
+	"Indirect": true
+}
+{
+	"Path": "golang.org/x/xerrors",
+	"Version": "v0.0.0-20240903120638-7835f813f4da",
+	"Time": "2024-09-03T12:06:38Z",
+	"Indirect": true,
+	"Dir": "/tmp/adreno-go/mod/golang.org/x/xerrors@v0.0.0-20240903120638-7835f813f4da",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/golang.org/x/xerrors/@v/v0.0.0-20240903120638-7835f813f4da.mod",
+	"GoVersion": "1.18",
+	"Sum": "h1:noIWHXmPHxILtqtCOPIhSt0ABwskkZKjD3bXGnZGpNY=",
+	"GoModSum": "h1:NDW/Ps6MPRej6fsCIbMTohpP40sJ/P/vI1MoTEGwX90="
+}
+{
+	"Path": "google.golang.org/api",
+	"Version": "v0.143.0",
+	"Time": "2023-09-25T21:12:38Z",
+	"Indirect": true
+}
+{
+	"Path": "google.golang.org/appengine",
+	"Version": "v1.6.7",
+	"Time": "2020-10-13T00:46:28Z",
+	"Indirect": true,
+	"GoMod": "/tmp/adreno-go/mod/cache/download/google.golang.org/appengine/@v/v1.6.7.mod",
+	"GoVersion": "1.11",
+	"GoModSum": "h1:8WjMMxjGQR8xUklV/ARdw2HLXBOI7O7uCIDZVag1xfc="
+}
+{
+	"Path": "google.golang.org/genproto",
+	"Version": "v0.0.0-20230913181813-007df8e322eb",
+	"Time": "2023-09-13T18:18:13Z",
+	"Indirect": true
+}
+{
+	"Path": "google.golang.org/genproto/googleapis/api",
+	"Version": "v0.0.0-20230913181813-007df8e322eb",
+	"Time": "2023-09-13T18:18:13Z",
+	"Indirect": true
+}
+{
+	"Path": "google.golang.org/genproto/googleapis/rpc",
+	"Version": "v0.0.0-20230920204549-e6e6cdab5c13",
+	"Time": "2023-09-20T20:45:49Z",
+	"Indirect": true
+}
+{
+	"Path": "google.golang.org/grpc",
+	"Version": "v1.58.2",
+	"Time": "2023-09-21T23:18:33Z",
+	"Indirect": true
+}
+{
+	"Path": "google.golang.org/protobuf",
+	"Version": "v1.36.12",
+	"Time": "2026-08-10T13:29:45Z",
+	"Dir": "/tmp/adreno-go/mod/google.golang.org/protobuf@v1.36.12",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/google.golang.org/protobuf/@v/v1.36.12.mod",
+	"GoVersion": "1.23",
+	"Sum": "h1:pJOKDDOyeXErUroCihFAd5LQuwXBSpVnKGrj5o/fwxc=",
+	"GoModSum": "h1:HTf+CrKn2C3g5S8VImy6tdcUvCska2kB7j23XfzDpco="
+}
+{
+	"Path": "gopkg.in/check.v1",
+	"Version": "v1.0.0-20201130134442-10cb98267c6c",
+	"Time": "2020-11-30T13:44:42Z",
+	"Indirect": true,
+	"Dir": "/tmp/adreno-go/mod/gopkg.in/check.v1@v1.0.0-20201130134442-10cb98267c6c",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/gopkg.in/check.v1/@v/v1.0.0-20201130134442-10cb98267c6c.mod",
+	"GoVersion": "1.11",
+	"Sum": "h1:Hei/4ADfdWqJk1ZMxUNpqntNwaWcugrBjAiHlqqRiVk=",
+	"GoModSum": "h1:JHkPIbrfpd72SG/EVd6muEfDQjcINNoR0C8j2r3qZ4Q="
+}
+{
+	"Path": "gopkg.in/errgo.v2",
+	"Version": "v2.1.0",
+	"Time": "2018-08-23T07:15:05Z",
+	"Indirect": true,
+	"GoMod": "/tmp/adreno-go/mod/cache/download/gopkg.in/errgo.v2/@v/v2.1.0.mod",
+	"GoModSum": "h1:hNsd1EY+bozCKY1Ytp96fpM3vjJbqLJn88ws8XvfDNI="
+}
+{
+	"Path": "gopkg.in/fsnotify.v1",
+	"Version": "v1.4.7",
+	"Time": "2018-01-10T05:33:47Z",
+	"Indirect": true,
+	"GoMod": "/tmp/adreno-go/mod/cache/download/gopkg.in/fsnotify.v1/@v/v1.4.7.mod",
+	"GoModSum": "h1:Tz8NjZHkW78fSQdbUxIjBTcgA1z1m8ZHf0WmKUhAMys="
+}
+{
+	"Path": "gopkg.in/ini.v1",
+	"Version": "v1.67.0",
+	"Time": "2022-08-08T11:35:30Z",
+	"Indirect": true,
+	"Dir": "/tmp/adreno-go/mod/gopkg.in/ini.v1@v1.67.0",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/gopkg.in/ini.v1/@v/v1.67.0.mod",
+	"Sum": "h1:Dgnx+6+nfE+IfzjUEISNeydPJh9AXNNsWbGP9KzCsOA=",
+	"GoModSum": "h1:pNLf8WUiyNEtQjuu5G5vTm06TEv9tsIgeAvK8hOrP4k="
+}
+{
+	"Path": "gopkg.in/tomb.v1",
+	"Version": "v1.0.0-20141024135613-dd632973f1e7",
+	"Time": "2014-10-24T13:56:13Z",
+	"Indirect": true,
+	"Dir": "/tmp/adreno-go/mod/gopkg.in/tomb.v1@v1.0.0-20141024135613-dd632973f1e7",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/gopkg.in/tomb.v1/@v/v1.0.0-20141024135613-dd632973f1e7.mod",
+	"Sum": "h1:uRGJdciOHaEIrze2W8Q3AKkepLTh2hOroT7a+7czfdQ=",
+	"GoModSum": "h1:dt/ZhP58zS4L8KSrWDmTeBkI65Dw0HsyUHuEVlX15mw="
+}
+{
+	"Path": "gopkg.in/yaml.v2",
+	"Version": "v2.4.0",
+	"Time": "2020-11-17T15:46:20Z",
+	"Indirect": true,
+	"Dir": "/tmp/adreno-go/mod/gopkg.in/yaml.v2@v2.4.0",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/gopkg.in/yaml.v2/@v/v2.4.0.mod",
+	"GoVersion": "1.15",
+	"Sum": "h1:D8xgwECY7CYvx+Y2n4sBz93Jn9JRvxdiyyo8CTfuKaY=",
+	"GoModSum": "h1:RDklbk79AGWmwhnvt/jBztapEOGDOx6ZbXqjP6csGnQ="
+}
+{
+	"Path": "gopkg.in/yaml.v3",
+	"Version": "v3.0.1",
+	"Time": "2022-05-27T08:35:30Z",
+	"Dir": "/tmp/adreno-go/mod/gopkg.in/yaml.v3@v3.0.1",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/gopkg.in/yaml.v3/@v/v3.0.1.mod",
+	"Sum": "h1:fxVm/GzAzEWqLHuvctI91KS9hhNmmWOoWu0XTYJS7CA=",
+	"GoModSum": "h1:K4uyk7z7BCEPqu6E+C64Yfv1cQ7kz7rIZviUmN+EgEM="
+}
+{
+	"Path": "honnef.co/go/tools",
+	"Version": "v0.0.1-2020.1.4",
+	"Time": "2020-05-15T01:45:25Z",
+	"Indirect": true,
+	"GoMod": "/tmp/adreno-go/mod/cache/download/honnef.co/go/tools/@v/v0.0.1-2020.1.4.mod",
+	"GoVersion": "1.11",
+	"GoModSum": "h1:X/FiERA/W4tHapMX5mGpAtMSVEeEUOyHaw9vFzvIQ3k="
+}
+{
+	"Path": "lukechampine.com/blake3",
+	"Version": "v1.5.1",
+	"Time": "2026-11-20T05:16:56Z",
+	"Indirect": true,
+	"Dir": "/tmp/adreno-go/mod/lukechampine.com/blake3@v1.5.1",
+	"GoMod": "/tmp/adreno-go/mod/cache/download/lukechampine.com/blake3/@v/v1.5.1.mod",
+	"GoVersion": "1.22",
+	"Sum": "h1:ITRyxe0LlLZcPUWOZ3Taz8mbug/ptn7jbbeeij5ZiPo=",
+	"GoModSum": "h1:QFosUxmjB8mnrWFSNwKmvxHpfY72bmD2tQ0kBMM3kwo="
+}
+{
+	"Path": "rsc.io/binaryregexp",
+	"Version": "v0.2.0",
+	"Time": "2019-05-24T17:11:09Z",
+	"Indirect": true,
+	"GoMod": "/tmp/adreno-go/mod/cache/download/rsc.io/binaryregexp/@v/v0.2.0.mod",
+	"GoVersion": "1.12",
+	"GoModSum": "h1:qTv7/COck+e2FymRvadv62gMdZztPaShugOCi3I+8D8="
+}
+{
+	"Path": "rsc.io/quote/v3",
+	"Version": "v3.1.0",
+	"Time": "2019-03-12T14:59:12Z",
+	"Indirect": true,
+	"GoMod": "/tmp/adreno-go/mod/cache/download/rsc.io/quote/v3/@v/v3.1.0.mod",
+	"GoModSum": "h1:yEA65RcK8LyAZtP9Kv3t0HmxON59tX3rD+tICJqUlj0="
+}
+{
+	"Path": "rsc.io/sampler",
+	"Version": "v1.3.0",
+	"Time": "2018-02-13T19:05:03Z",
+	"Indirect": true,
+	"GoMod": "/tmp/adreno-go/mod/cache/download/rsc.io/sampler/@v/v1.3.0.mod",
+	"GoModSum": "h1:T1hPZKmBbMNahiBKFy5HrXp6adAjACjK9JXDnKaTXpA="
+}

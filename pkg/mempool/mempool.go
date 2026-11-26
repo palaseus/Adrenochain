@@ -15,16 +15,18 @@ import (
 // Mempool represents the transaction memory pool.
 // It stores unconfirmed transactions and prioritizes them for inclusion in blocks.
 type Mempool struct {
-	mu           sync.RWMutex                 // mu protects concurrent access to mempool fields.
-	transactions map[string]*TransactionEntry // transactions stores all transactions in the mempool, keyed by hash.
-	byFee        *TransactionHeapMin          // byFee is a min-heap for transactions, ordered by fee rate (lowest first).
-	byTime       *TimeHeap                    // byTime is a max-heap for transactions, ordered by timestamp (oldest first).
-	maxSize      uint64                       // maxSize is the maximum allowed size of the mempool in bytes.
-	currentSize  uint64                       // currentSize is the current total size of transactions in the mempool.
-	minFeeRate   uint64                       // minFeeRate is the minimum fee per byte required for a transaction to enter the mempool.
-	utxoSet      *utxo.UTXOSet                // utxoSet is used for transaction validation
-	maxTxSize    uint64                       // maxTxSize is the maximum allowed transaction size in bytes
-	testMode     bool                         // testMode allows skipping UTXO validation for testing
+	lifecycle         func(LifecycleEvent)
+	lifecycleSequence uint64
+	mu                sync.RWMutex                 // mu protects concurrent access to mempool fields.
+	transactions      map[string]*TransactionEntry // transactions stores all transactions in the mempool, keyed by hash.
+	byFee             *TransactionHeapMin          // byFee is a min-heap for transactions, ordered by fee rate (lowest first).
+	byTime            *TimeHeap                    // byTime is a max-heap for transactions, ordered by timestamp (oldest first).
+	maxSize           uint64                       // maxSize is the maximum allowed size of the mempool in bytes.
+	currentSize       uint64                       // currentSize is the current total size of transactions in the mempool.
+	minFeeRate        uint64                       // minFeeRate is the minimum fee per byte required for a transaction to enter the mempool.
+	utxoSet           *utxo.UTXOSet                // utxoSet is used for transaction validation
+	maxTxSize         uint64                       // maxTxSize is the maximum allowed transaction size in bytes
+	testMode          bool                         // testMode allows skipping UTXO validation for testing
 }
 
 // TransactionEntry wraps a transaction with metadata used for mempool management.
@@ -100,9 +102,16 @@ func (mp *Mempool) SetUTXOSet(utxoSet *utxo.UTXOSet) {
 // AddTransaction adds a transaction to the mempool.
 // It validates the transaction, calculates its fee rate, and adds it to the internal data structures.
 // If the mempool is full, it attempts to evict lower-fee transactions.
-func (mp *Mempool) AddTransaction(tx *block.Transaction) error {
+func (mp *Mempool) AddTransaction(tx *block.Transaction) (result error) {
 	mp.mu.Lock()
 	defer mp.mu.Unlock()
+	defer func() {
+		if result != nil {
+			mp.event(tx, "rejected", result.Error())
+		} else {
+			mp.event(tx, "accepted", "")
+		}
+	}()
 
 	// Check if transaction already exists
 	if tx == nil {

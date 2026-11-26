@@ -1,0 +1,101 @@
+{
+  "result": "PASS",
+  "directory": "/media/genius/INTERNAL SSD/Adrenochain/artifacts/hardening/release/adreno-x-release-iv90a1eu",
+  "package": "/media/genius/INTERNAL SSD/Adrenochain/artifacts/hardening/release/adreno-x-release-iv90a1eu/adrenochain-experimental",
+  "archive_sha256": "d8c1eba3dfca6b7e1900166d98ebde3017831775e7576c09b4c923be5c5fbee2",
+  "source_archive_sha256": "3f530a25005a59c2fd0a546f6f8b629c3ccc96fc019468f34170a81be0c48757",
+  "binary_hashes": [
+    {
+      "native": "4c2170c3c8030a565f925feca86ac1335b1997f5f61feb2db249c125bf870ac0",
+      "workload": "67306b1f5847b09fadaaf535f2bb9c6615d47175e63b1bfdc6c666137fe25120"
+    },
+    {
+      "native": "4c2170c3c8030a565f925feca86ac1335b1997f5f61feb2db249c125bf870ac0",
+      "workload": "67306b1f5847b09fadaaf535f2bb9c6615d47175e63b1bfdc6c666137fe25120"
+    }
+  ],
+  "arm64": {
+    "build": "PASS",
+    "runtime": "NOT_RUN",
+    "cgo_enabled": 0,
+    "sha256": "9c764420a26c9618895b11f79594231ce72eda9976ef1230a7fda35d89331ac8"
+  },
+  "native_source": "4e7216f7c244cac51c053bf58c096132cce2e425b372726f7154668d89919b81",
+  "source_inventory": "503ad1d3beb0f6a82fe594ea3fb0543983fbbc11ad58aaa6063b2567fb04ac77",
+  "checks": [
+    {
+      "name": "module-integrity",
+      "command": [
+        "go",
+        "mod",
+        "verify"
+      ],
+      "exit": 0
+    },
+    {
+      "name": "native-build-1",
+      "command": [
+        "go",
+        "build",
+        "-trimpath",
+        "-buildvcs=false",
+        "-o",
+        "/media/genius/INTERNAL SSD/Adrenochain/artifacts/hardening/release/adreno-x-release-iv90a1eu/adrenochain-1",
+        "./cmd/gochain"
+      ],
+      "exit": 0
+    },
+    {
+      "name": "workload-build-1",
+      "command": [
+        "go",
+        "build",
+        "-trimpath",
+        "-buildvcs=false",
+        "-o",
+        "/media/genius/INTERNAL SSD/Adrenochain/artifacts/hardening/release/adreno-x-release-iv90a1eu/devnet-txwork-1",
+        "./cmd/devnet-txwork"
+      ],
+      "exit": 0
+    },
+    {
+      "name": "native-build-2",
+      "command": [
+        "go",
+        "build",
+        "-trimpath",
+        "-buildvcs=false",
+        "-o",
+        "/media/genius/INTERNAL SSD/Adrenochain/artifacts/hardening/release/adreno-x-release-iv90a1eu/adrenochain-2",
+        "./cmd/gochain"
+      ],
+      "exit": 0
+    },
+    {
+      "name": "workload-build-2",
+      "command": [
+        "go",
+        "build",
+        "-trimpath",
+        "-buildvcs=false",
+        "-o",
+        "/media/genius/INTERNAL SSD/Adrenochain/artifacts/hardening/release/adreno-x-release-iv90a1eu/devnet-txwork-2",
+        "./cmd/devnet-txwork"
+      ],
+      "exit": 0
+    },
+    {
+      "name": "arm64-build",
+      "command": [
+        "go",
+        "build",
+        "-trimpath",
+        "-buildvcs=false",
+        "-o",
+        "/media/genius/INTERNAL SSD/Adrenochain/artifacts/hardening/release/adreno-x-release-iv90a1eu/adrenochain-linux-arm64",
+        "./cmd/gochain"
+      ],
+      "exit": 0
+    }
+  ]
+}

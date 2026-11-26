@@ -58,6 +58,45 @@ func TestDifficultySimulationOscillationAndExtremes(t *testing.T) {
 	require.Equal(t, uint64(6), slow)
 }
 
+func TestCustomProfileOneSecondBlocksClimbByTwo(t *testing.T) {
+	// Interval 2, factor 4, target 10s. A one-second gap is clamped to a
+	// fourfold speedup, and trunc(log2(4)) is +2. This is the custom profile
+	// used by the transactional endurance run. It is not the devnet profile.
+	config := DefaultConsensusConfig()
+	config.DifficultyAdjustmentInterval = 2
+	config.TargetBlockTime = 10 * time.Second
+	config.DifficultyAdjustmentFactor = 4
+	config.MinDifficulty = 1
+	config.MaxDifficulty = 256
+	difficulty := uint64(1)
+	var jumps []uint64
+	for step := 0; step < 4; step++ {
+		next, err := RetargetDifficulty(difficulty, time.Second, 10*time.Second, config.MinDifficulty, config.MaxDifficulty, config.DifficultyAdjustmentFactor)
+		require.NoError(t, err)
+		require.Equal(t, difficulty+2, next)
+		jumps = append(jumps, next)
+		difficulty = next
+	}
+	require.Equal(t, []uint64{3, 5, 7, 9}, jumps)
+	require.Equal(t, 0, BlockWork(9).Cmp(new(big.Int).Lsh(big.NewInt(1), 9)))
+}
+
+func TestDefaultProfileRetargetsOnItsOwnInterval(t *testing.T) {
+	// Devnet is interval 2016, factor 2, and a 12s target. Height 2 is not an
+	// adjustment boundary. A one-second window at a real boundary is clamped
+	// to a twofold speedup, so the exponent moves by 1, not by 2.
+	config := DefaultConsensusConfig()
+	require.Equal(t, uint64(2016), config.DifficultyAdjustmentInterval)
+	require.Equal(t, 2.0, config.DifficultyAdjustmentFactor)
+	require.Equal(t, 12*time.Second, config.TargetBlockTime)
+	require.False(t, retargetHeight(2, config.DifficultyAdjustmentInterval))
+	require.True(t, retargetHeight(2016, config.DifficultyAdjustmentInterval))
+	next, err := RetargetDifficulty(1, time.Second, config.TargetBlockTime, config.MinDifficulty, config.MaxDifficulty, config.DifficultyAdjustmentFactor)
+	require.NoError(t, err)
+	require.Equal(t, uint64(2), next)
+	require.Equal(t, 0, BlockWork(2).Cmp(new(big.Int).Lsh(big.NewInt(1), 2)))
+}
+
 func TestSameUnixSecondCountsAsOneSecond(t *testing.T) {
 	config := DefaultConsensusConfig()
 	config.DifficultyAdjustmentInterval = 2

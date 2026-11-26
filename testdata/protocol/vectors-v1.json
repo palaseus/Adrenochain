@@ -1,0 +1,567 @@
+{
+  "format": "adrenochain-protocol-vectors-v1",
+  "protocol": "native-v1",
+  "disclaimer": "Disposable fixtures. Not production keys. Not an external audit.",
+  "frozen": {
+    "sighash": "b4f660a3a841033c231c367a229183125d01958b4136d1b26376622ec1de595a",
+    "state_digest": "64177536db88240322d4f2d8da465d5ce3c54131667d949c353348a9dfb46203",
+    "txid": "ffe4370463deb3e74311331cb618727332f9822757bb2abf0c7f2d2dd14dd072"
+  },
+  "observed_network_digests": {
+    "devnet": "018f085062046746fec23741a6cbd52f63bde293d8661474fd16c8f477ea55b4",
+    "custom_factor4_interval2_target10s": "f63e8a72241547e49292cf64d4181baaf9c6091fad7592930747bbb26aef920e"
+  },
+  "cases": [
+    {
+      "id": "tx-canonical-frozen",
+      "kind": "txid",
+      "accept": true,
+      "tx": {
+        "version": 1,
+        "lock_time": 9,
+        "fee": 0,
+        "inputs": [
+          {
+            "prev": "1111111111111111111111111111111111111111111111111111111111111111",
+            "index": 1,
+            "script": "aa",
+            "sequence": 2
+          }
+        ],
+        "outputs": [
+          {
+            "value": 7,
+            "script": "dd"
+          }
+        ]
+      },
+      "canonical_hex": "0000000000000011414452454e4f434841494e5f54585f5631000000010000000000000009000000000000000000000000000000010100000000000000201111111111111111111111111111111111111111111111111111111111111111000000010000000000000001aa0000000200000000000000010100000000000000070000000000000001dd",
+      "txid": "ffe4370463deb3e74311331cb618727332f9822757bb2abf0c7f2d2dd14dd072",
+      "rejection": ""
+    },
+    {
+      "id": "tx-nil-input-differs-from-empty",
+      "kind": "txid",
+      "accept": false,
+      "tx": {
+        "version": 1,
+        "lock_time": 0,
+        "fee": 0,
+        "inputs": [
+          {
+            "nil": true
+          }
+        ],
+        "outputs": [
+          {
+            "value": 1,
+            "script": "01"
+          }
+        ]
+      },
+      "canonical_hex": "0000000000000011414452454e4f434841494e5f54585f563100000001000000000000000000000000000000000000000000000001000000000000000001010000000000000001000000000000000101",
+      "txid": "2991dc0102fa354c2a46d7866841a5d743c6ca5a42728efeebecac7a799615bf",
+      "other_txid": "2cae89fa8119aa953c942b7431d63507401f650751d52cf2dc493c0ea19002ad",
+      "rejection": ""
+    },
+    {
+      "id": "tx-version-two-is-not-version-one",
+      "kind": "txid",
+      "accept": false,
+      "tx": {
+        "version": 2,
+        "lock_time": 9,
+        "fee": 0,
+        "inputs": [
+          {
+            "prev": "1111111111111111111111111111111111111111111111111111111111111111",
+            "index": 1,
+            "script": "aa",
+            "sequence": 2
+          }
+        ],
+        "outputs": [
+          {
+            "value": 7,
+            "script": "dd"
+          }
+        ]
+      },
+      "canonical_hex": "0000000000000011414452454e4f434841494e5f54585f5631000000020000000000000009000000000000000000000000000000010100000000000000201111111111111111111111111111111111111111111111111111111111111111000000010000000000000001aa0000000200000000000000010100000000000000070000000000000001dd",
+      "txid": "e79004735b68310629def55eb43d438b879f70fab9a92015c82d28921063c71e",
+      "rejection": "unsupported_version"
+    },
+    {
+      "id": "tx-version-zero",
+      "kind": "txid",
+      "accept": false,
+      "tx": {
+        "version": 0,
+        "lock_time": 9,
+        "fee": 0,
+        "inputs": [
+          {
+            "prev": "1111111111111111111111111111111111111111111111111111111111111111",
+            "index": 1,
+            "script": "aa",
+            "sequence": 2
+          }
+        ],
+        "outputs": [
+          {
+            "value": 7,
+            "script": "dd"
+          }
+        ]
+      },
+      "canonical_hex": "0000000000000011414452454e4f434841494e5f54585f5631000000000000000000000009000000000000000000000000000000010100000000000000201111111111111111111111111111111111111111111111111111111111111111000000010000000000000001aa0000000200000000000000010100000000000000070000000000000001dd",
+      "txid": "fbb0c19502bd88119e362697aa09e1d7b6fbd810b7553eb0768ab7c95678a963",
+      "rejection": "unsupported_version"
+    },
+    {
+      "id": "sighash-frozen",
+      "kind": "sighash",
+      "accept": true,
+      "tx": {
+        "version": 1,
+        "lock_time": 9,
+        "fee": 3,
+        "inputs": [
+          {
+            "prev": "1111111111111111111111111111111111111111111111111111111111111111",
+            "index": 1,
+            "script": "ee",
+            "sequence": 2
+          }
+        ],
+        "outputs": [
+          {
+            "value": 7,
+            "script": "dd"
+          }
+        ]
+      },
+      "input_index": 0,
+      "network": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+      "digest": "b4f660a3a841033c231c367a229183125d01958b4136d1b26376622ec1de595a",
+      "rejection": ""
+    },
+    {
+      "id": "sighash-other-network",
+      "kind": "sighash",
+      "accept": true,
+      "tx": {
+        "version": 1,
+        "lock_time": 9,
+        "fee": 3,
+        "inputs": [
+          {
+            "prev": "1111111111111111111111111111111111111111111111111111111111111111",
+            "index": 1,
+            "script": "ee",
+            "sequence": 2
+          }
+        ],
+        "outputs": [
+          {
+            "value": 7,
+            "script": "dd"
+          }
+        ]
+      },
+      "input_index": 0,
+      "network": "a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2",
+      "digest": "ae345c68362db7c7549dd2bfab036d259388d657e3ac188aff5440e316a2fc1f",
+      "differs_from": "b4f660a3a841033c231c367a229183125d01958b4136d1b26376622ec1de595a",
+      "rejection": ""
+    },
+    {
+      "id": "header-basic",
+      "kind": "block_id",
+      "accept": true,
+      "header": {
+        "version": 1,
+        "prev": "1111111111111111111111111111111111111111111111111111111111111111",
+        "merkle": "2222222222222222222222222222222222222222222222222222222222222222",
+        "unix": 1000,
+        "difficulty": 3,
+        "nonce": 4,
+        "height": 5
+      },
+      "canonical_hex": "0000000000000014414452454e4f434841494e5f424c4f434b5f563100000001000000000000002011111111111111111111111111111111111111111111111111111111111111110000000000000020222222222222222222222222222222222222222222222222222222222222222200000000000003e8000000000000000300000000000000040000000000000005",
+      "block_id": "e44201c20182979913b427c98dd3adefb693e1ffa48593b957c9a782a43e3579",
+      "rejection": ""
+    },
+    {
+      "id": "header-unsupported-version",
+      "kind": "block_id",
+      "accept": false,
+      "header": {
+        "version": 2,
+        "prev": "1111111111111111111111111111111111111111111111111111111111111111",
+        "merkle": "2222222222222222222222222222222222222222222222222222222222222222",
+        "unix": 1000,
+        "difficulty": 3,
+        "nonce": 4,
+        "height": 5
+      },
+      "canonical_hex": "0000000000000014414452454e4f434841494e5f424c4f434b5f563100000002000000000000002011111111111111111111111111111111111111111111111111111111111111110000000000000020222222222222222222222222222222222222222222222222222222222222222200000000000003e8000000000000000300000000000000040000000000000005",
+      "block_id": "061234bfa86d5420c01af5350d64e0c83ab67119d5fcb94e657be1cf0a79f901",
+      "rejection": "unsupported_version"
+    },
+    {
+      "id": "header-zero-time-encodes-zero",
+      "kind": "block_id",
+      "accept": false,
+      "header": {
+        "version": 1,
+        "prev": "1111111111111111111111111111111111111111111111111111111111111111",
+        "merkle": "2222222222222222222222222222222222222222222222222222222222222222",
+        "unix": 50,
+        "difficulty": 3,
+        "nonce": 4,
+        "height": 5,
+        "zero_time": true
+      },
+      "canonical_hex": "0000000000000014414452454e4f434841494e5f424c4f434b5f56310000000100000000000000201111111111111111111111111111111111111111111111111111111111111111000000000000002022222222222222222222222222222222222222222222222222222222222222220000000000000000000000000000000300000000000000040000000000000005",
+      "block_id": "3e0eb310ae8137c06449b38a5c480221dba13e917ca3b7c807b79c697540559b",
+      "rejection": "invalid_timestamp"
+    },
+    {
+      "id": "merkle-two",
+      "kind": "merkle",
+      "accept": true,
+      "leaves": [
+        "ffe4370463deb3e74311331cb618727332f9822757bb2abf0c7f2d2dd14dd072",
+        "ff4cc65da5fcb5ca05376607d7bf5aba1be0e71f14e29e13c9726e29e4f4f187"
+      ],
+      "root": "a4362eef426ade2a570217c5a45b50741d05db9efa00fb8448f01cf81d932c48",
+      "rejection": ""
+    },
+    {
+      "id": "merkle-duplicate-pair",
+      "kind": "merkle",
+      "accept": false,
+      "leaves": [
+        "ffe4370463deb3e74311331cb618727332f9822757bb2abf0c7f2d2dd14dd072",
+        "ffe4370463deb3e74311331cb618727332f9822757bb2abf0c7f2d2dd14dd072"
+      ],
+      "root": "",
+      "rejection": "ambiguous_merkle"
+    },
+    {
+      "id": "merkle-odd-promotes-last",
+      "kind": "merkle",
+      "accept": true,
+      "leaves": [
+        "ffe4370463deb3e74311331cb618727332f9822757bb2abf0c7f2d2dd14dd072",
+        "ff4cc65da5fcb5ca05376607d7bf5aba1be0e71f14e29e13c9726e29e4f4f187",
+        "65a93706e9157f30449ae0c8f8272172a06bc4b78df0f19401666d4995218dda"
+      ],
+      "root": "67a32d14e17efbe77ac346768742b399983abfd9eaaeb86902e878beccd96f22",
+      "rejection": ""
+    },
+    {
+      "id": "merkle-empty",
+      "kind": "merkle",
+      "accept": false,
+      "leaves": [],
+      "root": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "rejection": "empty_transaction_list"
+    },
+    {
+      "id": "pow-difficulty-one-below",
+      "kind": "pow",
+      "accept": true,
+      "difficulty": 1,
+      "hash": "7f00000000000000000000000000000000000000000000000000000000000000",
+      "rejection": ""
+    },
+    {
+      "id": "pow-difficulty-one-equal-target",
+      "kind": "pow",
+      "accept": false,
+      "difficulty": 1,
+      "hash": "8000000000000000000000000000000000000000000000000000000000000000",
+      "rejection": "insufficient_work"
+    },
+    {
+      "id": "pow-difficulty-one-above",
+      "kind": "pow",
+      "accept": false,
+      "difficulty": 1,
+      "hash": "8000000000000000000000000000000000000000000000000000000000000001",
+      "rejection": "insufficient_work"
+    },
+    {
+      "id": "pow-difficulty-zero",
+      "kind": "pow",
+      "accept": false,
+      "difficulty": 0,
+      "hash": "0000000000000000000000000000000000000000000000000000000000000000",
+      "rejection": "invalid_difficulty"
+    },
+    {
+      "id": "pow-difficulty-257",
+      "kind": "pow",
+      "accept": false,
+      "difficulty": 257,
+      "hash": "0000000000000000000000000000000000000000000000000000000000000000",
+      "rejection": "invalid_difficulty"
+    },
+    {
+      "id": "pow-difficulty-256-zero-hash",
+      "kind": "pow",
+      "accept": true,
+      "difficulty": 256,
+      "hash": "0000000000000000000000000000000000000000000000000000000000000000",
+      "rejection": ""
+    },
+    {
+      "id": "pow-difficulty-256-one",
+      "kind": "pow",
+      "accept": false,
+      "difficulty": 256,
+      "hash": "0000000000000000000000000000000000000000000000000000000000000001",
+      "rejection": "insufficient_work"
+    },
+    {
+      "id": "work-nine",
+      "kind": "work",
+      "difficulty": 9,
+      "work": "512"
+    },
+    {
+      "id": "work-zero",
+      "kind": "work",
+      "difficulty": 0,
+      "work": "0"
+    },
+    {
+      "id": "work-257",
+      "kind": "work",
+      "difficulty": 257,
+      "work": "0"
+    },
+    {
+      "id": "shorter-heavier",
+      "kind": "fork",
+      "rule": "strictly_greater_work",
+      "branches": [
+        {
+          "name": "short",
+          "difficulties": [
+            3
+          ]
+        },
+        {
+          "name": "long",
+          "difficulties": [
+            1,
+            1,
+            1
+          ]
+        }
+      ],
+      "winner": "short",
+      "works": {
+        "short": "8",
+        "long": "6"
+      }
+    },
+    {
+      "id": "equal-work-keeps-first",
+      "kind": "fork",
+      "rule": "equal_work_keeps_incumbent",
+      "branches": [
+        {
+          "name": "first",
+          "difficulties": [
+            2,
+            2
+          ]
+        },
+        {
+          "name": "second",
+          "difficulties": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ],
+      "winner": "first",
+      "works": {
+        "first": "8",
+        "second": "8"
+      }
+    },
+    {
+      "id": "custom-one-second-plus-two",
+      "kind": "retarget",
+      "old": 1,
+      "actual_ns": 1000000000,
+      "expected_ns": 10000000000,
+      "min": 1,
+      "max": 256,
+      "factor": 4.0,
+      "next": 3
+    },
+    {
+      "id": "devnet-one-second-plus-one",
+      "kind": "retarget",
+      "old": 1,
+      "actual_ns": 1000000000,
+      "expected_ns": 12000000000,
+      "min": 1,
+      "max": 256,
+      "factor": 2.0,
+      "next": 2
+    },
+    {
+      "id": "factor-two-exact-double-time",
+      "kind": "retarget",
+      "old": 8,
+      "actual_ns": 24000000000,
+      "expected_ns": 12000000000,
+      "min": 1,
+      "max": 256,
+      "factor": 2.0,
+      "next": 7
+    },
+    {
+      "id": "unchanged-inside-half",
+      "kind": "retarget",
+      "old": 8,
+      "actual_ns": 18000000000,
+      "expected_ns": 12000000000,
+      "min": 1,
+      "max": 256,
+      "factor": 2.0,
+      "next": 8
+    },
+    {
+      "id": "devnet-observed",
+      "kind": "network",
+      "profile": "devnet",
+      "policy": {
+        "name": "adrenochain-devnet-monetary-v1",
+        "genesis": 5,
+        "subsidy": 1000000,
+        "halving": 0,
+        "max_supply": 0
+      },
+      "consensus": {
+        "target_ns": 12000000000,
+        "interval": 2016,
+        "min": 1,
+        "max": 256,
+        "factor": 2.0
+      },
+      "digest": "018f085062046746fec23741a6cbd52f63bde293d8661474fd16c8f477ea55b4",
+      "note": "observation of the default development profile"
+    },
+    {
+      "id": "custom-endurance-observed",
+      "kind": "network",
+      "profile": "custom",
+      "policy": {
+        "name": "adrenochain-devnet-monetary-v1",
+        "genesis": 5,
+        "subsidy": 1000000,
+        "halving": 0,
+        "max_supply": 0
+      },
+      "consensus": {
+        "target_ns": 10000000000,
+        "interval": 2,
+        "min": 1,
+        "max": 256,
+        "factor": 4.0
+      },
+      "digest": "f63e8a72241547e49292cf64d4181baaf9c6091fad7592930747bbb26aef920e",
+      "note": "observation of one custom profile, not the devnet constant"
+    },
+    {
+      "id": "state-frozen",
+      "kind": "state",
+      "accept": true,
+      "state": {
+        "network": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+        "tip": "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+        "height": 4,
+        "work": "512",
+        "utxos": [
+          {
+            "tx_hash": "0101010101010101010101010101010101010101010101010101010101010101",
+            "index": 0,
+            "value": 7,
+            "script": "1112",
+            "coinbase": true,
+            "height": 1
+          },
+          {
+            "tx_hash": "0202020202020202020202020202020202020202020202020202020202020202",
+            "index": 1,
+            "value": 9,
+            "script": "22",
+            "coinbase": false,
+            "height": 3
+          }
+        ],
+        "outstanding": 16,
+        "coinbase_paid": 12
+      },
+      "digest": "64177536db88240322d4f2d8da465d5ce3c54131667d949c353348a9dfb46203",
+      "rejection": ""
+    },
+    {
+      "id": "devnet-genesis",
+      "kind": "subsidy",
+      "policy": {
+        "name": "adrenochain-devnet-monetary-v1",
+        "genesis": 5,
+        "subsidy": 1000000,
+        "halving": 0,
+        "max_supply": 0
+      },
+      "height": 0,
+      "value": 5
+    },
+    {
+      "id": "devnet-height-one",
+      "kind": "subsidy",
+      "policy": {
+        "name": "adrenochain-devnet-monetary-v1",
+        "genesis": 5,
+        "subsidy": 1000000,
+        "halving": 0,
+        "max_supply": 0
+      },
+      "height": 1,
+      "value": 1000000
+    },
+    {
+      "id": "devnet-height-forty",
+      "kind": "subsidy",
+      "policy": {
+        "name": "adrenochain-devnet-monetary-v1",
+        "genesis": 5,
+        "subsidy": 1000000,
+        "halving": 0,
+        "max_supply": 0
+      },
+      "height": 40,
+      "value": 1000000
+    },
+    {
+      "id": "devnet-outstanding-identity",
+      "kind": "supply",
+      "formula": "genesis + subsidy * height",
+      "height": 40,
+      "outstanding": 40000005,
+      "note": "Holds when every subsidy is paid in full and fees only move existing value."
+    }
+  ]
+}

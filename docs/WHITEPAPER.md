@@ -1,427 +1,95 @@
-# Adrenochain Whitepaper
-## Advanced DeFi Research & Development Platform
-
-**Version 1.0**  
-**August 2025**
-
----
-
-## Executive Summary
-
-Adrenochain is a **comprehensive blockchain research and development platform** that addresses a critical gap in the blockchain ecosystem: the lack of a unified, research-grade platform for developing, testing, and validating advanced DeFi protocols with mathematical rigor and comprehensive security validation.
-
-While existing blockchain platforms focus on production deployment and basic DeFi functionality, Adrenochain serves as the **research foundation** that enables the development of next-generation financial protocols through rigorous testing, mathematical validation, and academic-grade research tools.
-
----
-
-## 1. Introduction
-
-### 1.1 The Problem
-
-The blockchain and DeFi ecosystem faces a fundamental challenge: **the gap between research and development**. Current platforms provide basic infrastructure but lack the sophisticated tools needed to:
-
-- **Validate complex financial models** before deployment
-- **Test advanced risk management strategies** in controlled environments
-- **Research novel consensus mechanisms** with academic rigor
-- **Develop and validate cross-chain protocols** with mathematical certainty
-- **Create and test synthetic financial instruments** with proper risk assessment
+# Adrenochain: experimental native protocol and validation program
 
-### 1.2 Why Existing Solutions Fall Short
-
-**Traditional Blockchains (Ethereum, Solana, etc.)**
-- Focus on production deployment over research
-- Limited mathematical validation tools
-- Basic testing frameworks insufficient for complex DeFi
-- No built-in risk management validation
-- Limited support for advanced financial instruments
-
-**Academic Research Platforms**
-- Theoretical models without practical implementation
-- No integration with real blockchain infrastructure
-- Limited testing capabilities
-- No development pathway
-
-**DeFi Development Tools**
-- Basic smart contract frameworks
-- Limited mathematical validation
-- No comprehensive risk assessment tools
-- Insufficient testing for complex protocols
-
----
-
-## 2. adrenochain's Unique Solution
-
-### 2.1 The Research-First Approach
-
-Adrenochain is built from the ground up as a **research platform** that prioritizes:
-
-1. **Mathematical Rigor**: Every financial model is mathematically validated
-2. **Comprehensive Testing**: 100% test coverage with advanced testing methodologies
-3. **Risk Management**: Built-in risk assessment and validation tools
-4. **Academic Standards**: Research-grade tools for blockchain experimentation
-5. **Development Pathway**: Clear path from research to development
-
-### 2.2 Core Innovation: The Research-to-Development Pipeline
-
-```
-Research Phase → Mathematical Validation → Comprehensive Testing → Risk Assessment → Development Deployment
-     ↓                    ↓                      ↓                    ↓                    ↓
-  Model Design      Mathematical Proofs    Test Suite (1521+ tests)  Risk Models    Development Ready
-```
-
----
-
-## 3. Technical Architecture
-
-### 3.1 Multi-Layer Research Platform
-
-```
-┌─────────────────────────────────────────────────────────────────┐
-│                    RESEARCH & VALIDATION LAYER                  │
-├─────────────────────────────────────────────────────────────────┤
-│  Mathematical Models  │  Risk Assessment  │  Testing Framework │
-│  • Black-Scholes      │  • VaR Models     │  • 1521+ Tests    │
-│  • Greeks Calculation │  • Monte Carlo    │  • Fuzz Testing   │
-│  • Portfolio Theory   │  • Stress Testing │  • Race Detection │
-└─────────────────────────────────────────────────────────────────┘
-                                │
-                                ▼
-┌─────────────────────────────────────────────────────────────────┐
-│                    PROTOCOL DEVELOPMENT LAYER                   │
-├─────────────────────────────────────────────────────────────────┤
-│  Derivatives Engine  │  Lending Protocols │  Trading Systems  │
-│  • Options & Futures │  • Cross-Collateral│  • Algorithmic    │
-│  • Synthetic Assets │  • Yield Farming   │  • Market Making  │
-│  • Risk Management  │  • Portfolio Mgmt  │  • Advanced Orders│
-└─────────────────────────────────────────────────────────────────┘
-                                │
-                                ▼
-┌─────────────────────────────────────────────────────────────────┐
-│                    INFRASTRUCTURE LAYER                        │
-├─────────────────────────────────────────────────────────────────┤
-│  Consensus Engine   │  Smart Contracts  │  Cross-Chain Bridge│
-│  • PoS/PoW Hybrid  │  • EVM + WASM     │  • Multi-Chain     │
-│  • Performance Opt  │  • Gas Optimization│  • Security Mgmt   │
-│  • Security Focus   │  • State Mgmt     │  • Validator Set   │
-└─────────────────────────────────────────────────────────────────┘
-```
-
-### 3.2 Advanced Testing Infrastructure
-
-Adrenochain's testing framework is unprecedented in the blockchain space:
-
-- **1,521+ Comprehensive Tests** across 56 packages
-- **100% Test Success Rate** with zero failures
-- **Advanced Fuzzing** for security validation
-- **Race Condition Detection** for concurrent systems
-- **Performance Benchmarking** with sub-millisecond precision
-- **Mathematical Model Validation** against known theoretical values
-
----
-
-## 4. Unique Capabilities
-
-### 4.1 Advanced Derivatives Engine
-
-**What Makes It Unique:**
-- **Mathematical Validation**: Every pricing model is mathematically proven
-- **Risk Assessment**: Built-in VaR, stress testing, and Monte Carlo simulation
-- **Comprehensive Testing**: 100% test coverage for all financial models
-
-**Capabilities:**
-- European and American options with Black-Scholes pricing
-- Perpetual and standard futures with funding rate mechanisms
-- Synthetic assets with index tracking and ETF functionality
-- Advanced risk management with multiple VaR methodologies
-- Insurance protocols with coverage pools and claims processing
-- Liquidation systems with automated auction mechanisms
-
-### 4.2 Advanced Lending & Yield Optimization
-
-**What Makes It Unique:**
-- **Cross-Collateralization**: Portfolio-level risk management
-- **Mathematical Optimization**: Yield strategies based on academic research
-- **Risk-Adjusted Returns**: Portfolio optimization with mathematical rigor
-
-**Capabilities:**
-- Cross-collateral lending with portfolio margining
-- Advanced credit lines with dynamic risk assessment
-- Portfolio rebalancing with mathematical optimization
-- Yield farming strategies with risk-adjusted returns
-- Automated risk management with real-time monitoring
-
-### 4.3 Algorithmic Trading & Market Making
-
-**What Makes It Unique:**
-- **Research-Grade Strategies**: Based on academic research and mathematical models
-- **Comprehensive Backtesting**: Historical validation of all strategies
-- **Risk Management**: Built-in risk controls and position sizing
-
-**Capabilities:**
-- Momentum and mean-reversion strategies
-- Market making with dynamic spread adjustment
-- Signal generation with technical indicators
-- Backtesting engine with historical data
-- Risk management with position sizing and stop-loss
-
-### 4.4 Cross-Chain Bridge Infrastructure
+Technical whitepaper draft, Continuation X, 2026-11-25. Runtime `0.8.0-dev`, protocol `native-v1`, unreleased. This describes implemented native behavior and its limits. It is not an external audit, claim of novelty, economic-security assurance, or mainnet specification. The [normative protocol rules](protocol/CONSENSUS_RULES.md) and frozen encodings/vectors take precedence over this overview.
 
-**What Makes It Unique:**
-- **Mathematical Security**: Cryptographic proofs for cross-chain operations
-- **Validator Consensus**: Distributed security with mathematical guarantees
-- **Risk Assessment**: Built-in risk models for cross-chain operations
-
-**Capabilities:**
-- Multi-chain asset transfer with security validation
-- Validator consensus with mathematical proofs
-- Risk assessment for cross-chain operations
-- Automated security monitoring and threat detection
-
----
-
-## 5. The Problem adrenochain Solves
-
-### 5.1 The Research Gap in DeFi
-
-**Current State:**
-- DeFi protocols are deployed without sufficient mathematical validation
-- Risk management is often ad-hoc and insufficient
-- Testing is limited to basic smart contract functionality
-- No platform exists for developing and validating complex financial instruments
-
-**Adrenochain's Solution:**
-- **Mathematical Foundation**: Every protocol is mathematically validated
-- **Comprehensive Risk Management**: Built-in risk assessment and validation
-- **Research-Grade Testing**: Academic-level testing methodologies
-- **Development Pathway**: Clear path from research to deployment
-
-### 5.2 The Innovation Bottleneck
-
-**Current State:**
-- Academic research remains theoretical without practical implementation
-- DeFi development lacks mathematical rigor and validation
-- No unified platform for testing complex financial protocols
-- Innovation is limited by insufficient testing and validation tools
-
-**Adrenochain's Solution:**
-- **Unified Research Platform**: Combines academic rigor with practical implementation
-- **Mathematical Validation**: Every innovation is mathematically proven
-- **Comprehensive Testing**: All protocols are thoroughly tested before deployment
-- **Innovation Acceleration**: Enables rapid development and validation of new protocols
-
-### 5.3 The Security Challenge
-
-**Current State:**
-- DeFi protocols often have security vulnerabilities
-- Testing is insufficient for complex financial instruments
-- Risk management is reactive rather than proactive
-- No comprehensive security validation framework
-
-**Adrenochain's Solution:**
-- **Advanced Security Testing**: Fuzzing, race detection, and comprehensive validation
-- **Proactive Risk Management**: Built-in risk assessment and monitoring
-- **Mathematical Security**: Cryptographic proofs and mathematical guarantees
-- **Continuous Validation**: Ongoing security testing and monitoring
-
----
-
-## 6. Use Cases & Applications
-
-### 6.1 Academic Research
-
-**Universities & Research Institutions**
-- Develop and validate new consensus mechanisms
-- Research novel DeFi protocols with mathematical rigor
-- Test advanced risk management strategies
-- Validate cross-chain protocols and security models
-
-### 6.2 DeFi Protocol Development
-
-**Protocol Teams**
-- Develop and test complex financial instruments
-- Validate mathematical models before deployment
-- Implement comprehensive risk management
-- Test cross-chain functionality and security
-
-### 6.3 Financial Institutions
-
-**Banks & Investment Firms**
-- Research blockchain-based financial products
-- Validate risk management models
-- Test portfolio optimization strategies
-- Develop and test synthetic assets
-
-### 6.4 Regulatory & Compliance
-
-**Regulators & Auditors**
-- Validate DeFi protocol security and risk models
-- Test compliance with financial regulations
-- Assess risk management frameworks
-- Validate mathematical models and assumptions
-
----
-
-## 7. Economic Model & Tokenomics
+## 1. Abstract
 
-### 7.1 Research Incentives
-
-**Academic Grants**
-- Funding for research projects on adrenochain
-- Incentives for developing new protocols
-- Support for mathematical validation research
-- Grants for security and risk management research
-
-**Developer Incentives**
-- Rewards for developing and testing protocols
-- Incentives for improving testing frameworks
-- Rewards for security research and vulnerability discovery
-- Support for cross-chain protocol development
-
-### 7.2 Platform Economics
-
-**Research Fees**
-- Fees for using advanced testing frameworks
-- Charges for mathematical validation services
-- Fees for risk assessment and modeling
-- Charges for cross-chain bridge usage
-
-**Protocol Deployment**
-- Fees for deploying validated protocols
-- Charges for ongoing monitoring and validation
-- Fees for risk management services
-- Charges for security auditing and validation
+Adrenochain is an experimental proof-of-work blockchain with a UTXO financial model, network-bound signatures and cumulative-work canonical history selection. Its release-engineering program emphasizes inspectable rules, independent calculation, reproducible executables, transaction-level experiment evidence and private operator usability. A completed four-hour controlled three-process experiment provides bounded local evidence; independently operated internet deployment and external review remain future qualification requirements.
 
----
+## 2. Motivation
 
-## 8. Roadmap & Development
+A repository containing many blockchain research components does not establish a coherent financial protocol. The current program narrows the supported boundary to a native chain that another engineer can reproduce, inspect and challenge. Small explicit rules, full history replay and truthful limitations are more useful at this stage than unsupported performance or compatibility claims.
 
-### 8.1 Phase 1: Research Foundation (Completed)
-- ✅ Advanced derivatives engine with mathematical validation
-- ✅ Comprehensive testing framework with 100% success rate
-- ✅ Risk management and assessment tools
-- ✅ Cross-chain bridge infrastructure
+## 3. Design objectives
 
-### 8.2 Phase 2: Protocol Ecosystem (In Progress)
-- 🔄 Advanced lending protocols with cross-collateralization
-- 🔄 Yield optimization and portfolio management
-- 🔄 Algorithmic trading and market making strategies
-- 🔄 Insurance protocols and risk management
+Every validator should derive compatible native state from the same valid history. Financial authorization must bind the intended network and transaction fields. A valid heavier branch must be able to replace the incumbent, including recovery of eligible displaced transactions. Operational limits should refuse work without silently inventing consensus rules. Release claims should refer to exact executable/source inputs, not merely a dirty repository's HEAD.
 
-### 8.3 Phase 3: Research Infrastructure Enhancement (Planned)
-- 📋 Research-ready infrastructure
-- 📋 Advanced monitoring and analytics
-- 📋 Academic validation tools
-- 📋 Research integration capabilities
+## 4. Native architecture
 
-### 8.4 Phase 4: Ecosystem Expansion (Future)
-- 🔮 Multi-chain protocol deployment
-- 🔮 Advanced AI and machine learning integration
-- 🔮 Quantum-resistant cryptography
-- 🔮 Advanced privacy and zero-knowledge proofs
+`cmd/gochain` constructs native consensus, chain, file storage, mempool, miner, libp2p network and native sync/relay. The canonical chain path is the financial authority. Wallet signing is local. Loopback diagnostic/control operations support experiments and operators. Contract, bridge, hybrid/PoS, AI, privacy and L2 packages are separate research; the native startup does not activate them as financial execution engines.
 
----
+## 5. UTXO financial model
 
-## 9. Competitive Analysis
+An output is identified by transaction identifier and output index and carries an unsigned integer value and authorization script. A normal transaction consumes existing authorized outputs and creates new ones. Duplicate inputs, unavailable outputs, invalid authorization, excess output value and arithmetic overflow must fail. Coinbase is the special issuance transaction. Development units have no intended financial value; permanent denomination, subsidy schedule and other economic parameters remain unresolved.
 
-### 9.1 vs. Traditional Blockchains
+## 6. Transaction representation
 
-| Feature | Ethereum | Solana | adrenochain |
-|---------|----------|---------|---------|
-| **Research Focus** | Production | Production | **Research-First** |
-| **Mathematical Validation** | Limited | Limited | **Comprehensive** |
-| **Testing Framework** | Basic | Basic | **Advanced (1521+ tests)** |
-| **Risk Management** | External | External | **Built-in** |
-| **DeFi Innovation** | Incremental | Incremental | **Research-Driven** |
+Version 1 transactions commit their version, ordered inputs/outputs, scripts, sequences, lock-time and declared fee through domain-separated length-prefixed canonical encoding. Transaction identifiers are single SHA-256 digests of that encoding. Admission and canonical validation are distinct: a mempool acceptance can later become invalid when the canonical history changes. Declared fee is checked against input/output-derived fees; it is not permission to create value. The normative serialization and contextual rules are in the authorization/canonical specifications and vectors.
 
-### 9.2 vs. DeFi Development Platforms
+## 7. Network-bound signatures
 
-| Feature | Hardhat | Foundry | adrenochain |
-|---------|----------|---------|---------|
-| **Mathematical Models** | None | None | **Built-in** |
-| **Risk Assessment** | None | None | **Comprehensive** |
-| **Testing Coverage** | Basic | Advanced | **100% Coverage** |
-| **Financial Validation** | None | None | **Mathematical Proofs** |
-| **Research Pathway** | Limited | Limited | **Clear Pipeline** |
+Sighash version 1 includes a fixed domain, signing mode, NetworkDigest, input index, transaction fields and input/output structure. Authorization uses the supported native key/script format, with strict signature checks on the canonical application path. This binds a signed spend to its intended network and input, reducing replay/field substitution ambiguity. Private keys remain in local wallets; nodes receive signed transaction bodies. These test wallet workflows are not a production custody claim.
 
-### 9.3 Unique Value Proposition
+## 8. Block representation
 
-**Adrenochain is the ONLY platform that provides:**
-1. **Mathematical Validation** of all financial models
-2. **Comprehensive Testing** with 100% coverage
-3. **Built-in Risk Management** and assessment
-4. **Research-to-Development Pipeline** for DeFi protocols
-5. **Academic-Grade Tools** for blockchain research
+Version 1 headers commit predecessor, Merkle root, whole-second timestamp, difficulty exponent, nonce and height under a domain-separated length-prefixed encoding. The block identifier is one SHA-256 of the canonical header, not Bitcoin's header layout or double-SHA-256. Unsupported header/transaction versions fail closed. Genesis commits network configuration through its previous-hash field and is not mined as an ordinary block.
 
----
+## 9. Merkle commitments
 
-## 10. Conclusion
+Merkle leaves are recomputed canonical transaction identifiers. Internal nodes use single SHA-256 of ordered pairs; odd levels duplicate the last leaf. Identical adjacent real pairs are rejected under the documented ambiguity rule. Stored transaction hashes do not replace recomputation. The Merkle commitment concerns transaction membership; it does not turn the diagnostic UTXO digest into a consensus state root or validate document-application receipts.
 
-### 10.1 The Adrenochain Advantage
+## 10. Proof of work
 
-Adrenochain solves a fundamental problem that no other blockchain platform addresses: **the gap between research and development in DeFi**. By providing a unified platform for mathematical validation, comprehensive testing, and risk management, Adrenochain enables the development of next-generation financial protocols with unprecedented security and reliability.
+Difficulty is an integer exponent D in 1…256. The target is `2^(256-D)` and a header hash must be strictly smaller. Expected work is `2^D`; comparison at exact target fails. Arbitrary-precision cumulative work avoids substituting height or a sum of exponents for computational work. Local development mining demonstrates protocol execution, not economically meaningful attack resistance.
 
-### 10.2 Why This Matters
+## 11. Difficulty adjustment
 
-**For the DeFi Ecosystem:**
-- Accelerates innovation through rigorous validation
-- Reduces security risks through comprehensive testing
-- Enables complex financial instruments with mathematical certainty
-- Provides a clear path from research to development
+At eligible heights the parent-to-anchor committed timestamp window supplies elapsed seconds, floored at one second. Expected window time is the number of gaps times the configured target. After clamping the work ratio to the adjustment factor, the new exponent adds `trunc(log2(expected/clampedActual))`, toward zero, within exponent bounds. Default devnet uses 2016-block epochs, a 12-second target and factor 2. The short endurance profile instead uses interval 2, target 10s and factor 4. It must not be represented as default-network performance. Short windows, integer quantization and equal timestamps can produce oscillation and long stalls; no silent redesign is proposed.
 
-**For Academic Research:**
-- Bridges the gap between theory and practice
-- Provides tools for blockchain research and experimentation
-- Enables validation of novel consensus mechanisms
-- Supports mathematical research in blockchain technology
+## 12. Cumulative-work fork selection
 
-**For Financial Institutions:**
-- Enables development of blockchain-based financial products
-- Provides risk management and validation tools
-- Supports regulatory compliance and auditing
-- Enables innovation in financial technology
+The canonical branch changes only when a valid competing branch has strictly greater cumulative work. Equal work retains the incumbent. Nodes receiving equally valid histories in different orders can therefore temporarily disagree. A strictly heavier continuation resolves the tie if delivered and valid under the same profile. Local confirmation-depth helpers do not freeze fork choice or provide irreversible finality.
 
-### 10.3 The Future of DeFi
+## 13. Reorganization semantics
 
-Adrenochain represents the future of DeFi development: a world where every protocol is mathematically validated, thoroughly tested, and risk-assessed before deployment. This research-first approach will transform DeFi from a collection of experimental protocols into a robust, reliable, and innovative financial ecosystem.
+Canonical changes replace committed financial state and reconcile the mempool. Newly confirmed transactions leave the pool; conflicting spends become invalid; eligible displaced non-coinbase transactions can return. Their recovered announcements are relayed to peers. Mining replays ordered candidates in a cloned UTXO state to account correctly for parent/child dependencies and fees. Lifecycle evidence distinguishes acceptance, inclusion, displacement, recovery, reconfirmation and transaction-specific rejection, rather than assuming every accepted transaction settles.
 
-By solving the research-to-development gap, Adrenochain enables the development of DeFi protocols that are not just innovative, but also mathematically sound, thoroughly tested, and research-ready. This is the foundation for the next generation of decentralized finance.
+## 14. Monetary accounting
 
----
+The development policy authorizes genesis allocation 5 and post-genesis subsidy 1,000,000 without halving or ceiling. Those constants are reproducible test policy, not permanent tokenomics. Genesis must pay its allocation exactly; subsequent coinbase payments may not exceed permitted subsidy plus actual fees. Unpaid subsidy is never created and unpaid fees are not recreated. Fees transfer existing value. Full-claim histories satisfy coinbase payments = subsidy issuance + fees and outstanding UTXO value = issuance. Underclaim histories must account for the actual uncreated/burned difference. Canonical input/output and aggregate arithmetic are checked.
 
-## 11. Technical Specifications
+## 15. Persistence and recovery
 
-### 11.1 Performance Metrics
+The supported file store retains block records and a canonical tip marker. Startup reconstructs canonical financial state and validates stored history; valid side branches can be indexed without automatically adopting uncommitted data. Incomplete or incompatible stores fail closed rather than becoming empty genesis stores. Tests include process-kill points and restoration scenarios; they do not establish power-loss durability, a full storage-level transactional API or live-backup safety. LevelDB remains operationally unsupported because capacity protections are absent.
 
-- **Portfolio Calculation**: 1.85µs (4,400x faster than 10ms target)
-- **Order Book Operations**: 482,242 orders/second
-- **End-to-End Latency**: 36.444µs per operation
-- **Test Success Rate**: 100% (1,521 tests across 56 packages)
-- **Coverage Target**: 95%+ (currently 72.3%)
+## 16. Peer discovery and synchronization
 
-### 11.2 Security Features
+Libp2p identities are generated per node and persist locally. Reviewed configured-peer addresses drive bootstrap and bounded retry; optional mDNS is local discovery. There is no constructed Kademlia DHT in the supported node. Native work synchronization supplies histories that every receiver validates. Peer lists, transport/resource behavior, clock policy and adversarial catch-up remain review surfaces. Three loopback processes or containers are not independent internet operators.
 
-- **Zero-Knowledge Proofs**: Schnorr, Bulletproofs, ZkSNARK, ZkSTARK
-- **Quantum-Resistant Cryptography**: Multiple post-quantum algorithms
-- **Advanced Fuzzing**: Comprehensive security testing framework
-- **Race Condition Detection**: Concurrent system validation
-- **Mathematical Security**: Cryptographic proofs for all operations
+## 17. Transaction propagation
 
-### 11.3 Supported Standards
+A locally accepted signed transaction is queued for bounded propagation. Acceptance does not wait indefinitely on a paused peer stream. Queue saturation is observable and does not undo local acceptance; guaranteed delivery is not claimed. Recovered eligible transactions can be reannounced after a canonical change. The native lookup searches canonical history and current mempool; it does not misrepresent an absent/displaced transaction as final.
 
-- **Token Standards**: ERC-20, ERC-721, ERC-1155
-- **Execution Engines**: EVM, WASM
-- **Consensus Mechanisms**: PoS/PoW hybrid
-- **Cross-Chain Protocols**: Multi-chain bridge infrastructure
-- **DeFi Protocols**: AMM, Lending, Derivatives, Insurance
+## 18. Operational safeguards
 
----
+File-store quotas and free-space thresholds are operational refusals, not hidden consensus caps. The resource guard checks relevant filesystems and terminates only its experiment's processes on reserve failure. Administrative/health/metrics/wallet/debug interfaces remain loopback; P2P exposure is explicit operator configuration. Monitoring health indicates local liveness/known integrity, not network-wide synchronization. Restart preserves a node's key; copying that key to another live operator creates a duplicate identity.
 
-**For more information, visit our documentation at [docs.adrenochain.dev](https://docs.adrenochain.dev)**
+## 19. Independent protocol reference
 
-**GitHub Repository**: [github.com/palaseus/Adrenochain](https://github.com/palaseus/Adrenochain)
+`tools/protocolref/adreno_ref.py` calculates encodings, identifiers, Merkle roots, proof-of-work/work, retargets, network identity and diagnostic digest without importing production Go helpers. Frozen portable vectors anchor expected values. Independent integer history replay reconstructs inputs, outputs and monetary totals. This is implementation independence within the same AI-assisted engineering effort; external authorship/audit independence has not been established.
 
-**Contact**: research@adrenochain.dev
+## 20. Empirical validation
 
----
+The corrected native inputs passed module verification, build, vet, full repository tests/race, distributed and race-instrumented native process checks, bounded fuzzing, protocol vectors and advisory scans, with retained failure history and exact exits. Clean reconstructed source trees reproduced the qualified executable bytes. These are scoped internal tests, not proof of security.
 
-*This whitepaper is for informational purposes only and does not constitute investment advice. Adrenochain is a research and development platform and should not be used in production without proper security audits and additional development.*
+The consolidated custom-profile experiment measured 14,402 steady seconds across three loopback nodes, partitions, equal-work distinct tips, conflicting authorized spends and two identity-preserving restarts. It accepted 6,001 unique workloads: 5,998 ended canonical (four reconfirmed); three specific spends lost their input parents after a reorganization. No unexplained accepted-transaction absence remains. Independent replay of all three final stores reconciles 539 blocks, 5,999 ordinary canonical transactions including the winning conflict, 538,000,005 outstanding units, 3,275,454 fees and 6,538 UTXOs. Final canonical identifiers/work/state match. Original full live final diagnostics exist only for node0; per-node retrospective reconstruction closes the stored-state comparison without inventing live snapshots.
+
+Combined RSS ranged approximately 92–184 MiB and grew with history/UTXOs. Header intervals had median 11s, mean 26.87s and maximum 722s, with 179 difficulty changes across 269 epochs. These results do not establish leak absence, default-network throughput, long-term liveness or economic security. Detailed artifact identities and caveats appear in [the final experiment report](hardening/FOUR_HOUR_FINAL.md).
+
+## 21. Limitations
+
+Local future-time acceptance uses the machine clock with a 7200-second window; skew can temporarily split acceptance and needs explicit external qualification. Full 24-hour and independent seven-day tests, independent build reproduction, external review and public-service hardening are incomplete. Permanent monetary/economic policy, upgrade activation and launch governance are unresolved. The diagnostic digest is not a header-enforced state root. No mainnet or public testnet is authorized; production readiness is NOT_ESTABLISHED.
+
+## 22. Future research
+
+The immediate path is owner review of the checkpoint/package, an explicitly authorized 24-hour local run, independent builds and a seven-day independently hosted private network, followed by external technical review and remediation. Economic assurance needs observed mining participation, concentration, propagation and reorganization risk under actual operators. Broader cryptographic, contract and modular research can continue separately, with compatibility/evidence requirements before native graduation. No launch date, investment return or asset allocation is implied.

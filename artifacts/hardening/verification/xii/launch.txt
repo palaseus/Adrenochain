@@ -1,0 +1,4 @@
+TX_TARGET confirmed>=12000 amount=1000 fee=546 every=2s seed=20261125 steady=86400s drain=600s
+START 2026-11-25T19:24:05-06:00 dir=/tmp/adreno-tx-endurance.sM9lKh mono=854766
+IMMUTABLE_BINARIES 4c2170c3c8030a565f925feca86ac1335b1997f5f61feb2db249c125bf870ac0  /tmp/adreno-tx-endurance.sM9lKh/adrenochain 67306b1f5847b09fadaaf535f2bb9c6615d47175e63b1bfdc6c666137fe25120  /tmp/adreno-tx-endurance.sM9lKh/devnet-txwork 
+STEADY_START 2026-11-25T19:24:07-06:00 mono=854768 seconds=86400

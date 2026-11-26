@@ -1,0 +1,181 @@
+{
+  "bootstrap_dials": 4,
+  "bootstrap_paused": false,
+  "coinbase_paid": 16000551,
+  "difficulty": 1,
+  "goroutines": 61,
+  "health": {
+    "connectivity": {
+      "isolated": false,
+      "peers": 1
+    },
+    "global_readiness": "unknown",
+    "liveness": "live",
+    "mining": false,
+    "readiness": "connected_local",
+    "resource_limits": "available",
+    "scope": "local",
+    "storage_integrity": "startup_replay_verified",
+    "synchronization": "unknown"
+  },
+  "height": 16,
+  "mempool": [],
+  "network": "018f085062046746fec23741a6cbd52f63bde293d8661474fd16c8f477ea55b4",
+  "outstanding": 16000005,
+  "peer_count": 1,
+  "peer_id": "12D3KooWCY5KoJxjssoST6deBZU32gfCKPrsAxM4ELgsPng74GoA",
+  "protocol": "native-v1",
+  "release": "unreleased",
+  "software": "0.8.0-dev",
+  "state_digest": "253e73dfcf3484107e7959ce4e302c2c59aa36bf9f0e4d0841f0d6dffdb60b47",
+  "tip": "55d0e6ac30218caf3b7278b7b0bd77ced08f87d3f9ce870c400439d4c491369d",
+  "tip_scope": "local",
+  "utxo_count": 18,
+  "utxos": [
+    {
+      "coinbase": true,
+      "height": 16,
+      "index": 0,
+      "script": "cc4b48606ab169f049b6b415b7db46aa85c1c689",
+      "tx_hash": "16b0290f2bc6a66c7856ba4a374ec97f11092e4f08257563583c8fa55f220a75",
+      "value": 1000000
+    },
+    {
+      "coinbase": true,
+      "height": 0,
+      "index": 0,
+      "script": "434f494e424153455f30",
+      "tx_hash": "1d3c1f3597a5cc00ecb59c72bcd3ff420fce4320e52e1d2fd8ce9cef47c55231",
+      "value": 5
+    },
+    {
+      "coinbase": true,
+      "height": 10,
+      "index": 0,
+      "script": "cc4b48606ab169f049b6b415b7db46aa85c1c689",
+      "tx_hash": "2ffe7344c37dfb18df93dd1bba169c9f8e676abf90545794d0a35386a7dd4aab",
+      "value": 1000000
+    },
+    {
+      "coinbase": true,
+      "height": 14,
+      "index": 0,
+      "script": "cc4b48606ab169f049b6b415b7db46aa85c1c689",
+      "tx_hash": "329feaaf5a9c9273345df80d1ef4056868e536b37a43947360f77f780c338e8a",
+      "value": 1000000
+    },
+    {
+      "coinbase": true,
+      "height": 15,
+      "index": 0,
+      "script": "cc4b48606ab169f049b6b415b7db46aa85c1c689",
+      "tx_hash": "354b6618502a05aff29adb056c0589333eec25baa4fe2bd5fd01f9662314dc07",
+      "value": 1000000
+    },
+    {
+      "coinbase": true,
+      "height": 7,
+      "index": 0,
+      "script": "cc4b48606ab169f049b6b415b7db46aa85c1c689",
+      "tx_hash": "3a1c30a8b447a57940fec88f4f58cf6d60df4bdeec706d43dbe00241a32776b1",
+      "value": 1000546
+    },
+    {
+      "coinbase": true,
+      "height": 12,
+      "index": 0,
+      "script": "cc4b48606ab169f049b6b415b7db46aa85c1c689",
+      "tx_hash": "4ebdb347f1a137d402b77eae5d9c3d14c3a11f7ecd208ff279d18b577952c1ad",
+      "value": 1000000
+    },
+    {
+      "coinbase": true,
+      "height": 2,
+      "index": 0,
+      "script": "cc4b48606ab169f049b6b415b7db46aa85c1c689",
+      "tx_hash": "567cfa0dc9061656772cb04c19026d3c598643f44b67eb47f9cbc32fd686431d",
+      "value": 1000000
+    },
+    {
+      "coinbase": true,
+      "height": 8,
+      "index": 0,
+      "script": "cc4b48606ab169f049b6b415b7db46aa85c1c689",
+      "tx_hash": "5ceb8c33a933ecf11d7d1b3efeddc726cd781bb256ba26d91e756a4eee0b99b3",
+      "value": 1000000
+    },
+    {
+      "coinbase": true,
+      "height": 11,
+      "index": 0,
+      "script": "cc4b48606ab169f049b6b415b7db46aa85c1c689",
+      "tx_hash": "66625724edcf933343519cf19b26d1fc8a37c5e782d640ab6c5980ff5f1f8f45",
+      "value": 1000000
+    },
+    {
+      "coinbase": true,
+      "height": 13,
+      "index": 0,
+      "script": "cc4b48606ab169f049b6b415b7db46aa85c1c689",
+      "tx_hash": "806a28823a00e5086ecced5f878176f40712b5c6a939259be41dd0bea51598fa",
+      "value": 1000000
+    },
+    {
+      "coinbase": false,
+      "height": 7,
+      "index": 0,
+      "script": "eaedbc090dbefcddaa5f41ae9824e7f5e791a1f8",
+      "tx_hash": "923decb34a506a3278f74fd8c84d7c76c171f3b614568109cf577cd0fb51e696",
+      "value": 1000
+    },
+    {
+      "coinbase": false,
+      "height": 7,
+      "index": 1,
+      "script": "cc4b48606ab169f049b6b415b7db46aa85c1c689",
+      "tx_hash": "923decb34a506a3278f74fd8c84d7c76c171f3b614568109cf577cd0fb51e696",
+      "value": 998454
+    },
+    {
+      "coinbase": true,
+      "height": 9,
+      "index": 0,
+      "script": "cc4b48606ab169f049b6b415b7db46aa85c1c689",
+      "tx_hash": "960b6b9f6a9e616182dac9d9b4fcf01d1b5ea7ae5e952821eb131aaea726c2a0",
+      "value": 1000000
+    },
+    {
+      "coinbase": true,
+      "height": 4,
+      "index": 0,
+      "script": "cc4b48606ab169f049b6b415b7db46aa85c1c689",
+      "tx_hash": "a95567a670ca6757f9d7219b3d8b5a141042d9767c2300fda41f7d05d22cb877",
+      "value": 1000000
+    },
+    {
+      "coinbase": true,
+      "height": 5,
+      "index": 0,
+      "script": "cc4b48606ab169f049b6b415b7db46aa85c1c689",
+      "tx_hash": "e15dd84cd09b351bf7f3779db06b1764a15d7fd4676d25b6f39ae3846fde1dce",
+      "value": 1000000
+    },
+    {
+      "coinbase": true,
+      "height": 1,
+      "index": 0,
+      "script": "cc4b48606ab169f049b6b415b7db46aa85c1c689",
+      "tx_hash": "e494112c2e6f176317c6232391706136ca32d2777e40d73f0f6f034759b3011f",
+      "value": 1000000
+    },
+    {
+      "coinbase": true,
+      "height": 6,
+      "index": 0,
+      "script": "cc4b48606ab169f049b6b415b7db46aa85c1c689",
+      "tx_hash": "fc3969d8c8663ef46fa04a8ebcb3d50c14d0679b9695bd3064f0c4f9506dd872",
+      "value": 1000000
+    }
+  ],
+  "work": "34"
+}

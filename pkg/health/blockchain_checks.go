@@ -89,7 +89,7 @@ func (c *ChainHealthChecker) Check() (*Component, error) {
 
 	// Consider block unhealthy if it's older than 1 hour (for a 10-second block time chain)
 	maxBlockAge := time.Hour
-	if blockAge > maxBlockAge {
+	if height > 0 && blockAge > maxBlockAge {
 		return &Component{
 			Name:      c.Name(),
 			Status:    StatusDegraded,
@@ -130,16 +130,18 @@ func (c *ChainHealthChecker) Check() (*Component, error) {
 	return &Component{
 		Name:      c.Name(),
 		Status:    StatusHealthy,
-		Message:   "Blockchain is healthy",
+		Message:   "Local chain integrity check passed",
 		LastCheck: time.Now(),
 		CheckTime: time.Since(start),
 		Details: map[string]interface{}{
-			"height":          height,
-			"last_block_time": bestBlock.Header.Timestamp,
-			"block_age":       blockAge.String(),
-			"best_block_hash": fmt.Sprintf("%x", expectedHash),
-			"difficulty":      bestBlock.Header.Difficulty,
-			"transactions":    len(bestBlock.Transactions),
+			"scope":            "local",
+			"global_readiness": "unknown",
+			"height":           height,
+			"last_block_time":  bestBlock.Header.Timestamp,
+			"block_age":        blockAge.String(),
+			"best_block_hash":  fmt.Sprintf("%x", expectedHash),
+			"difficulty":       bestBlock.Header.Difficulty,
+			"transactions":     len(bestBlock.Transactions),
 		},
 	}, nil
 }

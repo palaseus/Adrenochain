@@ -1,3 +1,5 @@
+> Historical research context. This guide describes research components or earlier test notes, not the supported experimental native release. Current scope/evidence: [documentation index](README.md), [capability freeze](hardening/CAPABILITY_MATRIX.md), [Continuation X](hardening/CONTINUATION_X.md). Historical performance/completion claims below are not current qualification results.
+
 # 🚀 Cluster Router Deployment Guide
 
 ## 📋 Table of Contents
@@ -844,8 +846,8 @@ cluster_router:
 
 - [Architecture Guide](./CLUSTER_ROUTER_ARCHITECTURE.md)
 - [API Reference](./CLUSTER_ROUTER_API.md)
-- [Configuration Guide](./CONFIGURATION.md)
-- [Troubleshooting Guide](./TROUBLESHOOTING.md)
+- Configuration Guide (historical referenced file is not present)
+- Troubleshooting Guide (historical referenced file is not present)
 
 ---
 

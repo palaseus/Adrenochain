@@ -1,3 +1,5 @@
+> Historical research context. This guide describes research components or earlier test notes, not the supported experimental native release. Current scope/evidence: [documentation index](README.md), [capability freeze](hardening/CAPABILITY_MATRIX.md), [Continuation X](hardening/CONTINUATION_X.md). Historical performance/completion claims below are not current qualification results.
+
 > Historical architecture note, 2026-11-24. This document was not rewritten. "Production-ready" in the overview below is not the current determination. The router package is not a validated consensus boundary. See `docs/hardening/CAPABILITY_MATRIX.md`.
 
 # 🏗️ Cluster Router Architecture Guide
@@ -1368,14 +1370,14 @@ func (cr *ClusterRouter) debugRouting(req *Request) {
 
 ### Documentation Links
 - [API Reference](./CLUSTER_ROUTER_API.md)
-- [Configuration Guide](./CONFIGURATION.md)
+- Configuration Guide (historical referenced file is not present)
 - [Deployment Guide](./DEPLOYMENT.md)
-- [Troubleshooting Guide](./TROUBLESHOOTING.md)
+- Troubleshooting Guide (historical referenced file is not present)
 
 ### Code Examples
 - [Basic Usage Examples](../pkg/router/example.go)
 - [Integration Tests](../pkg/router/cluster_router_test.go)
-- [Performance Benchmarks](../pkg/router/benchmark_test.go)
+- Performance Benchmarks (historical referenced file is not present)
 
 ### Community
 - [GitHub Issues](https://github.com/palaseus/adrenochain/issues)

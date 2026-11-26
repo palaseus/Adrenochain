@@ -1,3 +1,5 @@
+> Release context: this package/application guide does not establish a supported native network capability or production assurance. See the [current release scope](../../../docs/hardening/CAPABILITY_MATRIX.md) and [Continuation X](../../../docs/hardening/CONTINUATION_X.md). Research features and historical package metrics do not imply validated native financial execution.
+
 # `pkg/compliance/travelrule` — FATF Travel Rule / IVMS 101
 
 FATF Recommendation 16 (Travel Rule) data structures and validation, aligned

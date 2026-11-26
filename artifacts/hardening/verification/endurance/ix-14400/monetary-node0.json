@@ -1,0 +1,14 @@
+{
+  "result": "PASS",
+  "blocks": 539,
+  "ordinary_transactions": 5999,
+  "authorized_subsidies": 538000005,
+  "net_issued": 538000005,
+  "unclaimed_subsidy_and_fees": 0,
+  "fees": 3275454,
+  "coinbase_paid": 541275459,
+  "outstanding": 538000005,
+  "utxo_count": 6538,
+  "exact_full_subsidy_and_fees_claimed": true,
+  "method": "Python integers and independent Python protocol encoding; no Go helpers"
+}

@@ -1,3 +1,5 @@
+> Release context: this package/application guide does not establish a supported native network capability or production assurance. See the [current release scope](../../../docs/hardening/CAPABILITY_MATRIX.md) and [Continuation X](../../../docs/hardening/CONTINUATION_X.md). Research features and historical package metrics do not imply validated native financial execution.
+
 # `pkg/account/abstraction` — ERC-4337 Account Abstraction
 
 Off-chain building blocks for smart-contract wallets, aligned with

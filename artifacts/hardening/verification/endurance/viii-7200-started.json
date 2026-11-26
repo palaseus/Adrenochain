@@ -1,0 +1,26 @@
+{
+  "schema": "adrenochain-tx-endurance-viii-7200-started",
+  "result": "SUPERSEDED",
+  "completed_by": "artifacts/hardening/verification/endurance/viii-7200/result.json",
+  "configured_seconds": 7200,
+  "steady_start": "2026-11-25T06:49:16-06:00",
+  "monotonic_start": 809477,
+  "directory": "/tmp/adreno-tx-endurance.h8zmov",
+  "log": "/tmp/adreno-viii/two-hour.log",
+  "predeclared": "confirmed>=100 amount=1000 fee=546 every=2s seed=20261124 steady=7200s drain=90s",
+  "network_digest": "f63e8a72241547e49292cf64d4181baaf9c6091fad7592930747bbb26aef920e",
+  "binary_sha256": "bb1ba0a985aa39b71864cb1cefc7c1d34935856e91bba1407b41c3c5ab3968c2",
+  "binary_built": "2026-11-25T06:49:13-06:00",
+  "binary_bytes": 42983948,
+  "txwork_sha256": "30ed6be33b6daf2065bb8ebb18c9559fc263be24e5da2d4173c032f246605140",
+  "go": "go1.26.11",
+  "module": "v0.0.0-20261125110255-5ced7eecb0a6+dirty",
+  "diagnostic_has_peer_count": true,
+  "software": "0.8.0-dev",
+  "early_events_not_a_result": {
+    "partition_peers2": 0,
+    "competing_work_equal": 349528,
+    "conflict_both_accepted": true
+  },
+  "note": "Do not treat this file as completion. Read TWO_HOUR_EXIT from the log."
+}

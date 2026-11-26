@@ -1,4 +1,10 @@
 #!/usr/bin/env bash
+# Monitor all filesystems used by this run, including caches and evidence.
+script_path=$(readlink -f "$0")
+if [ "${ADRENO_RESOURCE_GUARDED:-}" != "$script_path" ]; then
+  export ADRENO_RESOURCE_GUARDED="$script_path"
+  exec python3 "$(dirname "$script_path")/resource-guard.py" bash "$script_path" "$@"
+fi
 # Local devnet run: three processes, loopback only, measured wall time.
 # ADRENO_ENDURANCE_SECONDS=0 stops at the first three-node match.
 # A positive value resumes node 0 mining for that many seconds after the match.
@@ -292,7 +298,7 @@ if [ "$steady_seconds" -ge 60 ] && [ "$final_height" -le "${match_height:-0}" ];
   exit 1
 fi
 echo "FINAL tip=$tip0 height=$final_height work=$(jq -r .work <<<"$t0") digest=$d0 network=${networks[0]}" | tee -a "$log"
-artifact_dir="$root/artifacts/hardening/verification/endurance"
+artifact_dir="$root/artifacts/hardening/verification/endurance/$(basename "$work")"
 mkdir -p "$artifact_dir"
 cp "$log" "$artifact_dir/endurance.log"
 cp "$metrics" "$artifact_dir/metrics.csv"

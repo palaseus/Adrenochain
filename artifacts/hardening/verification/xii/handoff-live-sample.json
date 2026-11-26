@@ -1,0 +1,58 @@
+{
+  "sample_wall": "2026-11-25T19:28:37-06:00",
+  "sampled_span_seconds": 270,
+  "remaining_seconds_upper_estimate": 86130,
+  "heights": [
+    35,
+    35,
+    35
+  ],
+  "tips": [
+    "00000087dcd63374e993945a3b9be674b41257d59520071f5e98be30c5f51234",
+    "00000087dcd63374e993945a3b9be674b41257d59520071f5e98be30c5f51234",
+    "00000087dcd63374e993945a3b9be674b41257d59520071f5e98be30c5f51234"
+  ],
+  "all_sampled_tips_equal": true,
+  "work": [
+    "135615832",
+    "135615832",
+    null
+  ],
+  "difficulty": [
+    "23",
+    "23",
+    "23"
+  ],
+  "node0": {
+    "mempool0": "2",
+    "outstanding0": "35000005",
+    "utxo0": "93",
+    "goroutine0": "81"
+  },
+  "node0_supply_expected_maximum": 35000005,
+  "node0_supply_gap_from_maximum": 0,
+  "rss_kib": [
+    38832,
+    38196,
+    35924
+  ],
+  "combined_rss_kib": 112952,
+  "cumulative_cpu_ticks_current_processes": [
+    "35158",
+    "30",
+    "3797"
+  ],
+  "file_descriptors": [
+    "17",
+    "12",
+    "12"
+  ],
+  "sampled_store_kib": "676",
+  "reserve_bytes": {
+    "tmp": "53479665664",
+    "workspace": "91251597312"
+  },
+  "seconds_since_tip_change_at_last_sample": 0,
+  "workload_summary_when_available": null,
+  "exit_record_when_available": null
+}

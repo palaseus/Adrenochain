@@ -1,0 +1,42 @@
+{
+  "native": {
+    "current": "4e7216f7c244cac51c053bf58c096132cce2e425b372726f7154668d89919b81",
+    "sealed": "4e7216f7c244cac51c053bf58c096132cce2e425b372726f7154668d89919b81",
+    "match": true
+  },
+  "workload": {
+    "current": "cd36cc30b8d995aa015cd9d276ae24cb34c57107b6697f12ffca150d0291530e",
+    "sealed": "cd36cc30b8d995aa015cd9d276ae24cb34c57107b6697f12ffca150d0291530e",
+    "match": true
+  },
+  "dependency_graph": {
+    "current": "788960be51376e5d7969a642fe912211b13fd0346f8d04922a36ec50ba89648e",
+    "sealed": "788960be51376e5d7969a642fe912211b13fd0346f8d04922a36ec50ba89648e",
+    "match": true
+  },
+  "dependency_locks": {
+    "current": "e61d8ee5b637115b3e3be17bcfb675d8f0cf964e41692ee985486dbe3a8852a1",
+    "sealed": "e61d8ee5b637115b3e3be17bcfb675d8f0cf964e41692ee985486dbe3a8852a1",
+    "match": true
+  },
+  "tests": {
+    "current": "c62ec317c459be396f3242a3779b91c1f4d3c9e4b010a1ce300ca07cc0c2b585",
+    "sealed": "c62ec317c459be396f3242a3779b91c1f4d3c9e4b010a1ce300ca07cc0c2b585",
+    "match": true
+  },
+  "harness": {
+    "current": "eba78e510a24c2b793979f79fe5f5b9f4cca162750aae8535799dbd3c4aa2f62",
+    "sealed": "20932026b46b6825c2d28f94e4511a84da52ad19fa9819f6d1c8453ecc99b489",
+    "match": false
+  },
+  "documentation": {
+    "current": "f71413a31041a6ed456ce4402ba12806f21ad59378a10cbc557e92d577e07b19",
+    "sealed": "dfba38877ee1bfd3e39e0b1e48c168741a58d22aea7f55de6e0a39b3a904614d",
+    "match": false
+  },
+  "source": {
+    "current": "2f797ebc18edc6b1af84170bfbb6a00a54b17369dd04cc7c192374f8b12e9a35",
+    "sealed": "28ffb9e1888683a596851676b4c6c876c3958ed004fa02b9011ffde9ca2f82dc",
+    "match": false
+  }
+}

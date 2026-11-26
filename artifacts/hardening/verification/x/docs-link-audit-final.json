@@ -1,0 +1,6 @@
+{
+  "result": "PASS",
+  "local_references_checked": 289,
+  "broken": [],
+  "scope": "All root/docs Markdown local file links, site docs/HTML local hrefs. External URLs and Markdown heading anchors not verified."
+}

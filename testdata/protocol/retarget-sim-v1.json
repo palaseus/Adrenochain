@@ -1,0 +1,2919 @@
+{
+  "kind": "synthetic_retarget_simulation",
+  "native_mining": false,
+  "note": "Hash rate is relative to difficulty 1 producing blocks at the target interval. Unix time advances by floor(seconds), and a sub-second step stays in the same second.",
+  "profiles": {
+    "devnet": {
+      "target_sec": 12.0,
+      "interval": 2016,
+      "factor": 2.0,
+      "gaps": 2015,
+      "scenarios": [
+        {
+          "scenario": "stable",
+          "blocks": 4032,
+          "final_difficulty": 1,
+          "epochs": 2,
+          "max_difficulty": 1,
+          "min_difficulty": 1,
+          "shift_sum": 0,
+          "events": [
+            {
+              "height": 2016,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 24180,
+              "expected_sec": 24180,
+              "actual_ns": 24180000000000,
+              "expected_ns": 24180000000000,
+              "shift": 0
+            },
+            {
+              "height": 4032,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 24180,
+              "expected_sec": 24180,
+              "actual_ns": 24180000000000,
+              "expected_ns": 24180000000000,
+              "shift": 0
+            }
+          ]
+        },
+        {
+          "scenario": "twofold_faster",
+          "blocks": 4032,
+          "final_difficulty": 2,
+          "epochs": 2,
+          "max_difficulty": 2,
+          "min_difficulty": 1,
+          "shift_sum": 1,
+          "events": [
+            {
+              "height": 2016,
+              "old": 1,
+              "new": 2,
+              "actual_sec": 12090,
+              "expected_sec": 24180,
+              "actual_ns": 12090000000000,
+              "expected_ns": 24180000000000,
+              "shift": 1
+            },
+            {
+              "height": 4032,
+              "old": 2,
+              "new": 2,
+              "actual_sec": 24180,
+              "expected_sec": 24180,
+              "actual_ns": 24180000000000,
+              "expected_ns": 24180000000000,
+              "shift": 0
+            }
+          ]
+        },
+        {
+          "scenario": "twofold_slower",
+          "blocks": 4032,
+          "final_difficulty": 1,
+          "epochs": 2,
+          "max_difficulty": 1,
+          "min_difficulty": 1,
+          "shift_sum": 0,
+          "events": [
+            {
+              "height": 2016,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 48360,
+              "expected_sec": 24180,
+              "actual_ns": 48360000000000,
+              "expected_ns": 24180000000000,
+              "shift": 0
+            },
+            {
+              "height": 4032,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 48360,
+              "expected_sec": 24180,
+              "actual_ns": 48360000000000,
+              "expected_ns": 24180000000000,
+              "shift": 0
+            }
+          ]
+        },
+        {
+          "scenario": "tenfold_faster",
+          "blocks": 4032,
+          "final_difficulty": 3,
+          "epochs": 2,
+          "max_difficulty": 3,
+          "min_difficulty": 1,
+          "shift_sum": 2,
+          "events": [
+            {
+              "height": 2016,
+              "old": 1,
+              "new": 2,
+              "actual_sec": 2015,
+              "expected_sec": 24180,
+              "actual_ns": 2015000000000,
+              "expected_ns": 24180000000000,
+              "shift": 1
+            },
+            {
+              "height": 4032,
+              "old": 2,
+              "new": 3,
+              "actual_sec": 4030,
+              "expected_sec": 24180,
+              "actual_ns": 4030000000000,
+              "expected_ns": 24180000000000,
+              "shift": 1
+            }
+          ]
+        },
+        {
+          "scenario": "tenfold_slower",
+          "blocks": 4032,
+          "final_difficulty": 1,
+          "epochs": 2,
+          "max_difficulty": 1,
+          "min_difficulty": 1,
+          "shift_sum": 0,
+          "events": [
+            {
+              "height": 2016,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 241800,
+              "expected_sec": 24180,
+              "actual_ns": 241800000000000,
+              "expected_ns": 24180000000000,
+              "shift": 0
+            },
+            {
+              "height": 4032,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 241800,
+              "expected_sec": 24180,
+              "actual_ns": 241800000000000,
+              "expected_ns": 24180000000000,
+              "shift": 0
+            }
+          ]
+        },
+        {
+          "scenario": "shock_then_restore",
+          "blocks": 4032,
+          "final_difficulty": 1,
+          "epochs": 2,
+          "max_difficulty": 1,
+          "min_difficulty": 1,
+          "shift_sum": 0,
+          "events": [
+            {
+              "height": 2016,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 17448,
+              "expected_sec": 24180,
+              "actual_ns": 17448000000000,
+              "expected_ns": 24180000000000,
+              "shift": 0
+            },
+            {
+              "height": 4032,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 17580,
+              "expected_sec": 24180,
+              "actual_ns": 17580000000000,
+              "expected_ns": 24180000000000,
+              "shift": 0
+            }
+          ]
+        },
+        {
+          "scenario": "oscillate",
+          "blocks": 4032,
+          "final_difficulty": 1,
+          "epochs": 2,
+          "max_difficulty": 1,
+          "min_difficulty": 1,
+          "shift_sum": 0,
+          "events": [
+            {
+              "height": 2016,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 40316,
+              "expected_sec": 24180,
+              "actual_ns": 40316000000000,
+              "expected_ns": 24180000000000,
+              "shift": 0
+            },
+            {
+              "height": 4032,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 40316,
+              "expected_sec": 24180,
+              "actual_ns": 40316000000000,
+              "expected_ns": 24180000000000,
+              "shift": 0
+            }
+          ]
+        },
+        {
+          "scenario": "same_second",
+          "blocks": 4032,
+          "final_difficulty": 3,
+          "epochs": 2,
+          "max_difficulty": 3,
+          "min_difficulty": 1,
+          "shift_sum": 2,
+          "events": [
+            {
+              "height": 2016,
+              "old": 1,
+              "new": 2,
+              "actual_sec": 1,
+              "expected_sec": 24180,
+              "actual_ns": 1000000000,
+              "expected_ns": 24180000000000,
+              "shift": 1
+            },
+            {
+              "height": 4032,
+              "old": 2,
+              "new": 3,
+              "actual_sec": 1,
+              "expected_sec": 24180,
+              "actual_ns": 1000000000,
+              "expected_ns": 24180000000000,
+              "shift": 1
+            }
+          ]
+        }
+      ]
+    },
+    "custom": {
+      "target_sec": 10.0,
+      "interval": 2,
+      "factor": 4.0,
+      "gaps": 1,
+      "scenarios": [
+        {
+          "scenario": "stable",
+          "blocks": 64,
+          "final_difficulty": 1,
+          "epochs": 32,
+          "max_difficulty": 1,
+          "min_difficulty": 1,
+          "shift_sum": 0,
+          "events": [
+            {
+              "height": 2,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 10,
+              "expected_sec": 10,
+              "actual_ns": 10000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 4,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 10,
+              "expected_sec": 10,
+              "actual_ns": 10000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 6,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 10,
+              "expected_sec": 10,
+              "actual_ns": 10000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 8,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 10,
+              "expected_sec": 10,
+              "actual_ns": 10000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 10,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 10,
+              "expected_sec": 10,
+              "actual_ns": 10000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 12,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 10,
+              "expected_sec": 10,
+              "actual_ns": 10000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 14,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 10,
+              "expected_sec": 10,
+              "actual_ns": 10000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 16,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 10,
+              "expected_sec": 10,
+              "actual_ns": 10000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 18,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 10,
+              "expected_sec": 10,
+              "actual_ns": 10000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 20,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 10,
+              "expected_sec": 10,
+              "actual_ns": 10000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 22,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 10,
+              "expected_sec": 10,
+              "actual_ns": 10000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 24,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 10,
+              "expected_sec": 10,
+              "actual_ns": 10000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 26,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 10,
+              "expected_sec": 10,
+              "actual_ns": 10000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 28,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 10,
+              "expected_sec": 10,
+              "actual_ns": 10000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 30,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 10,
+              "expected_sec": 10,
+              "actual_ns": 10000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 32,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 10,
+              "expected_sec": 10,
+              "actual_ns": 10000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 34,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 10,
+              "expected_sec": 10,
+              "actual_ns": 10000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 36,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 10,
+              "expected_sec": 10,
+              "actual_ns": 10000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 38,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 10,
+              "expected_sec": 10,
+              "actual_ns": 10000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 40,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 10,
+              "expected_sec": 10,
+              "actual_ns": 10000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 42,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 10,
+              "expected_sec": 10,
+              "actual_ns": 10000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 44,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 10,
+              "expected_sec": 10,
+              "actual_ns": 10000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 46,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 10,
+              "expected_sec": 10,
+              "actual_ns": 10000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 48,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 10,
+              "expected_sec": 10,
+              "actual_ns": 10000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 50,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 10,
+              "expected_sec": 10,
+              "actual_ns": 10000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 52,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 10,
+              "expected_sec": 10,
+              "actual_ns": 10000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 54,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 10,
+              "expected_sec": 10,
+              "actual_ns": 10000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 56,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 10,
+              "expected_sec": 10,
+              "actual_ns": 10000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 58,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 10,
+              "expected_sec": 10,
+              "actual_ns": 10000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 60,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 10,
+              "expected_sec": 10,
+              "actual_ns": 10000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 62,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 10,
+              "expected_sec": 10,
+              "actual_ns": 10000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 64,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 10,
+              "expected_sec": 10,
+              "actual_ns": 10000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            }
+          ]
+        },
+        {
+          "scenario": "twofold_faster",
+          "blocks": 64,
+          "final_difficulty": 2,
+          "epochs": 32,
+          "max_difficulty": 2,
+          "min_difficulty": 1,
+          "shift_sum": 1,
+          "events": [
+            {
+              "height": 2,
+              "old": 1,
+              "new": 2,
+              "actual_sec": 5,
+              "expected_sec": 10,
+              "actual_ns": 5000000000,
+              "expected_ns": 10000000000,
+              "shift": 1
+            },
+            {
+              "height": 4,
+              "old": 2,
+              "new": 2,
+              "actual_sec": 10,
+              "expected_sec": 10,
+              "actual_ns": 10000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 6,
+              "old": 2,
+              "new": 2,
+              "actual_sec": 10,
+              "expected_sec": 10,
+              "actual_ns": 10000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 8,
+              "old": 2,
+              "new": 2,
+              "actual_sec": 10,
+              "expected_sec": 10,
+              "actual_ns": 10000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 10,
+              "old": 2,
+              "new": 2,
+              "actual_sec": 10,
+              "expected_sec": 10,
+              "actual_ns": 10000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 12,
+              "old": 2,
+              "new": 2,
+              "actual_sec": 10,
+              "expected_sec": 10,
+              "actual_ns": 10000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 14,
+              "old": 2,
+              "new": 2,
+              "actual_sec": 10,
+              "expected_sec": 10,
+              "actual_ns": 10000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 16,
+              "old": 2,
+              "new": 2,
+              "actual_sec": 10,
+              "expected_sec": 10,
+              "actual_ns": 10000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 18,
+              "old": 2,
+              "new": 2,
+              "actual_sec": 10,
+              "expected_sec": 10,
+              "actual_ns": 10000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 20,
+              "old": 2,
+              "new": 2,
+              "actual_sec": 10,
+              "expected_sec": 10,
+              "actual_ns": 10000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 22,
+              "old": 2,
+              "new": 2,
+              "actual_sec": 10,
+              "expected_sec": 10,
+              "actual_ns": 10000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 24,
+              "old": 2,
+              "new": 2,
+              "actual_sec": 10,
+              "expected_sec": 10,
+              "actual_ns": 10000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 26,
+              "old": 2,
+              "new": 2,
+              "actual_sec": 10,
+              "expected_sec": 10,
+              "actual_ns": 10000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 28,
+              "old": 2,
+              "new": 2,
+              "actual_sec": 10,
+              "expected_sec": 10,
+              "actual_ns": 10000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 30,
+              "old": 2,
+              "new": 2,
+              "actual_sec": 10,
+              "expected_sec": 10,
+              "actual_ns": 10000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 32,
+              "old": 2,
+              "new": 2,
+              "actual_sec": 10,
+              "expected_sec": 10,
+              "actual_ns": 10000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 34,
+              "old": 2,
+              "new": 2,
+              "actual_sec": 10,
+              "expected_sec": 10,
+              "actual_ns": 10000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 36,
+              "old": 2,
+              "new": 2,
+              "actual_sec": 10,
+              "expected_sec": 10,
+              "actual_ns": 10000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 38,
+              "old": 2,
+              "new": 2,
+              "actual_sec": 10,
+              "expected_sec": 10,
+              "actual_ns": 10000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 40,
+              "old": 2,
+              "new": 2,
+              "actual_sec": 10,
+              "expected_sec": 10,
+              "actual_ns": 10000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 42,
+              "old": 2,
+              "new": 2,
+              "actual_sec": 10,
+              "expected_sec": 10,
+              "actual_ns": 10000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 44,
+              "old": 2,
+              "new": 2,
+              "actual_sec": 10,
+              "expected_sec": 10,
+              "actual_ns": 10000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 46,
+              "old": 2,
+              "new": 2,
+              "actual_sec": 10,
+              "expected_sec": 10,
+              "actual_ns": 10000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 48,
+              "old": 2,
+              "new": 2,
+              "actual_sec": 10,
+              "expected_sec": 10,
+              "actual_ns": 10000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 50,
+              "old": 2,
+              "new": 2,
+              "actual_sec": 10,
+              "expected_sec": 10,
+              "actual_ns": 10000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 52,
+              "old": 2,
+              "new": 2,
+              "actual_sec": 10,
+              "expected_sec": 10,
+              "actual_ns": 10000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 54,
+              "old": 2,
+              "new": 2,
+              "actual_sec": 10,
+              "expected_sec": 10,
+              "actual_ns": 10000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 56,
+              "old": 2,
+              "new": 2,
+              "actual_sec": 10,
+              "expected_sec": 10,
+              "actual_ns": 10000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 58,
+              "old": 2,
+              "new": 2,
+              "actual_sec": 10,
+              "expected_sec": 10,
+              "actual_ns": 10000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 60,
+              "old": 2,
+              "new": 2,
+              "actual_sec": 10,
+              "expected_sec": 10,
+              "actual_ns": 10000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 62,
+              "old": 2,
+              "new": 2,
+              "actual_sec": 10,
+              "expected_sec": 10,
+              "actual_ns": 10000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 64,
+              "old": 2,
+              "new": 2,
+              "actual_sec": 10,
+              "expected_sec": 10,
+              "actual_ns": 10000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            }
+          ]
+        },
+        {
+          "scenario": "twofold_slower",
+          "blocks": 64,
+          "final_difficulty": 1,
+          "epochs": 32,
+          "max_difficulty": 1,
+          "min_difficulty": 1,
+          "shift_sum": 0,
+          "events": [
+            {
+              "height": 2,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 20,
+              "expected_sec": 10,
+              "actual_ns": 20000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 4,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 20,
+              "expected_sec": 10,
+              "actual_ns": 20000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 6,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 20,
+              "expected_sec": 10,
+              "actual_ns": 20000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 8,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 20,
+              "expected_sec": 10,
+              "actual_ns": 20000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 10,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 20,
+              "expected_sec": 10,
+              "actual_ns": 20000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 12,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 20,
+              "expected_sec": 10,
+              "actual_ns": 20000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 14,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 20,
+              "expected_sec": 10,
+              "actual_ns": 20000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 16,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 20,
+              "expected_sec": 10,
+              "actual_ns": 20000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 18,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 20,
+              "expected_sec": 10,
+              "actual_ns": 20000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 20,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 20,
+              "expected_sec": 10,
+              "actual_ns": 20000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 22,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 20,
+              "expected_sec": 10,
+              "actual_ns": 20000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 24,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 20,
+              "expected_sec": 10,
+              "actual_ns": 20000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 26,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 20,
+              "expected_sec": 10,
+              "actual_ns": 20000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 28,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 20,
+              "expected_sec": 10,
+              "actual_ns": 20000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 30,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 20,
+              "expected_sec": 10,
+              "actual_ns": 20000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 32,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 20,
+              "expected_sec": 10,
+              "actual_ns": 20000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 34,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 20,
+              "expected_sec": 10,
+              "actual_ns": 20000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 36,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 20,
+              "expected_sec": 10,
+              "actual_ns": 20000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 38,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 20,
+              "expected_sec": 10,
+              "actual_ns": 20000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 40,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 20,
+              "expected_sec": 10,
+              "actual_ns": 20000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 42,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 20,
+              "expected_sec": 10,
+              "actual_ns": 20000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 44,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 20,
+              "expected_sec": 10,
+              "actual_ns": 20000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 46,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 20,
+              "expected_sec": 10,
+              "actual_ns": 20000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 48,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 20,
+              "expected_sec": 10,
+              "actual_ns": 20000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 50,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 20,
+              "expected_sec": 10,
+              "actual_ns": 20000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 52,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 20,
+              "expected_sec": 10,
+              "actual_ns": 20000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 54,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 20,
+              "expected_sec": 10,
+              "actual_ns": 20000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 56,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 20,
+              "expected_sec": 10,
+              "actual_ns": 20000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 58,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 20,
+              "expected_sec": 10,
+              "actual_ns": 20000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 60,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 20,
+              "expected_sec": 10,
+              "actual_ns": 20000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 62,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 20,
+              "expected_sec": 10,
+              "actual_ns": 20000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 64,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 20,
+              "expected_sec": 10,
+              "actual_ns": 20000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            }
+          ]
+        },
+        {
+          "scenario": "tenfold_faster",
+          "blocks": 64,
+          "final_difficulty": 4,
+          "epochs": 32,
+          "max_difficulty": 4,
+          "min_difficulty": 1,
+          "shift_sum": 3,
+          "events": [
+            {
+              "height": 2,
+              "old": 1,
+              "new": 3,
+              "actual_sec": 1,
+              "expected_sec": 10,
+              "actual_ns": 1000000000,
+              "expected_ns": 10000000000,
+              "shift": 2
+            },
+            {
+              "height": 4,
+              "old": 3,
+              "new": 4,
+              "actual_sec": 4,
+              "expected_sec": 10,
+              "actual_ns": 4000000000,
+              "expected_ns": 10000000000,
+              "shift": 1
+            },
+            {
+              "height": 6,
+              "old": 4,
+              "new": 4,
+              "actual_sec": 8,
+              "expected_sec": 10,
+              "actual_ns": 8000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 8,
+              "old": 4,
+              "new": 4,
+              "actual_sec": 8,
+              "expected_sec": 10,
+              "actual_ns": 8000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 10,
+              "old": 4,
+              "new": 4,
+              "actual_sec": 8,
+              "expected_sec": 10,
+              "actual_ns": 8000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 12,
+              "old": 4,
+              "new": 4,
+              "actual_sec": 8,
+              "expected_sec": 10,
+              "actual_ns": 8000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 14,
+              "old": 4,
+              "new": 4,
+              "actual_sec": 8,
+              "expected_sec": 10,
+              "actual_ns": 8000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 16,
+              "old": 4,
+              "new": 4,
+              "actual_sec": 8,
+              "expected_sec": 10,
+              "actual_ns": 8000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 18,
+              "old": 4,
+              "new": 4,
+              "actual_sec": 8,
+              "expected_sec": 10,
+              "actual_ns": 8000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 20,
+              "old": 4,
+              "new": 4,
+              "actual_sec": 8,
+              "expected_sec": 10,
+              "actual_ns": 8000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 22,
+              "old": 4,
+              "new": 4,
+              "actual_sec": 8,
+              "expected_sec": 10,
+              "actual_ns": 8000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 24,
+              "old": 4,
+              "new": 4,
+              "actual_sec": 8,
+              "expected_sec": 10,
+              "actual_ns": 8000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 26,
+              "old": 4,
+              "new": 4,
+              "actual_sec": 8,
+              "expected_sec": 10,
+              "actual_ns": 8000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 28,
+              "old": 4,
+              "new": 4,
+              "actual_sec": 8,
+              "expected_sec": 10,
+              "actual_ns": 8000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 30,
+              "old": 4,
+              "new": 4,
+              "actual_sec": 8,
+              "expected_sec": 10,
+              "actual_ns": 8000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 32,
+              "old": 4,
+              "new": 4,
+              "actual_sec": 8,
+              "expected_sec": 10,
+              "actual_ns": 8000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 34,
+              "old": 4,
+              "new": 4,
+              "actual_sec": 8,
+              "expected_sec": 10,
+              "actual_ns": 8000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 36,
+              "old": 4,
+              "new": 4,
+              "actual_sec": 8,
+              "expected_sec": 10,
+              "actual_ns": 8000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 38,
+              "old": 4,
+              "new": 4,
+              "actual_sec": 8,
+              "expected_sec": 10,
+              "actual_ns": 8000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 40,
+              "old": 4,
+              "new": 4,
+              "actual_sec": 8,
+              "expected_sec": 10,
+              "actual_ns": 8000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 42,
+              "old": 4,
+              "new": 4,
+              "actual_sec": 8,
+              "expected_sec": 10,
+              "actual_ns": 8000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 44,
+              "old": 4,
+              "new": 4,
+              "actual_sec": 8,
+              "expected_sec": 10,
+              "actual_ns": 8000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 46,
+              "old": 4,
+              "new": 4,
+              "actual_sec": 8,
+              "expected_sec": 10,
+              "actual_ns": 8000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 48,
+              "old": 4,
+              "new": 4,
+              "actual_sec": 8,
+              "expected_sec": 10,
+              "actual_ns": 8000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 50,
+              "old": 4,
+              "new": 4,
+              "actual_sec": 8,
+              "expected_sec": 10,
+              "actual_ns": 8000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 52,
+              "old": 4,
+              "new": 4,
+              "actual_sec": 8,
+              "expected_sec": 10,
+              "actual_ns": 8000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 54,
+              "old": 4,
+              "new": 4,
+              "actual_sec": 8,
+              "expected_sec": 10,
+              "actual_ns": 8000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 56,
+              "old": 4,
+              "new": 4,
+              "actual_sec": 8,
+              "expected_sec": 10,
+              "actual_ns": 8000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 58,
+              "old": 4,
+              "new": 4,
+              "actual_sec": 8,
+              "expected_sec": 10,
+              "actual_ns": 8000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 60,
+              "old": 4,
+              "new": 4,
+              "actual_sec": 8,
+              "expected_sec": 10,
+              "actual_ns": 8000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 62,
+              "old": 4,
+              "new": 4,
+              "actual_sec": 8,
+              "expected_sec": 10,
+              "actual_ns": 8000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 64,
+              "old": 4,
+              "new": 4,
+              "actual_sec": 8,
+              "expected_sec": 10,
+              "actual_ns": 8000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            }
+          ]
+        },
+        {
+          "scenario": "tenfold_slower",
+          "blocks": 64,
+          "final_difficulty": 1,
+          "epochs": 32,
+          "max_difficulty": 1,
+          "min_difficulty": 1,
+          "shift_sum": 0,
+          "events": [
+            {
+              "height": 2,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 100,
+              "expected_sec": 10,
+              "actual_ns": 100000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 4,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 100,
+              "expected_sec": 10,
+              "actual_ns": 100000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 6,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 100,
+              "expected_sec": 10,
+              "actual_ns": 100000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 8,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 100,
+              "expected_sec": 10,
+              "actual_ns": 100000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 10,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 100,
+              "expected_sec": 10,
+              "actual_ns": 100000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 12,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 100,
+              "expected_sec": 10,
+              "actual_ns": 100000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 14,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 100,
+              "expected_sec": 10,
+              "actual_ns": 100000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 16,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 100,
+              "expected_sec": 10,
+              "actual_ns": 100000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 18,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 100,
+              "expected_sec": 10,
+              "actual_ns": 100000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 20,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 100,
+              "expected_sec": 10,
+              "actual_ns": 100000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 22,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 100,
+              "expected_sec": 10,
+              "actual_ns": 100000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 24,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 100,
+              "expected_sec": 10,
+              "actual_ns": 100000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 26,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 100,
+              "expected_sec": 10,
+              "actual_ns": 100000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 28,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 100,
+              "expected_sec": 10,
+              "actual_ns": 100000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 30,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 100,
+              "expected_sec": 10,
+              "actual_ns": 100000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 32,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 100,
+              "expected_sec": 10,
+              "actual_ns": 100000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 34,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 100,
+              "expected_sec": 10,
+              "actual_ns": 100000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 36,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 100,
+              "expected_sec": 10,
+              "actual_ns": 100000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 38,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 100,
+              "expected_sec": 10,
+              "actual_ns": 100000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 40,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 100,
+              "expected_sec": 10,
+              "actual_ns": 100000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 42,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 100,
+              "expected_sec": 10,
+              "actual_ns": 100000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 44,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 100,
+              "expected_sec": 10,
+              "actual_ns": 100000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 46,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 100,
+              "expected_sec": 10,
+              "actual_ns": 100000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 48,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 100,
+              "expected_sec": 10,
+              "actual_ns": 100000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 50,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 100,
+              "expected_sec": 10,
+              "actual_ns": 100000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 52,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 100,
+              "expected_sec": 10,
+              "actual_ns": 100000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 54,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 100,
+              "expected_sec": 10,
+              "actual_ns": 100000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 56,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 100,
+              "expected_sec": 10,
+              "actual_ns": 100000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 58,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 100,
+              "expected_sec": 10,
+              "actual_ns": 100000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 60,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 100,
+              "expected_sec": 10,
+              "actual_ns": 100000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 62,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 100,
+              "expected_sec": 10,
+              "actual_ns": 100000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 64,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 100,
+              "expected_sec": 10,
+              "actual_ns": 100000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            }
+          ]
+        },
+        {
+          "scenario": "shock_then_restore",
+          "blocks": 64,
+          "final_difficulty": 1,
+          "epochs": 32,
+          "max_difficulty": 4,
+          "min_difficulty": 1,
+          "shift_sum": 0,
+          "events": [
+            {
+              "height": 2,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 10,
+              "expected_sec": 10,
+              "actual_ns": 10000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 4,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 10,
+              "expected_sec": 10,
+              "actual_ns": 10000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 6,
+              "old": 1,
+              "new": 3,
+              "actual_sec": 1,
+              "expected_sec": 10,
+              "actual_ns": 1000000000,
+              "expected_ns": 10000000000,
+              "shift": 2
+            },
+            {
+              "height": 8,
+              "old": 3,
+              "new": 4,
+              "actual_sec": 4,
+              "expected_sec": 10,
+              "actual_ns": 4000000000,
+              "expected_ns": 10000000000,
+              "shift": 1
+            },
+            {
+              "height": 10,
+              "old": 4,
+              "new": 4,
+              "actual_sec": 8,
+              "expected_sec": 10,
+              "actual_ns": 8000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 12,
+              "old": 4,
+              "new": 4,
+              "actual_sec": 8,
+              "expected_sec": 10,
+              "actual_ns": 8000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 14,
+              "old": 4,
+              "new": 4,
+              "actual_sec": 8,
+              "expected_sec": 10,
+              "actual_ns": 8000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 16,
+              "old": 4,
+              "new": 4,
+              "actual_sec": 8,
+              "expected_sec": 10,
+              "actual_ns": 8000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 18,
+              "old": 4,
+              "new": 2,
+              "actual_sec": 80,
+              "expected_sec": 10,
+              "actual_ns": 80000000000,
+              "expected_ns": 10000000000,
+              "shift": -2
+            },
+            {
+              "height": 20,
+              "old": 2,
+              "new": 1,
+              "actual_sec": 20,
+              "expected_sec": 10,
+              "actual_ns": 20000000000,
+              "expected_ns": 10000000000,
+              "shift": -1
+            },
+            {
+              "height": 22,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 10,
+              "expected_sec": 10,
+              "actual_ns": 10000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 24,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 10,
+              "expected_sec": 10,
+              "actual_ns": 10000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 26,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 10,
+              "expected_sec": 10,
+              "actual_ns": 10000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 28,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 10,
+              "expected_sec": 10,
+              "actual_ns": 10000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 30,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 10,
+              "expected_sec": 10,
+              "actual_ns": 10000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 32,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 10,
+              "expected_sec": 10,
+              "actual_ns": 10000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 34,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 10,
+              "expected_sec": 10,
+              "actual_ns": 10000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 36,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 10,
+              "expected_sec": 10,
+              "actual_ns": 10000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 38,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 10,
+              "expected_sec": 10,
+              "actual_ns": 10000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 40,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 10,
+              "expected_sec": 10,
+              "actual_ns": 10000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 42,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 10,
+              "expected_sec": 10,
+              "actual_ns": 10000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 44,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 10,
+              "expected_sec": 10,
+              "actual_ns": 10000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 46,
+              "old": 1,
+              "new": 3,
+              "actual_sec": 1,
+              "expected_sec": 10,
+              "actual_ns": 1000000000,
+              "expected_ns": 10000000000,
+              "shift": 2
+            },
+            {
+              "height": 48,
+              "old": 3,
+              "new": 4,
+              "actual_sec": 4,
+              "expected_sec": 10,
+              "actual_ns": 4000000000,
+              "expected_ns": 10000000000,
+              "shift": 1
+            },
+            {
+              "height": 50,
+              "old": 4,
+              "new": 4,
+              "actual_sec": 8,
+              "expected_sec": 10,
+              "actual_ns": 8000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 52,
+              "old": 4,
+              "new": 4,
+              "actual_sec": 8,
+              "expected_sec": 10,
+              "actual_ns": 8000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 54,
+              "old": 4,
+              "new": 4,
+              "actual_sec": 8,
+              "expected_sec": 10,
+              "actual_ns": 8000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 56,
+              "old": 4,
+              "new": 4,
+              "actual_sec": 8,
+              "expected_sec": 10,
+              "actual_ns": 8000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 58,
+              "old": 4,
+              "new": 2,
+              "actual_sec": 80,
+              "expected_sec": 10,
+              "actual_ns": 80000000000,
+              "expected_ns": 10000000000,
+              "shift": -2
+            },
+            {
+              "height": 60,
+              "old": 2,
+              "new": 1,
+              "actual_sec": 20,
+              "expected_sec": 10,
+              "actual_ns": 20000000000,
+              "expected_ns": 10000000000,
+              "shift": -1
+            },
+            {
+              "height": 62,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 10,
+              "expected_sec": 10,
+              "actual_ns": 10000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 64,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 10,
+              "expected_sec": 10,
+              "actual_ns": 10000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            }
+          ]
+        },
+        {
+          "scenario": "oscillate",
+          "blocks": 64,
+          "final_difficulty": 1,
+          "epochs": 32,
+          "max_difficulty": 2,
+          "min_difficulty": 1,
+          "shift_sum": 0,
+          "events": [
+            {
+              "height": 2,
+              "old": 1,
+              "new": 2,
+              "actual_sec": 3,
+              "expected_sec": 10,
+              "actual_ns": 3000000000,
+              "expected_ns": 10000000000,
+              "shift": 1
+            },
+            {
+              "height": 4,
+              "old": 2,
+              "new": 2,
+              "actual_sec": 6,
+              "expected_sec": 10,
+              "actual_ns": 6000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 6,
+              "old": 2,
+              "new": 2,
+              "actual_sec": 6,
+              "expected_sec": 10,
+              "actual_ns": 6000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 8,
+              "old": 2,
+              "new": 2,
+              "actual_sec": 6,
+              "expected_sec": 10,
+              "actual_ns": 6000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 10,
+              "old": 2,
+              "new": 1,
+              "actual_sec": 60,
+              "expected_sec": 10,
+              "actual_ns": 60000000000,
+              "expected_ns": 10000000000,
+              "shift": -1
+            },
+            {
+              "height": 12,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 30,
+              "expected_sec": 10,
+              "actual_ns": 30000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 14,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 30,
+              "expected_sec": 10,
+              "actual_ns": 30000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 16,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 30,
+              "expected_sec": 10,
+              "actual_ns": 30000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 18,
+              "old": 1,
+              "new": 2,
+              "actual_sec": 3,
+              "expected_sec": 10,
+              "actual_ns": 3000000000,
+              "expected_ns": 10000000000,
+              "shift": 1
+            },
+            {
+              "height": 20,
+              "old": 2,
+              "new": 2,
+              "actual_sec": 6,
+              "expected_sec": 10,
+              "actual_ns": 6000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 22,
+              "old": 2,
+              "new": 2,
+              "actual_sec": 6,
+              "expected_sec": 10,
+              "actual_ns": 6000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 24,
+              "old": 2,
+              "new": 2,
+              "actual_sec": 6,
+              "expected_sec": 10,
+              "actual_ns": 6000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 26,
+              "old": 2,
+              "new": 1,
+              "actual_sec": 60,
+              "expected_sec": 10,
+              "actual_ns": 60000000000,
+              "expected_ns": 10000000000,
+              "shift": -1
+            },
+            {
+              "height": 28,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 30,
+              "expected_sec": 10,
+              "actual_ns": 30000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 30,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 30,
+              "expected_sec": 10,
+              "actual_ns": 30000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 32,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 30,
+              "expected_sec": 10,
+              "actual_ns": 30000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 34,
+              "old": 1,
+              "new": 2,
+              "actual_sec": 3,
+              "expected_sec": 10,
+              "actual_ns": 3000000000,
+              "expected_ns": 10000000000,
+              "shift": 1
+            },
+            {
+              "height": 36,
+              "old": 2,
+              "new": 2,
+              "actual_sec": 6,
+              "expected_sec": 10,
+              "actual_ns": 6000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 38,
+              "old": 2,
+              "new": 2,
+              "actual_sec": 6,
+              "expected_sec": 10,
+              "actual_ns": 6000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 40,
+              "old": 2,
+              "new": 2,
+              "actual_sec": 6,
+              "expected_sec": 10,
+              "actual_ns": 6000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 42,
+              "old": 2,
+              "new": 1,
+              "actual_sec": 60,
+              "expected_sec": 10,
+              "actual_ns": 60000000000,
+              "expected_ns": 10000000000,
+              "shift": -1
+            },
+            {
+              "height": 44,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 30,
+              "expected_sec": 10,
+              "actual_ns": 30000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 46,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 30,
+              "expected_sec": 10,
+              "actual_ns": 30000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 48,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 30,
+              "expected_sec": 10,
+              "actual_ns": 30000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 50,
+              "old": 1,
+              "new": 2,
+              "actual_sec": 3,
+              "expected_sec": 10,
+              "actual_ns": 3000000000,
+              "expected_ns": 10000000000,
+              "shift": 1
+            },
+            {
+              "height": 52,
+              "old": 2,
+              "new": 2,
+              "actual_sec": 6,
+              "expected_sec": 10,
+              "actual_ns": 6000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 54,
+              "old": 2,
+              "new": 2,
+              "actual_sec": 6,
+              "expected_sec": 10,
+              "actual_ns": 6000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 56,
+              "old": 2,
+              "new": 2,
+              "actual_sec": 6,
+              "expected_sec": 10,
+              "actual_ns": 6000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 58,
+              "old": 2,
+              "new": 1,
+              "actual_sec": 60,
+              "expected_sec": 10,
+              "actual_ns": 60000000000,
+              "expected_ns": 10000000000,
+              "shift": -1
+            },
+            {
+              "height": 60,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 30,
+              "expected_sec": 10,
+              "actual_ns": 30000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 62,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 30,
+              "expected_sec": 10,
+              "actual_ns": 30000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            },
+            {
+              "height": 64,
+              "old": 1,
+              "new": 1,
+              "actual_sec": 30,
+              "expected_sec": 10,
+              "actual_ns": 30000000000,
+              "expected_ns": 10000000000,
+              "shift": 0
+            }
+          ]
+        },
+        {
+          "scenario": "same_second",
+          "blocks": 64,
+          "final_difficulty": 65,
+          "epochs": 32,
+          "max_difficulty": 65,
+          "min_difficulty": 1,
+          "shift_sum": 64,
+          "events": [
+            {
+              "height": 2,
+              "old": 1,
+              "new": 3,
+              "actual_sec": 1,
+              "expected_sec": 10,
+              "actual_ns": 1000000000,
+              "expected_ns": 10000000000,
+              "shift": 2
+            },
+            {
+              "height": 4,
+              "old": 3,
+              "new": 5,
+              "actual_sec": 1,
+              "expected_sec": 10,
+              "actual_ns": 1000000000,
+              "expected_ns": 10000000000,
+              "shift": 2
+            },
+            {
+              "height": 6,
+              "old": 5,
+              "new": 7,
+              "actual_sec": 1,
+              "expected_sec": 10,
+              "actual_ns": 1000000000,
+              "expected_ns": 10000000000,
+              "shift": 2
+            },
+            {
+              "height": 8,
+              "old": 7,
+              "new": 9,
+              "actual_sec": 1,
+              "expected_sec": 10,
+              "actual_ns": 1000000000,
+              "expected_ns": 10000000000,
+              "shift": 2
+            },
+            {
+              "height": 10,
+              "old": 9,
+              "new": 11,
+              "actual_sec": 1,
+              "expected_sec": 10,
+              "actual_ns": 1000000000,
+              "expected_ns": 10000000000,
+              "shift": 2
+            },
+            {
+              "height": 12,
+              "old": 11,
+              "new": 13,
+              "actual_sec": 1,
+              "expected_sec": 10,
+              "actual_ns": 1000000000,
+              "expected_ns": 10000000000,
+              "shift": 2
+            },
+            {
+              "height": 14,
+              "old": 13,
+              "new": 15,
+              "actual_sec": 1,
+              "expected_sec": 10,
+              "actual_ns": 1000000000,
+              "expected_ns": 10000000000,
+              "shift": 2
+            },
+            {
+              "height": 16,
+              "old": 15,
+              "new": 17,
+              "actual_sec": 1,
+              "expected_sec": 10,
+              "actual_ns": 1000000000,
+              "expected_ns": 10000000000,
+              "shift": 2
+            },
+            {
+              "height": 18,
+              "old": 17,
+              "new": 19,
+              "actual_sec": 1,
+              "expected_sec": 10,
+              "actual_ns": 1000000000,
+              "expected_ns": 10000000000,
+              "shift": 2
+            },
+            {
+              "height": 20,
+              "old": 19,
+              "new": 21,
+              "actual_sec": 1,
+              "expected_sec": 10,
+              "actual_ns": 1000000000,
+              "expected_ns": 10000000000,
+              "shift": 2
+            },
+            {
+              "height": 22,
+              "old": 21,
+              "new": 23,
+              "actual_sec": 1,
+              "expected_sec": 10,
+              "actual_ns": 1000000000,
+              "expected_ns": 10000000000,
+              "shift": 2
+            },
+            {
+              "height": 24,
+              "old": 23,
+              "new": 25,
+              "actual_sec": 1,
+              "expected_sec": 10,
+              "actual_ns": 1000000000,
+              "expected_ns": 10000000000,
+              "shift": 2
+            },
+            {
+              "height": 26,
+              "old": 25,
+              "new": 27,
+              "actual_sec": 1,
+              "expected_sec": 10,
+              "actual_ns": 1000000000,
+              "expected_ns": 10000000000,
+              "shift": 2
+            },
+            {
+              "height": 28,
+              "old": 27,
+              "new": 29,
+              "actual_sec": 1,
+              "expected_sec": 10,
+              "actual_ns": 1000000000,
+              "expected_ns": 10000000000,
+              "shift": 2
+            },
+            {
+              "height": 30,
+              "old": 29,
+              "new": 31,
+              "actual_sec": 1,
+              "expected_sec": 10,
+              "actual_ns": 1000000000,
+              "expected_ns": 10000000000,
+              "shift": 2
+            },
+            {
+              "height": 32,
+              "old": 31,
+              "new": 33,
+              "actual_sec": 1,
+              "expected_sec": 10,
+              "actual_ns": 1000000000,
+              "expected_ns": 10000000000,
+              "shift": 2
+            },
+            {
+              "height": 34,
+              "old": 33,
+              "new": 35,
+              "actual_sec": 1,
+              "expected_sec": 10,
+              "actual_ns": 1000000000,
+              "expected_ns": 10000000000,
+              "shift": 2
+            },
+            {
+              "height": 36,
+              "old": 35,
+              "new": 37,
+              "actual_sec": 1,
+              "expected_sec": 10,
+              "actual_ns": 1000000000,
+              "expected_ns": 10000000000,
+              "shift": 2
+            },
+            {
+              "height": 38,
+              "old": 37,
+              "new": 39,
+              "actual_sec": 1,
+              "expected_sec": 10,
+              "actual_ns": 1000000000,
+              "expected_ns": 10000000000,
+              "shift": 2
+            },
+            {
+              "height": 40,
+              "old": 39,
+              "new": 41,
+              "actual_sec": 1,
+              "expected_sec": 10,
+              "actual_ns": 1000000000,
+              "expected_ns": 10000000000,
+              "shift": 2
+            },
+            {
+              "height": 42,
+              "old": 41,
+              "new": 43,
+              "actual_sec": 1,
+              "expected_sec": 10,
+              "actual_ns": 1000000000,
+              "expected_ns": 10000000000,
+              "shift": 2
+            },
+            {
+              "height": 44,
+              "old": 43,
+              "new": 45,
+              "actual_sec": 1,
+              "expected_sec": 10,
+              "actual_ns": 1000000000,
+              "expected_ns": 10000000000,
+              "shift": 2
+            },
+            {
+              "height": 46,
+              "old": 45,
+              "new": 47,
+              "actual_sec": 1,
+              "expected_sec": 10,
+              "actual_ns": 1000000000,
+              "expected_ns": 10000000000,
+              "shift": 2
+            },
+            {
+              "height": 48,
+              "old": 47,
+              "new": 49,
+              "actual_sec": 1,
+              "expected_sec": 10,
+              "actual_ns": 1000000000,
+              "expected_ns": 10000000000,
+              "shift": 2
+            },
+            {
+              "height": 50,
+              "old": 49,
+              "new": 51,
+              "actual_sec": 1,
+              "expected_sec": 10,
+              "actual_ns": 1000000000,
+              "expected_ns": 10000000000,
+              "shift": 2
+            },
+            {
+              "height": 52,
+              "old": 51,
+              "new": 53,
+              "actual_sec": 1,
+              "expected_sec": 10,
+              "actual_ns": 1000000000,
+              "expected_ns": 10000000000,
+              "shift": 2
+            },
+            {
+              "height": 54,
+              "old": 53,
+              "new": 55,
+              "actual_sec": 1,
+              "expected_sec": 10,
+              "actual_ns": 1000000000,
+              "expected_ns": 10000000000,
+              "shift": 2
+            },
+            {
+              "height": 56,
+              "old": 55,
+              "new": 57,
+              "actual_sec": 1,
+              "expected_sec": 10,
+              "actual_ns": 1000000000,
+              "expected_ns": 10000000000,
+              "shift": 2
+            },
+            {
+              "height": 58,
+              "old": 57,
+              "new": 59,
+              "actual_sec": 1,
+              "expected_sec": 10,
+              "actual_ns": 1000000000,
+              "expected_ns": 10000000000,
+              "shift": 2
+            },
+            {
+              "height": 60,
+              "old": 59,
+              "new": 61,
+              "actual_sec": 1,
+              "expected_sec": 10,
+              "actual_ns": 1000000000,
+              "expected_ns": 10000000000,
+              "shift": 2
+            },
+            {
+              "height": 62,
+              "old": 61,
+              "new": 63,
+              "actual_sec": 1,
+              "expected_sec": 10,
+              "actual_ns": 1000000000,
+              "expected_ns": 10000000000,
+              "shift": 2
+            },
+            {
+              "height": 64,
+              "old": 63,
+              "new": 65,
+              "actual_sec": 1,
+              "expected_sec": 10,
+              "actual_ns": 1000000000,
+              "expected_ns": 10000000000,
+              "shift": 2
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "schema": "adrenochain-source-fingerprint-viii",
+  "when": "2026-11-25T08:53:00-06:00",
+  "head": "5ced7eecb0a6ace7131eb4c1c0e6502e04afacc4",
+  "branch": "main",
+  "algorithm": "verify-release.sh: git ls-files -z --cached --others --exclude-standard; sha256 of path, NUL, sha256(file)",
+  "executable_sha256": "1eb8b53f2dd727867c65cb38348735c5cc4e32dd542543bfe32a81d6016112f0",
+  "executable_inputs": 538,
+  "documentation_sha256": "0343cc6f0c212e40d41a807e70a0b7364dbb824efde85fe48c7760a2907741d5",
+  "documentation_inputs": 117,
+  "two_hour_binary_sha256": "bb1ba0a985aa39b71864cb1cefc7c1d34935856e91bba1407b41c3c5ab3968c2",
+  "note": "Computed after the two-hour documentation edits. JSON artifacts are not inputs. No executable input was edited after the two-hour binary was built at 2026-11-25T06:49:13-06:00."
+}

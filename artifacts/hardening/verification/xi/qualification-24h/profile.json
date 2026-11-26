@@ -1,0 +1,28 @@
+{
+  "seconds": 86400,
+  "min_steady_confirmed": 12000,
+  "drain_seconds": 600,
+  "seed": 20261125,
+  "every": "2s",
+  "amount": 1000,
+  "fee": 546,
+  "unexplained_absences": 0,
+  "network": "f63e8a72241547e49292cf64d4181baaf9c6091fad7592930747bbb26aef920e",
+  "node_sha256": "4c2170c3c8030a565f925feca86ac1335b1997f5f61feb2db249c125bf870ac0",
+  "txwork_sha256": "67306b1f5847b09fadaaf535f2bb9c6615d47175e63b1bfdc6c666137fe25120",
+  "schema": "adrenochain-24h-v2",
+  "created": "2026-11-26T01:09:41.983824+00:00",
+  "target_kind": "qualification minimum",
+  "harness_files": {
+    "scripts/audit-tx-lifecycle.py": "07f1d818b013ddf17a6058571501d0c8721415f6d55c90c301439a481217e657",
+    "scripts/derive-tx-summary.py": "99093a6752d0ff7b36b5b8abd8d1ac658b5762e671ab95b884a9b68344e5fdeb",
+    "scripts/devnet-tx-endurance.sh": "92524efa0083f0d1e5fcdd88dabf2bbfca2bddf355e73f4ce4552a498bf89934",
+    "scripts/directory-usage.py": "217ed2c5483886678f3ac07807708914b055a17d3ac7e7a9ee49316bacaf1859",
+    "scripts/reconcile-money.py": "35ebfb5209e096e3c4e18db262be6bc8fec51a87aa4b104c72c588cfa0dc9403",
+    "scripts/resource-guard.py": "787114e2b897c48a8e08bb0504dc51dd8b1f163797de515a29b3af6afc3e1f92",
+    "scripts/source-identity.py": "b663620e36d0e3b39040a9573b50e9e16be8689fd1df4112ee68a6d5f5151c8d",
+    "source-fingerprint.json": "b2e1e17b9bcf65661274f69a4bf784d1e2108bdc5deb9f31c1d5ab78d79dffb9"
+  },
+  "result": "NOT_RUN",
+  "unit": "adreno-24h-e70825d326bf"
+}

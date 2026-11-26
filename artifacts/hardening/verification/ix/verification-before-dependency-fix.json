@@ -1,0 +1,50 @@
+{
+  "result": "PASS_FOR_UNCHANGED_NATIVE_INPUTS",
+  "source_identity": "8e478a3438ecde9d45dba1c7f8a58d44d9e27f201699e1b3ae3d0ab172d8bd14",
+  "native_binary_sha256": "f92d3f0cbc689b41c1640cdb7606e201108b0dd7f21056b849a57b002d0cee67",
+  "initial_full_driver_fingerprint": "5d74274e510d6d8535fd41b8951ee893b214487a592a2f2ef70a3a9230ad8c5d",
+  "initial_driver_exit": 1,
+  "initial_driver_failures": [
+    "race: explorer cache wall-clock assertions",
+    "source_unchanged: verification scripts edited during run"
+  ],
+  "native_inputs_identical": true,
+  "changed_inputs": [
+    "scripts/comprehensive_validation_test.sh",
+    "scripts/devnet-tx-endurance.sh",
+    "scripts/docker_test_suite.sh",
+    "scripts/qualify-container.py",
+    "scripts/reconcile-money.py",
+    "scripts/run_benchmarks.sh",
+    "scripts/run_comprehensive_audit.sh",
+    "scripts/run_live_integration_test.sh",
+    "scripts/run_master_integration_test.sh",
+    "scripts/run_security_validation.sh",
+    "scripts/test_and_analyze.sh",
+    "scripts/test_suite.sh"
+  ],
+  "commands": {
+    "go mod verify": 0,
+    "go build ./...": 0,
+    "go vet ./...": 0,
+    "go test ./... -count=1 -timeout 30m": 0,
+    "go test ./... -race -count=1 -timeout 40m": 0,
+    "frozen_protocol_vectors": 0,
+    "independent_protocol_reference": 0,
+    "native_adversarial": 0,
+    "distributed_native": 0,
+    "race_instrumented_subprocesses": 0,
+    "persistence_and_resource_tests": 0,
+    "merkle_fuzz_20s": 0,
+    "wire_fuzz_20s": 0,
+    "difficulty_fuzz_20s": 0,
+    "govulncheck_source": 0,
+    "govulncheck_native_binary": 0,
+    "govulncheck_container_binary": 0
+  },
+  "latest_race_log": "race-final.log",
+  "previous_race_failure_preserved": true,
+  "note": "Source/manifests and rebuilt byte-identical native binary establish associations. No failed driver is relabeled successful.",
+  "container_final_binary_sha256": "c31181f93767f6cad524cc5c01b426627180d4dc90558c8d5abcda18a26b7de9",
+  "container_binary_scan_association": "Byte-identical to the previously extracted, scanned image executable."
+}

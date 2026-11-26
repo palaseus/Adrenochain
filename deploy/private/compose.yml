@@ -1,0 +1,20 @@
+# One operator's local-only node. Customize P2P exposure only after authorization.
+services:
+  node:
+    image: ${ADRENO_IMAGE:?set an owner-reviewed immutable local image ID}
+    pull_policy: never
+    command: ["--data-dir", "/state", "--listen-ip", "127.0.0.1", "--port", "30303", "--control", "127.0.0.1:18080", "--network", "devnet", "--no-discovery"]
+    volumes:
+      - state:/state
+    networks: [private]
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    stop_grace_period: 30s
+    restart: "no"
+networks:
+  private:
+    internal: true
+volumes:
+  state: {}

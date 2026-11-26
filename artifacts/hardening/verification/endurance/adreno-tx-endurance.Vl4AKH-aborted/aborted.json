@@ -1,0 +1,6 @@
+{
+  "result": "INCOMPLETE_DEFECT_FOUND",
+  "target_seconds": 14400,
+  "reason": "Recovered parent-child dependencies stall miner fee calculation against live, rather than staged, UTXO state",
+  "binary_sha256": "f92d3f0cbc689b41c1640cdb7606e201108b0dd7f21056b849a57b002d0cee67"
+}

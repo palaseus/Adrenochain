@@ -1,0 +1,112 @@
+{
+  "blocks": 539,
+  "tip": "00000189770f27520023dd65aca7f091f3b283664f4a142d9a961360707808e2",
+  "header_intervals_excluding_genesis": {
+    "n": 537,
+    "min": 0,
+    "median": 11,
+    "mean": 26.87150837988827,
+    "p90": 60,
+    "p95": 98,
+    "p99": 255,
+    "max": 722,
+    "variance": 3281.326134223859
+  },
+  "genesis_to_first_seconds": 564628825,
+  "same_second_count": 30,
+  "retarget_epochs": 269,
+  "retarget_shifts": {
+    "0": 90,
+    "2": 55,
+    "-1": 40,
+    "1": 40,
+    "-2": 44
+  },
+  "seconds_assigned_to_later_header_difficulty": {
+    "1": 1,
+    "3": 0,
+    "5": 0,
+    "7": 1,
+    "9": 0,
+    "11": 1,
+    "13": 0,
+    "15": 0,
+    "17": 1,
+    "19": 0,
+    "21": 3,
+    "23": 1170,
+    "22": 165,
+    "24": 3850,
+    "25": 5302,
+    "27": 1661,
+    "26": 2192,
+    "28": 83
+  },
+  "longest_header_gap_context": [
+    {
+      "Height": 452,
+      "Difficulty": 27,
+      "Timestamp": "2026-11-25T22:59:38Z"
+    },
+    {
+      "Height": 453,
+      "Difficulty": 27,
+      "Timestamp": "2026-11-25T23:01:43Z"
+    },
+    {
+      "Height": 454,
+      "Difficulty": 25,
+      "Timestamp": "2026-11-25T23:13:45Z"
+    }
+  ],
+  "sampled": {
+    "sample_spacing": {
+      "n": 1439,
+      "min": 6,
+      "median": 10,
+      "mean": 10.006949270326615,
+      "p90": 10,
+      "p95": 10,
+      "p99": 11,
+      "max": 11,
+      "variance": 0.030528497079036723
+    },
+    "upward_height_update_gaps": {
+      "n": 377,
+      "min": 10,
+      "median": 20,
+      "mean": 38.07427055702918,
+      "p90": 80,
+      "p95": 120,
+      "p99": 340,
+      "max": 723,
+      "variance": 4249.458674865791
+    },
+    "any_tip_update_gaps": {
+      "n": 377,
+      "min": 10,
+      "median": 20,
+      "mean": 38.07427055702918,
+      "p90": 80,
+      "p95": 120,
+      "p99": 340,
+      "max": 723,
+      "variance": 4249.458674865791
+    },
+    "height_steps": {
+      "19": 1,
+      "1": 276,
+      "4": 5,
+      "3": 27,
+      "2": 68
+    },
+    "longest_tip_gap": {
+      "seconds": 723,
+      "from_height": 452,
+      "to_height": 453,
+      "end_wall": "2026-11-25T17:13:51-06:00"
+    },
+    "no_update_before_last_sample": 46
+  },
+  "direct_solve_times": "NOT_INSTRUMENTED"
+}

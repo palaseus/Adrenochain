@@ -41,6 +41,7 @@ type Chain struct {
 	orphanCount           int
 	reorgDepth            uint64 // local memory-pruning hint, not a consensus rejection limit
 	observer              CanonicalObserver
+	commitObserverMu      sync.Mutex
 	pendingNotice         *CanonicalChange
 	commitProbeStage      string
 	commitProbe           func() error
@@ -136,6 +137,16 @@ func NewChain(config *ChainConfig, consensusConfig *consensus.ConsensusConfig, s
 		if chainState.Height != 0 {
 			return nil, fmt.Errorf("chain state has height without a tip")
 		}
+		// A missing tip with block files already on disk is an incomplete or
+		// incompatible directory. Creating a new genesis would write over that
+		// history's interpretation. Leave the files untouched.
+		existing, err := existingBlockFiles(chain.storage)
+		if err != nil {
+			return nil, err
+		}
+		if existing > 0 {
+			return nil, fmt.Errorf("data directory already contains %d block files but no chain tip; refusing to create a new genesis", existing)
+		}
 		chain.createGenesisBlock()
 		if err := chain.storage.StoreBlock(chain.genesisBlock); err != nil {
 			return nil, fmt.Errorf("failed to store genesis block: %w", err)
@@ -209,6 +220,20 @@ func NewChain(config *ChainConfig, consensusConfig *consensus.ConsensusConfig, s
 	}
 
 	return chain, nil
+}
+
+// existingBlockFiles reports how many hash-named block files a file store already
+// holds. Backends without that inventory report zero. The caller must not treat
+// zero as proof that a non-file backend is empty.
+func existingBlockFiles(s storage.StorageInterface) (int, error) {
+	type inventory interface {
+		CountBlockRecords() (int, error)
+	}
+	listed, ok := s.(inventory)
+	if !ok {
+		return 0, nil
+	}
+	return listed.CountBlockRecords()
 }
 
 // NetworkID returns a copy of the consensus identity committed in the genesis previous hash.
@@ -341,8 +366,8 @@ func (c *Chain) validateBlock(block *block.Block) error {
 			return fmt.Errorf("block timestamp unix %d is before previous block unix %d",
 				block.Header.Timestamp.Unix(), prevBlock.Header.Timestamp.Unix())
 		}
-		if block.Header.Timestamp.Unix() > time.Now().Unix()+2*60*60 {
-			return fmt.Errorf("block timestamp unix %d is too far in the future", block.Header.Timestamp.Unix())
+		if err := consensus.FutureTimestamp(block.Header.Timestamp.Unix(), time.Now().Unix()); err != nil {
+			return err
 		}
 	}
 
@@ -763,4 +788,12 @@ func constantTimeEqual(a, b []byte) bool {
 	}
 
 	return result == 0
+}
+
+// OperationalCapacity reports local storage capacity, independently of consensus.
+func (c *Chain) OperationalCapacity() error {
+	if checked, ok := c.storage.(interface{ CheckCapacity() error }); ok {
+		return checked.CheckCapacity()
+	}
+	return fmt.Errorf("storage capacity monitoring unsupported")
 }

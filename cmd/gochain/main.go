@@ -10,6 +10,7 @@ import (
 	stdnet "net"
 	"os"
 	"os/signal"
+	"path/filepath"
 	"strconv"
 	"strings"
 	"sync"
@@ -31,6 +32,7 @@ import (
 	"github.com/palaseus/adrenochain/pkg/storage"
 	nodesync "github.com/palaseus/adrenochain/pkg/sync"
 	"github.com/palaseus/adrenochain/pkg/utxo"
+	"github.com/palaseus/adrenochain/pkg/version"
 	"github.com/palaseus/adrenochain/pkg/wallet"
 	"github.com/spf13/cobra"
 	"github.com/spf13/viper"
@@ -38,22 +40,26 @@ import (
 )
 
 var (
-	configFile        string
-	port              int
-	listenIP          string
-	mining            bool
-	network           string
-	walletFile        string
-	passphrase        string
-	dataDirFlag       string
-	controlAddr       string
-	noDiscovery       bool
-	peerAddrs         []string
-	coinbaseScriptHex string
-	mineInterval      time.Duration
-	difficultyFactor  float64
-	retargetInterval  uint64
-	targetBlockTime   time.Duration
+	configFile         string
+	port               int
+	listenIP           string
+	mining             bool
+	network            string
+	walletFile         string
+	passphrase         string
+	dataDirFlag        string
+	dataBudget         int64
+	minFreeBytes       int64
+	controlAddr        string
+	txEventsPath       string
+	noDiscovery        bool
+	peerAddrs          []string
+	advertiseAddresses []string
+	coinbaseScriptHex  string
+	mineInterval       time.Duration
+	difficultyFactor   float64
+	retargetInterval   uint64
+	targetBlockTime    time.Duration
 )
 
 func main() {
@@ -74,8 +80,12 @@ and wallet functionality.`,
 	rootCmd.PersistentFlags().StringVar(&walletFile, "wallet-file", "wallet.dat", "path to wallet file")
 	rootCmd.PersistentFlags().StringVar(&passphrase, "passphrase", "", "passphrase for wallet encryption")
 	rootCmd.PersistentFlags().StringVar(&dataDirFlag, "data-dir", "", "blockchain data directory")
+	rootCmd.PersistentFlags().Int64Var(&dataBudget, "data-budget-bytes", 1<<30, "operational data-directory budget; 0 disables it; not a consensus rule")
+	rootCmd.PersistentFlags().Int64Var(&minFreeBytes, "min-free-bytes", 64<<20, "refuse writes below this free space; 0 disables it; not a consensus rule")
+	rootCmd.PersistentFlags().StringVar(&txEventsPath, "tx-events", "", "optional local experiment lifecycle journal; includes no private keys")
 	rootCmd.PersistentFlags().StringVar(&controlAddr, "control", "", "loopback diagnostic and node control address")
 	rootCmd.PersistentFlags().BoolVar(&noDiscovery, "no-discovery", false, "disable mDNS; the supported node has no Kademlia DHT")
+	rootCmd.PersistentFlags().StringSliceVar(&advertiseAddresses, "advertise-address", nil, "explicit advertised P2P multiaddr, for controlled proxies or mapped deployment")
 	rootCmd.PersistentFlags().StringSliceVar(&peerAddrs, "peer", nil, "explicit bootstrap multiaddr")
 	rootCmd.PersistentFlags().StringVar(&coinbaseScriptHex, "coinbase-script-hex", "", "hex scriptPubKey for mined coinbase outputs")
 	rootCmd.PersistentFlags().DurationVar(&mineInterval, "mine-interval", 0, "miner tick interval override")
@@ -103,12 +113,19 @@ func runNode(cmd *cobra.Command, args []string) error {
 	}
 
 	fmt.Println("Starting adrenochain node...")
+	fmt.Printf("Software: %s\n", version.Software)
+	fmt.Printf("Protocol: %s\n", version.Protocol)
+	fmt.Printf("Release: %s\n", version.Release)
 	fmt.Printf("Network profile: %s\n", network)
 	fmt.Printf("Port: %d\n", port)
 	fmt.Printf("Mining: %t\n", mining)
+	fmt.Printf("Data budget bytes: %d\n", dataBudget)
+	fmt.Printf("Min free bytes: %d\n", minFreeBytes)
 
 	// Create blockchain components
 	storageFactory := storage.NewStorageFactory()
+	storageFactory.MaxDataBytes = dataBudget
+	storageFactory.MinFreeBytes = minFreeBytes
 
 	// Determine storage type from config or use default
 	storageType := storage.StorageTypeFile // Default to file storage
@@ -161,27 +178,42 @@ func runNode(cmd *cobra.Command, args []string) error {
 		return fmt.Errorf("failed to create chain: %w", err)
 	}
 	fmt.Printf("NetworkDigest: %x\n", chain.NetworkID())
+	fmt.Printf("Peer identity file: %s\n", filepath.Join(dataDir, "p2p.key"))
 
 	mempoolConfig := mempool.DefaultMempoolConfig()
 	txPool := mempool.NewMempool(mempoolConfig)
+	if txEventsPath != "" {
+		journal, err := os.OpenFile(txEventsPath, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0600)
+		if err != nil {
+			return fmt.Errorf("transaction journal: %w", err)
+		}
+		defer journal.Close()
+		session := fmt.Sprintf("%d-%d", time.Now().UnixNano(), os.Getpid())
+		txPool.SetLifecycleObserver(func(event mempool.LifecycleEvent) {
+			record := struct {
+				Session string `json:"session"`
+				mempool.LifecycleEvent
+			}{session, event}
+			if err := json.NewEncoder(journal).Encode(record); err != nil {
+				fmt.Fprintf(os.Stderr, "LIFECYCLE_WRITE_FAILED %v\n", err)
+			}
+		})
+	}
+
 	// Admission uses the chain UTXO set, including its network identity.
 	txPool.SetUTXOSet(chain.UTXOSet)
 	var net *netpkg.Network
 	var txRelay *nodesync.TxRelay
+	announcements := make(chan []byte, 128)
 	announceTx := func(raw []byte) {
-		if net == nil || txRelay == nil {
-			return
-		}
-		for _, id := range net.ConnectedPeers() {
-			_ = txRelay.Announce(context.Background(), id, raw)
+		select {
+		case announcements <- append([]byte(nil), raw...):
+		default:
+			fmt.Fprintln(os.Stderr, "TX_PROPAGATION_QUEUE_FULL; local acceptance retained")
 		}
 	}
-	relay := &relayPool{pool: txPool, publish: func(raw []byte) {
-		if net != nil {
-			_ = net.PublishTransaction(raw)
-		}
-		announceTx(raw)
-	}}
+	relay := &relayPool{pool: txPool, publish: announceTx}
+
 	chain.SetCanonicalObserver(relay)
 
 	minerConfig := miner.DefaultMinerConfig()
@@ -206,9 +238,11 @@ func runNode(cmd *cobra.Command, args []string) error {
 	}
 	networkConfig := netpkg.DefaultNetworkConfig()
 	networkConfig.ListenPort = port
+	networkConfig.AdvertiseAddresses = append([]string(nil), advertiseAddresses...)
 	networkConfig.ListenIP = listenIP
 	networkConfig.EnableMDNS = !noDiscovery
 	networkConfig.DisableDiscovery = noDiscovery
+	networkConfig.IdentityPath = filepath.Join(dataDir, "p2p.key")
 	networkConfig.MaxPeers = 50
 	if len(peerAddrs) > 0 {
 		networkConfig.BootstrapPeers = append([]string(nil), peerAddrs...)
@@ -291,6 +325,27 @@ func runNode(cmd *cobra.Command, args []string) error {
 	// Create context for goroutines
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
+
+	propagationDone := make(chan struct{})
+	go func() {
+		defer close(propagationDone)
+		for {
+			select {
+			case <-ctx.Done():
+				return
+			case raw := <-announcements:
+				_ = net.PublishTransaction(raw)
+				delivery, cancel := context.WithTimeout(ctx, 2*time.Second)
+				for _, id := range net.ConnectedPeers() {
+					if delivery.Err() != nil {
+						break
+					}
+					_ = txRelay.Announce(delivery, id, raw)
+				}
+				cancel()
+			}
+		}
+	}()
 
 	// Enhanced block processing with better monitoring integration
 	go func() {
@@ -695,6 +750,7 @@ func runNode(cmd *cobra.Command, args []string) error {
 	}
 	miner.Close()
 	net.Close()
+	<-propagationDone
 
 	// Stop monitoring service if it was started
 	if monitoringService != nil {
@@ -769,6 +825,8 @@ func createWalletCmd() *cobra.Command {
 			fmt.Printf("Wallet created/loaded successfully!\n")
 			fmt.Printf("Default account address: %s\n", account.Address)
 			fmt.Printf("Public key: %x\n", account.PublicKey)
+			fmt.Println("Development wallet only. It is not bound to a network until send is given --network-digest.")
+			fmt.Println("Private key material stays in the local wallet file and is not printed.")
 
 			return nil
 		},
@@ -776,13 +834,17 @@ func createWalletCmd() *cobra.Command {
 }
 
 func createTransactionCmd() *cobra.Command {
-	var from, to string
+	var from, to, networkDigest string
 	var amount, fee uint64
 
 	cmd := &cobra.Command{
 		Use:   "send",
-		Short: "Send a transaction",
+		Short: "Construct a development transaction locally",
 		RunE: func(cmd *cobra.Command, args []string) error {
+			rawNetwork, err := hex.DecodeString(networkDigest)
+			if err != nil || len(rawNetwork) != 32 {
+				return fmt.Errorf("send requires --network-digest of the target development network")
+			}
 			// Create storage for wallet
 			walletStorageConfig := storage.DefaultStorageConfig().WithDataDir("./wallet_data")
 			walletStorage, err := storage.NewStorage(walletStorageConfig)
@@ -795,7 +857,10 @@ func createTransactionCmd() *cobra.Command {
 			walletConfig.WalletFile = walletFile
 			walletConfig.Passphrase = passphrase
 
-			us := utxo.NewUTXOSet() // Still a dummy UTXOSet for CLI commands
+			us := utxo.NewUTXOSet()
+			if err := us.BindNetwork(rawNetwork); err != nil {
+				return fmt.Errorf("failed to bind development network: %w", err)
+			}
 			wallet, err := wallet.NewWallet(walletConfig, us, walletStorage)
 			if err != nil {
 				return fmt.Errorf("failed to load wallet: %w", err)
@@ -811,12 +876,14 @@ func createTransactionCmd() *cobra.Command {
 				return fmt.Errorf("failed to save wallet: %w", err)
 			}
 
-			fmt.Printf("Transaction created successfully!\n")
+			fmt.Printf("Transaction constructed locally. It was not submitted.\n")
 			fmt.Printf("Hash: %x\n", tx.Hash)
 			fmt.Printf("From: %s\n", from)
 			fmt.Printf("To: %s\n", to)
 			fmt.Printf("Amount: %d\n", amount)
 			fmt.Printf("Fee: %d\n", fee)
+			fmt.Printf("NetworkDigest: %x\n", rawNetwork)
+			fmt.Println("Submit it through the node that serves this NetworkDigest. This command does not broadcast.")
 
 			return nil
 		},
@@ -824,6 +891,7 @@ func createTransactionCmd() *cobra.Command {
 
 	cmd.Flags().StringVar(&from, "from", "", "sender address")
 	cmd.Flags().StringVar(&to, "to", "", "recipient address")
+	cmd.Flags().StringVar(&networkDigest, "network-digest", "", "required 32-byte NetworkDigest hex of the target development network")
 	cmd.Flags().Uint64Var(&amount, "amount", 0, "amount to send")
 	cmd.Flags().Uint64Var(&fee, "fee", 0, "transaction fee")
 
@@ -839,30 +907,9 @@ func getBalanceCmd() *cobra.Command {
 
 	cmd := &cobra.Command{
 		Use:   "balance",
-		Short: "Get account balance",
+		Short: "Refuse a local balance that is not chain state",
 		RunE: func(cmd *cobra.Command, args []string) error {
-			// Create storage for wallet
-			walletStorageConfig := storage.DefaultStorageConfig().WithDataDir("./wallet_data")
-			walletStorage, err := storage.NewStorage(walletStorageConfig)
-			if err != nil {
-				return fmt.Errorf("failed to create wallet storage: %w", err)
-			}
-			defer walletStorage.Close()
-
-			walletConfig := wallet.DefaultWalletConfig()
-			walletConfig.WalletFile = walletFile
-			walletConfig.Passphrase = passphrase
-
-			us := utxo.NewUTXOSet() // Still a dummy UTXOSet for CLI commands
-			wallet, err := wallet.NewWallet(walletConfig, us, walletStorage)
-			if err != nil {
-				return fmt.Errorf("failed to load wallet: %w", err)
-			}
-
-			balance := wallet.GetBalance(address)
-			fmt.Printf("Balance for %s: %d\n", address, balance)
-
-			return nil
+			return fmt.Errorf("balance does not read chain state; use devnet-txwork balance against the node diagnostic for this development network")
 		},
 	}
 
@@ -1061,7 +1108,10 @@ func controlBind(addr string, fallbackPort int) string {
 	if err != nil {
 		return fmt.Sprintf("127.0.0.1:%d", fallbackPort)
 	}
-	if host == "" {
+	// API, metrics, and health use this helper. A configured public host is
+	// pulled back to loopback. The P2P listener is separate and defaults to
+	// 127.0.0.1 unless --listen-ip is set.
+	if host != "127.0.0.1" && host != "localhost" && host != "::1" {
 		host = "127.0.0.1"
 	}
 	if port == "" {

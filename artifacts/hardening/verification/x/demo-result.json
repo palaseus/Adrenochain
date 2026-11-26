@@ -1,0 +1,37 @@
+{
+  "result": "PASS",
+  "source_directory": "/tmp/adreno-tx-endurance.wSc9NA",
+  "steady_elapsed": 241,
+  "target_seconds": 240,
+  "drain_allowance_seconds": 600,
+  "exit_status": {
+    "exit_status": 0,
+    "completed": true
+  },
+  "cleanup": {
+    "owned_processes_exited": true,
+    "measurement_exit_status": 0
+  },
+  "lifecycle": {
+    "accepted": 94,
+    "counts": {
+      "confirmed": 94
+    },
+    "unique_events": 816,
+    "all_attributed": true
+  },
+  "money": {
+    "result": "PASS",
+    "blocks": 42,
+    "ordinary_transactions": 95,
+    "issued": 41000005,
+    "fees": 51870,
+    "coinbase_paid": 41051875,
+    "outstanding": 41000005,
+    "utxo_count": 137,
+    "final_tip": "0000002f11e535e898e8e0ab260d2390ebaed68dea893f955f475567920370b0",
+    "method": "Python integer replay of all canonical inputs and outputs; no Go monetary implementation imported"
+  },
+  "full_final_all_node_agreement": true,
+  "qualifies_four_hour": false
+}

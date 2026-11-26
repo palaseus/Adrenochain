@@ -1,6 +1,7 @@
 package storage
 
 import (
+	"fmt"
 	"github.com/palaseus/adrenochain/pkg/block"
 )
 
@@ -33,7 +34,11 @@ const (
 )
 
 // StorageFactory creates storage instances based on configuration
-type StorageFactory struct{}
+type StorageFactory struct {
+	// MaxDataBytes and MinFreeBytes apply to file storage. Zero disables the check.
+	MaxDataBytes int64
+	MinFreeBytes int64
+}
 
 // NewStorageFactory creates a new storage factory
 func NewStorageFactory() *StorageFactory {
@@ -44,12 +49,17 @@ func NewStorageFactory() *StorageFactory {
 func (f *StorageFactory) CreateStorage(storageType StorageType, dataDir string) (StorageInterface, error) {
 	switch storageType {
 	case StorageTypeLevelDB:
+		if f.MaxDataBytes > 0 || f.MinFreeBytes > 0 {
+			return nil, fmt.Errorf("LevelDB is experimental: operational capacity limits are unsupported; select file storage")
+		}
 		config := DefaultLevelDBStorageConfig().WithDataDir(dataDir)
 		return NewLevelDBStorage(config)
 	case StorageTypeFile:
 		fallthrough
 	default:
 		config := DefaultStorageConfig().WithDataDir(dataDir)
+		config.MaxDataBytes = f.MaxDataBytes
+		config.MinFreeBytes = f.MinFreeBytes
 		return NewStorage(config)
 	}
 }

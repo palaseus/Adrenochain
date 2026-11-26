@@ -1,3 +1,5 @@
+> Historical research context. This guide describes research components or earlier test notes, not the supported experimental native release. Current scope/evidence: [documentation index](README.md), [capability freeze](hardening/CAPABILITY_MATRIX.md), [Continuation X](hardening/CONTINUATION_X.md). Historical performance/completion claims below are not current qualification results.
+
 > Historical guide, not re-verified on 2026-11-24. A PDF commitment is not proof of canonical-chain inclusion, legal ownership, or independently verified time. Local files are not decentralized storage. Current commitment behavior is in `pkg/pdf/transaction.go` and `docs/hardening/DOCUMENT_ATTESTATION.md`.
 
 # PDF Upload Guide for adrenochain
@@ -503,11 +505,11 @@ go run main.go -v
 - **Email**: pdf-support@adrenochain.io
 
 ### Contributing
-We welcome contributions! Please see our [Contributing Guide](CONTRIBUTING.md) for details.
+We welcome contributions! Please see our [Contributing Guide](../CONTRIBUTING.md) for details.
 
 ## 📄 License
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+This project is licensed under the MIT License - see the [LICENSE](../LICENSE) file for details.
 
 ---
 

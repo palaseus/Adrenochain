@@ -1,3 +1,5 @@
+> Release context: this package/application guide does not establish a supported native network capability or production assurance. See the [current release scope](../../docs/hardening/CAPABILITY_MATRIX.md) and [Continuation X](../../docs/hardening/CONTINUATION_X.md). Research features and historical package metrics do not imply validated native financial execution.
+
 # `pkg/rwa` — Real-World Asset Tokenization (ERC-3643 / T-REX aligned)
 
 Compliant real-world asset (RWA) tokenization with embedded on-chain compliance,

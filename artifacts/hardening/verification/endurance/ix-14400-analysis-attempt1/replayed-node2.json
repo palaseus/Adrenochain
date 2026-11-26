@@ -1,0 +1,10 @@
+{
+  "network": "f63e8a72241547e49292cf64d4181baaf9c6091fad7592930747bbb26aef920e",
+  "tip": "00000189770f27520023dd65aca7f091f3b283664f4a142d9a961360707808e2",
+  "height": 538,
+  "work": "13804852568",
+  "difficulty": 23,
+  "outstanding": 538000005,
+  "coinbase_paid": 541275459,
+  "state_digest": "749f3711d8b21a8e9578fee4cb59cb6c3b484e397a93ee4464894ea0e3032bc2"
+}

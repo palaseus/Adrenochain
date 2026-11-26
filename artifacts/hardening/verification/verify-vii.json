@@ -1,0 +1,40 @@
+{
+  "script_exit": 0,
+  "when": "2026-11-25T05:40:21-06:00",
+  "go": "go1.26.11",
+  "cgo_enabled": "1",
+  "executable_sha256": "b1ad748b815776fc035ff9b9a861007ab6cb1302d227354dc2955de40befaf02",
+  "executable_inputs": 524,
+  "documentation_sha256_before_later_doc_edits": "1c4775ec618788d3d1fbdb403900bb64ef46fc1e1c30af6f636c31d562ae087e",
+  "coverage_statements": "72.2%",
+  "binary_sha256": "1fa60427866b923f24bada3ed5e653206d9af570089f5912e8db10b945d7a89c",
+  "binary_build": "go build -trimpath -o adrenochain ./cmd/gochain",
+  "govulncheck": "v1.10.0",
+  "vuln_db": "2026-11-24T15:56:00Z",
+  "vuln_source": "No vulnerabilities found.",
+  "vuln_binary": "No vulnerabilities found.",
+  "data_race_lines": 0,
+  "exits": {
+    "mod_verify": 0,
+    "build": 0,
+    "vet": 0,
+    "test": 0,
+    "cover": 0,
+    "race": 0,
+    "fuzz_merkle": 0,
+    "fuzz_wire": 0,
+    "fuzz_difficulty": 0,
+    "dist": 0,
+    "native_build": 0,
+    "govulncheck_install": 0,
+    "vuln_source": 0,
+    "vuln_binary": 0
+  },
+  "fuzz_execs": {
+    "merkle": 220877,
+    "wire": 886446,
+    "difficulty": 604434
+  },
+  "race_dist_seconds": 80.874,
+  "dedicated_dist_seconds": 80.304
+}

@@ -1,0 +1,46 @@
+{
+  "result": "PASS_RESEARCH_RUN",
+  "qualified_native_protocol": "UNCHANGED",
+  "seeds": [
+    20261125,
+    20365854,
+    20470583,
+    20575312,
+    20680041,
+    20784770,
+    20889499,
+    20994228
+  ],
+  "trials": 2760,
+  "blocks_cap_per_trial": 8192,
+  "wall_runtime_seconds": 184.7411691179732,
+  "validation": {
+    "result": "PASS",
+    "frozen_retarget_vectors": 4,
+    "exponential_samples": 100000,
+    "sample_mean": 9.97959880836684,
+    "sample_variance": 100.19867581722811,
+    "expected_mean": 10.0,
+    "expected_variance": 100.0,
+    "deterministic_seed_replay": true,
+    "outage_integrated_hazard": true
+  },
+  "assumptions": {
+    "aggregate_hashes_per_second": 6553.6,
+    "initial_exponent": 16,
+    "target_seconds": 10.0,
+    "fixed_per_block_overhead_seconds": 0.2,
+    "stochastic_model": "independent exponential required hashes; piecewise-constant hash rate integrated across shocks/outages",
+    "forks": false,
+    "signature_validation": false,
+    "physical_network": false
+  },
+  "limitations": [
+    "Finite horizons and block caps censor slow/fast profiles; no asymptotic stability claim.",
+    "Seed ranges are Monte Carlo variation, not a security bound or a confidence interval for real miners.",
+    "Named alternative families are independent float mathematical models, not reference-compatible native code.",
+    "No CPU cost, internet topology, fork competition, adversarial hashrate inference or economic security is modeled.",
+    "No simulation time counts toward actual endurance qualification."
+  ],
+  "source_sha256": "17b3cdeffc0cb75d36cdc3682da20a7fbc14d22c48b238b97bd3d04d931a8386"
+}

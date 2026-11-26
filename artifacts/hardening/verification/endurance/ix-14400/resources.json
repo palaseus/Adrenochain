@@ -1,0 +1,173 @@
+{
+  "samples": 1440,
+  "sampled_elapsed_seconds": 14400,
+  "rss_unit": "KiB",
+  "rss": {
+    "node0": {
+      "min": 33244,
+      "median": 46262.0,
+      "p95": 55968,
+      "max": 67936
+    },
+    "node1": {
+      "min": 29004,
+      "median": 47294.0,
+      "p95": 59916,
+      "max": 67532
+    },
+    "node2": {
+      "min": 29076,
+      "median": 48136.0,
+      "p95": 60540,
+      "max": 65376
+    }
+  },
+  "combined_rss": {
+    "min": 94676,
+    "median": 142178.0,
+    "p95": 176704,
+    "max": 188816
+  },
+  "goroutines_node0": {
+    "min": 74,
+    "median": 81.0,
+    "p95": 81,
+    "max": 97
+  },
+  "file_descriptors": {
+    "node0": {
+      "min": 16,
+      "median": 17.0,
+      "p95": 17,
+      "max": 24
+    },
+    "node1": {
+      "min": 12,
+      "median": 12.0,
+      "p95": 12,
+      "max": 20
+    },
+    "node2": {
+      "min": 11,
+      "median": 12.0,
+      "p95": 12,
+      "max": 20
+    }
+  },
+  "mempool_node0": {
+    "min": 0,
+    "median": 28.0,
+    "p95": 202,
+    "max": 387
+  },
+  "utxo_node0": {
+    "start": 5,
+    "end": 6529
+  },
+  "disk_KiB": {
+    "start": 108,
+    "end": 24636,
+    "max": 24636
+  },
+  "available_reserve": {
+    "tmp_free_bytes": {
+      "min": 54631424000,
+      "median": 55608221696.0,
+      "p95": 55694721024,
+      "max": 55806341120
+    },
+    "tmp_free_inodes": {
+      "min": 7360087,
+      "median": 7360994.5,
+      "p95": 7361512,
+      "max": 7361775
+    },
+    "workspace_free_bytes": {
+      "min": 93164208128,
+      "median": 93171630080.0,
+      "p95": 93230907392,
+      "max": 93231288320
+    },
+    "workspace_free_inodes": {
+      "min": 91415985,
+      "median": 91423233.0,
+      "p95": 91481131,
+      "max": 91481511
+    }
+  },
+  "cpu": {
+    "node0": {
+      "ticks_per_second": 100,
+      "observed_positive_delta_seconds": 21872.02,
+      "average_one_core_percent_lower_bound": 151.88902777777778
+    },
+    "node1": {
+      "ticks_per_second": 100,
+      "observed_positive_delta_seconds": 261.04,
+      "average_one_core_percent_lower_bound": 1.812777777777778
+    },
+    "node2": {
+      "ticks_per_second": 100,
+      "observed_positive_delta_seconds": 365.64,
+      "average_one_core_percent_lower_bound": 2.5391666666666666
+    }
+  },
+  "cpu_caveat": "Cumulative process ticks, sampled deltas; restart gaps omit work. One-core average, not instantaneous CPU utilization.",
+  "rss_growth_KiB": {
+    "node0": {
+      "first": 33244,
+      "last": 65184,
+      "delta": 31940
+    },
+    "node1": {
+      "first": 33152,
+      "last": 59920,
+      "delta": 26768
+    },
+    "node2": {
+      "first": 32604,
+      "last": 63712,
+      "delta": 31108
+    }
+  },
+  "rss_quarter_medians_KiB": {
+    "node0": [
+      39376.0,
+      44266.0,
+      48832.0,
+      52904.0
+    ],
+    "node1": [
+      38926.0,
+      44268.0,
+      50342.0,
+      56402.0
+    ],
+    "node2": [
+      39928.0,
+      45634.0,
+      51208.0,
+      57134.0
+    ]
+  },
+  "sampled_tip_disagreement_intervals": [
+    {
+      "start_seconds": 10,
+      "end_seconds": 40,
+      "observed_seconds": 30
+    },
+    {
+      "start_seconds": 550,
+      "end_seconds": 570,
+      "observed_seconds": 20
+    },
+    {
+      "start_seconds": 13753,
+      "end_seconds": 13763,
+      "observed_seconds": 10
+    }
+  ],
+  "sampled_agreement_caveat": "Tip identifiers on all three nodes; digest and work sampled only for node0 / nodes0-1 respectively. Sampling does not capture every transient.",
+  "longest_sampled_no_tip_advance_seconds_upper_bound": 723,
+  "memory_conclusion": "RSS grows alongside UTXO/history size; four hours cannot establish absence of leaks or production scalability. VSZ is not RSS."
+}

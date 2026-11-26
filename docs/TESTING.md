@@ -1,3 +1,5 @@
+> Historical research context. This guide describes research components or earlier test notes, not the supported experimental native release. Current scope/evidence: [documentation index](README.md), [capability freeze](hardening/CAPABILITY_MATRIX.md), [Continuation X](hardening/CONTINUATION_X.md). Historical performance/completion claims below are not current qualification results.
+
 # Comprehensive Testing Guide 🧪
 
 This guide covers all testing strategies, methodologies, and best practices for the adrenochain platform.
@@ -1000,7 +1002,7 @@ func TestValidation(t *testing.T) {
 - **[Architecture Guide](ARCHITECTURE.md)** - System design
 - **[Smart Contract Guide](SMART_CONTRACTS.md)** - Contract testing
 - **[DeFi Development](DEFI_DEVELOPMENT.md)** - Protocol testing
-- **[Security Guide](SECURITY.md)** - Security testing
+- **[Security Guide](../SECURITY.md)** - Security testing
 
 ---
 

@@ -1,0 +1,10 @@
+{
+  "status": "NOT_RUN",
+  "profile": "/media/genius/INTERNAL SSD/Adrenochain/artifacts/hardening/release/adreno-x-release-5det0t0c/qualification-24h/profile.json",
+  "profile_sha256": "a6be55e60aba25d0df1832e706fe7f80426aa479d5799f80c7797c7a36bd5b0d",
+  "steady_seconds": 86400,
+  "minimum_steady_confirmed": 12000,
+  "implicit_start_refused": 1,
+  "refusal_reason": "REFUSED: start requires an owner-authorized 24h execution window",
+  "started_record_exists": false
+}

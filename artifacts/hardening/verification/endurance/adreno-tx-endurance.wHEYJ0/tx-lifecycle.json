@@ -1,0 +1,3447 @@
+{
+  "accepted": 49,
+  "counts": {
+    "confirmed": 27,
+    "pending": 22
+  },
+  "unique_events": 363,
+  "all_attributed": true,
+  "transactions": [
+    {
+      "tx": "dd5a95daa1ff22b473c603981e8aa4fc2f36e3a4643c3997dac6757f6cfa292a",
+      "final_disposition": "confirmed",
+      "canonical": true,
+      "in_mempool": false,
+      "conflicts": [],
+      "events": [
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 1,
+          "at": "2026-11-25T18:40:35.280467213Z",
+          "tx": "dd5a95daa1ff22b473c603981e8aa4fc2f36e3a4643c3997dac6757f6cfa292a",
+          "state": "accepted",
+          "node": "n0"
+        },
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 2,
+          "at": "2026-11-25T18:40:35.281501753Z",
+          "tx": "dd5a95daa1ff22b473c603981e8aa4fc2f36e3a4643c3997dac6757f6cfa292a",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n0"
+        },
+        {
+          "session": "1795632033817655561-2819195",
+          "sequence": 1,
+          "at": "2026-11-25T18:40:35.295842984Z",
+          "tx": "dd5a95daa1ff22b473c603981e8aa4fc2f36e3a4643c3997dac6757f6cfa292a",
+          "state": "accepted",
+          "node": "n1"
+        },
+        {
+          "session": "1795632033817655561-2819195",
+          "sequence": 2,
+          "at": "2026-11-25T18:40:35.295937158Z",
+          "tx": "dd5a95daa1ff22b473c603981e8aa4fc2f36e3a4643c3997dac6757f6cfa292a",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n1"
+        },
+        {
+          "session": "1795632033821942390-2819202",
+          "sequence": 1,
+          "at": "2026-11-25T18:40:35.297045822Z",
+          "tx": "dd5a95daa1ff22b473c603981e8aa4fc2f36e3a4643c3997dac6757f6cfa292a",
+          "state": "accepted",
+          "node": "n2"
+        },
+        {
+          "session": "1795632033821942390-2819202",
+          "sequence": 2,
+          "at": "2026-11-25T18:40:35.297178457Z",
+          "tx": "dd5a95daa1ff22b473c603981e8aa4fc2f36e3a4643c3997dac6757f6cfa292a",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n2"
+        },
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 3,
+          "at": "2026-11-25T18:40:35.385357465Z",
+          "tx": "dd5a95daa1ff22b473c603981e8aa4fc2f36e3a4643c3997dac6757f6cfa292a",
+          "state": "confirmed",
+          "node": "n0"
+        },
+        {
+          "session": "1795632033821942390-2819202",
+          "sequence": 3,
+          "at": "2026-11-25T18:40:35.408279794Z",
+          "tx": "dd5a95daa1ff22b473c603981e8aa4fc2f36e3a4643c3997dac6757f6cfa292a",
+          "state": "confirmed",
+          "node": "n2"
+        },
+        {
+          "session": "1795632033817655561-2819195",
+          "sequence": 3,
+          "at": "2026-11-25T18:40:35.412242426Z",
+          "tx": "dd5a95daa1ff22b473c603981e8aa4fc2f36e3a4643c3997dac6757f6cfa292a",
+          "state": "confirmed",
+          "node": "n1"
+        }
+      ],
+      "last_local_reason": null
+    },
+    {
+      "tx": "bf44a993ec7bb079b257685cedb39344a82248ee50bedfc23982ce37580737c3",
+      "final_disposition": "confirmed",
+      "canonical": true,
+      "in_mempool": false,
+      "conflicts": [],
+      "events": [
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 4,
+          "at": "2026-11-25T18:40:37.411118734Z",
+          "tx": "bf44a993ec7bb079b257685cedb39344a82248ee50bedfc23982ce37580737c3",
+          "state": "accepted",
+          "node": "n0"
+        },
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 5,
+          "at": "2026-11-25T18:40:37.411642412Z",
+          "tx": "bf44a993ec7bb079b257685cedb39344a82248ee50bedfc23982ce37580737c3",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n0"
+        },
+        {
+          "session": "1795632033817655561-2819195",
+          "sequence": 4,
+          "at": "2026-11-25T18:40:37.412053286Z",
+          "tx": "bf44a993ec7bb079b257685cedb39344a82248ee50bedfc23982ce37580737c3",
+          "state": "accepted",
+          "node": "n1"
+        },
+        {
+          "session": "1795632033817655561-2819195",
+          "sequence": 5,
+          "at": "2026-11-25T18:40:37.412091907Z",
+          "tx": "bf44a993ec7bb079b257685cedb39344a82248ee50bedfc23982ce37580737c3",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n1"
+        },
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 6,
+          "at": "2026-11-25T18:40:37.59586692Z",
+          "tx": "bf44a993ec7bb079b257685cedb39344a82248ee50bedfc23982ce37580737c3",
+          "state": "confirmed",
+          "node": "n0"
+        },
+        {
+          "session": "1795632033817655561-2819195",
+          "sequence": 6,
+          "at": "2026-11-25T18:40:37.619575078Z",
+          "tx": "bf44a993ec7bb079b257685cedb39344a82248ee50bedfc23982ce37580737c3",
+          "state": "confirmed",
+          "node": "n1"
+        },
+        {
+          "session": "1795632033821942390-2819202",
+          "sequence": 25,
+          "at": "2026-11-25T18:41:19.006355043Z",
+          "tx": "bf44a993ec7bb079b257685cedb39344a82248ee50bedfc23982ce37580737c3",
+          "state": "confirmed",
+          "node": "n2"
+        }
+      ],
+      "last_local_reason": null
+    },
+    {
+      "tx": "0e0c21feac0e48c145546a9c572d7b79f14a8202c2a789f9bd8a4f4eaf5f46b8",
+      "final_disposition": "confirmed",
+      "canonical": true,
+      "in_mempool": false,
+      "conflicts": [],
+      "events": [
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 9,
+          "at": "2026-11-25T18:40:39.595598127Z",
+          "tx": "0e0c21feac0e48c145546a9c572d7b79f14a8202c2a789f9bd8a4f4eaf5f46b8",
+          "state": "accepted",
+          "node": "n0"
+        },
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 10,
+          "at": "2026-11-25T18:40:39.596362992Z",
+          "tx": "0e0c21feac0e48c145546a9c572d7b79f14a8202c2a789f9bd8a4f4eaf5f46b8",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n0"
+        },
+        {
+          "session": "1795632033817655561-2819195",
+          "sequence": 9,
+          "at": "2026-11-25T18:40:39.59682721Z",
+          "tx": "0e0c21feac0e48c145546a9c572d7b79f14a8202c2a789f9bd8a4f4eaf5f46b8",
+          "state": "accepted",
+          "node": "n1"
+        },
+        {
+          "session": "1795632033817655561-2819195",
+          "sequence": 10,
+          "at": "2026-11-25T18:40:39.596849025Z",
+          "tx": "0e0c21feac0e48c145546a9c572d7b79f14a8202c2a789f9bd8a4f4eaf5f46b8",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n1"
+        },
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 12,
+          "at": "2026-11-25T18:40:41.260809588Z",
+          "tx": "0e0c21feac0e48c145546a9c572d7b79f14a8202c2a789f9bd8a4f4eaf5f46b8",
+          "state": "confirmed",
+          "node": "n0"
+        },
+        {
+          "session": "1795632033817655561-2819195",
+          "sequence": 12,
+          "at": "2026-11-25T18:40:41.280365375Z",
+          "tx": "0e0c21feac0e48c145546a9c572d7b79f14a8202c2a789f9bd8a4f4eaf5f46b8",
+          "state": "confirmed",
+          "node": "n1"
+        },
+        {
+          "session": "1795632033821942390-2819202",
+          "sequence": 27,
+          "at": "2026-11-25T18:41:19.006392504Z",
+          "tx": "0e0c21feac0e48c145546a9c572d7b79f14a8202c2a789f9bd8a4f4eaf5f46b8",
+          "state": "confirmed",
+          "node": "n2"
+        }
+      ],
+      "last_local_reason": null
+    },
+    {
+      "tx": "41728a54203b2289bede223ea28dde3ea0ece2ed256cd43526ea5290fab79bbe",
+      "final_disposition": "confirmed",
+      "canonical": true,
+      "in_mempool": false,
+      "conflicts": [],
+      "events": [
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 13,
+          "at": "2026-11-25T18:40:41.736629884Z",
+          "tx": "41728a54203b2289bede223ea28dde3ea0ece2ed256cd43526ea5290fab79bbe",
+          "state": "accepted",
+          "node": "n0"
+        },
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 14,
+          "at": "2026-11-25T18:40:41.737335556Z",
+          "tx": "41728a54203b2289bede223ea28dde3ea0ece2ed256cd43526ea5290fab79bbe",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n0"
+        },
+        {
+          "session": "1795632033817655561-2819195",
+          "sequence": 13,
+          "at": "2026-11-25T18:40:41.738342841Z",
+          "tx": "41728a54203b2289bede223ea28dde3ea0ece2ed256cd43526ea5290fab79bbe",
+          "state": "accepted",
+          "node": "n1"
+        },
+        {
+          "session": "1795632033817655561-2819195",
+          "sequence": 14,
+          "at": "2026-11-25T18:40:41.738402281Z",
+          "tx": "41728a54203b2289bede223ea28dde3ea0ece2ed256cd43526ea5290fab79bbe",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n1"
+        },
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 21,
+          "at": "2026-11-25T18:40:49.459119316Z",
+          "tx": "41728a54203b2289bede223ea28dde3ea0ece2ed256cd43526ea5290fab79bbe",
+          "state": "confirmed",
+          "node": "n0"
+        },
+        {
+          "session": "1795632033817655561-2819195",
+          "sequence": 21,
+          "at": "2026-11-25T18:40:49.482041724Z",
+          "tx": "41728a54203b2289bede223ea28dde3ea0ece2ed256cd43526ea5290fab79bbe",
+          "state": "confirmed",
+          "node": "n1"
+        },
+        {
+          "session": "1795632033821942390-2819202",
+          "sequence": 28,
+          "at": "2026-11-25T18:41:19.006398264Z",
+          "tx": "41728a54203b2289bede223ea28dde3ea0ece2ed256cd43526ea5290fab79bbe",
+          "state": "confirmed",
+          "node": "n2"
+        }
+      ],
+      "last_local_reason": null
+    },
+    {
+      "tx": "6bb1640a47f9e08847c1ea9c640e250ee83a815e866586d66dbdfeaa1a525745",
+      "final_disposition": "confirmed",
+      "canonical": true,
+      "in_mempool": false,
+      "conflicts": [],
+      "events": [
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 15,
+          "at": "2026-11-25T18:40:43.894352949Z",
+          "tx": "6bb1640a47f9e08847c1ea9c640e250ee83a815e866586d66dbdfeaa1a525745",
+          "state": "accepted",
+          "node": "n0"
+        },
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 16,
+          "at": "2026-11-25T18:40:43.894986313Z",
+          "tx": "6bb1640a47f9e08847c1ea9c640e250ee83a815e866586d66dbdfeaa1a525745",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n0"
+        },
+        {
+          "session": "1795632033817655561-2819195",
+          "sequence": 15,
+          "at": "2026-11-25T18:40:43.895589975Z",
+          "tx": "6bb1640a47f9e08847c1ea9c640e250ee83a815e866586d66dbdfeaa1a525745",
+          "state": "accepted",
+          "node": "n1"
+        },
+        {
+          "session": "1795632033817655561-2819195",
+          "sequence": 16,
+          "at": "2026-11-25T18:40:43.895687771Z",
+          "tx": "6bb1640a47f9e08847c1ea9c640e250ee83a815e866586d66dbdfeaa1a525745",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n1"
+        },
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 51,
+          "at": "2026-11-25T18:41:18.355235478Z",
+          "tx": "6bb1640a47f9e08847c1ea9c640e250ee83a815e866586d66dbdfeaa1a525745",
+          "state": "confirmed",
+          "node": "n0"
+        },
+        {
+          "session": "1795632033817655561-2819195",
+          "sequence": 51,
+          "at": "2026-11-25T18:41:18.382879353Z",
+          "tx": "6bb1640a47f9e08847c1ea9c640e250ee83a815e866586d66dbdfeaa1a525745",
+          "state": "confirmed",
+          "node": "n1"
+        },
+        {
+          "session": "1795632033821942390-2819202",
+          "sequence": 30,
+          "at": "2026-11-25T18:41:19.006407744Z",
+          "tx": "6bb1640a47f9e08847c1ea9c640e250ee83a815e866586d66dbdfeaa1a525745",
+          "state": "confirmed",
+          "node": "n2"
+        }
+      ],
+      "last_local_reason": null
+    },
+    {
+      "tx": "c628afa0f3e6d64470d93dddb28533720a18a7c1d080a534fd475de84f1908d9",
+      "final_disposition": "confirmed",
+      "canonical": true,
+      "in_mempool": false,
+      "conflicts": [],
+      "events": [
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 17,
+          "at": "2026-11-25T18:40:46.021432183Z",
+          "tx": "c628afa0f3e6d64470d93dddb28533720a18a7c1d080a534fd475de84f1908d9",
+          "state": "accepted",
+          "node": "n0"
+        },
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 18,
+          "at": "2026-11-25T18:40:46.02193925Z",
+          "tx": "c628afa0f3e6d64470d93dddb28533720a18a7c1d080a534fd475de84f1908d9",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n0"
+        },
+        {
+          "session": "1795632033817655561-2819195",
+          "sequence": 17,
+          "at": "2026-11-25T18:40:46.022351431Z",
+          "tx": "c628afa0f3e6d64470d93dddb28533720a18a7c1d080a534fd475de84f1908d9",
+          "state": "accepted",
+          "node": "n1"
+        },
+        {
+          "session": "1795632033817655561-2819195",
+          "sequence": 18,
+          "at": "2026-11-25T18:40:46.022382513Z",
+          "tx": "c628afa0f3e6d64470d93dddb28533720a18a7c1d080a534fd475de84f1908d9",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n1"
+        },
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 52,
+          "at": "2026-11-25T18:41:18.355247242Z",
+          "tx": "c628afa0f3e6d64470d93dddb28533720a18a7c1d080a534fd475de84f1908d9",
+          "state": "confirmed",
+          "node": "n0"
+        },
+        {
+          "session": "1795632033817655561-2819195",
+          "sequence": 52,
+          "at": "2026-11-25T18:41:18.382885706Z",
+          "tx": "c628afa0f3e6d64470d93dddb28533720a18a7c1d080a534fd475de84f1908d9",
+          "state": "confirmed",
+          "node": "n1"
+        },
+        {
+          "session": "1795632033821942390-2819202",
+          "sequence": 31,
+          "at": "2026-11-25T18:41:19.006415261Z",
+          "tx": "c628afa0f3e6d64470d93dddb28533720a18a7c1d080a534fd475de84f1908d9",
+          "state": "confirmed",
+          "node": "n2"
+        }
+      ],
+      "last_local_reason": null
+    },
+    {
+      "tx": "36e1648edcf4babaa897ef27d370fe8405d0a6e3f6059d3de9e06b5b25809edd",
+      "final_disposition": "confirmed",
+      "canonical": true,
+      "in_mempool": false,
+      "conflicts": [],
+      "events": [
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 19,
+          "at": "2026-11-25T18:40:48.185017872Z",
+          "tx": "36e1648edcf4babaa897ef27d370fe8405d0a6e3f6059d3de9e06b5b25809edd",
+          "state": "accepted",
+          "node": "n0"
+        },
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 20,
+          "at": "2026-11-25T18:40:48.185997515Z",
+          "tx": "36e1648edcf4babaa897ef27d370fe8405d0a6e3f6059d3de9e06b5b25809edd",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n0"
+        },
+        {
+          "session": "1795632033817655561-2819195",
+          "sequence": 19,
+          "at": "2026-11-25T18:40:48.186608088Z",
+          "tx": "36e1648edcf4babaa897ef27d370fe8405d0a6e3f6059d3de9e06b5b25809edd",
+          "state": "accepted",
+          "node": "n1"
+        },
+        {
+          "session": "1795632033817655561-2819195",
+          "sequence": 20,
+          "at": "2026-11-25T18:40:48.186705866Z",
+          "tx": "36e1648edcf4babaa897ef27d370fe8405d0a6e3f6059d3de9e06b5b25809edd",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n1"
+        },
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 50,
+          "at": "2026-11-25T18:41:18.355189628Z",
+          "tx": "36e1648edcf4babaa897ef27d370fe8405d0a6e3f6059d3de9e06b5b25809edd",
+          "state": "confirmed",
+          "node": "n0"
+        },
+        {
+          "session": "1795632033817655561-2819195",
+          "sequence": 50,
+          "at": "2026-11-25T18:41:18.382849738Z",
+          "tx": "36e1648edcf4babaa897ef27d370fe8405d0a6e3f6059d3de9e06b5b25809edd",
+          "state": "confirmed",
+          "node": "n1"
+        },
+        {
+          "session": "1795632033821942390-2819202",
+          "sequence": 29,
+          "at": "2026-11-25T18:41:19.006403252Z",
+          "tx": "36e1648edcf4babaa897ef27d370fe8405d0a6e3f6059d3de9e06b5b25809edd",
+          "state": "confirmed",
+          "node": "n2"
+        }
+      ],
+      "last_local_reason": null
+    },
+    {
+      "tx": "dec96631d1dc92877353aae88da6507cd9cba28f4addba20fe171caf01d36802",
+      "final_disposition": "confirmed",
+      "canonical": true,
+      "in_mempool": false,
+      "conflicts": [],
+      "events": [
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 22,
+          "at": "2026-11-25T18:40:50.32088756Z",
+          "tx": "dec96631d1dc92877353aae88da6507cd9cba28f4addba20fe171caf01d36802",
+          "state": "accepted",
+          "node": "n0"
+        },
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 23,
+          "at": "2026-11-25T18:40:50.321301349Z",
+          "tx": "dec96631d1dc92877353aae88da6507cd9cba28f4addba20fe171caf01d36802",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n0"
+        },
+        {
+          "session": "1795632033817655561-2819195",
+          "sequence": 22,
+          "at": "2026-11-25T18:40:50.32172662Z",
+          "tx": "dec96631d1dc92877353aae88da6507cd9cba28f4addba20fe171caf01d36802",
+          "state": "accepted",
+          "node": "n1"
+        },
+        {
+          "session": "1795632033817655561-2819195",
+          "sequence": 23,
+          "at": "2026-11-25T18:40:50.321758011Z",
+          "tx": "dec96631d1dc92877353aae88da6507cd9cba28f4addba20fe171caf01d36802",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n1"
+        },
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 71,
+          "at": "2026-11-25T18:41:28.366183903Z",
+          "tx": "dec96631d1dc92877353aae88da6507cd9cba28f4addba20fe171caf01d36802",
+          "state": "confirmed",
+          "node": "n0"
+        },
+        {
+          "session": "1795632033821942390-2819202",
+          "sequence": 52,
+          "at": "2026-11-25T18:41:28.40700399Z",
+          "tx": "dec96631d1dc92877353aae88da6507cd9cba28f4addba20fe171caf01d36802",
+          "state": "confirmed",
+          "node": "n2"
+        },
+        {
+          "session": "1795632080646327176-2821252",
+          "sequence": 17,
+          "at": "2026-11-25T18:41:28.41107188Z",
+          "tx": "dec96631d1dc92877353aae88da6507cd9cba28f4addba20fe171caf01d36802",
+          "state": "confirmed",
+          "node": "n1"
+        }
+      ],
+      "last_local_reason": null
+    },
+    {
+      "tx": "9a673255e26c6ce3ecc4abcd6d8f6b6af00125a0dfdefbdb206bae0da973eae7",
+      "final_disposition": "confirmed",
+      "canonical": true,
+      "in_mempool": false,
+      "conflicts": [],
+      "events": [
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 24,
+          "at": "2026-11-25T18:40:52.481542969Z",
+          "tx": "9a673255e26c6ce3ecc4abcd6d8f6b6af00125a0dfdefbdb206bae0da973eae7",
+          "state": "accepted",
+          "node": "n0"
+        },
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 25,
+          "at": "2026-11-25T18:40:52.484057465Z",
+          "tx": "9a673255e26c6ce3ecc4abcd6d8f6b6af00125a0dfdefbdb206bae0da973eae7",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n0"
+        },
+        {
+          "session": "1795632033817655561-2819195",
+          "sequence": 24,
+          "at": "2026-11-25T18:40:52.484712234Z",
+          "tx": "9a673255e26c6ce3ecc4abcd6d8f6b6af00125a0dfdefbdb206bae0da973eae7",
+          "state": "accepted",
+          "node": "n1"
+        },
+        {
+          "session": "1795632033817655561-2819195",
+          "sequence": 25,
+          "at": "2026-11-25T18:40:52.484774859Z",
+          "tx": "9a673255e26c6ce3ecc4abcd6d8f6b6af00125a0dfdefbdb206bae0da973eae7",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n1"
+        },
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 67,
+          "at": "2026-11-25T18:41:28.366129467Z",
+          "tx": "9a673255e26c6ce3ecc4abcd6d8f6b6af00125a0dfdefbdb206bae0da973eae7",
+          "state": "confirmed",
+          "node": "n0"
+        },
+        {
+          "session": "1795632033821942390-2819202",
+          "sequence": 48,
+          "at": "2026-11-25T18:41:28.406985651Z",
+          "tx": "9a673255e26c6ce3ecc4abcd6d8f6b6af00125a0dfdefbdb206bae0da973eae7",
+          "state": "confirmed",
+          "node": "n2"
+        },
+        {
+          "session": "1795632080646327176-2821252",
+          "sequence": 13,
+          "at": "2026-11-25T18:41:28.411009615Z",
+          "tx": "9a673255e26c6ce3ecc4abcd6d8f6b6af00125a0dfdefbdb206bae0da973eae7",
+          "state": "confirmed",
+          "node": "n1"
+        }
+      ],
+      "last_local_reason": null
+    },
+    {
+      "tx": "4bf5a3f492617d4133811e52e4deaa57c47f03c320221d309be500bf3e16f8b1",
+      "final_disposition": "confirmed",
+      "canonical": true,
+      "in_mempool": false,
+      "conflicts": [],
+      "events": [
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 26,
+          "at": "2026-11-25T18:40:54.628887532Z",
+          "tx": "4bf5a3f492617d4133811e52e4deaa57c47f03c320221d309be500bf3e16f8b1",
+          "state": "accepted",
+          "node": "n0"
+        },
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 27,
+          "at": "2026-11-25T18:40:54.62942168Z",
+          "tx": "4bf5a3f492617d4133811e52e4deaa57c47f03c320221d309be500bf3e16f8b1",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n0"
+        },
+        {
+          "session": "1795632033817655561-2819195",
+          "sequence": 26,
+          "at": "2026-11-25T18:40:54.629846538Z",
+          "tx": "4bf5a3f492617d4133811e52e4deaa57c47f03c320221d309be500bf3e16f8b1",
+          "state": "accepted",
+          "node": "n1"
+        },
+        {
+          "session": "1795632033817655561-2819195",
+          "sequence": 27,
+          "at": "2026-11-25T18:40:54.63077785Z",
+          "tx": "4bf5a3f492617d4133811e52e4deaa57c47f03c320221d309be500bf3e16f8b1",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n1"
+        },
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 64,
+          "at": "2026-11-25T18:41:28.36611511Z",
+          "tx": "4bf5a3f492617d4133811e52e4deaa57c47f03c320221d309be500bf3e16f8b1",
+          "state": "confirmed",
+          "node": "n0"
+        },
+        {
+          "session": "1795632033821942390-2819202",
+          "sequence": 45,
+          "at": "2026-11-25T18:41:28.406968768Z",
+          "tx": "4bf5a3f492617d4133811e52e4deaa57c47f03c320221d309be500bf3e16f8b1",
+          "state": "confirmed",
+          "node": "n2"
+        },
+        {
+          "session": "1795632080646327176-2821252",
+          "sequence": 10,
+          "at": "2026-11-25T18:41:28.410992248Z",
+          "tx": "4bf5a3f492617d4133811e52e4deaa57c47f03c320221d309be500bf3e16f8b1",
+          "state": "confirmed",
+          "node": "n1"
+        }
+      ],
+      "last_local_reason": null
+    },
+    {
+      "tx": "7e9d82b9ed4e73675617b1482ca656b7a93fe79011c478be035614817a77d3e1",
+      "final_disposition": "confirmed",
+      "canonical": true,
+      "in_mempool": false,
+      "conflicts": [],
+      "events": [
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 28,
+          "at": "2026-11-25T18:40:56.769173306Z",
+          "tx": "7e9d82b9ed4e73675617b1482ca656b7a93fe79011c478be035614817a77d3e1",
+          "state": "accepted",
+          "node": "n0"
+        },
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 29,
+          "at": "2026-11-25T18:40:56.769661066Z",
+          "tx": "7e9d82b9ed4e73675617b1482ca656b7a93fe79011c478be035614817a77d3e1",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n0"
+        },
+        {
+          "session": "1795632033817655561-2819195",
+          "sequence": 28,
+          "at": "2026-11-25T18:40:56.770083079Z",
+          "tx": "7e9d82b9ed4e73675617b1482ca656b7a93fe79011c478be035614817a77d3e1",
+          "state": "accepted",
+          "node": "n1"
+        },
+        {
+          "session": "1795632033817655561-2819195",
+          "sequence": 29,
+          "at": "2026-11-25T18:40:56.770118583Z",
+          "tx": "7e9d82b9ed4e73675617b1482ca656b7a93fe79011c478be035614817a77d3e1",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n1"
+        },
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 66,
+          "at": "2026-11-25T18:41:28.366125018Z",
+          "tx": "7e9d82b9ed4e73675617b1482ca656b7a93fe79011c478be035614817a77d3e1",
+          "state": "confirmed",
+          "node": "n0"
+        },
+        {
+          "session": "1795632033821942390-2819202",
+          "sequence": 47,
+          "at": "2026-11-25T18:41:28.406979189Z",
+          "tx": "7e9d82b9ed4e73675617b1482ca656b7a93fe79011c478be035614817a77d3e1",
+          "state": "confirmed",
+          "node": "n2"
+        },
+        {
+          "session": "1795632080646327176-2821252",
+          "sequence": 12,
+          "at": "2026-11-25T18:41:28.411004081Z",
+          "tx": "7e9d82b9ed4e73675617b1482ca656b7a93fe79011c478be035614817a77d3e1",
+          "state": "confirmed",
+          "node": "n1"
+        }
+      ],
+      "last_local_reason": null
+    },
+    {
+      "tx": "dce8696aeff145c0c891a97886e4695aadb92f7df7748273ebd995c14d80c22e",
+      "final_disposition": "confirmed",
+      "canonical": true,
+      "in_mempool": false,
+      "conflicts": [],
+      "events": [
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 30,
+          "at": "2026-11-25T18:40:59.012494415Z",
+          "tx": "dce8696aeff145c0c891a97886e4695aadb92f7df7748273ebd995c14d80c22e",
+          "state": "accepted",
+          "node": "n0"
+        },
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 31,
+          "at": "2026-11-25T18:40:59.01327994Z",
+          "tx": "dce8696aeff145c0c891a97886e4695aadb92f7df7748273ebd995c14d80c22e",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n0"
+        },
+        {
+          "session": "1795632033817655561-2819195",
+          "sequence": 30,
+          "at": "2026-11-25T18:40:59.013646617Z",
+          "tx": "dce8696aeff145c0c891a97886e4695aadb92f7df7748273ebd995c14d80c22e",
+          "state": "accepted",
+          "node": "n1"
+        },
+        {
+          "session": "1795632033817655561-2819195",
+          "sequence": 31,
+          "at": "2026-11-25T18:40:59.013815634Z",
+          "tx": "dce8696aeff145c0c891a97886e4695aadb92f7df7748273ebd995c14d80c22e",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n1"
+        },
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 70,
+          "at": "2026-11-25T18:41:28.366155724Z",
+          "tx": "dce8696aeff145c0c891a97886e4695aadb92f7df7748273ebd995c14d80c22e",
+          "state": "confirmed",
+          "node": "n0"
+        },
+        {
+          "session": "1795632033821942390-2819202",
+          "sequence": 51,
+          "at": "2026-11-25T18:41:28.406999608Z",
+          "tx": "dce8696aeff145c0c891a97886e4695aadb92f7df7748273ebd995c14d80c22e",
+          "state": "confirmed",
+          "node": "n2"
+        },
+        {
+          "session": "1795632080646327176-2821252",
+          "sequence": 16,
+          "at": "2026-11-25T18:41:28.411052577Z",
+          "tx": "dce8696aeff145c0c891a97886e4695aadb92f7df7748273ebd995c14d80c22e",
+          "state": "confirmed",
+          "node": "n1"
+        }
+      ],
+      "last_local_reason": null
+    },
+    {
+      "tx": "f0142928c107c612ece67c598f8af0fda0081528f5cbdd715f321b17f3f9e87e",
+      "final_disposition": "confirmed",
+      "canonical": true,
+      "in_mempool": false,
+      "conflicts": [],
+      "events": [
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 32,
+          "at": "2026-11-25T18:41:01.129136296Z",
+          "tx": "f0142928c107c612ece67c598f8af0fda0081528f5cbdd715f321b17f3f9e87e",
+          "state": "accepted",
+          "node": "n0"
+        },
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 33,
+          "at": "2026-11-25T18:41:01.129876435Z",
+          "tx": "f0142928c107c612ece67c598f8af0fda0081528f5cbdd715f321b17f3f9e87e",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n0"
+        },
+        {
+          "session": "1795632033817655561-2819195",
+          "sequence": 32,
+          "at": "2026-11-25T18:41:01.130390294Z",
+          "tx": "f0142928c107c612ece67c598f8af0fda0081528f5cbdd715f321b17f3f9e87e",
+          "state": "accepted",
+          "node": "n1"
+        },
+        {
+          "session": "1795632033817655561-2819195",
+          "sequence": 33,
+          "at": "2026-11-25T18:41:01.130432438Z",
+          "tx": "f0142928c107c612ece67c598f8af0fda0081528f5cbdd715f321b17f3f9e87e",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n1"
+        },
+        {
+          "session": "1795632033821942390-2819202",
+          "sequence": 7,
+          "at": "2026-11-25T18:41:01.130432898Z",
+          "tx": "f0142928c107c612ece67c598f8af0fda0081528f5cbdd715f321b17f3f9e87e",
+          "state": "accepted",
+          "node": "n2"
+        },
+        {
+          "session": "1795632033821942390-2819202",
+          "sequence": 8,
+          "at": "2026-11-25T18:41:01.130479213Z",
+          "tx": "f0142928c107c612ece67c598f8af0fda0081528f5cbdd715f321b17f3f9e87e",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n2"
+        },
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 74,
+          "at": "2026-11-25T18:41:28.366231425Z",
+          "tx": "f0142928c107c612ece67c598f8af0fda0081528f5cbdd715f321b17f3f9e87e",
+          "state": "confirmed",
+          "node": "n0"
+        },
+        {
+          "session": "1795632033821942390-2819202",
+          "sequence": 55,
+          "at": "2026-11-25T18:41:28.407017495Z",
+          "tx": "f0142928c107c612ece67c598f8af0fda0081528f5cbdd715f321b17f3f9e87e",
+          "state": "confirmed",
+          "node": "n2"
+        },
+        {
+          "session": "1795632080646327176-2821252",
+          "sequence": 20,
+          "at": "2026-11-25T18:41:28.411104417Z",
+          "tx": "f0142928c107c612ece67c598f8af0fda0081528f5cbdd715f321b17f3f9e87e",
+          "state": "confirmed",
+          "node": "n1"
+        }
+      ],
+      "last_local_reason": null
+    },
+    {
+      "tx": "e3993ffee13929cc80fa7280cf166365230cf76ba5dbf52e01b6ce05129a9d60",
+      "final_disposition": "confirmed",
+      "canonical": true,
+      "in_mempool": false,
+      "conflicts": [],
+      "events": [
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 34,
+          "at": "2026-11-25T18:41:03.259419751Z",
+          "tx": "e3993ffee13929cc80fa7280cf166365230cf76ba5dbf52e01b6ce05129a9d60",
+          "state": "accepted",
+          "node": "n0"
+        },
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 35,
+          "at": "2026-11-25T18:41:03.259921699Z",
+          "tx": "e3993ffee13929cc80fa7280cf166365230cf76ba5dbf52e01b6ce05129a9d60",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n0"
+        },
+        {
+          "session": "1795632033817655561-2819195",
+          "sequence": 34,
+          "at": "2026-11-25T18:41:03.26053119Z",
+          "tx": "e3993ffee13929cc80fa7280cf166365230cf76ba5dbf52e01b6ce05129a9d60",
+          "state": "accepted",
+          "node": "n1"
+        },
+        {
+          "session": "1795632033821942390-2819202",
+          "sequence": 9,
+          "at": "2026-11-25T18:41:03.260602389Z",
+          "tx": "e3993ffee13929cc80fa7280cf166365230cf76ba5dbf52e01b6ce05129a9d60",
+          "state": "rejected",
+          "reason": "transaction validation failed: transaction validation failed: input UTXO not found: 41728a54203b2289bede223ea28dde3ea0ece2ed256cd43526ea5290fab79bbe:1",
+          "node": "n2"
+        },
+        {
+          "session": "1795632033817655561-2819195",
+          "sequence": 35,
+          "at": "2026-11-25T18:41:03.260613223Z",
+          "tx": "e3993ffee13929cc80fa7280cf166365230cf76ba5dbf52e01b6ce05129a9d60",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n1"
+        },
+        {
+          "session": "1795632033821942390-2819202",
+          "sequence": 10,
+          "at": "2026-11-25T18:41:03.260937849Z",
+          "tx": "e3993ffee13929cc80fa7280cf166365230cf76ba5dbf52e01b6ce05129a9d60",
+          "state": "rejected",
+          "reason": "transaction validation failed: transaction validation failed: input UTXO not found: 41728a54203b2289bede223ea28dde3ea0ece2ed256cd43526ea5290fab79bbe:1",
+          "node": "n2"
+        },
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 73,
+          "at": "2026-11-25T18:41:28.366208535Z",
+          "tx": "e3993ffee13929cc80fa7280cf166365230cf76ba5dbf52e01b6ce05129a9d60",
+          "state": "confirmed",
+          "node": "n0"
+        },
+        {
+          "session": "1795632033821942390-2819202",
+          "sequence": 54,
+          "at": "2026-11-25T18:41:28.407012595Z",
+          "tx": "e3993ffee13929cc80fa7280cf166365230cf76ba5dbf52e01b6ce05129a9d60",
+          "state": "confirmed",
+          "node": "n2"
+        },
+        {
+          "session": "1795632080646327176-2821252",
+          "sequence": 19,
+          "at": "2026-11-25T18:41:28.411097591Z",
+          "tx": "e3993ffee13929cc80fa7280cf166365230cf76ba5dbf52e01b6ce05129a9d60",
+          "state": "confirmed",
+          "node": "n1"
+        }
+      ],
+      "last_local_reason": null
+    },
+    {
+      "tx": "2cd7d4a8922a53649bbc45e0c358c5071c40e0a62165216a00ca5230b0cecc87",
+      "final_disposition": "confirmed",
+      "canonical": true,
+      "in_mempool": false,
+      "conflicts": [],
+      "events": [
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 36,
+          "at": "2026-11-25T18:41:05.379612194Z",
+          "tx": "2cd7d4a8922a53649bbc45e0c358c5071c40e0a62165216a00ca5230b0cecc87",
+          "state": "accepted",
+          "node": "n0"
+        },
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 37,
+          "at": "2026-11-25T18:41:05.380177318Z",
+          "tx": "2cd7d4a8922a53649bbc45e0c358c5071c40e0a62165216a00ca5230b0cecc87",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n0"
+        },
+        {
+          "session": "1795632033817655561-2819195",
+          "sequence": 36,
+          "at": "2026-11-25T18:41:05.380623384Z",
+          "tx": "2cd7d4a8922a53649bbc45e0c358c5071c40e0a62165216a00ca5230b0cecc87",
+          "state": "accepted",
+          "node": "n1"
+        },
+        {
+          "session": "1795632033817655561-2819195",
+          "sequence": 37,
+          "at": "2026-11-25T18:41:05.380656054Z",
+          "tx": "2cd7d4a8922a53649bbc45e0c358c5071c40e0a62165216a00ca5230b0cecc87",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n1"
+        },
+        {
+          "session": "1795632033821942390-2819202",
+          "sequence": 11,
+          "at": "2026-11-25T18:41:05.380728848Z",
+          "tx": "2cd7d4a8922a53649bbc45e0c358c5071c40e0a62165216a00ca5230b0cecc87",
+          "state": "accepted",
+          "node": "n2"
+        },
+        {
+          "session": "1795632033821942390-2819202",
+          "sequence": 12,
+          "at": "2026-11-25T18:41:05.380805778Z",
+          "tx": "2cd7d4a8922a53649bbc45e0c358c5071c40e0a62165216a00ca5230b0cecc87",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n2"
+        },
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 63,
+          "at": "2026-11-25T18:41:28.366110509Z",
+          "tx": "2cd7d4a8922a53649bbc45e0c358c5071c40e0a62165216a00ca5230b0cecc87",
+          "state": "confirmed",
+          "node": "n0"
+        },
+        {
+          "session": "1795632033821942390-2819202",
+          "sequence": 44,
+          "at": "2026-11-25T18:41:28.406964389Z",
+          "tx": "2cd7d4a8922a53649bbc45e0c358c5071c40e0a62165216a00ca5230b0cecc87",
+          "state": "confirmed",
+          "node": "n2"
+        },
+        {
+          "session": "1795632080646327176-2821252",
+          "sequence": 9,
+          "at": "2026-11-25T18:41:28.410977414Z",
+          "tx": "2cd7d4a8922a53649bbc45e0c358c5071c40e0a62165216a00ca5230b0cecc87",
+          "state": "confirmed",
+          "node": "n1"
+        }
+      ],
+      "last_local_reason": null
+    },
+    {
+      "tx": "ab32dc9c3ecd7c15ae4deb24009b077f89b09bdab733267ee102597aead9662d",
+      "final_disposition": "confirmed",
+      "canonical": true,
+      "in_mempool": false,
+      "conflicts": [],
+      "events": [
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 38,
+          "at": "2026-11-25T18:41:07.520765111Z",
+          "tx": "ab32dc9c3ecd7c15ae4deb24009b077f89b09bdab733267ee102597aead9662d",
+          "state": "accepted",
+          "node": "n0"
+        },
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 39,
+          "at": "2026-11-25T18:41:07.521555614Z",
+          "tx": "ab32dc9c3ecd7c15ae4deb24009b077f89b09bdab733267ee102597aead9662d",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n0"
+        },
+        {
+          "session": "1795632033821942390-2819202",
+          "sequence": 13,
+          "at": "2026-11-25T18:41:07.522188947Z",
+          "tx": "ab32dc9c3ecd7c15ae4deb24009b077f89b09bdab733267ee102597aead9662d",
+          "state": "accepted",
+          "node": "n2"
+        },
+        {
+          "session": "1795632033817655561-2819195",
+          "sequence": 38,
+          "at": "2026-11-25T18:41:07.522462125Z",
+          "tx": "ab32dc9c3ecd7c15ae4deb24009b077f89b09bdab733267ee102597aead9662d",
+          "state": "accepted",
+          "node": "n1"
+        },
+        {
+          "session": "1795632033817655561-2819195",
+          "sequence": 39,
+          "at": "2026-11-25T18:41:07.522520231Z",
+          "tx": "ab32dc9c3ecd7c15ae4deb24009b077f89b09bdab733267ee102597aead9662d",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n1"
+        },
+        {
+          "session": "1795632033821942390-2819202",
+          "sequence": 14,
+          "at": "2026-11-25T18:41:07.522916857Z",
+          "tx": "ab32dc9c3ecd7c15ae4deb24009b077f89b09bdab733267ee102597aead9662d",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n2"
+        },
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 68,
+          "at": "2026-11-25T18:41:28.366134313Z",
+          "tx": "ab32dc9c3ecd7c15ae4deb24009b077f89b09bdab733267ee102597aead9662d",
+          "state": "confirmed",
+          "node": "n0"
+        },
+        {
+          "session": "1795632033821942390-2819202",
+          "sequence": 49,
+          "at": "2026-11-25T18:41:28.406990507Z",
+          "tx": "ab32dc9c3ecd7c15ae4deb24009b077f89b09bdab733267ee102597aead9662d",
+          "state": "confirmed",
+          "node": "n2"
+        },
+        {
+          "session": "1795632080646327176-2821252",
+          "sequence": 14,
+          "at": "2026-11-25T18:41:28.411016425Z",
+          "tx": "ab32dc9c3ecd7c15ae4deb24009b077f89b09bdab733267ee102597aead9662d",
+          "state": "confirmed",
+          "node": "n1"
+        }
+      ],
+      "last_local_reason": null
+    },
+    {
+      "tx": "b2ecdd7684395bff48dbc7494ffe132dfc035bae2a3026da99b6b50dbd0402e1",
+      "final_disposition": "confirmed",
+      "canonical": true,
+      "in_mempool": false,
+      "conflicts": [],
+      "events": [
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 40,
+          "at": "2026-11-25T18:41:09.689326198Z",
+          "tx": "b2ecdd7684395bff48dbc7494ffe132dfc035bae2a3026da99b6b50dbd0402e1",
+          "state": "accepted",
+          "node": "n0"
+        },
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 41,
+          "at": "2026-11-25T18:41:09.689871496Z",
+          "tx": "b2ecdd7684395bff48dbc7494ffe132dfc035bae2a3026da99b6b50dbd0402e1",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n0"
+        },
+        {
+          "session": "1795632033817655561-2819195",
+          "sequence": 40,
+          "at": "2026-11-25T18:41:09.690334416Z",
+          "tx": "b2ecdd7684395bff48dbc7494ffe132dfc035bae2a3026da99b6b50dbd0402e1",
+          "state": "accepted",
+          "node": "n1"
+        },
+        {
+          "session": "1795632033817655561-2819195",
+          "sequence": 41,
+          "at": "2026-11-25T18:41:09.690421896Z",
+          "tx": "b2ecdd7684395bff48dbc7494ffe132dfc035bae2a3026da99b6b50dbd0402e1",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n1"
+        },
+        {
+          "session": "1795632033821942390-2819202",
+          "sequence": 15,
+          "at": "2026-11-25T18:41:09.690630029Z",
+          "tx": "b2ecdd7684395bff48dbc7494ffe132dfc035bae2a3026da99b6b50dbd0402e1",
+          "state": "accepted",
+          "node": "n2"
+        },
+        {
+          "session": "1795632033821942390-2819202",
+          "sequence": 16,
+          "at": "2026-11-25T18:41:09.690837407Z",
+          "tx": "b2ecdd7684395bff48dbc7494ffe132dfc035bae2a3026da99b6b50dbd0402e1",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n2"
+        },
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 69,
+          "at": "2026-11-25T18:41:28.366140203Z",
+          "tx": "b2ecdd7684395bff48dbc7494ffe132dfc035bae2a3026da99b6b50dbd0402e1",
+          "state": "confirmed",
+          "node": "n0"
+        },
+        {
+          "session": "1795632033821942390-2819202",
+          "sequence": 50,
+          "at": "2026-11-25T18:41:28.40699498Z",
+          "tx": "b2ecdd7684395bff48dbc7494ffe132dfc035bae2a3026da99b6b50dbd0402e1",
+          "state": "confirmed",
+          "node": "n2"
+        },
+        {
+          "session": "1795632080646327176-2821252",
+          "sequence": 15,
+          "at": "2026-11-25T18:41:28.411032068Z",
+          "tx": "b2ecdd7684395bff48dbc7494ffe132dfc035bae2a3026da99b6b50dbd0402e1",
+          "state": "confirmed",
+          "node": "n1"
+        }
+      ],
+      "last_local_reason": null
+    },
+    {
+      "tx": "e213dd272ccb660a40e8c68944186a85874be37139ef87d26023a45c11a38885",
+      "final_disposition": "confirmed",
+      "canonical": true,
+      "in_mempool": false,
+      "conflicts": [],
+      "events": [
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 42,
+          "at": "2026-11-25T18:41:11.816819464Z",
+          "tx": "e213dd272ccb660a40e8c68944186a85874be37139ef87d26023a45c11a38885",
+          "state": "accepted",
+          "node": "n0"
+        },
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 43,
+          "at": "2026-11-25T18:41:11.817540428Z",
+          "tx": "e213dd272ccb660a40e8c68944186a85874be37139ef87d26023a45c11a38885",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n0"
+        },
+        {
+          "session": "1795632033821942390-2819202",
+          "sequence": 17,
+          "at": "2026-11-25T18:41:11.817880965Z",
+          "tx": "e213dd272ccb660a40e8c68944186a85874be37139ef87d26023a45c11a38885",
+          "state": "accepted",
+          "node": "n2"
+        },
+        {
+          "session": "1795632033817655561-2819195",
+          "sequence": 42,
+          "at": "2026-11-25T18:41:11.817948473Z",
+          "tx": "e213dd272ccb660a40e8c68944186a85874be37139ef87d26023a45c11a38885",
+          "state": "accepted",
+          "node": "n1"
+        },
+        {
+          "session": "1795632033821942390-2819202",
+          "sequence": 18,
+          "at": "2026-11-25T18:41:11.818179263Z",
+          "tx": "e213dd272ccb660a40e8c68944186a85874be37139ef87d26023a45c11a38885",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n2"
+        },
+        {
+          "session": "1795632033817655561-2819195",
+          "sequence": 43,
+          "at": "2026-11-25T18:41:11.81837637Z",
+          "tx": "e213dd272ccb660a40e8c68944186a85874be37139ef87d26023a45c11a38885",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n1"
+        },
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 72,
+          "at": "2026-11-25T18:41:28.366204092Z",
+          "tx": "e213dd272ccb660a40e8c68944186a85874be37139ef87d26023a45c11a38885",
+          "state": "confirmed",
+          "node": "n0"
+        },
+        {
+          "session": "1795632033821942390-2819202",
+          "sequence": 53,
+          "at": "2026-11-25T18:41:28.407008308Z",
+          "tx": "e213dd272ccb660a40e8c68944186a85874be37139ef87d26023a45c11a38885",
+          "state": "confirmed",
+          "node": "n2"
+        },
+        {
+          "session": "1795632080646327176-2821252",
+          "sequence": 18,
+          "at": "2026-11-25T18:41:28.411078359Z",
+          "tx": "e213dd272ccb660a40e8c68944186a85874be37139ef87d26023a45c11a38885",
+          "state": "confirmed",
+          "node": "n1"
+        }
+      ],
+      "last_local_reason": null
+    },
+    {
+      "tx": "7d5fd91c3b67f7df2a9da4e94cc9b64e4aa6048b9d7eeb7cd4cce27d1d191623",
+      "final_disposition": "confirmed",
+      "canonical": true,
+      "in_mempool": false,
+      "conflicts": [],
+      "events": [
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 44,
+          "at": "2026-11-25T18:41:13.938402959Z",
+          "tx": "7d5fd91c3b67f7df2a9da4e94cc9b64e4aa6048b9d7eeb7cd4cce27d1d191623",
+          "state": "accepted",
+          "node": "n0"
+        },
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 45,
+          "at": "2026-11-25T18:41:13.939055915Z",
+          "tx": "7d5fd91c3b67f7df2a9da4e94cc9b64e4aa6048b9d7eeb7cd4cce27d1d191623",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n0"
+        },
+        {
+          "session": "1795632033821942390-2819202",
+          "sequence": 19,
+          "at": "2026-11-25T18:41:13.939380351Z",
+          "tx": "7d5fd91c3b67f7df2a9da4e94cc9b64e4aa6048b9d7eeb7cd4cce27d1d191623",
+          "state": "rejected",
+          "reason": "transaction validation failed: transaction validation failed: input UTXO not found: 271c926d7b11ec4b835e0bc0e87f588e166b81a8b88a2a9750dc0fa17fb1065a:0",
+          "node": "n2"
+        },
+        {
+          "session": "1795632033817655561-2819195",
+          "sequence": 44,
+          "at": "2026-11-25T18:41:13.939523364Z",
+          "tx": "7d5fd91c3b67f7df2a9da4e94cc9b64e4aa6048b9d7eeb7cd4cce27d1d191623",
+          "state": "accepted",
+          "node": "n1"
+        },
+        {
+          "session": "1795632033817655561-2819195",
+          "sequence": 45,
+          "at": "2026-11-25T18:41:13.939577905Z",
+          "tx": "7d5fd91c3b67f7df2a9da4e94cc9b64e4aa6048b9d7eeb7cd4cce27d1d191623",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n1"
+        },
+        {
+          "session": "1795632033821942390-2819202",
+          "sequence": 20,
+          "at": "2026-11-25T18:41:13.939720676Z",
+          "tx": "7d5fd91c3b67f7df2a9da4e94cc9b64e4aa6048b9d7eeb7cd4cce27d1d191623",
+          "state": "rejected",
+          "reason": "transaction validation failed: transaction validation failed: input UTXO not found: 271c926d7b11ec4b835e0bc0e87f588e166b81a8b88a2a9750dc0fa17fb1065a:0",
+          "node": "n2"
+        },
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 65,
+          "at": "2026-11-25T18:41:28.366120591Z",
+          "tx": "7d5fd91c3b67f7df2a9da4e94cc9b64e4aa6048b9d7eeb7cd4cce27d1d191623",
+          "state": "confirmed",
+          "node": "n0"
+        },
+        {
+          "session": "1795632033821942390-2819202",
+          "sequence": 46,
+          "at": "2026-11-25T18:41:28.406973695Z",
+          "tx": "7d5fd91c3b67f7df2a9da4e94cc9b64e4aa6048b9d7eeb7cd4cce27d1d191623",
+          "state": "confirmed",
+          "node": "n2"
+        },
+        {
+          "session": "1795632080646327176-2821252",
+          "sequence": 11,
+          "at": "2026-11-25T18:41:28.410998535Z",
+          "tx": "7d5fd91c3b67f7df2a9da4e94cc9b64e4aa6048b9d7eeb7cd4cce27d1d191623",
+          "state": "confirmed",
+          "node": "n1"
+        }
+      ],
+      "last_local_reason": null
+    },
+    {
+      "tx": "021fa568e8c452a7ef70d591917d6872b9c28635c21cd173621e3a9353f82a00",
+      "final_disposition": "confirmed",
+      "canonical": true,
+      "in_mempool": false,
+      "conflicts": [],
+      "events": [
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 46,
+          "at": "2026-11-25T18:41:16.207743419Z",
+          "tx": "021fa568e8c452a7ef70d591917d6872b9c28635c21cd173621e3a9353f82a00",
+          "state": "accepted",
+          "node": "n0"
+        },
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 47,
+          "at": "2026-11-25T18:41:16.208522162Z",
+          "tx": "021fa568e8c452a7ef70d591917d6872b9c28635c21cd173621e3a9353f82a00",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n0"
+        },
+        {
+          "session": "1795632033821942390-2819202",
+          "sequence": 21,
+          "at": "2026-11-25T18:41:16.208723003Z",
+          "tx": "021fa568e8c452a7ef70d591917d6872b9c28635c21cd173621e3a9353f82a00",
+          "state": "rejected",
+          "reason": "transaction validation failed: transaction validation failed: input UTXO not found: 0e0c21feac0e48c145546a9c572d7b79f14a8202c2a789f9bd8a4f4eaf5f46b8:1",
+          "node": "n2"
+        },
+        {
+          "session": "1795632033817655561-2819195",
+          "sequence": 46,
+          "at": "2026-11-25T18:41:16.209484279Z",
+          "tx": "021fa568e8c452a7ef70d591917d6872b9c28635c21cd173621e3a9353f82a00",
+          "state": "accepted",
+          "node": "n1"
+        },
+        {
+          "session": "1795632033817655561-2819195",
+          "sequence": 47,
+          "at": "2026-11-25T18:41:16.210177837Z",
+          "tx": "021fa568e8c452a7ef70d591917d6872b9c28635c21cd173621e3a9353f82a00",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n1"
+        },
+        {
+          "session": "1795632033821942390-2819202",
+          "sequence": 22,
+          "at": "2026-11-25T18:41:16.211930956Z",
+          "tx": "021fa568e8c452a7ef70d591917d6872b9c28635c21cd173621e3a9353f82a00",
+          "state": "rejected",
+          "reason": "transaction validation failed: transaction validation failed: input UTXO not found: 0e0c21feac0e48c145546a9c572d7b79f14a8202c2a789f9bd8a4f4eaf5f46b8:1",
+          "node": "n2"
+        },
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 61,
+          "at": "2026-11-25T18:41:28.366067988Z",
+          "tx": "021fa568e8c452a7ef70d591917d6872b9c28635c21cd173621e3a9353f82a00",
+          "state": "confirmed",
+          "node": "n0"
+        },
+        {
+          "session": "1795632033821942390-2819202",
+          "sequence": 42,
+          "at": "2026-11-25T18:41:28.406931004Z",
+          "tx": "021fa568e8c452a7ef70d591917d6872b9c28635c21cd173621e3a9353f82a00",
+          "state": "confirmed",
+          "node": "n2"
+        },
+        {
+          "session": "1795632080646327176-2821252",
+          "sequence": 7,
+          "at": "2026-11-25T18:41:28.410917319Z",
+          "tx": "021fa568e8c452a7ef70d591917d6872b9c28635c21cd173621e3a9353f82a00",
+          "state": "confirmed",
+          "node": "n1"
+        }
+      ],
+      "last_local_reason": null
+    },
+    {
+      "tx": "167df0a1c71b0111f2135fab0ba04aaffc0f32188685899685c454fb118f97c6",
+      "final_disposition": "confirmed",
+      "canonical": true,
+      "in_mempool": false,
+      "conflicts": [],
+      "events": [
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 48,
+          "at": "2026-11-25T18:41:18.330889183Z",
+          "tx": "167df0a1c71b0111f2135fab0ba04aaffc0f32188685899685c454fb118f97c6",
+          "state": "accepted",
+          "node": "n0"
+        },
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 49,
+          "at": "2026-11-25T18:41:18.331625123Z",
+          "tx": "167df0a1c71b0111f2135fab0ba04aaffc0f32188685899685c454fb118f97c6",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n0"
+        },
+        {
+          "session": "1795632033817655561-2819195",
+          "sequence": 48,
+          "at": "2026-11-25T18:41:18.332023371Z",
+          "tx": "167df0a1c71b0111f2135fab0ba04aaffc0f32188685899685c454fb118f97c6",
+          "state": "accepted",
+          "node": "n1"
+        },
+        {
+          "session": "1795632033817655561-2819195",
+          "sequence": 49,
+          "at": "2026-11-25T18:41:18.332072804Z",
+          "tx": "167df0a1c71b0111f2135fab0ba04aaffc0f32188685899685c454fb118f97c6",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n1"
+        },
+        {
+          "session": "1795632033821942390-2819202",
+          "sequence": 23,
+          "at": "2026-11-25T18:41:18.332324035Z",
+          "tx": "167df0a1c71b0111f2135fab0ba04aaffc0f32188685899685c454fb118f97c6",
+          "state": "accepted",
+          "node": "n2"
+        },
+        {
+          "session": "1795632033821942390-2819202",
+          "sequence": 24,
+          "at": "2026-11-25T18:41:18.332373721Z",
+          "tx": "167df0a1c71b0111f2135fab0ba04aaffc0f32188685899685c454fb118f97c6",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n2"
+        },
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 62,
+          "at": "2026-11-25T18:41:28.366103661Z",
+          "tx": "167df0a1c71b0111f2135fab0ba04aaffc0f32188685899685c454fb118f97c6",
+          "state": "confirmed",
+          "node": "n0"
+        },
+        {
+          "session": "1795632033821942390-2819202",
+          "sequence": 43,
+          "at": "2026-11-25T18:41:28.406958877Z",
+          "tx": "167df0a1c71b0111f2135fab0ba04aaffc0f32188685899685c454fb118f97c6",
+          "state": "confirmed",
+          "node": "n2"
+        },
+        {
+          "session": "1795632080646327176-2821252",
+          "sequence": 8,
+          "at": "2026-11-25T18:41:28.410966086Z",
+          "tx": "167df0a1c71b0111f2135fab0ba04aaffc0f32188685899685c454fb118f97c6",
+          "state": "confirmed",
+          "node": "n1"
+        }
+      ],
+      "last_local_reason": null
+    },
+    {
+      "tx": "4acc49df8131156ac22ba6ece32edcd1e8ede59d7626b7e33a888c77d51bac27",
+      "final_disposition": "confirmed",
+      "canonical": true,
+      "in_mempool": false,
+      "conflicts": [],
+      "events": [
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 53,
+          "at": "2026-11-25T18:41:20.506807224Z",
+          "tx": "4acc49df8131156ac22ba6ece32edcd1e8ede59d7626b7e33a888c77d51bac27",
+          "state": "accepted",
+          "node": "n0"
+        },
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 54,
+          "at": "2026-11-25T18:41:20.507429469Z",
+          "tx": "4acc49df8131156ac22ba6ece32edcd1e8ede59d7626b7e33a888c77d51bac27",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n0"
+        },
+        {
+          "session": "1795632033821942390-2819202",
+          "sequence": 34,
+          "at": "2026-11-25T18:41:20.508061028Z",
+          "tx": "4acc49df8131156ac22ba6ece32edcd1e8ede59d7626b7e33a888c77d51bac27",
+          "state": "accepted",
+          "node": "n2"
+        },
+        {
+          "session": "1795632033821942390-2819202",
+          "sequence": 35,
+          "at": "2026-11-25T18:41:20.5080945Z",
+          "tx": "4acc49df8131156ac22ba6ece32edcd1e8ede59d7626b7e33a888c77d51bac27",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n2"
+        },
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 78,
+          "at": "2026-11-25T18:41:30.004978451Z",
+          "tx": "4acc49df8131156ac22ba6ece32edcd1e8ede59d7626b7e33a888c77d51bac27",
+          "state": "confirmed",
+          "node": "n0"
+        },
+        {
+          "session": "1795632033821942390-2819202",
+          "sequence": 59,
+          "at": "2026-11-25T18:41:30.040131426Z",
+          "tx": "4acc49df8131156ac22ba6ece32edcd1e8ede59d7626b7e33a888c77d51bac27",
+          "state": "confirmed",
+          "node": "n2"
+        },
+        {
+          "session": "1795632080646327176-2821252",
+          "sequence": 24,
+          "at": "2026-11-25T18:41:30.044438795Z",
+          "tx": "4acc49df8131156ac22ba6ece32edcd1e8ede59d7626b7e33a888c77d51bac27",
+          "state": "confirmed",
+          "node": "n1"
+        }
+      ],
+      "last_local_reason": null
+    },
+    {
+      "tx": "08d3f1b142ae73296e7987e52ec6af6181993360daa99f6d7e41737ce478ccc3",
+      "final_disposition": "confirmed",
+      "canonical": true,
+      "in_mempool": false,
+      "conflicts": [],
+      "events": [
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 55,
+          "at": "2026-11-25T18:41:22.66895956Z",
+          "tx": "08d3f1b142ae73296e7987e52ec6af6181993360daa99f6d7e41737ce478ccc3",
+          "state": "accepted",
+          "node": "n0"
+        },
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 56,
+          "at": "2026-11-25T18:41:22.669719006Z",
+          "tx": "08d3f1b142ae73296e7987e52ec6af6181993360daa99f6d7e41737ce478ccc3",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n0"
+        },
+        {
+          "session": "1795632033821942390-2819202",
+          "sequence": 36,
+          "at": "2026-11-25T18:41:22.67021915Z",
+          "tx": "08d3f1b142ae73296e7987e52ec6af6181993360daa99f6d7e41737ce478ccc3",
+          "state": "accepted",
+          "node": "n2"
+        },
+        {
+          "session": "1795632080646327176-2821252",
+          "sequence": 1,
+          "at": "2026-11-25T18:41:22.670409084Z",
+          "tx": "08d3f1b142ae73296e7987e52ec6af6181993360daa99f6d7e41737ce478ccc3",
+          "state": "accepted",
+          "node": "n1"
+        },
+        {
+          "session": "1795632080646327176-2821252",
+          "sequence": 2,
+          "at": "2026-11-25T18:41:22.670513247Z",
+          "tx": "08d3f1b142ae73296e7987e52ec6af6181993360daa99f6d7e41737ce478ccc3",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n1"
+        },
+        {
+          "session": "1795632033821942390-2819202",
+          "sequence": 37,
+          "at": "2026-11-25T18:41:22.67070564Z",
+          "tx": "08d3f1b142ae73296e7987e52ec6af6181993360daa99f6d7e41737ce478ccc3",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n2"
+        },
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 77,
+          "at": "2026-11-25T18:41:30.004952606Z",
+          "tx": "08d3f1b142ae73296e7987e52ec6af6181993360daa99f6d7e41737ce478ccc3",
+          "state": "confirmed",
+          "node": "n0"
+        },
+        {
+          "session": "1795632033821942390-2819202",
+          "sequence": 58,
+          "at": "2026-11-25T18:41:30.040099683Z",
+          "tx": "08d3f1b142ae73296e7987e52ec6af6181993360daa99f6d7e41737ce478ccc3",
+          "state": "confirmed",
+          "node": "n2"
+        },
+        {
+          "session": "1795632080646327176-2821252",
+          "sequence": 23,
+          "at": "2026-11-25T18:41:30.044412689Z",
+          "tx": "08d3f1b142ae73296e7987e52ec6af6181993360daa99f6d7e41737ce478ccc3",
+          "state": "confirmed",
+          "node": "n1"
+        }
+      ],
+      "last_local_reason": null
+    },
+    {
+      "tx": "8a1b20445d8f1201cb22b21f54023d38b98a57d941403951bbbb8d6a25c62e97",
+      "final_disposition": "confirmed",
+      "canonical": true,
+      "in_mempool": false,
+      "conflicts": [],
+      "events": [
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 57,
+          "at": "2026-11-25T18:41:24.820449824Z",
+          "tx": "8a1b20445d8f1201cb22b21f54023d38b98a57d941403951bbbb8d6a25c62e97",
+          "state": "accepted",
+          "node": "n0"
+        },
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 58,
+          "at": "2026-11-25T18:41:24.821267767Z",
+          "tx": "8a1b20445d8f1201cb22b21f54023d38b98a57d941403951bbbb8d6a25c62e97",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n0"
+        },
+        {
+          "session": "1795632033821942390-2819202",
+          "sequence": 38,
+          "at": "2026-11-25T18:41:24.822334591Z",
+          "tx": "8a1b20445d8f1201cb22b21f54023d38b98a57d941403951bbbb8d6a25c62e97",
+          "state": "accepted",
+          "node": "n2"
+        },
+        {
+          "session": "1795632080646327176-2821252",
+          "sequence": 3,
+          "at": "2026-11-25T18:41:24.822687848Z",
+          "tx": "8a1b20445d8f1201cb22b21f54023d38b98a57d941403951bbbb8d6a25c62e97",
+          "state": "accepted",
+          "node": "n1"
+        },
+        {
+          "session": "1795632080646327176-2821252",
+          "sequence": 4,
+          "at": "2026-11-25T18:41:24.822774568Z",
+          "tx": "8a1b20445d8f1201cb22b21f54023d38b98a57d941403951bbbb8d6a25c62e97",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n1"
+        },
+        {
+          "session": "1795632033821942390-2819202",
+          "sequence": 39,
+          "at": "2026-11-25T18:41:24.822867251Z",
+          "tx": "8a1b20445d8f1201cb22b21f54023d38b98a57d941403951bbbb8d6a25c62e97",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n2"
+        },
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 79,
+          "at": "2026-11-25T18:41:30.004984268Z",
+          "tx": "8a1b20445d8f1201cb22b21f54023d38b98a57d941403951bbbb8d6a25c62e97",
+          "state": "confirmed",
+          "node": "n0"
+        },
+        {
+          "session": "1795632033821942390-2819202",
+          "sequence": 60,
+          "at": "2026-11-25T18:41:30.040140236Z",
+          "tx": "8a1b20445d8f1201cb22b21f54023d38b98a57d941403951bbbb8d6a25c62e97",
+          "state": "confirmed",
+          "node": "n2"
+        },
+        {
+          "session": "1795632080646327176-2821252",
+          "sequence": 25,
+          "at": "2026-11-25T18:41:30.044450234Z",
+          "tx": "8a1b20445d8f1201cb22b21f54023d38b98a57d941403951bbbb8d6a25c62e97",
+          "state": "confirmed",
+          "node": "n1"
+        }
+      ],
+      "last_local_reason": null
+    },
+    {
+      "tx": "eb96c681df297e348b50ac62a6fc513ae548e767e63df618fab1d95277ca3784",
+      "final_disposition": "confirmed",
+      "canonical": true,
+      "in_mempool": false,
+      "conflicts": [],
+      "events": [
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 59,
+          "at": "2026-11-25T18:41:26.961484568Z",
+          "tx": "eb96c681df297e348b50ac62a6fc513ae548e767e63df618fab1d95277ca3784",
+          "state": "accepted",
+          "node": "n0"
+        },
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 60,
+          "at": "2026-11-25T18:41:26.961995097Z",
+          "tx": "eb96c681df297e348b50ac62a6fc513ae548e767e63df618fab1d95277ca3784",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n0"
+        },
+        {
+          "session": "1795632080646327176-2821252",
+          "sequence": 5,
+          "at": "2026-11-25T18:41:26.962451195Z",
+          "tx": "eb96c681df297e348b50ac62a6fc513ae548e767e63df618fab1d95277ca3784",
+          "state": "accepted",
+          "node": "n1"
+        },
+        {
+          "session": "1795632080646327176-2821252",
+          "sequence": 6,
+          "at": "2026-11-25T18:41:26.962530701Z",
+          "tx": "eb96c681df297e348b50ac62a6fc513ae548e767e63df618fab1d95277ca3784",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n1"
+        },
+        {
+          "session": "1795632033821942390-2819202",
+          "sequence": 40,
+          "at": "2026-11-25T18:41:26.962591662Z",
+          "tx": "eb96c681df297e348b50ac62a6fc513ae548e767e63df618fab1d95277ca3784",
+          "state": "accepted",
+          "node": "n2"
+        },
+        {
+          "session": "1795632033821942390-2819202",
+          "sequence": 41,
+          "at": "2026-11-25T18:41:26.962667653Z",
+          "tx": "eb96c681df297e348b50ac62a6fc513ae548e767e63df618fab1d95277ca3784",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n2"
+        },
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 80,
+          "at": "2026-11-25T18:41:30.004989324Z",
+          "tx": "eb96c681df297e348b50ac62a6fc513ae548e767e63df618fab1d95277ca3784",
+          "state": "confirmed",
+          "node": "n0"
+        },
+        {
+          "session": "1795632033821942390-2819202",
+          "sequence": 61,
+          "at": "2026-11-25T18:41:30.040153199Z",
+          "tx": "eb96c681df297e348b50ac62a6fc513ae548e767e63df618fab1d95277ca3784",
+          "state": "confirmed",
+          "node": "n2"
+        },
+        {
+          "session": "1795632080646327176-2821252",
+          "sequence": 26,
+          "at": "2026-11-25T18:41:30.044454683Z",
+          "tx": "eb96c681df297e348b50ac62a6fc513ae548e767e63df618fab1d95277ca3784",
+          "state": "confirmed",
+          "node": "n1"
+        }
+      ],
+      "last_local_reason": null
+    },
+    {
+      "tx": "8c2318375574f4f0df1e63a78d484982f83668b8f2a7623fda8beec91abea58a",
+      "final_disposition": "confirmed",
+      "canonical": true,
+      "in_mempool": false,
+      "conflicts": [],
+      "events": [
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 75,
+          "at": "2026-11-25T18:41:29.100093251Z",
+          "tx": "8c2318375574f4f0df1e63a78d484982f83668b8f2a7623fda8beec91abea58a",
+          "state": "accepted",
+          "node": "n0"
+        },
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 76,
+          "at": "2026-11-25T18:41:29.100761935Z",
+          "tx": "8c2318375574f4f0df1e63a78d484982f83668b8f2a7623fda8beec91abea58a",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n0"
+        },
+        {
+          "session": "1795632033821942390-2819202",
+          "sequence": 56,
+          "at": "2026-11-25T18:41:29.101441102Z",
+          "tx": "8c2318375574f4f0df1e63a78d484982f83668b8f2a7623fda8beec91abea58a",
+          "state": "accepted",
+          "node": "n2"
+        },
+        {
+          "session": "1795632080646327176-2821252",
+          "sequence": 21,
+          "at": "2026-11-25T18:41:29.101631032Z",
+          "tx": "8c2318375574f4f0df1e63a78d484982f83668b8f2a7623fda8beec91abea58a",
+          "state": "accepted",
+          "node": "n1"
+        },
+        {
+          "session": "1795632080646327176-2821252",
+          "sequence": 22,
+          "at": "2026-11-25T18:41:29.101672402Z",
+          "tx": "8c2318375574f4f0df1e63a78d484982f83668b8f2a7623fda8beec91abea58a",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n1"
+        },
+        {
+          "session": "1795632033821942390-2819202",
+          "sequence": 57,
+          "at": "2026-11-25T18:41:29.101757127Z",
+          "tx": "8c2318375574f4f0df1e63a78d484982f83668b8f2a7623fda8beec91abea58a",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n2"
+        },
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 81,
+          "at": "2026-11-25T18:41:30.363913081Z",
+          "tx": "8c2318375574f4f0df1e63a78d484982f83668b8f2a7623fda8beec91abea58a",
+          "state": "confirmed",
+          "node": "n0"
+        },
+        {
+          "session": "1795632033821942390-2819202",
+          "sequence": 62,
+          "at": "2026-11-25T18:41:30.387762725Z",
+          "tx": "8c2318375574f4f0df1e63a78d484982f83668b8f2a7623fda8beec91abea58a",
+          "state": "confirmed",
+          "node": "n2"
+        },
+        {
+          "session": "1795632080646327176-2821252",
+          "sequence": 27,
+          "at": "2026-11-25T18:41:30.392514846Z",
+          "tx": "8c2318375574f4f0df1e63a78d484982f83668b8f2a7623fda8beec91abea58a",
+          "state": "confirmed",
+          "node": "n1"
+        }
+      ],
+      "last_local_reason": null
+    },
+    {
+      "tx": "ea365924697d9fe587330c9fb3cfce7920a8d16ace1fbc1daf3a141036efe384",
+      "final_disposition": "confirmed",
+      "canonical": true,
+      "in_mempool": false,
+      "conflicts": [],
+      "events": [
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 82,
+          "at": "2026-11-25T18:41:31.263068734Z",
+          "tx": "ea365924697d9fe587330c9fb3cfce7920a8d16ace1fbc1daf3a141036efe384",
+          "state": "accepted",
+          "node": "n0"
+        },
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 83,
+          "at": "2026-11-25T18:41:31.263922094Z",
+          "tx": "ea365924697d9fe587330c9fb3cfce7920a8d16ace1fbc1daf3a141036efe384",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n0"
+        },
+        {
+          "session": "1795632080646327176-2821252",
+          "sequence": 28,
+          "at": "2026-11-25T18:41:31.264320793Z",
+          "tx": "ea365924697d9fe587330c9fb3cfce7920a8d16ace1fbc1daf3a141036efe384",
+          "state": "accepted",
+          "node": "n1"
+        },
+        {
+          "session": "1795632080646327176-2821252",
+          "sequence": 29,
+          "at": "2026-11-25T18:41:31.26437796Z",
+          "tx": "ea365924697d9fe587330c9fb3cfce7920a8d16ace1fbc1daf3a141036efe384",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n1"
+        },
+        {
+          "session": "1795632033821942390-2819202",
+          "sequence": 63,
+          "at": "2026-11-25T18:41:31.264560434Z",
+          "tx": "ea365924697d9fe587330c9fb3cfce7920a8d16ace1fbc1daf3a141036efe384",
+          "state": "accepted",
+          "node": "n2"
+        },
+        {
+          "session": "1795632033821942390-2819202",
+          "sequence": 64,
+          "at": "2026-11-25T18:41:31.264610396Z",
+          "tx": "ea365924697d9fe587330c9fb3cfce7920a8d16ace1fbc1daf3a141036efe384",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n2"
+        },
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 84,
+          "at": "2026-11-25T18:41:33.124248619Z",
+          "tx": "ea365924697d9fe587330c9fb3cfce7920a8d16ace1fbc1daf3a141036efe384",
+          "state": "confirmed",
+          "node": "n0"
+        },
+        {
+          "session": "1795632080646327176-2821252",
+          "sequence": 30,
+          "at": "2026-11-25T18:41:33.156048985Z",
+          "tx": "ea365924697d9fe587330c9fb3cfce7920a8d16ace1fbc1daf3a141036efe384",
+          "state": "confirmed",
+          "node": "n1"
+        },
+        {
+          "session": "1795632033821942390-2819202",
+          "sequence": 65,
+          "at": "2026-11-25T18:41:33.160065039Z",
+          "tx": "ea365924697d9fe587330c9fb3cfce7920a8d16ace1fbc1daf3a141036efe384",
+          "state": "confirmed",
+          "node": "n2"
+        }
+      ],
+      "last_local_reason": null
+    },
+    {
+      "tx": "fb2b9074c3a3fef284bfa09508b66c3529cbb5b3a3b6d11cdbf6308347374651",
+      "final_disposition": "pending",
+      "canonical": false,
+      "in_mempool": true,
+      "conflicts": [],
+      "events": [
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 85,
+          "at": "2026-11-25T18:41:33.389479992Z",
+          "tx": "fb2b9074c3a3fef284bfa09508b66c3529cbb5b3a3b6d11cdbf6308347374651",
+          "state": "accepted",
+          "node": "n0"
+        },
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 86,
+          "at": "2026-11-25T18:41:33.390140905Z",
+          "tx": "fb2b9074c3a3fef284bfa09508b66c3529cbb5b3a3b6d11cdbf6308347374651",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n0"
+        },
+        {
+          "session": "1795632080646327176-2821252",
+          "sequence": 31,
+          "at": "2026-11-25T18:41:33.391224003Z",
+          "tx": "fb2b9074c3a3fef284bfa09508b66c3529cbb5b3a3b6d11cdbf6308347374651",
+          "state": "accepted",
+          "node": "n1"
+        },
+        {
+          "session": "1795632080646327176-2821252",
+          "sequence": 32,
+          "at": "2026-11-25T18:41:33.391351155Z",
+          "tx": "fb2b9074c3a3fef284bfa09508b66c3529cbb5b3a3b6d11cdbf6308347374651",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n1"
+        },
+        {
+          "session": "1795632033821942390-2819202",
+          "sequence": 66,
+          "at": "2026-11-25T18:41:33.39156222Z",
+          "tx": "fb2b9074c3a3fef284bfa09508b66c3529cbb5b3a3b6d11cdbf6308347374651",
+          "state": "accepted",
+          "node": "n2"
+        },
+        {
+          "session": "1795632033821942390-2819202",
+          "sequence": 67,
+          "at": "2026-11-25T18:41:33.392131565Z",
+          "tx": "fb2b9074c3a3fef284bfa09508b66c3529cbb5b3a3b6d11cdbf6308347374651",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n2"
+        }
+      ],
+      "last_local_reason": "transaction already in mempool"
+    },
+    {
+      "tx": "366f397d0bd943813f89a7a786dbc7cd9285cd3921f3db6e755958b683c569cf",
+      "final_disposition": "pending",
+      "canonical": false,
+      "in_mempool": true,
+      "conflicts": [],
+      "events": [
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 87,
+          "at": "2026-11-25T18:41:35.553945931Z",
+          "tx": "366f397d0bd943813f89a7a786dbc7cd9285cd3921f3db6e755958b683c569cf",
+          "state": "accepted",
+          "node": "n0"
+        },
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 88,
+          "at": "2026-11-25T18:41:35.554549959Z",
+          "tx": "366f397d0bd943813f89a7a786dbc7cd9285cd3921f3db6e755958b683c569cf",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n0"
+        },
+        {
+          "session": "1795632080646327176-2821252",
+          "sequence": 33,
+          "at": "2026-11-25T18:41:35.554962105Z",
+          "tx": "366f397d0bd943813f89a7a786dbc7cd9285cd3921f3db6e755958b683c569cf",
+          "state": "accepted",
+          "node": "n1"
+        },
+        {
+          "session": "1795632080646327176-2821252",
+          "sequence": 34,
+          "at": "2026-11-25T18:41:35.554996786Z",
+          "tx": "366f397d0bd943813f89a7a786dbc7cd9285cd3921f3db6e755958b683c569cf",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n1"
+        },
+        {
+          "session": "1795632033821942390-2819202",
+          "sequence": 68,
+          "at": "2026-11-25T18:41:35.555042768Z",
+          "tx": "366f397d0bd943813f89a7a786dbc7cd9285cd3921f3db6e755958b683c569cf",
+          "state": "accepted",
+          "node": "n2"
+        },
+        {
+          "session": "1795632033821942390-2819202",
+          "sequence": 69,
+          "at": "2026-11-25T18:41:35.555079111Z",
+          "tx": "366f397d0bd943813f89a7a786dbc7cd9285cd3921f3db6e755958b683c569cf",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n2"
+        }
+      ],
+      "last_local_reason": "transaction already in mempool"
+    },
+    {
+      "tx": "0480a1ea2e59858cd4822f1a9ed8f2eb2a12675aa26b1962184a1d460c49b18f",
+      "final_disposition": "pending",
+      "canonical": false,
+      "in_mempool": true,
+      "conflicts": [],
+      "events": [
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 89,
+          "at": "2026-11-25T18:41:37.692750096Z",
+          "tx": "0480a1ea2e59858cd4822f1a9ed8f2eb2a12675aa26b1962184a1d460c49b18f",
+          "state": "accepted",
+          "node": "n0"
+        },
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 90,
+          "at": "2026-11-25T18:41:37.693651887Z",
+          "tx": "0480a1ea2e59858cd4822f1a9ed8f2eb2a12675aa26b1962184a1d460c49b18f",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n0"
+        },
+        {
+          "session": "1795632080646327176-2821252",
+          "sequence": 35,
+          "at": "2026-11-25T18:41:37.693998356Z",
+          "tx": "0480a1ea2e59858cd4822f1a9ed8f2eb2a12675aa26b1962184a1d460c49b18f",
+          "state": "accepted",
+          "node": "n1"
+        },
+        {
+          "session": "1795632080646327176-2821252",
+          "sequence": 36,
+          "at": "2026-11-25T18:41:37.69403782Z",
+          "tx": "0480a1ea2e59858cd4822f1a9ed8f2eb2a12675aa26b1962184a1d460c49b18f",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n1"
+        },
+        {
+          "session": "1795632033821942390-2819202",
+          "sequence": 70,
+          "at": "2026-11-25T18:41:37.694275813Z",
+          "tx": "0480a1ea2e59858cd4822f1a9ed8f2eb2a12675aa26b1962184a1d460c49b18f",
+          "state": "accepted",
+          "node": "n2"
+        },
+        {
+          "session": "1795632033821942390-2819202",
+          "sequence": 71,
+          "at": "2026-11-25T18:41:37.69430583Z",
+          "tx": "0480a1ea2e59858cd4822f1a9ed8f2eb2a12675aa26b1962184a1d460c49b18f",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n2"
+        }
+      ],
+      "last_local_reason": "transaction already in mempool"
+    },
+    {
+      "tx": "649177f4f58d86911f11b976715b25fda76b61d6785a13bc72bea6316b70503b",
+      "final_disposition": "pending",
+      "canonical": false,
+      "in_mempool": true,
+      "conflicts": [],
+      "events": [
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 91,
+          "at": "2026-11-25T18:41:39.817188414Z",
+          "tx": "649177f4f58d86911f11b976715b25fda76b61d6785a13bc72bea6316b70503b",
+          "state": "accepted",
+          "node": "n0"
+        },
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 92,
+          "at": "2026-11-25T18:41:39.817675734Z",
+          "tx": "649177f4f58d86911f11b976715b25fda76b61d6785a13bc72bea6316b70503b",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n0"
+        },
+        {
+          "session": "1795632080646327176-2821252",
+          "sequence": 37,
+          "at": "2026-11-25T18:41:39.818064177Z",
+          "tx": "649177f4f58d86911f11b976715b25fda76b61d6785a13bc72bea6316b70503b",
+          "state": "accepted",
+          "node": "n1"
+        },
+        {
+          "session": "1795632080646327176-2821252",
+          "sequence": 38,
+          "at": "2026-11-25T18:41:39.818100911Z",
+          "tx": "649177f4f58d86911f11b976715b25fda76b61d6785a13bc72bea6316b70503b",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n1"
+        },
+        {
+          "session": "1795632033821942390-2819202",
+          "sequence": 72,
+          "at": "2026-11-25T18:41:39.818204515Z",
+          "tx": "649177f4f58d86911f11b976715b25fda76b61d6785a13bc72bea6316b70503b",
+          "state": "accepted",
+          "node": "n2"
+        },
+        {
+          "session": "1795632033821942390-2819202",
+          "sequence": 73,
+          "at": "2026-11-25T18:41:39.81823619Z",
+          "tx": "649177f4f58d86911f11b976715b25fda76b61d6785a13bc72bea6316b70503b",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n2"
+        }
+      ],
+      "last_local_reason": "transaction already in mempool"
+    },
+    {
+      "tx": "e0604f8ca9e9c93f6dbbe0143bd2d5a90ed5a5723b05079de31abbe112a49f19",
+      "final_disposition": "pending",
+      "canonical": false,
+      "in_mempool": true,
+      "conflicts": [],
+      "events": [
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 93,
+          "at": "2026-11-25T18:41:41.937526848Z",
+          "tx": "e0604f8ca9e9c93f6dbbe0143bd2d5a90ed5a5723b05079de31abbe112a49f19",
+          "state": "accepted",
+          "node": "n0"
+        },
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 94,
+          "at": "2026-11-25T18:41:41.938231028Z",
+          "tx": "e0604f8ca9e9c93f6dbbe0143bd2d5a90ed5a5723b05079de31abbe112a49f19",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n0"
+        },
+        {
+          "session": "1795632033821942390-2819202",
+          "sequence": 74,
+          "at": "2026-11-25T18:41:41.938841567Z",
+          "tx": "e0604f8ca9e9c93f6dbbe0143bd2d5a90ed5a5723b05079de31abbe112a49f19",
+          "state": "accepted",
+          "node": "n2"
+        },
+        {
+          "session": "1795632080646327176-2821252",
+          "sequence": 39,
+          "at": "2026-11-25T18:41:41.938951283Z",
+          "tx": "e0604f8ca9e9c93f6dbbe0143bd2d5a90ed5a5723b05079de31abbe112a49f19",
+          "state": "accepted",
+          "node": "n1"
+        },
+        {
+          "session": "1795632080646327176-2821252",
+          "sequence": 40,
+          "at": "2026-11-25T18:41:41.938984381Z",
+          "tx": "e0604f8ca9e9c93f6dbbe0143bd2d5a90ed5a5723b05079de31abbe112a49f19",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n1"
+        },
+        {
+          "session": "1795632033821942390-2819202",
+          "sequence": 75,
+          "at": "2026-11-25T18:41:41.939068967Z",
+          "tx": "e0604f8ca9e9c93f6dbbe0143bd2d5a90ed5a5723b05079de31abbe112a49f19",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n2"
+        }
+      ],
+      "last_local_reason": "transaction already in mempool"
+    },
+    {
+      "tx": "81ba8c1a39c6feea37a98002b7b2761ab3244a91ad45f2c27c6ad00ce49851bd",
+      "final_disposition": "pending",
+      "canonical": false,
+      "in_mempool": true,
+      "conflicts": [],
+      "events": [
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 95,
+          "at": "2026-11-25T18:41:44.056080055Z",
+          "tx": "81ba8c1a39c6feea37a98002b7b2761ab3244a91ad45f2c27c6ad00ce49851bd",
+          "state": "accepted",
+          "node": "n0"
+        },
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 96,
+          "at": "2026-11-25T18:41:44.056666545Z",
+          "tx": "81ba8c1a39c6feea37a98002b7b2761ab3244a91ad45f2c27c6ad00ce49851bd",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n0"
+        },
+        {
+          "session": "1795632080646327176-2821252",
+          "sequence": 41,
+          "at": "2026-11-25T18:41:44.057091564Z",
+          "tx": "81ba8c1a39c6feea37a98002b7b2761ab3244a91ad45f2c27c6ad00ce49851bd",
+          "state": "accepted",
+          "node": "n1"
+        },
+        {
+          "session": "1795632080646327176-2821252",
+          "sequence": 42,
+          "at": "2026-11-25T18:41:44.057136383Z",
+          "tx": "81ba8c1a39c6feea37a98002b7b2761ab3244a91ad45f2c27c6ad00ce49851bd",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n1"
+        },
+        {
+          "session": "1795632033821942390-2819202",
+          "sequence": 76,
+          "at": "2026-11-25T18:41:44.057294615Z",
+          "tx": "81ba8c1a39c6feea37a98002b7b2761ab3244a91ad45f2c27c6ad00ce49851bd",
+          "state": "accepted",
+          "node": "n2"
+        },
+        {
+          "session": "1795632033821942390-2819202",
+          "sequence": 77,
+          "at": "2026-11-25T18:41:44.057332985Z",
+          "tx": "81ba8c1a39c6feea37a98002b7b2761ab3244a91ad45f2c27c6ad00ce49851bd",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n2"
+        }
+      ],
+      "last_local_reason": "transaction already in mempool"
+    },
+    {
+      "tx": "c1f912c4fadb1df9b78148ce7de60b4ba781a26fe20fc04b5d4fa6af95fec0ea",
+      "final_disposition": "pending",
+      "canonical": false,
+      "in_mempool": true,
+      "conflicts": [],
+      "events": [
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 97,
+          "at": "2026-11-25T18:41:46.178312027Z",
+          "tx": "c1f912c4fadb1df9b78148ce7de60b4ba781a26fe20fc04b5d4fa6af95fec0ea",
+          "state": "accepted",
+          "node": "n0"
+        },
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 98,
+          "at": "2026-11-25T18:41:46.179366541Z",
+          "tx": "c1f912c4fadb1df9b78148ce7de60b4ba781a26fe20fc04b5d4fa6af95fec0ea",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n0"
+        },
+        {
+          "session": "1795632080646327176-2821252",
+          "sequence": 43,
+          "at": "2026-11-25T18:41:46.179519715Z",
+          "tx": "c1f912c4fadb1df9b78148ce7de60b4ba781a26fe20fc04b5d4fa6af95fec0ea",
+          "state": "accepted",
+          "node": "n1"
+        },
+        {
+          "session": "1795632080646327176-2821252",
+          "sequence": 44,
+          "at": "2026-11-25T18:41:46.179556228Z",
+          "tx": "c1f912c4fadb1df9b78148ce7de60b4ba781a26fe20fc04b5d4fa6af95fec0ea",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n1"
+        },
+        {
+          "session": "1795632033821942390-2819202",
+          "sequence": 78,
+          "at": "2026-11-25T18:41:46.179834865Z",
+          "tx": "c1f912c4fadb1df9b78148ce7de60b4ba781a26fe20fc04b5d4fa6af95fec0ea",
+          "state": "accepted",
+          "node": "n2"
+        },
+        {
+          "session": "1795632033821942390-2819202",
+          "sequence": 79,
+          "at": "2026-11-25T18:41:46.179867216Z",
+          "tx": "c1f912c4fadb1df9b78148ce7de60b4ba781a26fe20fc04b5d4fa6af95fec0ea",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n2"
+        }
+      ],
+      "last_local_reason": "transaction already in mempool"
+    },
+    {
+      "tx": "18145557e7d87fee2bf4d4ddeab9e230057fea73ecac04edae69b29ad10ce863",
+      "final_disposition": "pending",
+      "canonical": false,
+      "in_mempool": true,
+      "conflicts": [],
+      "events": [
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 99,
+          "at": "2026-11-25T18:41:48.300605874Z",
+          "tx": "18145557e7d87fee2bf4d4ddeab9e230057fea73ecac04edae69b29ad10ce863",
+          "state": "accepted",
+          "node": "n0"
+        },
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 100,
+          "at": "2026-11-25T18:41:48.301174263Z",
+          "tx": "18145557e7d87fee2bf4d4ddeab9e230057fea73ecac04edae69b29ad10ce863",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n0"
+        },
+        {
+          "session": "1795632080646327176-2821252",
+          "sequence": 45,
+          "at": "2026-11-25T18:41:48.301677035Z",
+          "tx": "18145557e7d87fee2bf4d4ddeab9e230057fea73ecac04edae69b29ad10ce863",
+          "state": "accepted",
+          "node": "n1"
+        },
+        {
+          "session": "1795632033821942390-2819202",
+          "sequence": 80,
+          "at": "2026-11-25T18:41:48.301682832Z",
+          "tx": "18145557e7d87fee2bf4d4ddeab9e230057fea73ecac04edae69b29ad10ce863",
+          "state": "accepted",
+          "node": "n2"
+        },
+        {
+          "session": "1795632080646327176-2821252",
+          "sequence": 46,
+          "at": "2026-11-25T18:41:48.301716041Z",
+          "tx": "18145557e7d87fee2bf4d4ddeab9e230057fea73ecac04edae69b29ad10ce863",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n1"
+        },
+        {
+          "session": "1795632033821942390-2819202",
+          "sequence": 81,
+          "at": "2026-11-25T18:41:48.30191895Z",
+          "tx": "18145557e7d87fee2bf4d4ddeab9e230057fea73ecac04edae69b29ad10ce863",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n2"
+        }
+      ],
+      "last_local_reason": "transaction already in mempool"
+    },
+    {
+      "tx": "b7759bc2a5163b7c9cfaff83b12caa883277459dfe1aa5bf3301125a4d1c6b9e",
+      "final_disposition": "pending",
+      "canonical": false,
+      "in_mempool": true,
+      "conflicts": [],
+      "events": [
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 101,
+          "at": "2026-11-25T18:41:50.452113405Z",
+          "tx": "b7759bc2a5163b7c9cfaff83b12caa883277459dfe1aa5bf3301125a4d1c6b9e",
+          "state": "accepted",
+          "node": "n0"
+        },
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 102,
+          "at": "2026-11-25T18:41:50.452953074Z",
+          "tx": "b7759bc2a5163b7c9cfaff83b12caa883277459dfe1aa5bf3301125a4d1c6b9e",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n0"
+        },
+        {
+          "session": "1795632033821942390-2819202",
+          "sequence": 82,
+          "at": "2026-11-25T18:41:50.453871697Z",
+          "tx": "b7759bc2a5163b7c9cfaff83b12caa883277459dfe1aa5bf3301125a4d1c6b9e",
+          "state": "accepted",
+          "node": "n2"
+        },
+        {
+          "session": "1795632033821942390-2819202",
+          "sequence": 83,
+          "at": "2026-11-25T18:41:50.453932519Z",
+          "tx": "b7759bc2a5163b7c9cfaff83b12caa883277459dfe1aa5bf3301125a4d1c6b9e",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n2"
+        },
+        {
+          "session": "1795632080646327176-2821252",
+          "sequence": 47,
+          "at": "2026-11-25T18:41:50.455274242Z",
+          "tx": "b7759bc2a5163b7c9cfaff83b12caa883277459dfe1aa5bf3301125a4d1c6b9e",
+          "state": "accepted",
+          "node": "n1"
+        },
+        {
+          "session": "1795632080646327176-2821252",
+          "sequence": 48,
+          "at": "2026-11-25T18:41:50.4554302Z",
+          "tx": "b7759bc2a5163b7c9cfaff83b12caa883277459dfe1aa5bf3301125a4d1c6b9e",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n1"
+        }
+      ],
+      "last_local_reason": "transaction already in mempool"
+    },
+    {
+      "tx": "1230810ebe8bf48ffe0b7f3fa26b8490300405c773e699c2b29f8fa0f2b838f5",
+      "final_disposition": "pending",
+      "canonical": false,
+      "in_mempool": true,
+      "conflicts": [],
+      "events": [
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 103,
+          "at": "2026-11-25T18:41:52.588478868Z",
+          "tx": "1230810ebe8bf48ffe0b7f3fa26b8490300405c773e699c2b29f8fa0f2b838f5",
+          "state": "accepted",
+          "node": "n0"
+        },
+        {
+          "session": "1795632080646327176-2821252",
+          "sequence": 49,
+          "at": "2026-11-25T18:41:52.589637813Z",
+          "tx": "1230810ebe8bf48ffe0b7f3fa26b8490300405c773e699c2b29f8fa0f2b838f5",
+          "state": "accepted",
+          "node": "n1"
+        },
+        {
+          "session": "1795632033821942390-2819202",
+          "sequence": 84,
+          "at": "2026-11-25T18:41:52.58966459Z",
+          "tx": "1230810ebe8bf48ffe0b7f3fa26b8490300405c773e699c2b29f8fa0f2b838f5",
+          "state": "accepted",
+          "node": "n2"
+        },
+        {
+          "session": "1795632080646327176-2821252",
+          "sequence": 50,
+          "at": "2026-11-25T18:41:52.58970672Z",
+          "tx": "1230810ebe8bf48ffe0b7f3fa26b8490300405c773e699c2b29f8fa0f2b838f5",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n1"
+        },
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 104,
+          "at": "2026-11-25T18:41:52.589945738Z",
+          "tx": "1230810ebe8bf48ffe0b7f3fa26b8490300405c773e699c2b29f8fa0f2b838f5",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n0"
+        },
+        {
+          "session": "1795632033821942390-2819202",
+          "sequence": 85,
+          "at": "2026-11-25T18:41:52.590382095Z",
+          "tx": "1230810ebe8bf48ffe0b7f3fa26b8490300405c773e699c2b29f8fa0f2b838f5",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n2"
+        }
+      ],
+      "last_local_reason": "transaction already in mempool"
+    },
+    {
+      "tx": "1bab7221b02e532830193d92d016814d3ed4ede2f568f5a65a6b3ef6fd93ce5c",
+      "final_disposition": "pending",
+      "canonical": false,
+      "in_mempool": true,
+      "conflicts": [],
+      "events": [
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 105,
+          "at": "2026-11-25T18:41:54.718844716Z",
+          "tx": "1bab7221b02e532830193d92d016814d3ed4ede2f568f5a65a6b3ef6fd93ce5c",
+          "state": "accepted",
+          "node": "n0"
+        },
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 106,
+          "at": "2026-11-25T18:41:54.719478424Z",
+          "tx": "1bab7221b02e532830193d92d016814d3ed4ede2f568f5a65a6b3ef6fd93ce5c",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n0"
+        },
+        {
+          "session": "1795632080646327176-2821252",
+          "sequence": 51,
+          "at": "2026-11-25T18:41:54.719837066Z",
+          "tx": "1bab7221b02e532830193d92d016814d3ed4ede2f568f5a65a6b3ef6fd93ce5c",
+          "state": "accepted",
+          "node": "n1"
+        },
+        {
+          "session": "1795632080646327176-2821252",
+          "sequence": 52,
+          "at": "2026-11-25T18:41:54.719906193Z",
+          "tx": "1bab7221b02e532830193d92d016814d3ed4ede2f568f5a65a6b3ef6fd93ce5c",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n1"
+        },
+        {
+          "session": "1795632033821942390-2819202",
+          "sequence": 86,
+          "at": "2026-11-25T18:41:54.719993202Z",
+          "tx": "1bab7221b02e532830193d92d016814d3ed4ede2f568f5a65a6b3ef6fd93ce5c",
+          "state": "accepted",
+          "node": "n2"
+        },
+        {
+          "session": "1795632033821942390-2819202",
+          "sequence": 87,
+          "at": "2026-11-25T18:41:54.720064708Z",
+          "tx": "1bab7221b02e532830193d92d016814d3ed4ede2f568f5a65a6b3ef6fd93ce5c",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n2"
+        }
+      ],
+      "last_local_reason": "transaction already in mempool"
+    },
+    {
+      "tx": "2a0e8a1791168c23a9588d665aaabfdc42e383319782b47f9a4a53bbd92404d4",
+      "final_disposition": "pending",
+      "canonical": false,
+      "in_mempool": true,
+      "conflicts": [],
+      "events": [
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 107,
+          "at": "2026-11-25T18:41:56.841372659Z",
+          "tx": "2a0e8a1791168c23a9588d665aaabfdc42e383319782b47f9a4a53bbd92404d4",
+          "state": "accepted",
+          "node": "n0"
+        },
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 108,
+          "at": "2026-11-25T18:41:56.841932598Z",
+          "tx": "2a0e8a1791168c23a9588d665aaabfdc42e383319782b47f9a4a53bbd92404d4",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n0"
+        },
+        {
+          "session": "1795632080646327176-2821252",
+          "sequence": 53,
+          "at": "2026-11-25T18:41:56.842279208Z",
+          "tx": "2a0e8a1791168c23a9588d665aaabfdc42e383319782b47f9a4a53bbd92404d4",
+          "state": "accepted",
+          "node": "n1"
+        },
+        {
+          "session": "1795632080646327176-2821252",
+          "sequence": 54,
+          "at": "2026-11-25T18:41:56.842351868Z",
+          "tx": "2a0e8a1791168c23a9588d665aaabfdc42e383319782b47f9a4a53bbd92404d4",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n1"
+        },
+        {
+          "session": "1795632033821942390-2819202",
+          "sequence": 88,
+          "at": "2026-11-25T18:41:56.842697241Z",
+          "tx": "2a0e8a1791168c23a9588d665aaabfdc42e383319782b47f9a4a53bbd92404d4",
+          "state": "accepted",
+          "node": "n2"
+        },
+        {
+          "session": "1795632033821942390-2819202",
+          "sequence": 89,
+          "at": "2026-11-25T18:41:56.842915212Z",
+          "tx": "2a0e8a1791168c23a9588d665aaabfdc42e383319782b47f9a4a53bbd92404d4",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n2"
+        }
+      ],
+      "last_local_reason": "transaction already in mempool"
+    },
+    {
+      "tx": "92ed2486114f70c0883544f0771769de57e658ed608f6297661c7e1f56868571",
+      "final_disposition": "pending",
+      "canonical": false,
+      "in_mempool": true,
+      "conflicts": [],
+      "events": [
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 109,
+          "at": "2026-11-25T18:41:59.005284588Z",
+          "tx": "92ed2486114f70c0883544f0771769de57e658ed608f6297661c7e1f56868571",
+          "state": "accepted",
+          "node": "n0"
+        },
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 110,
+          "at": "2026-11-25T18:41:59.008557109Z",
+          "tx": "92ed2486114f70c0883544f0771769de57e658ed608f6297661c7e1f56868571",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n0"
+        },
+        {
+          "session": "1795632080646327176-2821252",
+          "sequence": 55,
+          "at": "2026-11-25T18:41:59.009051388Z",
+          "tx": "92ed2486114f70c0883544f0771769de57e658ed608f6297661c7e1f56868571",
+          "state": "accepted",
+          "node": "n1"
+        },
+        {
+          "session": "1795632033821942390-2819202",
+          "sequence": 90,
+          "at": "2026-11-25T18:41:59.009124006Z",
+          "tx": "92ed2486114f70c0883544f0771769de57e658ed608f6297661c7e1f56868571",
+          "state": "accepted",
+          "node": "n2"
+        },
+        {
+          "session": "1795632033821942390-2819202",
+          "sequence": 91,
+          "at": "2026-11-25T18:41:59.009237826Z",
+          "tx": "92ed2486114f70c0883544f0771769de57e658ed608f6297661c7e1f56868571",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n2"
+        },
+        {
+          "session": "1795632080646327176-2821252",
+          "sequence": 56,
+          "at": "2026-11-25T18:41:59.009414922Z",
+          "tx": "92ed2486114f70c0883544f0771769de57e658ed608f6297661c7e1f56868571",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n1"
+        }
+      ],
+      "last_local_reason": "transaction already in mempool"
+    },
+    {
+      "tx": "c1eadd9f2d529f3cad3d813ab55ab3d7f30c876aae60c3e80f8fe7665d72415d",
+      "final_disposition": "pending",
+      "canonical": false,
+      "in_mempool": true,
+      "conflicts": [],
+      "events": [
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 111,
+          "at": "2026-11-25T18:42:01.154599197Z",
+          "tx": "c1eadd9f2d529f3cad3d813ab55ab3d7f30c876aae60c3e80f8fe7665d72415d",
+          "state": "accepted",
+          "node": "n0"
+        },
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 112,
+          "at": "2026-11-25T18:42:01.155894468Z",
+          "tx": "c1eadd9f2d529f3cad3d813ab55ab3d7f30c876aae60c3e80f8fe7665d72415d",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n0"
+        },
+        {
+          "session": "1795632033821942390-2819202",
+          "sequence": 92,
+          "at": "2026-11-25T18:42:01.156976061Z",
+          "tx": "c1eadd9f2d529f3cad3d813ab55ab3d7f30c876aae60c3e80f8fe7665d72415d",
+          "state": "accepted",
+          "node": "n2"
+        },
+        {
+          "session": "1795632080646327176-2821252",
+          "sequence": 57,
+          "at": "2026-11-25T18:42:01.157277043Z",
+          "tx": "c1eadd9f2d529f3cad3d813ab55ab3d7f30c876aae60c3e80f8fe7665d72415d",
+          "state": "accepted",
+          "node": "n1"
+        },
+        {
+          "session": "1795632033821942390-2819202",
+          "sequence": 93,
+          "at": "2026-11-25T18:42:01.157333557Z",
+          "tx": "c1eadd9f2d529f3cad3d813ab55ab3d7f30c876aae60c3e80f8fe7665d72415d",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n2"
+        },
+        {
+          "session": "1795632080646327176-2821252",
+          "sequence": 58,
+          "at": "2026-11-25T18:42:01.157409981Z",
+          "tx": "c1eadd9f2d529f3cad3d813ab55ab3d7f30c876aae60c3e80f8fe7665d72415d",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n1"
+        }
+      ],
+      "last_local_reason": "transaction already in mempool"
+    },
+    {
+      "tx": "70a336c600db56fa839e265884c81b88f3ec341fe713ca9b734ee23c40597508",
+      "final_disposition": "pending",
+      "canonical": false,
+      "in_mempool": true,
+      "conflicts": [],
+      "events": [
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 113,
+          "at": "2026-11-25T18:42:03.280977521Z",
+          "tx": "70a336c600db56fa839e265884c81b88f3ec341fe713ca9b734ee23c40597508",
+          "state": "accepted",
+          "node": "n0"
+        },
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 114,
+          "at": "2026-11-25T18:42:03.281504131Z",
+          "tx": "70a336c600db56fa839e265884c81b88f3ec341fe713ca9b734ee23c40597508",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n0"
+        },
+        {
+          "session": "1795632080646327176-2821252",
+          "sequence": 59,
+          "at": "2026-11-25T18:42:03.281925892Z",
+          "tx": "70a336c600db56fa839e265884c81b88f3ec341fe713ca9b734ee23c40597508",
+          "state": "accepted",
+          "node": "n1"
+        },
+        {
+          "session": "1795632080646327176-2821252",
+          "sequence": 60,
+          "at": "2026-11-25T18:42:03.281972285Z",
+          "tx": "70a336c600db56fa839e265884c81b88f3ec341fe713ca9b734ee23c40597508",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n1"
+        },
+        {
+          "session": "1795632033821942390-2819202",
+          "sequence": 94,
+          "at": "2026-11-25T18:42:03.282016731Z",
+          "tx": "70a336c600db56fa839e265884c81b88f3ec341fe713ca9b734ee23c40597508",
+          "state": "accepted",
+          "node": "n2"
+        },
+        {
+          "session": "1795632033821942390-2819202",
+          "sequence": 95,
+          "at": "2026-11-25T18:42:03.28205865Z",
+          "tx": "70a336c600db56fa839e265884c81b88f3ec341fe713ca9b734ee23c40597508",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n2"
+        }
+      ],
+      "last_local_reason": "transaction already in mempool"
+    },
+    {
+      "tx": "84ef06b2982db1bdaa6b4ef8212403e4ff2dbf017688d2a24c56880b23afbc84",
+      "final_disposition": "pending",
+      "canonical": false,
+      "in_mempool": true,
+      "conflicts": [],
+      "events": [
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 115,
+          "at": "2026-11-25T18:42:05.548336106Z",
+          "tx": "84ef06b2982db1bdaa6b4ef8212403e4ff2dbf017688d2a24c56880b23afbc84",
+          "state": "accepted",
+          "node": "n0"
+        },
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 116,
+          "at": "2026-11-25T18:42:05.54920045Z",
+          "tx": "84ef06b2982db1bdaa6b4ef8212403e4ff2dbf017688d2a24c56880b23afbc84",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n0"
+        },
+        {
+          "session": "1795632080646327176-2821252",
+          "sequence": 61,
+          "at": "2026-11-25T18:42:05.549756444Z",
+          "tx": "84ef06b2982db1bdaa6b4ef8212403e4ff2dbf017688d2a24c56880b23afbc84",
+          "state": "accepted",
+          "node": "n1"
+        },
+        {
+          "session": "1795632033821942390-2819202",
+          "sequence": 96,
+          "at": "2026-11-25T18:42:05.550233474Z",
+          "tx": "84ef06b2982db1bdaa6b4ef8212403e4ff2dbf017688d2a24c56880b23afbc84",
+          "state": "accepted",
+          "node": "n2"
+        },
+        {
+          "session": "1795632080646327176-2821252",
+          "sequence": 62,
+          "at": "2026-11-25T18:42:05.550397411Z",
+          "tx": "84ef06b2982db1bdaa6b4ef8212403e4ff2dbf017688d2a24c56880b23afbc84",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n1"
+        },
+        {
+          "session": "1795632033821942390-2819202",
+          "sequence": 97,
+          "at": "2026-11-25T18:42:05.551391051Z",
+          "tx": "84ef06b2982db1bdaa6b4ef8212403e4ff2dbf017688d2a24c56880b23afbc84",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n2"
+        }
+      ],
+      "last_local_reason": "transaction already in mempool"
+    },
+    {
+      "tx": "14dfc933bd4e36394e3680598a91d40c08789e5d00b3b51cfc963b142bc3b8fb",
+      "final_disposition": "pending",
+      "canonical": false,
+      "in_mempool": true,
+      "conflicts": [],
+      "events": [
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 117,
+          "at": "2026-11-25T18:42:07.739282534Z",
+          "tx": "14dfc933bd4e36394e3680598a91d40c08789e5d00b3b51cfc963b142bc3b8fb",
+          "state": "accepted",
+          "node": "n0"
+        },
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 118,
+          "at": "2026-11-25T18:42:07.740010741Z",
+          "tx": "14dfc933bd4e36394e3680598a91d40c08789e5d00b3b51cfc963b142bc3b8fb",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n0"
+        },
+        {
+          "session": "1795632033821942390-2819202",
+          "sequence": 98,
+          "at": "2026-11-25T18:42:07.740581001Z",
+          "tx": "14dfc933bd4e36394e3680598a91d40c08789e5d00b3b51cfc963b142bc3b8fb",
+          "state": "accepted",
+          "node": "n2"
+        },
+        {
+          "session": "1795632080646327176-2821252",
+          "sequence": 63,
+          "at": "2026-11-25T18:42:07.741842522Z",
+          "tx": "14dfc933bd4e36394e3680598a91d40c08789e5d00b3b51cfc963b142bc3b8fb",
+          "state": "accepted",
+          "node": "n1"
+        },
+        {
+          "session": "1795632033821942390-2819202",
+          "sequence": 99,
+          "at": "2026-11-25T18:42:07.742012001Z",
+          "tx": "14dfc933bd4e36394e3680598a91d40c08789e5d00b3b51cfc963b142bc3b8fb",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n2"
+        },
+        {
+          "session": "1795632080646327176-2821252",
+          "sequence": 64,
+          "at": "2026-11-25T18:42:07.742285148Z",
+          "tx": "14dfc933bd4e36394e3680598a91d40c08789e5d00b3b51cfc963b142bc3b8fb",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n1"
+        }
+      ],
+      "last_local_reason": "transaction already in mempool"
+    },
+    {
+      "tx": "b34c66c9fd32ecf00b1fe38463091679113e516ac4c12ab86cf94e0d76fa0c85",
+      "final_disposition": "pending",
+      "canonical": false,
+      "in_mempool": true,
+      "conflicts": [],
+      "events": [
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 119,
+          "at": "2026-11-25T18:42:09.862416674Z",
+          "tx": "b34c66c9fd32ecf00b1fe38463091679113e516ac4c12ab86cf94e0d76fa0c85",
+          "state": "accepted",
+          "node": "n0"
+        },
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 120,
+          "at": "2026-11-25T18:42:09.862838711Z",
+          "tx": "b34c66c9fd32ecf00b1fe38463091679113e516ac4c12ab86cf94e0d76fa0c85",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n0"
+        },
+        {
+          "session": "1795632033821942390-2819202",
+          "sequence": 100,
+          "at": "2026-11-25T18:42:09.863498473Z",
+          "tx": "b34c66c9fd32ecf00b1fe38463091679113e516ac4c12ab86cf94e0d76fa0c85",
+          "state": "accepted",
+          "node": "n2"
+        },
+        {
+          "session": "1795632080646327176-2821252",
+          "sequence": 65,
+          "at": "2026-11-25T18:42:09.863550515Z",
+          "tx": "b34c66c9fd32ecf00b1fe38463091679113e516ac4c12ab86cf94e0d76fa0c85",
+          "state": "accepted",
+          "node": "n1"
+        },
+        {
+          "session": "1795632080646327176-2821252",
+          "sequence": 66,
+          "at": "2026-11-25T18:42:09.863608559Z",
+          "tx": "b34c66c9fd32ecf00b1fe38463091679113e516ac4c12ab86cf94e0d76fa0c85",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n1"
+        },
+        {
+          "session": "1795632033821942390-2819202",
+          "sequence": 101,
+          "at": "2026-11-25T18:42:09.863759327Z",
+          "tx": "b34c66c9fd32ecf00b1fe38463091679113e516ac4c12ab86cf94e0d76fa0c85",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n2"
+        }
+      ],
+      "last_local_reason": "transaction already in mempool"
+    },
+    {
+      "tx": "19bd2cca56f8fbdfce4e3dfb74dedaa056853d6fd1b627277d9c2cb06733b384",
+      "final_disposition": "pending",
+      "canonical": false,
+      "in_mempool": true,
+      "conflicts": [],
+      "events": [
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 121,
+          "at": "2026-11-25T18:42:12.007811486Z",
+          "tx": "19bd2cca56f8fbdfce4e3dfb74dedaa056853d6fd1b627277d9c2cb06733b384",
+          "state": "accepted",
+          "node": "n0"
+        },
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 122,
+          "at": "2026-11-25T18:42:12.008288724Z",
+          "tx": "19bd2cca56f8fbdfce4e3dfb74dedaa056853d6fd1b627277d9c2cb06733b384",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n0"
+        },
+        {
+          "session": "1795632080646327176-2821252",
+          "sequence": 67,
+          "at": "2026-11-25T18:42:12.008585242Z",
+          "tx": "19bd2cca56f8fbdfce4e3dfb74dedaa056853d6fd1b627277d9c2cb06733b384",
+          "state": "accepted",
+          "node": "n1"
+        },
+        {
+          "session": "1795632080646327176-2821252",
+          "sequence": 68,
+          "at": "2026-11-25T18:42:12.008639508Z",
+          "tx": "19bd2cca56f8fbdfce4e3dfb74dedaa056853d6fd1b627277d9c2cb06733b384",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n1"
+        },
+        {
+          "session": "1795632033821942390-2819202",
+          "sequence": 102,
+          "at": "2026-11-25T18:42:12.008815164Z",
+          "tx": "19bd2cca56f8fbdfce4e3dfb74dedaa056853d6fd1b627277d9c2cb06733b384",
+          "state": "accepted",
+          "node": "n2"
+        },
+        {
+          "session": "1795632033821942390-2819202",
+          "sequence": 103,
+          "at": "2026-11-25T18:42:12.008855278Z",
+          "tx": "19bd2cca56f8fbdfce4e3dfb74dedaa056853d6fd1b627277d9c2cb06733b384",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n2"
+        }
+      ],
+      "last_local_reason": "transaction already in mempool"
+    },
+    {
+      "tx": "b5219f22a66c6ae17b9be0822c1b4160ac9b0392a914fcb739189db86d040170",
+      "final_disposition": "pending",
+      "canonical": false,
+      "in_mempool": true,
+      "conflicts": [],
+      "events": [
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 123,
+          "at": "2026-11-25T18:42:14.139535008Z",
+          "tx": "b5219f22a66c6ae17b9be0822c1b4160ac9b0392a914fcb739189db86d040170",
+          "state": "accepted",
+          "node": "n0"
+        },
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 124,
+          "at": "2026-11-25T18:42:14.139948031Z",
+          "tx": "b5219f22a66c6ae17b9be0822c1b4160ac9b0392a914fcb739189db86d040170",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n0"
+        },
+        {
+          "session": "1795632080646327176-2821252",
+          "sequence": 69,
+          "at": "2026-11-25T18:42:14.140365916Z",
+          "tx": "b5219f22a66c6ae17b9be0822c1b4160ac9b0392a914fcb739189db86d040170",
+          "state": "accepted",
+          "node": "n1"
+        },
+        {
+          "session": "1795632080646327176-2821252",
+          "sequence": 70,
+          "at": "2026-11-25T18:42:14.140394394Z",
+          "tx": "b5219f22a66c6ae17b9be0822c1b4160ac9b0392a914fcb739189db86d040170",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n1"
+        },
+        {
+          "session": "1795632033821942390-2819202",
+          "sequence": 104,
+          "at": "2026-11-25T18:42:14.140557918Z",
+          "tx": "b5219f22a66c6ae17b9be0822c1b4160ac9b0392a914fcb739189db86d040170",
+          "state": "accepted",
+          "node": "n2"
+        },
+        {
+          "session": "1795632033821942390-2819202",
+          "sequence": 105,
+          "at": "2026-11-25T18:42:14.140590375Z",
+          "tx": "b5219f22a66c6ae17b9be0822c1b4160ac9b0392a914fcb739189db86d040170",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n2"
+        }
+      ],
+      "last_local_reason": "transaction already in mempool"
+    },
+    {
+      "tx": "0c7a3acf2655c92d9a28a91399b1f31258e3dc5c7f31ec1fe2f87064e75e9af0",
+      "final_disposition": "pending",
+      "canonical": false,
+      "in_mempool": true,
+      "conflicts": [],
+      "events": [
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 125,
+          "at": "2026-11-25T18:42:16.259485677Z",
+          "tx": "0c7a3acf2655c92d9a28a91399b1f31258e3dc5c7f31ec1fe2f87064e75e9af0",
+          "state": "accepted",
+          "node": "n0"
+        },
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 126,
+          "at": "2026-11-25T18:42:16.259932323Z",
+          "tx": "0c7a3acf2655c92d9a28a91399b1f31258e3dc5c7f31ec1fe2f87064e75e9af0",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n0"
+        },
+        {
+          "session": "1795632080646327176-2821252",
+          "sequence": 71,
+          "at": "2026-11-25T18:42:16.260443259Z",
+          "tx": "0c7a3acf2655c92d9a28a91399b1f31258e3dc5c7f31ec1fe2f87064e75e9af0",
+          "state": "accepted",
+          "node": "n1"
+        },
+        {
+          "session": "1795632033821942390-2819202",
+          "sequence": 106,
+          "at": "2026-11-25T18:42:16.260527112Z",
+          "tx": "0c7a3acf2655c92d9a28a91399b1f31258e3dc5c7f31ec1fe2f87064e75e9af0",
+          "state": "accepted",
+          "node": "n2"
+        },
+        {
+          "session": "1795632080646327176-2821252",
+          "sequence": 72,
+          "at": "2026-11-25T18:42:16.260587621Z",
+          "tx": "0c7a3acf2655c92d9a28a91399b1f31258e3dc5c7f31ec1fe2f87064e75e9af0",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n1"
+        },
+        {
+          "session": "1795632033821942390-2819202",
+          "sequence": 107,
+          "at": "2026-11-25T18:42:16.260805975Z",
+          "tx": "0c7a3acf2655c92d9a28a91399b1f31258e3dc5c7f31ec1fe2f87064e75e9af0",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n2"
+        }
+      ],
+      "last_local_reason": "transaction already in mempool"
+    },
+    {
+      "tx": "bbd7bced896710c0d7f5f12f336d68c483bda2de9d666a6500898fc0744ac394",
+      "final_disposition": "pending",
+      "canonical": false,
+      "in_mempool": true,
+      "conflicts": [],
+      "events": [
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 127,
+          "at": "2026-11-25T18:42:18.378571852Z",
+          "tx": "bbd7bced896710c0d7f5f12f336d68c483bda2de9d666a6500898fc0744ac394",
+          "state": "accepted",
+          "node": "n0"
+        },
+        {
+          "session": "1795632033808463326-2819193",
+          "sequence": 128,
+          "at": "2026-11-25T18:42:18.379028964Z",
+          "tx": "bbd7bced896710c0d7f5f12f336d68c483bda2de9d666a6500898fc0744ac394",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n0"
+        },
+        {
+          "session": "1795632080646327176-2821252",
+          "sequence": 73,
+          "at": "2026-11-25T18:42:18.379392549Z",
+          "tx": "bbd7bced896710c0d7f5f12f336d68c483bda2de9d666a6500898fc0744ac394",
+          "state": "accepted",
+          "node": "n1"
+        },
+        {
+          "session": "1795632080646327176-2821252",
+          "sequence": 74,
+          "at": "2026-11-25T18:42:18.379451238Z",
+          "tx": "bbd7bced896710c0d7f5f12f336d68c483bda2de9d666a6500898fc0744ac394",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n1"
+        },
+        {
+          "session": "1795632033821942390-2819202",
+          "sequence": 108,
+          "at": "2026-11-25T18:42:18.379743916Z",
+          "tx": "bbd7bced896710c0d7f5f12f336d68c483bda2de9d666a6500898fc0744ac394",
+          "state": "accepted",
+          "node": "n2"
+        },
+        {
+          "session": "1795632033821942390-2819202",
+          "sequence": 109,
+          "at": "2026-11-25T18:42:18.379782366Z",
+          "tx": "bbd7bced896710c0d7f5f12f336d68c483bda2de9d666a6500898fc0744ac394",
+          "state": "rejected",
+          "reason": "transaction already in mempool",
+          "node": "n2"
+        }
+      ],
+      "last_local_reason": "transaction already in mempool"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "441376d24abf87d9e1035082602a9ce5d05489be8b4002066bb53c8907151047": {
+    "contextual_validation_error": "",
+    "eligible_final": true
+  },
+  "4b384c46abac42d8b0e2ec41af9867163c68bf88602a3b946ad2114a1de07779": {
+    "contextual_validation_error": "input UTXO not found: 98dacd3ad098e095c5ec0e80588ca4390aa10cf675c0a029f8c6ccd7e164c865:0",
+    "eligible_final": false
+  },
+  "680f3f05a3ed1ff4611d030305579fabe71ce6929884fbdade1995551c880a97": {
+    "contextual_validation_error": "",
+    "eligible_final": true
+  },
+  "da49bd90d5d2a29ccae4bafa059ee5c6e98878d938e339534da3245f5e37f13a": {
+    "contextual_validation_error": "input UTXO not found: 5837d16156f757b6ad6214aafe66ffd1d8ab3bdebe0b8244c4ef0ff14cb682d1:0",
+    "eligible_final": false
+  },
+  "f1c9e9d99a02a6787992324b156aaf2aed6c1219823a692adfff668fa7666937": {
+    "contextual_validation_error": "",
+    "eligible_final": true
+  }
+}

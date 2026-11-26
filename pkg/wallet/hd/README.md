@@ -1,3 +1,5 @@
+> Release context: this package/application guide does not establish a supported native network capability or production assurance. See the [current release scope](../../../docs/hardening/CAPABILITY_MATRIX.md) and [Continuation X](../../../docs/hardening/CONTINUATION_X.md). Research features and historical package metrics do not imply validated native financial execution.
+
 # `pkg/wallet/hd` — Hierarchical Deterministic Wallets (BIP-32 / BIP-39 / BIP-44)
 
 Implementation of the HD wallet pipeline using only the Go standard library plus

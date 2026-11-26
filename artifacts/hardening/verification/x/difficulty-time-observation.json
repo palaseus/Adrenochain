@@ -1,0 +1,25 @@
+{
+  "sampled_seconds": 14400,
+  "sampled_seconds_by_node0_tip_difficulty": {
+    "3": 10,
+    "21": 20,
+    "23": 1343,
+    "22": 350,
+    "24": 3201,
+    "25": 5072,
+    "27": 1963,
+    "26": 1710,
+    "28": 731
+  },
+  "sampled_seconds_by_node0_chain_required_next_difficulty": {
+    "3": 10,
+    "23": 731,
+    "24": 2543,
+    "25": 4770,
+    "27": 2533,
+    "26": 2971,
+    "22": 181,
+    "28": 661
+  },
+  "mining_timestamp_policy": "Candidate header timestamp is fixed at creation; MineBlock varies only nonce. Header gaps are creation-time gaps, not same-block solve durations. Current-tip/next-required difficulty time does not prove the active miner target during stale-branch work or intentional pauses."
+}

@@ -1,0 +1,12 @@
+{
+  "result": "PASS",
+  "package_file_checksums_verified": 227,
+  "source_archive_inventory_files": 804,
+  "current_source_matches_package": true,
+  "package_key_paths": 0,
+  "twenty_four_hour_started": false,
+  "source_sha256": "28ffb9e1888683a596851676b4c6c876c3958ed004fa02b9011ffde9ca2f82dc",
+  "git_index_unmodified_by_session": true,
+  "review_archive": "/media/genius/INTERNAL SSD/Adrenochain/artifacts/hardening/release/adreno-x-release-5det0t0c/adrenochain-experimental-review-linux-amd64.tar.gz",
+  "archive_sha256": "3d65504d1127d5b4863bb8a1a036bda7e0ff296bd41a1a0b53267762a0d32bdf"
+}
