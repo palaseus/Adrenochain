@@ -188,3 +188,5 @@ temp/
 **/p2p.key
 **/wallet.dat
 **/wallets/
+
+AGENTS.md
