@@ -136,7 +136,7 @@ func Verify(in Input) (Report, error) {
 			rep.TransactionBinding = StatusInvalid
 		} else {
 			rep.BlockInclusion = StatusValid
-			rep.TransactionBinding = StatusNotAnchored
+			rep.TransactionBinding = bindStatus(b.Chain.TxCanonical, b.Commitment)
 			blockHash = HeaderHash(b.Chain.Header)
 			haveBlock = true
 			rep.BlockHash = fmt.Sprintf("%x", blockHash[:])

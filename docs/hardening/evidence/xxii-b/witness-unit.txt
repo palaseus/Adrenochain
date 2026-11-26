@@ -1,0 +1,8 @@
+=== RUN   TestNativeV2DependentIntentSurvivesWitnessChange
+--- PASS: TestNativeV2DependentIntentSurvivesWitnessChange (0.31s)
+PASS
+ok  	github.com/palaseus/adrenochain/pkg/chain	0.329s
+=== RUN   TestNativeV2HedgedWitnessConflictsInMempool
+--- PASS: TestNativeV2HedgedWitnessConflictsInMempool (0.28s)
+PASS
+ok  	github.com/palaseus/adrenochain/pkg/mempool	0.286s

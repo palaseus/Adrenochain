@@ -419,7 +419,7 @@ func NewMockProofVerifier() *MockProofVerifier {
 }
 
 func (m *MockProofVerifier) VerifyProof(proof *ZKProof) (bool, error) {
-	return true, nil
+	return false, fmt.Errorf("mock verifier is not a proof system")
 }
 
 func (m *MockProofVerifier) GenerateVerificationKey() ([]byte, error) {

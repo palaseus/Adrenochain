@@ -1,0 +1,18 @@
+{
+  "profile": "adversarial",
+  "result": "BLOCKED",
+  "reason": "adreno-24h-e70825d326bf.service is active and has no exit timestamp",
+  "criteria": {
+    "nodes": 3,
+    "equal_work_keeps_incumbent": true,
+    "reconnect_does_not_flip_equal_work": true,
+    "strictly_greater_work_reorgs": true,
+    "shorter_heavier": "unit_test_only_operational_profile_forbids_retarget",
+    "winning_branch_has_document_classical_ml_hybrid": true,
+    "losing_branch_conflicting_spend_rejected_after_reorg": true,
+    "copies_database": false,
+    "independent_replay": "PARTIAL_PQ_NOT_VERIFIED"
+  },
+  "nodes_started": false,
+  "harness_sha256": "7927d79764987cb4ce43078ee06c9807747aa29b9bb55ac918a81ac8b54167b3"
+}

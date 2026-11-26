@@ -282,15 +282,6 @@ func (pdf *PrivateDeFi) CreateConfidentialTransaction(
 		return nil, fmt.Errorf("failed to encrypt data: %v", err)
 	}
 
-	// Generate ZK proof
-	zkProver := security.NewZKProver(pdf.Config.ZKProofType)
-	statement := []byte(fmt.Sprintf("%s:%s:%s", asset, sender, recipient))
-	witness := []byte(fmt.Sprintf("%s", amount.String()))
-	zkProof, err := zkProver.GenerateProof(statement, witness)
-	if err != nil {
-		return nil, fmt.Errorf("failed to generate ZK proof: %v", err)
-	}
-
 	transaction := &ConfidentialTransaction{
 		ID:              generateTransactionID(),
 		Type:            txType,
@@ -300,7 +291,7 @@ func (pdf *PrivateDeFi) CreateConfidentialTransaction(
 		Sender:          sender,
 		Recipient:       recipient,
 		EncryptedData:   encryptedData,
-		ZKProof:         zkProof,
+		ZKProof:         nil,
 		Timestamp:       time.Now(),
 		Status:          TransactionStatusPending,
 		Metadata:        data,
@@ -325,31 +316,9 @@ func (pdf *PrivateDeFi) ProcessTransaction(transactionID string) error {
 		return fmt.Errorf("transaction is not in pending status: %s", transaction.Status.String())
 	}
 
-	// Verify ZK proof
-	zkVerifier := security.NewZKVerifier(pdf.Config.ZKProofType)
-	statement := []byte(fmt.Sprintf("%s:%s:%s", transaction.Asset, transaction.Sender, transaction.Recipient))
-	valid, err := zkVerifier.VerifyProof(transaction.ZKProof, statement)
-	if err != nil {
-		transaction.Status = TransactionStatusFailed
-		return fmt.Errorf("ZK proof verification failed: %v", err)
-	}
-
-	if !valid {
-		transaction.Status = TransactionStatusFailed
-		return fmt.Errorf("invalid ZK proof")
-	}
-
-	// Update transaction status
-	transaction.Status = TransactionStatusProcessing
-
-	// Update balances (this would involve more complex logic in a real implementation)
-	if err := pdf.updateBalances(transaction); err != nil {
-		transaction.Status = TransactionStatusFailed
-		return fmt.Errorf("failed to update balances: %v", err)
-	}
-
-	transaction.Status = TransactionStatusCompleted
-	return nil
+	// The placeholder verifier cannot authorize a balance update.
+	transaction.Status = TransactionStatusFailed
+	return fmt.Errorf("confidential processing rejected: %w", security.ErrPlaceholder)
 }
 
 // GetPrivateBalance retrieves a private balance for an asset and owner
@@ -425,22 +394,13 @@ func (pdf *PrivateDeFi) ExecuteDeFiOperation(
 		return nil, fmt.Errorf("failed to encrypt parameters: %v", err)
 	}
 
-	// Generate ZK proof for operation
-	zkProver := security.NewZKProver(pdf.Config.ZKProofType)
-	statement := []byte(fmt.Sprintf("%s:%s:%s", asset, operation, opType.String()))
-	witness := []byte(fmt.Sprintf("%v", params))
-	zkProof, err := zkProver.GenerateProof(statement, witness)
-	if err != nil {
-		return nil, fmt.Errorf("failed to generate ZK proof: %v", err)
-	}
-
 	deFiOp := &DeFiOperation{
 		ID:              generateOperationID(),
 		Type:            opType,
 		Asset:           asset,
 		Operation:       operation,
 		EncryptedParams: encryptedParams,
-		ZKProof:         zkProof,
+		ZKProof:         nil,
 		Timestamp:       time.Now(),
 		Status:          OperationStatusInitiated,
 		Metadata:        params,

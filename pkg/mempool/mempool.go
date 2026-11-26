@@ -402,9 +402,13 @@ func (mp *Mempool) calculateFeeRate(tx *block.Transaction, size uint64) uint64 {
 
 // validateFeeRate performs comprehensive fee rate validation with enhanced security features
 func (mp *Mempool) validateFeeRate(tx *block.Transaction, feeRate uint64) error {
-	// Check for dust transactions (very low value outputs)
+	// Check for dust transactions (very low value outputs).
+	// A Native V2 data carrier is zero by consensus and is not dust policy.
 	for i, output := range tx.Outputs {
 		if output.Value < 546 { // Standard dust threshold (546 satoshis)
+			if mp.utxoSet != nil && mp.utxoSet.NativeV2() && block.IsNativeV2DataScript(output.ScriptPubKey) {
+				continue
+			}
 			return fmt.Errorf("output %d value %d below dust threshold", i, output.Value)
 		}
 	}

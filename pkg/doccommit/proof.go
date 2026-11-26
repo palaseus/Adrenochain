@@ -53,8 +53,9 @@ type Batch struct {
 }
 
 // ChainInclusion proves TxCanonical's SHA-256 is a transaction identifier
-// in Header. It does not prove that the document commitment is inside the
-// transaction. Version 1 has no consensus carrier for that binding.
+// in Header. The document commitment is bound only when that preimage
+// contains a native data-carrier output equal to the bundle commitment.
+// A transaction that merely appears in the block does not bind the document.
 type ChainInclusion struct {
 	TxIndex     uint32
 	TxCount     uint32

@@ -1,0 +1,15 @@
+{
+  "binary_sha256": "91be2e1fa04b4e6be674f681fd0fa33fbc6d082ca64716c2159b9c668c2337e5",
+  "submitted": false,
+  "network": "cc4fbce6d50a8ffeaefb1966c72d0eda31338dce3acd0b327a14d8c7dc31627c",
+  "intent_equal": true,
+  "signed_txid_distinct": true,
+  "envelope_distinct": true,
+  "intent": "6e8f79e394575f5b258e6db4e07ac72a08f889d8dec5f2bd3870a5db6e0098b0",
+  "signed_txid_a": "aa3db2e9d1a79afaf3912afd43e8d1bfe15fbf051646f54b1c6931dd6d33266c",
+  "signed_txid_b": "447ba5fc1699b9e9a932df3e30fcae2f75978db7a9d8b5726d9ee68d7652dda6",
+  "envelope_a": "b1b03e3979953e87089845b12deb0aa114e6ce635dc92a99525b4a93624f0711",
+  "envelope_b": "3b83f5e01c53c9539609310cbffd4b96e540c482f954c731d4f85b4837ee75a7",
+  "nodes_started": false,
+  "result": "LOCAL_SIGNER_OK"
+}

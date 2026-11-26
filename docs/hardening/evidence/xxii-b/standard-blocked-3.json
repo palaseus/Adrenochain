@@ -1,0 +1,18 @@
+{
+  "profile": "standard",
+  "result": "BLOCKED",
+  "reason": "adreno-24h-e70825d326bf.service is active and has no exit timestamp",
+  "criteria": {
+    "nodes": 3,
+    "min_transactions": 12,
+    "relay_before_mine": true,
+    "per_node_canonical": true,
+    "invalid_witness_rejected": true,
+    "restart_same_tip": true,
+    "partition_then_resume": true,
+    "independent_replay": "PARTIAL_PQ_NOT_VERIFIED",
+    "copies_database": false
+  },
+  "nodes_started": false,
+  "harness_sha256": "a9c9d4cf32ede9d7e5b643a4b3633b804cee1d6ad8b21bb5732a8c16c3757496"
+}

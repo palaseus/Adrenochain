@@ -206,8 +206,8 @@ func TestCreateConfidentialTransaction(t *testing.T) {
 		t.Errorf("Expected Status to be Pending, got %v", tx.Status)
 	}
 
-	if tx.ZKProof == nil {
-		t.Error("Expected ZK proof to be generated")
+	if tx.ZKProof != nil {
+		t.Error("placeholder proof must not be attached")
 	}
 
 	if len(tx.EncryptedAmount) == 0 {
@@ -303,20 +303,16 @@ func TestProcessTransaction(t *testing.T) {
 		t.Fatalf("Failed to create recipient balance: %v", err)
 	}
 
-	// Process the transaction
 	err = pdf.ProcessTransaction(tx.ID)
-	if err != nil {
-		t.Fatalf("Expected ProcessTransaction to succeed, got error: %v", err)
+	if err == nil {
+		t.Fatal("placeholder proof authorized a balance update")
 	}
-
-	// Verify transaction status was updated
 	processedTx, err := pdf.GetTransaction(tx.ID)
 	if err != nil {
 		t.Fatalf("Failed to get processed transaction: %v", err)
 	}
-
-	if processedTx.Status != TransactionStatusCompleted {
-		t.Errorf("Expected Status to be Completed, got %v", processedTx.Status)
+	if processedTx.Status != TransactionStatusFailed {
+		t.Errorf("Expected Status to be Failed, got %v", processedTx.Status)
 	}
 }
 
@@ -574,8 +570,8 @@ func TestExecuteDeFiOperation(t *testing.T) {
 		t.Errorf("Expected Status to be initiated or advanced by the worker, got %v", opStatus)
 	}
 
-	if op.ZKProof == nil {
-		t.Error("Expected ZK proof to be generated")
+	if op.ZKProof != nil {
+		t.Error("placeholder proof must not be attached")
 	}
 
 	if len(op.EncryptedParams) == 0 {
@@ -1099,18 +1095,15 @@ func TestCleanupOldData(t *testing.T) {
 		t.Fatalf("Failed to create transaction: %v", err)
 	}
 
-	// Process the transaction to complete it
 	err = pdf.ProcessTransaction(tx.ID)
-	if err != nil {
-		t.Fatalf("Failed to process transaction: %v", err)
-	}
-
-	// Wait for cleanup
-	time.Sleep(time.Millisecond * 200)
-
-	// Verify transaction was cleaned up
-	_, err = pdf.GetTransaction(tx.ID)
 	if err == nil {
-		t.Error("Expected completed transaction to be cleaned up")
+		t.Fatal("placeholder proof authorized cleanup of a completed transfer")
+	}
+	kept, err := pdf.GetTransaction(tx.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if kept.Status != TransactionStatusFailed {
+		t.Fatalf("status %v", kept.Status)
 	}
 }

@@ -20,3 +20,11 @@ bash "/media/genius/INTERNAL SSD/adreno-xv/scripts/qualify-doccommit.sh"
 ```
 
 The XIII command and the default XIV command print `PREPARED_NOT_RUN` and exit 2. The XV default runs the lightweight document-commitment tests and does not open the endurance store. XV `distributed` prints `PREPARED_NOT_RUN` and exits 2 while the endurance service is active.
+
+Continuation XX is recorded in `docs/hardening/CONTINUATION_XX.md`, `docs/hardening/NATIVE_V2_SPEC.md`, and `docs/hardening/STORAGE_V2_REQUIREMENTS.md`. Its snapshot is `preservation/xx`. The V2 specification is not frozen. The V1 profile still returns `ANCHOR_BLOCKED`.
+
+Continuation XXI is `/media/genius/INTERNAL SSD/adreno-xxi`. Its snapshot is `preservation/xxi`. Read `docs/hardening/CONTINUATION_XXI.md`.
+
+Continuation XXII-B is this worktree, `/media/genius/INTERNAL SSD/adreno-xxii-b`, detached at `158e74b`. Read `docs/hardening/CONTINUATION_XXIIB.md`. The XXII baseline and its snapshot stay in `/media/genius/INTERNAL SSD/adreno-xxii`. Binary `91be2e1fa04b4e6be674f681fd0fa33fbc6d082ca64716c2159b9c668c2337e5` adds configured-genesis identity and has not been started as a node. Smoke-2 remains binary `b2161d55…`. `standard`, `adversarial`, and `witness` exit 3 while endurance is active. Their scenarios are implemented and unexecuted. Independent ML-DSA is blocked. Gates A, B, and C are NOT_READY. The specification is UNFROZEN. Do not begin XXIII.
+
+The post-endurance queue is `docs/hardening/POST_ENDURANCE_QUEUE.md`. Closeout, the XIII receiver, the schema 2 interface vectors, and the unsigned `mldsa-native` v2.1.0 pin are prepared. The harness SHA-256 is `a9c9d4cf32ede9d7e5b643a4b3633b804cee1d6ad8b21bb5732a8c16c3757496`. No node was started and the endurance store was not opened. The exit timestamp was still empty.

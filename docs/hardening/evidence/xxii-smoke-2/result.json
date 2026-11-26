@@ -1,0 +1,61 @@
+{
+  "profile": "smoke",
+  "binary_sha256": "b2161d55d27f5189a5cac9495ddfdd7c28f44f88d12e94b8bcd7f1e107d315ce",
+  "nodes": [
+    {
+      "name": "n0",
+      "pid": 2256776,
+      "control": "http://127.0.0.1:34537",
+      "network": "cc4fbce6d50a8ffeaefb1966c72d0eda31338dce3acd0b327a14d8c7dc31627c",
+      "peer": "/ip4/127.0.0.1/tcp/34543/p2p/12D3KooWQcN7bAy1NY5Gzt6PJ1Emrw1A7afDvoDiUf8HNSfJC9ga"
+    },
+    {
+      "name": "n1",
+      "pid": 2256782,
+      "control": "http://127.0.0.1:33337",
+      "network": "cc4fbce6d50a8ffeaefb1966c72d0eda31338dce3acd0b327a14d8c7dc31627c",
+      "peer": "/ip4/127.0.0.1/tcp/38347/p2p/12D3KooWLgPwWxix3pxnPpErQ2XcrE2gFoe8LtPiaWb8PNLeg84R"
+    },
+    {
+      "name": "n2",
+      "pid": 2256788,
+      "control": "http://127.0.0.1:40983",
+      "network": "cc4fbce6d50a8ffeaefb1966c72d0eda31338dce3acd0b327a14d8c7dc31627c",
+      "peer": "/ip4/127.0.0.1/tcp/40011/p2p/12D3KooWMRoDxzA5VnBw8mynGTiiw2DsFRki4VsAHzLTgXPYH8RZ"
+    }
+  ],
+  "after_coinbase": {
+    "tip": "4981d9604f68039d6c290b6777de2b3c28db7e734fbd3bed37f5f7322dc79655",
+    "height": 1,
+    "state_digest": "549dc0af93c77d934f92cd49ccc9d9f6e7a3a33d49e5e05d22fbdd4cd75145b2"
+  },
+  "partition_height": 1,
+  "partition": "PASS",
+  "anchor_relay": {
+    "n1": true,
+    "n2": true
+  },
+  "split_relay": {
+    "n1": true,
+    "n2": true
+  },
+  "ml_hybrid_relay": "PASS",
+  "invalid_http": 400,
+  "invalid_accepted": false,
+  "invalid_authorization": "PASS",
+  "final": {
+    "tip": "4ff9b97b78b5df798b4e932d3deece61d644175ada805280a5df7278ff92c9d7",
+    "height": 5,
+    "work": "12",
+    "outstanding": 5000005,
+    "coinbase_paid": 5054005,
+    "state_digest": "58378599cef88e54ee27a4574a59b534ab8dad158afc6fe90c0790e62819a86f",
+    "consensus_profile": "native-v2",
+    "network": "cc4fbce6d50a8ffeaefb1966c72d0eda31338dce3acd0b327a14d8c7dc31627c",
+    "utxo_count": 8
+  },
+  "restart": "PASS",
+  "devnet_refusal": "PASS",
+  "replay": "PASS",
+  "result": "SMOKE_OK"
+}

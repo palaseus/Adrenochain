@@ -1,0 +1,61 @@
+{
+  "profile": "smoke",
+  "binary_sha256": "b2161d55d27f5189a5cac9495ddfdd7c28f44f88d12e94b8bcd7f1e107d315ce",
+  "nodes": [
+    {
+      "name": "n0",
+      "pid": 2252745,
+      "control": "http://127.0.0.1:45039",
+      "network": "cc4fbce6d50a8ffeaefb1966c72d0eda31338dce3acd0b327a14d8c7dc31627c",
+      "peer": "/ip4/127.0.0.1/tcp/45783/p2p/12D3KooWEppoLpFPtJaQmyLMzfjtjCkoDpRxiewZhsUGkcPcSenh"
+    },
+    {
+      "name": "n1",
+      "pid": 2252776,
+      "control": "http://127.0.0.1:33125",
+      "network": "cc4fbce6d50a8ffeaefb1966c72d0eda31338dce3acd0b327a14d8c7dc31627c",
+      "peer": "/ip4/127.0.0.1/tcp/36943/p2p/12D3KooWBdKLHEAMma3kPfjwJhPeJkBeLkGLwmSnZYNnwatmydxA"
+    },
+    {
+      "name": "n2",
+      "pid": 2252784,
+      "control": "http://127.0.0.1:44305",
+      "network": "cc4fbce6d50a8ffeaefb1966c72d0eda31338dce3acd0b327a14d8c7dc31627c",
+      "peer": "/ip4/127.0.0.1/tcp/38511/p2p/12D3KooWSs3UMkRZnNXhSnBk7eQqWVgahJvwg3KLrM2BSYZ7j4jv"
+    }
+  ],
+  "after_coinbase": {
+    "tip": "25de3b85c95a940420d5ec9527a81e6f72d4aef07c76e541e9c07fcb7866cd9a",
+    "height": 1,
+    "state_digest": "349295b70e73740f85f8f05b401916b9bb49bcd50f3082bdf2da889ad148fd48"
+  },
+  "partition_height": 1,
+  "partition": "PASS",
+  "anchor_relay": {
+    "n1": true,
+    "n2": true
+  },
+  "split_relay": {
+    "n1": true,
+    "n2": true
+  },
+  "ml_hybrid_relay": "PASS",
+  "invalid_http": 400,
+  "invalid_accepted": false,
+  "invalid_authorization": "PASS",
+  "final": {
+    "tip": "48388604fc86619b7d4a9a3d1b035f24270019e8bc652c3c7c7e5c5bc227a546",
+    "height": 5,
+    "work": "12",
+    "outstanding": 5000005,
+    "coinbase_paid": 5054005,
+    "state_digest": "e534be6e053090bd93f859e9f84613a282e42d52a2031f776614c03ae1c80e83",
+    "consensus_profile": "native-v2",
+    "network": "cc4fbce6d50a8ffeaefb1966c72d0eda31338dce3acd0b327a14d8c7dc31627c",
+    "utxo_count": 8
+  },
+  "restart": "PASS",
+  "devnet_refusal": "PASS",
+  "result": "FAIL",
+  "error": "n0 replay missing POW_OK"
+}

@@ -114,6 +114,9 @@ func (c *Chain) checkEconomy(state *utxo.UTXOSet, b *block.Block) error {
 			return fmt.Errorf("coinbase output %d has an empty script", i)
 		}
 	}
+	if err := state.RejectDuplicateIntents(b.Transactions); err != nil {
+		return err
+	}
 	fees, err := c.blockFees(state, b)
 	if err != nil {
 		return err

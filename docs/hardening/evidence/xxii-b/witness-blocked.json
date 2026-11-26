@@ -1,0 +1,21 @@
+{
+  "profile": "witness",
+  "result": "BLOCKED",
+  "reason": "adreno-24h-e70825d326bf.service is active and has no exit timestamp",
+  "criteria": {
+    "nodes": 3,
+    "same_intent_distinct_witnesses": true,
+    "child_references_intent": true,
+    "alternative_witnesses_while_partitioned": true,
+    "equal_work_keeps_incumbent": true,
+    "heavier_branch_preserves_child": true,
+    "duplicate_intent_rejected": true,
+    "invalid_witness_rejected": true,
+    "same_block_parent_child": "in_process_only",
+    "restart_same_tip": true,
+    "independent_replay": "PARTIAL_PQ_NOT_VERIFIED",
+    "copies_database": false
+  },
+  "nodes_started": false,
+  "harness_sha256": "7927d79764987cb4ce43078ee06c9807747aa29b9bb55ac918a81ac8b54167b3"
+}

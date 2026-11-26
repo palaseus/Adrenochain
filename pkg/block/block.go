@@ -260,12 +260,18 @@ func (tx *Transaction) IsValid() error {
 	}
 
 	// Validate outputs. A coinbase may pay zero when the monetary schedule
-	// authorizes nothing. Ordinary outputs cannot.
+	// authorizes nothing. A native V2 data carrier may also be zero. Every
+	// other ordinary output must be nonzero. V1 monetary validation still
+	// rejects a data carrier; this structural exception only lets the V2
+	// profile reach its own rules.
 	for i, output := range tx.Outputs {
+		if output == nil || len(output.ScriptPubKey) == 0 {
+			return fmt.Errorf("invalid output %d: script public key cannot be empty", i)
+		}
 		if len(tx.Inputs) == 0 {
-			if output == nil || len(output.ScriptPubKey) == 0 {
-				return fmt.Errorf("invalid output %d: script public key cannot be empty", i)
-			}
+			continue
+		}
+		if output.Value == 0 && IsNativeV2DataScript(output.ScriptPubKey) {
 			continue
 		}
 		if err := output.IsValid(); err != nil {

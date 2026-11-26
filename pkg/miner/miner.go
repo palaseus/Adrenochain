@@ -12,7 +12,9 @@ import (
 	"github.com/palaseus/adrenochain/pkg/chain"
 	"github.com/palaseus/adrenochain/pkg/consensus"
 	"github.com/palaseus/adrenochain/pkg/mempool"
+	"github.com/palaseus/adrenochain/pkg/nativev2"
 	"github.com/palaseus/adrenochain/pkg/storage"
+	"github.com/palaseus/adrenochain/pkg/txv2"
 )
 
 // Miner represents a blockchain miner
@@ -389,16 +391,25 @@ func (m *Miner) coinbaseFor(height uint64, txs []*block.Transaction) (*block.Tra
 	if err != nil {
 		return nil, err
 	}
-	scriptPubKey := m.config.CoinbaseAddress
-	if scriptPubKey == "" {
-		scriptPubKey = "coinbase"
+	var scriptPubKey []byte
+	if m.chain.NativeV2() {
+		locked, lockErr := nativev2.LockScript(txv2.OutLegacy, m.chain.V2CoinbaseProgram())
+		if lockErr != nil {
+			return nil, lockErr
+		}
+		scriptPubKey = locked
+	} else {
+		scriptPubKey = []byte(m.config.CoinbaseAddress)
+		if len(scriptPubKey) == 0 {
+			scriptPubKey = []byte("coinbase")
+		}
 	}
 	tx := &block.Transaction{
 		Version: 1,
 		Inputs:  make([]*block.TxInput, 0),
 		Outputs: []*block.TxOutput{{
 			Value:        value,
-			ScriptPubKey: []byte(scriptPubKey),
+			ScriptPubKey: scriptPubKey,
 		}},
 		LockTime: height,
 		Fee:      0,

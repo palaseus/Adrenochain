@@ -513,15 +513,7 @@ func (qv *QuadraticVoting) CastVote(
 	// Calculate vote cost (quadratic formula: cost = power^2)
 	voteCost := new(big.Int).Mul(votePower, votePower)
 
-	// Generate ZK proof for the vote
-	zkProver := security.NewZKProver(qv.Config.ZKProofType)
-	statement := []byte(fmt.Sprintf("%s:%s:%s:%s", proposalID, voterAddress, voteType.String(), votePower.String()))
-	witness := []byte(fmt.Sprintf("%s", voterAddress))
-	zkProof, err := zkProver.GenerateProof(statement, witness)
-	if err != nil {
-		return nil, fmt.Errorf("failed to generate ZK proof: %v", err)
-	}
-
+	// No placeholder proof is attached. pkg/security.GenerateProof fails closed.
 	vote := &Vote{
 		ID:         generateVoteID(),
 		ProposalID: proposalID,
@@ -530,7 +522,7 @@ func (qv *QuadraticVoting) CastVote(
 		VotePower:  votePower,
 		VoteCost:   voteCost,
 		Timestamp:  time.Now(),
-		ZKProof:    zkProof,
+		ZKProof:    nil,
 		Metadata:   metadata,
 	}
 

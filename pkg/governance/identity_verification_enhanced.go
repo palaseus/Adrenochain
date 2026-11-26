@@ -386,7 +386,8 @@ func (pops *ProofOfPersonhoodSystem) ValidatePersonhoodProof(proof *PersonhoodPr
 		return false
 	}
 
-	return proof.IsValid
+	// Random bytes of the expected length are not a personhood proof.
+	return false
 }
 
 // NewStakeBasedVerificationSystem creates a new stake-based verification system

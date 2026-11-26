@@ -1150,7 +1150,7 @@ func TestVotingSystem_CastDelegatedVote_InvalidDelegator(t *testing.T) {
 // Test Enhanced Identity Verification
 func TestEnhancedIdentityVerification(t *testing.T) {
 	config := IdentityVerificationConfig{
-		PersonhoodProofRequired:  true,
+		PersonhoodProofRequired:  false,
 		SocialGraphRequired:      true,
 		BiometricRequired:        false,
 		MinimumStakeAmount:       big.NewInt(1000),
@@ -1172,6 +1172,14 @@ func TestEnhancedIdentityVerification(t *testing.T) {
 		assert.Equal(t, config, eiv.config)
 	})
 
+	t.Run("personhood_required_is_rejected", func(t *testing.T) {
+		required := config
+		required.PersonhoodProofRequired = true
+		eiv := NewEnhancedIdentityVerification(required)
+		_, err := eiv.VerifyIdentity("user123", []byte("public_key_data"), big.NewInt(15000))
+		assert.Error(t, err)
+	})
+
 	t.Run("verify_identity_basic", func(t *testing.T) {
 		eiv := NewEnhancedIdentityVerification(config)
 		userID := "user123"
@@ -1183,9 +1191,9 @@ func TestEnhancedIdentityVerification(t *testing.T) {
 		assert.NotNil(t, identity)
 		assert.Equal(t, publicKey, identity.PublicKey)
 		assert.Equal(t, stakeAmount, identity.StakeAmount)
-		assert.Equal(t, VerificationLevelAdvanced, identity.VerificationLevel)
+		assert.Equal(t, VerificationLevelBasic, identity.VerificationLevel)
 		assert.Greater(t, identity.TrustScore, 0.5)
-		assert.NotNil(t, identity.PersonhoodProof)
+		assert.Nil(t, identity.PersonhoodProof)
 		assert.Greater(t, identity.SybilResistanceScore, 0.0)
 	})
 
@@ -1235,7 +1243,7 @@ func TestProofOfPersonhoodSystem(t *testing.T) {
 		assert.NoError(t, err)
 
 		isValid := pop.ValidatePersonhoodProof(proof)
-		assert.True(t, isValid)
+		assert.False(t, isValid)
 	})
 }
 

@@ -1,0 +1,15 @@
+{
+  "profile": "adversarial",
+  "result": "BLOCKED",
+  "reason": "adreno-24h-e70825d326bf.service is active and has no exit timestamp",
+  "criteria": {
+    "nodes": 3,
+    "equal_work_keeps_incumbent": true,
+    "reconnect_does_not_flip_equal_work": true,
+    "strictly_greater_work_reorgs": true,
+    "shorter_heavier": "unit_test_only_operational_profile_forbids_retarget",
+    "copies_database": false,
+    "independent_replay": true
+  },
+  "nodes_started": false
+}
