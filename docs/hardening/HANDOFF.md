@@ -2,21 +2,69 @@
 
 **EXPERIMENTAL RELEASE CANDIDATE. Production readiness NOT_ESTABLISHED.**
 
+Continuation XVIII is the detached, uncommitted worktree `/media/genius/INTERNAL SSD/adreno-xviii` at parent `158e74b428de100c89c3694cef0e92acf32e901f`. Read that tree's `docs/hardening/CONTINUATION_XVIII.md`. It preserves XIII–XVII and adds an isolated Native V2 codec. The codec is not in this tree and is not activated. Do not merge XVIII into this branch.
+
+Continuation XVII is the detached, uncommitted worktree `/media/genius/INTERNAL SSD/adreno-xvii` at parent `158e74b428de100c89c3694cef0e92acf32e901f`. Read that tree's `docs/hardening/CONTINUATION_XVII.md`. One Groth16 commitment-opening statement has component verification only. LEVEL 1 is withheld. Native proof verification is BLOCKED. The candidate is not in this tree, is not wired into `cmd/gochain`, and is not an anonymous or confidential transfer. Do not merge XVII with XV or XVI.
+
+Continuation XVI is the detached, uncommitted worktree `/media/genius/INTERNAL SSD/adreno-xvi` at parent `158e74b428de100c89c3694cef0e92acf32e901f`. Read that tree's `docs/hardening/CONTINUATION_XVI.md`. ML-DSA-65 and the experimental `pqauth-1` box are LEVEL 1. Native authorization is BLOCKED. Level 2 is not claimed. The candidate is not in this tree and is not wired into `cmd/gochain`. Adrenochain is not quantum-proof. Do not merge XVI with XV.
+
 Continuation XV is in this tree. Read `docs/hardening/CONTINUATION_XV.md`. Document commitments are LEVEL 1. `doccommit anchor` returns `ANCHOR_BLOCKED`. LEVEL 2 is not claimed. The candidate is not wired into `cmd/gochain`.
 
-Continuation XIV remains the detached, uncommitted worktree `/media/genius/INTERNAL SSD/adreno-xiv` at `9ee1cac`. Experimental package `pkg/storage/txledger` is not qualified and is not selected by the supported node. Do not merge it with XV.
+Continuation XIV remains the detached, uncommitted worktree `/media/genius/INTERNAL SSD/adreno-xiv` at `9ee1cac`. Experimental package `pkg/storage/txledger` is not qualified and is not selected by the supported node. Do not merge it with XV or XVI.
 
-Continuation XIII's native sync candidate is the detached, uncommitted worktree `/tmp/adreno-xiii` at `9ee1cac`. Do not merge it with XIV or XV.
+Continuation XIII's native sync candidate is the detached, uncommitted worktree `/tmp/adreno-xiii` at `9ee1cac`. Do not merge it with XIV, XV, or XVI.
 
 The checkpoint remains `9ee1cacd3d42c0e2e2a74690fb82984f4e1231ea`. Frozen native SHA-256 remains `4c2170c3c8030a565f925feca86ac1335b1997f5f61feb2db249c125bf870ac0`. `AGENTS.md` is a local constitution file and is not part of the published tree.
 
-`adreno-24h-e70825d326bf.service` was still active when XV was recorded. Evidence is `/tmp/adreno-tx-endurance.sM9lKh`. Do not stop it, edit its harness, or migrate its stores. Seven-day qualification stays blocked until a candidate shows native sync above height 10,000. Public CI is billing-blocked.
+`adreno-24h-e70825d326bf.service` was still active when XVI was recorded. Evidence is `/tmp/adreno-tx-endurance.sM9lKh`. Do not stop it, edit its harness, or migrate its stores. Seven-day qualification stays blocked until a candidate shows native sync above height 10,000. Public CI is billing-blocked.
 
 ```bash
 systemctl --user status adreno-24h-e70825d326bf.service --no-pager
 bash /tmp/adreno-xiii/scripts/qualify-long-sync.sh
 bash "/media/genius/INTERNAL SSD/adreno-xiv/scripts/qualify-txledger.sh"
 bash "/media/genius/INTERNAL SSD/adreno-xv/scripts/qualify-doccommit.sh"
+bash "/media/genius/INTERNAL SSD/adreno-xvi/scripts/qualify-pqauth.sh"
+bash "/media/genius/INTERNAL SSD/adreno-xviii/scripts/qualify-txv2.sh" light
+bash "/media/genius/INTERNAL SSD/adreno-xvii/scripts/qualify-zkopen.sh" light
 ```
 
-The XIII command and the default XIV command print `PREPARED_NOT_RUN` and exit 2. The XV default runs the lightweight document-commitment tests and does not open the endurance store. XV `distributed` prints `PREPARED_NOT_RUN` and exits 2 while the endurance service is active.
+The XIII command and the default XIV command print `PREPARED_NOT_RUN` and exit 2. The XV default runs the lightweight document-commitment tests and does not open the endurance store. XV `distributed` prints `PREPARED_NOT_RUN` and exits 2 while the endurance service is active. The XVI default runs in the XVI worktree only. XVI `distributed` prints `PREPARED_NOT_RUN` and exits 2 while the endurance service is active. XVII `light` runs in the XVII worktree only and does not open the endurance store. XVII `distributed` prints `PREPARED_NOT_RUN` and exits 2 while the endurance service is active. The XVII Python check does not verify a Groth16 proof. XVIII `light` runs in the XVIII worktree only. XVIII `distributed` prints `PREPARED_NOT_RUN` and exits 2. The XVIII Python check does not verify ML-DSA or Groth16.
+
+Continuation XIX is the detached, uncommitted worktree `/media/genius/INTERNAL SSD/adreno-xix` at parent `158e74b428de100c89c3694cef0e92acf32e901f`. Read that tree's `docs/hardening/CONTINUATION_XIX.md`. Isolated Native V2 authorization is a component. Native V2 is BLOCKED. The candidate is not in this tree and is not wired into `cmd/gochain`. Adrenochain is not quantum-resistant. Do not merge XIX into this branch.
+
+```bash
+bash "/media/genius/INTERNAL SSD/adreno-xix/scripts/qualify-txauth.sh" light
+bash "/media/genius/INTERNAL SSD/adreno-xix/scripts/qualify-sync-xiii.sh" smoke
+bash "/media/genius/INTERNAL SSD/adreno-xix/scripts/qualify-ledger-xiv.sh" smoke
+```
+
+`qualify-txauth.sh light` runs in the XIX worktree only. `distributed` prints `PREPARED_NOT_RUN` and exits 2. The XIX Python check does not verify an ML-DSA signature. XIII and XIV smoke commands are bounded. Their long histories exit 2 while the endurance service is active.
+
+Continuation XX is the detached, uncommitted worktree `/media/genius/INTERNAL SSD/adreno-xx` at parent `158e74b428de100c89c3694cef0e92acf32e901f`. Read that tree's `docs/hardening/CONTINUATION_XX.md` and `docs/hardening/NATIVE_V2_SPEC.md`. The specification is not frozen. Local `AddBlock` tests in that worktree accept experimental `native-v2` blocks. The candidate is not in this tree, is not wired into `cmd/gochain`, and is not an upgrade of the frozen network. Adrenochain is not quantum-resistant. Do not merge XX into this branch.
+
+```bash
+bash "/media/genius/INTERNAL SSD/adreno-xx/scripts/qualify-native-v2.sh" light
+bash "/media/genius/INTERNAL SSD/adreno-xx/scripts/qualify-sync-xiii.sh" smoke
+```
+
+`qualify-native-v2.sh light` runs in the XX worktree only. `distributed` prints `NOT_IMPLEMENTED` and exits 2. The Python reference still prints `NATIVE_V2_NOT_ACTIVATED` and does not verify ML-DSA. XIII smoke is bounded and does not generate histories at 9999 blocks or above.
+
+Continuation XXI is the detached, uncommitted worktree `/media/genius/INTERNAL SSD/adreno-xxi` at parent `158e74b428de100c89c3694cef0e92acf32e901f`. Read that tree's `docs/hardening/CONTINUATION_XXI.md`. One loopback native-v2 process accepted an anchor, an ML-DSA spend, and a hybrid spend, restarted, and matched an encoding replay. The specification is not frozen. The candidate is not in this tree. It is not an upgrade of the frozen network. Adrenochain is not quantum-resistant. Do not merge XXI into this branch.
+
+```bash
+bash "/media/genius/INTERNAL SSD/adreno-xxi/scripts/distributed-native-v2-xxi.sh"
+```
+
+That command prints `PREPARED_NOT_RUN` and exits 2. The XXI Python replay does not verify ML-DSA. The smoke command also needs the XXI binary and a fresh directory under `/tmp`.
+
+Continuation XXII is the detached, uncommitted worktree `/media/genius/INTERNAL SSD/adreno-xxii` at parent `158e74b428de100c89c3694cef0e92acf32e901f`. Read that tree's `docs/hardening/CONTINUATION_XXII.md`. A three-process loopback smoke relayed and mined an anchor, an ML-DSA spend, and a hybrid spend, then restarted and matched an encoding replay. The specification is not frozen. Independent ML-DSA verification is unavailable. The candidate is not in this tree. Do not merge XXII into this branch.
+
+```bash
+bash "/media/genius/INTERNAL SSD/adreno-xxii/scripts/distributed-native-v2.sh" standard /tmp/adreno-xxi-bin/adrenochain /tmp/adreno-xxii-not-run
+```
+
+`standard` prints `PREPARED_NOT_RUN` and exits 2 while endurance is active. The `smoke` profile is the run that printed `SMOKE_OK`.
+
+Continuation XXII-B is `/media/genius/INTERNAL SSD/adreno-xxii-b`. Read that tree's `docs/hardening/CONTINUATION_XXIIB.md`. The endurance service still had no exit timestamp, so comprehensive qualification was not started. Executable `91be2e1fa04b4e6be674f681fd0fa33fbc6d082ca64716c2159b9c668c2337e5` checks configured genesis identity. Smoke-2 stays on `b2161d55…`. `standard`, `adversarial`, and `witness` exit 3 while endurance is active. Gates A, B, and C are NOT_READY. Do not begin XXIII.
+
+XXII-B preparatory closeout is in that tree's `docs/hardening/POST_ENDURANCE_QUEUE.md`. The closeout tool refuses the live store. The receiver harness, schema 2 interface, and ML-DSA pin are prepared and were not executed as qualification. The service still had an empty exit timestamp when that handoff was written.
