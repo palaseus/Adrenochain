@@ -1,0 +1,790 @@
+{
+  "format": 1,
+  "base_archive": "BASELINE_PREIMAGES.zip",
+  "base_archive_sha256": "2757d38fb0ad59c538e73a6ede8ffc737a0e56a09dc367c59fdfc7b8c7530c2b",
+  "candidates": {
+    "main": {
+      "base_commit": "e852f5a149fc8a7ea02117cd635eef37454fbf12",
+      "dirty_fingerprint_sha256": "bec0e24dd75e58f52ae0f0613a643f160771ab44d94ca727e9dfe160dec657cb",
+      "dirty_paths": {
+        "docs/hardening/HANDOFF.md": {
+          "status": " M",
+          "sha256": "d04312f506faabde032e7c7a871e7a12e1d21d15e44de5fc86675b248699a363"
+        },
+        "docs/hardening/audit/AUDIT_COVERAGE.md": {
+          "status": "??",
+          "sha256": "22fe4776219f6aca03e51cf102c67a4116a4c745c1a7dfb012dfddeeba7adf04"
+        },
+        "docs/hardening/audit/CODEBASE_INTEGRITY_AUDIT.md": {
+          "status": "??",
+          "sha256": "506905f38b2d91dd311087d6bbb74c769cdc1c0dc2cef381ac68e7796a46fad2"
+        },
+        "docs/hardening/audit/FINDINGS.json": {
+          "status": "??",
+          "sha256": "2c89b9fd687aecebc4d89b41d969748f7cc6964ec82376db4d2310bdde459e1a"
+        },
+        "docs/hardening/audit/PLACEHOLDER_INVENTORY.md": {
+          "status": "??",
+          "sha256": "05d9db07e7419d6b3d16a61b51339d38c24b4d07c94087cd2c6e5a85c9bbffb3"
+        },
+        "docs/hardening/audit/REMEDIATION_QUEUE.md": {
+          "status": "??",
+          "sha256": "11ac47417bc4982f0b6f2a59d8134cd6c0c6e56fa288fd7f74f1589368b63b05"
+        },
+        "docs/hardening/audit/RESEARCH_CAPABILITY_INVENTORY.md": {
+          "status": "??",
+          "sha256": "f084ffae0eb674a0d39273bc486e584582e480065c779e99812a285d807f3c76"
+        },
+        "docs/hardening/audit/TEST_INTEGRITY_REVIEW.md": {
+          "status": "??",
+          "sha256": "79a5cb273ba11c005b446b3a67043e247ae847cdef1f522325767336db120b65"
+        }
+      },
+      "patches": {
+        "original": {
+          "path": "main.patch",
+          "sha256": "495ae066df26ab2ec0934a81cec0765c909577b8c2c5c4cf2c314637d65860ab",
+          "preimage": {
+            "pkg/chain/chain.go": "daa71eb273a159ef19f18af0908b98edc1f2e17ace42785eb0ba1ee220534371",
+            "pkg/chain/forkchoice.go": "d3e07930a5be0d2e2ae8faa4f51e8e805ca066869c6c8f741e200cffbb85915d",
+            "pkg/chain/recovery.go": "e69eb9ae78bf9c2f57ba47b58c27a4e9306d6b26137ac6dc94765fff2afdb03b",
+            "pkg/contracts/wasm/errors.go": "b2929d6007a2568f43c62e2b17e03e5287818f621966450633291859469d246c",
+            "pkg/contracts/wasm/invocation_test.go": null,
+            "pkg/contracts/wasm/wasm_engine.go": "1a9faf0fd7f08fcb460fe2360a58d42486ee48ab8980178c6de9023b26dca7e0",
+            "pkg/contracts/wasm/wasm_engine_test.go": "9eec0b038ab5a22025058eacfbd1faf860c72901a7a057c16d4392f8362652d6",
+            "pkg/crypto/pqc/pqc.go": "25809dd9122f966ab5f9a20de479d1f3bf361699bfa6a0d51742942b8cea5f98",
+            "pkg/crypto/pqc/pqc_test.go": "eec1ac2fb011f9e8ead764f8ffb5ebf22fe7e7ffbd195be24334c6973efa524f",
+            "pkg/defi/amm/amm.go": "4ae784566703386a7b481577a251d3803bc4c61cfa0f3ae8d32d4a411fb86dc1",
+            "pkg/defi/amm/direction_test.go": null,
+            "pkg/layer2/rollups/zk_rollup.go": "39307b9a370b93d1ed00ac4c40feb1d7b11babe20dd97eb7811cc4f4e7b1c157",
+            "pkg/layer2/rollups/zk_rollup_test.go": "3213aba92b41e13a2662e90905c898ac4b52a9c9f5154bbd73e9935285e8832d",
+            "pkg/storage/storage.go": "05e14152331f39a42a4bd898a2e5d187cbbb8e1f53a2094bd550c85127bb7572"
+          },
+          "postimage": {
+            "pkg/chain/chain.go": "b0c286065ed6144dd0bac088eecf008be144271dfa2e33e44d3818186a6f9c8e",
+            "pkg/chain/forkchoice.go": "c348efb855aa9e4c1be2dbb3d970138aa57f06accd2e9a0221e187f13bee64e0",
+            "pkg/chain/recovery.go": "9fba1b14d282cc2715833b1bc8ed7881fe63636af501700dcfd0b3b274933f8d",
+            "pkg/contracts/wasm/errors.go": "60645ccea5990fb1f72bb66fa2df9d9bfd331d1d776702f1536228180e31416f",
+            "pkg/contracts/wasm/invocation_test.go": "702cdba24228c3be50191c1e7ba68172e1a634fcf5bd9679849e5b687336849a",
+            "pkg/contracts/wasm/wasm_engine.go": "4141d0ee3dec9bf554c7b65b9cde502f485f3f06cc0574627399d922890130d0",
+            "pkg/contracts/wasm/wasm_engine_test.go": "c14668446bc2cdc29b8b6904ad24d8b586829b71d716478240f37ef70aeb38b3",
+            "pkg/crypto/pqc/pqc.go": "c74b4e3d2cb6a5dcc5ff52c33fd6de9d25c9203cc6a9f6ad7e6d881982f47d49",
+            "pkg/crypto/pqc/pqc_test.go": "a390985d8b09ecbc3f8e5114bfb85c9724b17cae8fec7f5fa398e1d5a5aec453",
+            "pkg/defi/amm/amm.go": "7c1cc170770863f5f2ade862a82cd0b2adcc5b03168fe04f0094343835b10150",
+            "pkg/defi/amm/direction_test.go": "dd9447574515bce1e344b904d275e8b113b9d2631bbd1b2e384d1a87f580f6dc",
+            "pkg/layer2/rollups/zk_rollup.go": "46cca68521921bafd9e609abe61b92ed324b2461a4b2344371a1d31367773efc",
+            "pkg/layer2/rollups/zk_rollup_test.go": "7e4d8a931d90080aa21bdcfb79749f652b985154bbecdae4341dddf630a15214",
+            "pkg/storage/storage.go": "944eddb572791bc464fa9ea5184d400efa49c624303801f3139a21e5138cd155"
+          },
+          "added": [
+            "pkg/contracts/wasm/invocation_test.go",
+            "pkg/defi/amm/direction_test.go"
+          ],
+          "removed": [],
+          "checks": [
+            "PATCH_APPLY_CHECK_PASSED",
+            "ARCHIVE_ONLY_RECONSTRUCTION_PASSED"
+          ]
+        },
+        "revised": {
+          "path": "revised/main.patch",
+          "sha256": "71b8d6cc85c16d202f0a161540d8432d0213f5d1e8d897a3a7b64a2b2b2bceee",
+          "preimage": {
+            "pkg/chain/chain.go": "daa71eb273a159ef19f18af0908b98edc1f2e17ace42785eb0ba1ee220534371",
+            "pkg/chain/forkchoice.go": "d3e07930a5be0d2e2ae8faa4f51e8e805ca066869c6c8f741e200cffbb85915d",
+            "pkg/chain/recovery.go": "e69eb9ae78bf9c2f57ba47b58c27a4e9306d6b26137ac6dc94765fff2afdb03b",
+            "pkg/chain/regression_test.go": "75fa2aea381700f351091b8e95db758620822e9cd877704315730500a286e125",
+            "pkg/chain/restore_test.go": "10d3e02e5c9a77d4c75c4bd939d4312962714aae38573e01d07307b193dc58cb",
+            "pkg/contracts/wasm/errors.go": "b2929d6007a2568f43c62e2b17e03e5287818f621966450633291859469d246c",
+            "pkg/contracts/wasm/invocation_test.go": null,
+            "pkg/contracts/wasm/wasm_engine.go": "1a9faf0fd7f08fcb460fe2360a58d42486ee48ab8980178c6de9023b26dca7e0",
+            "pkg/contracts/wasm/wasm_engine_test.go": "9eec0b038ab5a22025058eacfbd1faf860c72901a7a057c16d4392f8362652d6",
+            "pkg/crypto/pqc/pqc.go": "25809dd9122f966ab5f9a20de479d1f3bf361699bfa6a0d51742942b8cea5f98",
+            "pkg/crypto/pqc/pqc_test.go": "eec1ac2fb011f9e8ead764f8ffb5ebf22fe7e7ffbd195be24334c6973efa524f",
+            "pkg/defi/amm/amm.go": "4ae784566703386a7b481577a251d3803bc4c61cfa0f3ae8d32d4a411fb86dc1",
+            "pkg/defi/amm/direction_test.go": null,
+            "pkg/layer2/rollups/zk_rollup.go": "39307b9a370b93d1ed00ac4c40feb1d7b11babe20dd97eb7811cc4f4e7b1c157",
+            "pkg/layer2/rollups/zk_rollup_test.go": "3213aba92b41e13a2662e90905c898ac4b52a9c9f5154bbd73e9935285e8832d",
+            "pkg/miner/miner.go": "add796009e36912753c50cbb509af5d9a83a19f794937cf2dd38bf506b514820",
+            "pkg/storage/storage.go": "05e14152331f39a42a4bd898a2e5d187cbbb8e1f53a2094bd550c85127bb7572",
+            "pkg/wallet/wallet.go": "cc2c45f24f1cd3f20662f2d9959c2ebcac7b43b9bfc8c4bdc28a127489017e61"
+          },
+          "postimage": {
+            "pkg/chain/chain.go": "b0c286065ed6144dd0bac088eecf008be144271dfa2e33e44d3818186a6f9c8e",
+            "pkg/chain/forkchoice.go": "f1386b4532e741720beb3892172c6124d41fbe9084959459686db7d93aaaaff7",
+            "pkg/chain/recovery.go": "9fba1b14d282cc2715833b1bc8ed7881fe63636af501700dcfd0b3b274933f8d",
+            "pkg/chain/regression_test.go": "e84483db5eec61b569559e01b95c6c1f7e26c251a71c6de2378eca7fba9da5e9",
+            "pkg/chain/restore_test.go": "320892394a1e298bc433df0063885cf33c017e59f3593027d55447d10832a30b",
+            "pkg/contracts/wasm/errors.go": "60645ccea5990fb1f72bb66fa2df9d9bfd331d1d776702f1536228180e31416f",
+            "pkg/contracts/wasm/invocation_test.go": "702cdba24228c3be50191c1e7ba68172e1a634fcf5bd9679849e5b687336849a",
+            "pkg/contracts/wasm/wasm_engine.go": "4141d0ee3dec9bf554c7b65b9cde502f485f3f06cc0574627399d922890130d0",
+            "pkg/contracts/wasm/wasm_engine_test.go": "c14668446bc2cdc29b8b6904ad24d8b586829b71d716478240f37ef70aeb38b3",
+            "pkg/crypto/pqc/pqc.go": "c74b4e3d2cb6a5dcc5ff52c33fd6de9d25c9203cc6a9f6ad7e6d881982f47d49",
+            "pkg/crypto/pqc/pqc_test.go": "a390985d8b09ecbc3f8e5114bfb85c9724b17cae8fec7f5fa398e1d5a5aec453",
+            "pkg/defi/amm/amm.go": "7c1cc170770863f5f2ade862a82cd0b2adcc5b03168fe04f0094343835b10150",
+            "pkg/defi/amm/direction_test.go": "dd9447574515bce1e344b904d275e8b113b9d2631bbd1b2e384d1a87f580f6dc",
+            "pkg/layer2/rollups/zk_rollup.go": "46cca68521921bafd9e609abe61b92ed324b2461a4b2344371a1d31367773efc",
+            "pkg/layer2/rollups/zk_rollup_test.go": "7e4d8a931d90080aa21bdcfb79749f652b985154bbecdae4341dddf630a15214",
+            "pkg/miner/miner.go": "0bc1a5ed4117e7ca17313ffb5cc892f705f066c6fd90395f212a5bbf3f29aef5",
+            "pkg/storage/storage.go": "5e91f98a415790cfad0fd6abad493b41fbd7e6e61dd7c9c07539e431bba4a2f4",
+            "pkg/wallet/wallet.go": "6c5481632091019dc879403c18993647544d3e84a7e2e4877f740df1d891a77d"
+          },
+          "added": [
+            "pkg/contracts/wasm/invocation_test.go",
+            "pkg/defi/amm/direction_test.go"
+          ],
+          "removed": [],
+          "checks": [
+            "PATCH_APPLY_CHECK_PASSED",
+            "ARCHIVE_ONLY_RECONSTRUCTION_PASSED"
+          ]
+        }
+      }
+    },
+    "xiii": {
+      "base_commit": "9ee1cacd3d42c0e2e2a74690fb82984f4e1231ea",
+      "dirty_fingerprint_sha256": "d003b872a16bbccee025a99cdb315d2e4818b9466a8f7e0cd46e29304f41619b",
+      "dirty_paths": {
+        ".gitignore": {
+          "status": " M",
+          "sha256": "e92a925fcec77b5b550c403b0e3b07fb9c3342396f11a7788a8e4f840d55dea5"
+        },
+        "cmd/gochain/main.go": {
+          "status": " M",
+          "sha256": "66922d2d778398825404011b2b76f6cecee746deaa211aa992b3a0f2dedecf4a"
+        },
+        "cmd/syncqualify/main.go": {
+          "status": "??",
+          "sha256": "295782a71c1d17e0ed2af9a6a6747d77f1ec352936e244e3d5240828fc13f863"
+        },
+        "docs/governance/REDISTRIBUTION_XIII.md": {
+          "status": "??",
+          "sha256": "d2f3efc25c3ecb80cbb808e7a9983363345ed2e03d8c003f851b55d3646b9cba"
+        },
+        "docs/hardening/CONTINUATION_XIII.md": {
+          "status": "??",
+          "sha256": "f8c0706d3f82546dc15d441c24748a7822a5d71c3ce36eedc2f90e4dec985894"
+        },
+        "docs/hardening/DIFFICULTY_COMPARISON.md": {
+          "status": "??",
+          "sha256": "058a33c055a671ec275b34a7c6d1baf8a0641d8e0498658307a0ded26bbebeb3"
+        },
+        "docs/hardening/HANDOFF.md": {
+          "status": " M",
+          "sha256": "579ff84e8aec70ce14fddfb08d316715578875e5da8c6dca3424c05c16525f79"
+        },
+        "docs/hardening/LONG_HISTORY_SYNC.md": {
+          "status": "??",
+          "sha256": "df22c96f572de7c4ec8b0773a17c398166dc5fa3ed5bcb0b5e60df18fb52633e"
+        },
+        "docs/hardening/STORAGE_SYNC.md": {
+          "status": "??",
+          "sha256": "60f0b44d5cd17fa1b8533e7415a4c272ea45aba231836bf13d3f32ff21f05c26"
+        },
+        "docs/protocol/SYNC_V2.md": {
+          "status": "??",
+          "sha256": "c51551acd2d05b9dbaa7475a51d8b47d2242cc771c5a563459a2c3b2bd972f29"
+        },
+        "pkg/chain/chain.go": {
+          "status": " M",
+          "sha256": "a210450656ce1abd29f117b978e2cb03f7b38fae24671f3e808c397d6e10ff00"
+        },
+        "pkg/chain/syncview.go": {
+          "status": "??",
+          "sha256": "b1bf46d4b8d6d17dc61531e52e2302fc378700faaae45d1717fdc939e9082c02"
+        },
+        "pkg/chain/syncview_test.go": {
+          "status": "??",
+          "sha256": "ec7fd2960284424273139ddacab4f7245f92e4aa27b93850bbce07f764702ce8"
+        },
+        "pkg/consensus/consensus.go": {
+          "status": " M",
+          "sha256": "521dce008e033c3107a29e35bcbf812ba23586074e308d73e2a7505d601e1cef"
+        },
+        "pkg/sync/budget.go": {
+          "status": "??",
+          "sha256": "be89532be3d0dc31054a34d2357491f69e189f1bd554dc38de39cedc27773260"
+        },
+        "pkg/sync/chainhist.go": {
+          "status": "??",
+          "sha256": "4341705a941d8398a500bf355ed817f5c9a145ee87ac80e04fc238a46cb9dc82"
+        },
+        "pkg/sync/incremental.go": {
+          "status": "??",
+          "sha256": "dd7ca43012e8cc124178b4b914a34c04bdd2e144436692d5c0b85e3a12d052a6"
+        },
+        "pkg/sync/incremental_test.go": {
+          "status": "??",
+          "sha256": "c0e33bf8fa2a7b3eaf53992e02b4bf03715d7c588ba3081202ee7fd7634031c4"
+        },
+        "pkg/sync/native_apply_test.go": {
+          "status": "??",
+          "sha256": "760529c677b63a9d53efdc5d7ded69ff3a56755b564df74d1015c731865f9b53"
+        },
+        "pkg/sync/native_page_test.go": {
+          "status": "??",
+          "sha256": "60f56cf10450dd176a0296a61fe983ba02ba70d53b1b4789ee93118eac0e0931"
+        },
+        "pkg/sync/paging.go": {
+          "status": "??",
+          "sha256": "86ce9034ecc6e502762e0519f9ab09e12a0dd8b484ff505ea607f45d720cdf06"
+        },
+        "pkg/sync/progress.go": {
+          "status": "??",
+          "sha256": "4867335f31b6d62e991494b6ba627de944e6749a1f52e2512c815d5b24a6ee6b"
+        },
+        "pkg/sync/worksync.go": {
+          "status": " M",
+          "sha256": "fa5e78e434097dfeb2f137b75947323025091a71a7b57eef969115922452ab5f"
+        },
+        "research/work-sync/README.md": {
+          "status": " M",
+          "sha256": "c8b55499af70b9840c6d9eb532c9f1b30097c1fca0474e722e62222a728d2b5d"
+        },
+        "research/work-sync/syncv2.py": {
+          "status": "??",
+          "sha256": "2806d2450cee8f8654f4b88a38a2834b86c785c1fd9f892eb847e940435a9485"
+        },
+        "scripts/qualify-long-sync.sh": {
+          "status": "??",
+          "sha256": "5ef81b363baf5cbd9aa07e992930f0b37a98ba9cd7223cedf0d2b545572683be"
+        }
+      },
+      "patches": {
+        "original": {
+          "path": "xiii.patch",
+          "sha256": "6823cb36c9869d18c82c5ff6cebfdd2f9a6fcd61ced2f7ddfcb19508f8c30141",
+          "preimage": {
+            "pkg/chain/chain.go": "a210450656ce1abd29f117b978e2cb03f7b38fae24671f3e808c397d6e10ff00",
+            "pkg/chain/forkchoice.go": "d3e07930a5be0d2e2ae8faa4f51e8e805ca066869c6c8f741e200cffbb85915d",
+            "pkg/chain/recovery.go": "e69eb9ae78bf9c2f57ba47b58c27a4e9306d6b26137ac6dc94765fff2afdb03b",
+            "pkg/storage/storage.go": "05e14152331f39a42a4bd898a2e5d187cbbb8e1f53a2094bd550c85127bb7572",
+            "pkg/sync/budget.go": "be89532be3d0dc31054a34d2357491f69e189f1bd554dc38de39cedc27773260",
+            "pkg/sync/incremental.go": "dd7ca43012e8cc124178b4b914a34c04bdd2e144436692d5c0b85e3a12d052a6",
+            "pkg/sync/incremental_test.go": "c0e33bf8fa2a7b3eaf53992e02b4bf03715d7c588ba3081202ee7fd7634031c4",
+            "pkg/sync/paging.go": "86ce9034ecc6e502762e0519f9ab09e12a0dd8b484ff505ea607f45d720cdf06",
+            "pkg/sync/progress.go": "4867335f31b6d62e991494b6ba627de944e6749a1f52e2512c815d5b24a6ee6b"
+          },
+          "postimage": {
+            "pkg/chain/chain.go": "8ae304ea6e0b9d8dc047b30ebfd2842e737d9f2b69090b77791ad381d66ba56b",
+            "pkg/chain/forkchoice.go": "c348efb855aa9e4c1be2dbb3d970138aa57f06accd2e9a0221e187f13bee64e0",
+            "pkg/chain/recovery.go": "9fba1b14d282cc2715833b1bc8ed7881fe63636af501700dcfd0b3b274933f8d",
+            "pkg/storage/storage.go": "da428c1a2dcf323e2c8e775d25968376224c1050024bdc349adfb70f2ecd073f",
+            "pkg/sync/budget.go": "cf162926a09f413971a37d1cc0eb2d9e08d3c26bb40ff3ac1731369246947691",
+            "pkg/sync/incremental.go": "8a131c6a12f9be6d5b286695d20883835fe2a032d7dd330db49e0438f1c1206c",
+            "pkg/sync/incremental_test.go": "ed106621345dc8e7923f5051e90b1666d6a9f9a32fe0f6706c98c54297f2a8d1",
+            "pkg/sync/paging.go": "9c4e59c43562db5ffa790c263f2396b758b579c6d1199065ee22bc38719541ef",
+            "pkg/sync/progress.go": "12b82ef7d2a66960efa215908aaf3f803028129af00c454a43717cada69fe639"
+          },
+          "added": [],
+          "removed": [],
+          "checks": [
+            "PATCH_APPLY_CHECK_PASSED",
+            "ARCHIVE_ONLY_RECONSTRUCTION_PASSED"
+          ]
+        },
+        "revised": {
+          "path": "revised/xiii.patch",
+          "sha256": "e03e2911b90daaa96f9101a68c2f95dd81c36f9b21c408f39e32c5f3b0ee4d26",
+          "preimage": {
+            "pkg/chain/chain.go": "a210450656ce1abd29f117b978e2cb03f7b38fae24671f3e808c397d6e10ff00",
+            "pkg/chain/forkchoice.go": "d3e07930a5be0d2e2ae8faa4f51e8e805ca066869c6c8f741e200cffbb85915d",
+            "pkg/chain/recovery.go": "e69eb9ae78bf9c2f57ba47b58c27a4e9306d6b26137ac6dc94765fff2afdb03b",
+            "pkg/miner/miner.go": "add796009e36912753c50cbb509af5d9a83a19f794937cf2dd38bf506b514820",
+            "pkg/storage/storage.go": "05e14152331f39a42a4bd898a2e5d187cbbb8e1f53a2094bd550c85127bb7572",
+            "pkg/sync/budget.go": "be89532be3d0dc31054a34d2357491f69e189f1bd554dc38de39cedc27773260",
+            "pkg/sync/incremental.go": "dd7ca43012e8cc124178b4b914a34c04bdd2e144436692d5c0b85e3a12d052a6",
+            "pkg/sync/incremental_test.go": "c0e33bf8fa2a7b3eaf53992e02b4bf03715d7c588ba3081202ee7fd7634031c4",
+            "pkg/sync/paging.go": "86ce9034ecc6e502762e0519f9ab09e12a0dd8b484ff505ea607f45d720cdf06",
+            "pkg/sync/progress.go": "4867335f31b6d62e991494b6ba627de944e6749a1f52e2512c815d5b24a6ee6b"
+          },
+          "postimage": {
+            "pkg/chain/chain.go": "8ae304ea6e0b9d8dc047b30ebfd2842e737d9f2b69090b77791ad381d66ba56b",
+            "pkg/chain/forkchoice.go": "f1386b4532e741720beb3892172c6124d41fbe9084959459686db7d93aaaaff7",
+            "pkg/chain/recovery.go": "9fba1b14d282cc2715833b1bc8ed7881fe63636af501700dcfd0b3b274933f8d",
+            "pkg/miner/miner.go": "0bc1a5ed4117e7ca17313ffb5cc892f705f066c6fd90395f212a5bbf3f29aef5",
+            "pkg/storage/storage.go": "da428c1a2dcf323e2c8e775d25968376224c1050024bdc349adfb70f2ecd073f",
+            "pkg/sync/budget.go": "cf162926a09f413971a37d1cc0eb2d9e08d3c26bb40ff3ac1731369246947691",
+            "pkg/sync/incremental.go": "225264e40b1fd661291d5758a044689ab81b5e5b7e736e4942e8065e7087038f",
+            "pkg/sync/incremental_test.go": "f9139b2553f18dd8bdf78cf47cbfd7bd950731a86330af1d81834f07b29ea850",
+            "pkg/sync/paging.go": "490cb7a718cac60cc38200c8c15b98f6261f59aa66fa8429f1e77fcd9726c0ed",
+            "pkg/sync/progress.go": "43111f2a5e8eb186ebc0d60829046d5b8f370df5157b6e7c82d417cc3550f374"
+          },
+          "added": [],
+          "removed": [],
+          "checks": [
+            "PATCH_APPLY_CHECK_PASSED",
+            "ARCHIVE_ONLY_RECONSTRUCTION_PASSED"
+          ]
+        }
+      }
+    },
+    "xiv": {
+      "base_commit": "9ee1cacd3d42c0e2e2a74690fb82984f4e1231ea",
+      "dirty_fingerprint_sha256": "26192f5b68b6d29ab62070d70c9a37c07bafda2d8c6acd6d4d2d229cf83b8705",
+      "dirty_paths": {
+        ".gitignore": {
+          "status": " M",
+          "sha256": "6a9ef194db127e668cd9bd8f1bb6aff645385ec0cff17f9e8f8a61f508b73c42"
+        },
+        "cmd/txledger-qualify/main.go": {
+          "status": "??",
+          "sha256": "f0e6f3fdd1fe75a9a1bb25642080ad1feee68ca23d0b911f04aad94abad94b61"
+        },
+        "docs/hardening/CONTINUATION_XIV.md": {
+          "status": "??",
+          "sha256": "c59efc80485b192dab29592f2b90b04dd6953c40c1948b62a694ddde8c95d9c3"
+        },
+        "docs/hardening/HANDOFF.md": {
+          "status": " M",
+          "sha256": "984a20c28824ec314298c3fca96a1a1d767ee6a1a98238e77ac8224d17c323b0"
+        },
+        "pkg/chain/txledger_equiv_test.go": {
+          "status": "??",
+          "sha256": "931448e21f15bef142f4404ab6b877ff6c7a47b0914b3300987ec6c8a80208f0"
+        },
+        "pkg/storage/txledger/codec.go": {
+          "status": "??",
+          "sha256": "049a26604eaaf795da0ec5892433cce6d0b26eee63a0928e95e00476f9e8f1b1"
+        },
+        "pkg/storage/txledger/delta.go": {
+          "status": "??",
+          "sha256": "470549db69e5c3024ac2acf94440af4f5d97b574b7497b44ed71e90d480fd402"
+        },
+        "pkg/storage/txledger/doc.go": {
+          "status": "??",
+          "sha256": "daeacc400f6ed51b14b4e21a4884b4f786eec445b22c1ebe8de4e6c8aa2f3f0c"
+        },
+        "pkg/storage/txledger/journal.go": {
+          "status": "??",
+          "sha256": "401eaa9016fa6a6bdd8088175fd1421736d7473fb3738f45fddab19f046d97f1"
+        },
+        "pkg/storage/txledger/store.go": {
+          "status": "??",
+          "sha256": "79d5990e6370d2bcf7c3660aabc9a756de147dd98158a2dfa7de128698d07cf0"
+        },
+        "pkg/storage/txledger/store_test.go": {
+          "status": "??",
+          "sha256": "6f31f8770988e669883c4fe72fd3881861f5a63b79fe961e6984615057e23dea"
+        },
+        "scripts/qualify-txledger.sh": {
+          "status": "??",
+          "sha256": "9fc504698e544c1e5cf627c96059b3f13c7f8abace92ec67f4f5053ddf64ba9b"
+        }
+      },
+      "patches": {
+        "original": {
+          "path": "xiv.patch",
+          "sha256": "a1173c1fef95d63f664e1a3934ebb1bc8631461d5fa6ab4df03834055da0d569",
+          "preimage": {
+            "pkg/storage/txledger/journal.go": "401eaa9016fa6a6bdd8088175fd1421736d7473fb3738f45fddab19f046d97f1",
+            "pkg/storage/txledger/store.go": "79d5990e6370d2bcf7c3660aabc9a756de147dd98158a2dfa7de128698d07cf0",
+            "pkg/storage/txledger/store_test.go": "6f31f8770988e669883c4fe72fd3881861f5a63b79fe961e6984615057e23dea"
+          },
+          "postimage": {
+            "pkg/storage/txledger/journal.go": "1f98014bac9e9865c33ea6d20ba33858b663bcc984da3f4f4df70e17f41917be",
+            "pkg/storage/txledger/store.go": "f02b7dd91ca8c0a004d3d3a8a5c6a934203958f233251ae9d4730a34f4f17d1e",
+            "pkg/storage/txledger/store_test.go": "999e72a648c2affd988cf564373d28678c85769ff128fbd2360d33f9ee9ab53d"
+          },
+          "added": [],
+          "removed": [],
+          "checks": [
+            "PATCH_APPLY_CHECK_PASSED",
+            "ARCHIVE_ONLY_RECONSTRUCTION_PASSED"
+          ]
+        },
+        "revised": {
+          "path": "revised/xiv.patch",
+          "sha256": "28cae196f0032da1567d08a0244f87e43103168286991ab0b1aaef8d0d12d659",
+          "preimage": {
+            "pkg/storage/txledger/journal.go": "401eaa9016fa6a6bdd8088175fd1421736d7473fb3738f45fddab19f046d97f1",
+            "pkg/storage/txledger/store.go": "79d5990e6370d2bcf7c3660aabc9a756de147dd98158a2dfa7de128698d07cf0",
+            "pkg/storage/txledger/store_test.go": "6f31f8770988e669883c4fe72fd3881861f5a63b79fe961e6984615057e23dea"
+          },
+          "postimage": {
+            "pkg/storage/txledger/journal.go": "1f98014bac9e9865c33ea6d20ba33858b663bcc984da3f4f4df70e17f41917be",
+            "pkg/storage/txledger/store.go": "8f964ccf7b8368344ed35490046b52db86f3236cabe8c00adb768fbb0789f555",
+            "pkg/storage/txledger/store_test.go": "dbe49d653dfea97ae1eaf20d817e393bee6fab3b001c7c9b1a397d96d84db007"
+          },
+          "added": [],
+          "removed": [],
+          "checks": [
+            "PATCH_APPLY_CHECK_PASSED",
+            "ARCHIVE_ONLY_RECONSTRUCTION_PASSED"
+          ]
+        }
+      }
+    },
+    "xxii-b": {
+      "base_commit": "aabefb4d9b993a135f1635ba13d196045dd66bec",
+      "dirty_fingerprint_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "dirty_paths": {},
+      "patches": {
+        "original": {
+          "path": "xxii-b.patch",
+          "sha256": "3d7e661b5b631979a5a9a17f2039905db44c080f6342a7fddeb52f85794335b0",
+          "preimage": {
+            "pkg/chain/chain.go": "13d430737cad7039a98b1515cc92e39523430174465f719466a91c20f29b53b2",
+            "pkg/chain/forkchoice.go": "d3e07930a5be0d2e2ae8faa4f51e8e805ca066869c6c8f741e200cffbb85915d",
+            "pkg/miner/miner.go": "c9e4c846a079a9c50480f540629b35b67289423775e6fdeb196e969c5cafeccf",
+            "pkg/nativev2/validate.go": "e772b265e88df89c33539b8a03dbc7e3fab0d2f1beaf8441c7936c40a1fba307",
+            "pkg/storage/storage.go": "05e14152331f39a42a4bd898a2e5d187cbbb8e1f53a2094bd550c85127bb7572",
+            "tools/qualify/dist_native_v2.py": "a9c9d4cf32ede9d7e5b643a4b3633b804cee1d6ad8b21bb5732a8c16c3757496",
+            "tools/qualify/xiii_receiver.py": "34faf0f0b82dbe8949720bb208dd119d1adc06bdf5e7b5c1a1f32c52ab3fc455"
+          },
+          "postimage": {
+            "pkg/chain/chain.go": "7ddff1346bb6216c8d735218cac552d667c83e6b16f15bccf31bc49df9c4ee64",
+            "pkg/chain/forkchoice.go": "c348efb855aa9e4c1be2dbb3d970138aa57f06accd2e9a0221e187f13bee64e0",
+            "pkg/miner/miner.go": "9e5f56b379850f5cc177f47af657b5e96401c443f27a9f0cdd8503ed21a96b34",
+            "pkg/nativev2/validate.go": "3ccbb92a26e36c5e595846d3eecf9ccad2deebb78c40370cade84bdef672ca14",
+            "pkg/storage/storage.go": "da428c1a2dcf323e2c8e775d25968376224c1050024bdc349adfb70f2ecd073f",
+            "tools/qualify/dist_native_v2.py": "757dcc3c5f3f1d9f796b004df9446bf68095ca4eb334baba8197b437744e8d08",
+            "tools/qualify/xiii_receiver.py": "8921cb0e714237ac8490351351b13230795a1fb7773cba3ac195fa37f7878097"
+          },
+          "added": [],
+          "removed": [],
+          "checks": [
+            "PATCH_APPLY_CHECK_PASSED",
+            "ARCHIVE_ONLY_RECONSTRUCTION_PASSED"
+          ]
+        },
+        "revised": {
+          "path": "revised/xxii-b.patch",
+          "sha256": "59694bd486448bcf117f379102360d3d8d734464ca2e4cd372a64e3a87879d8b",
+          "preimage": {
+            "cmd/gochain/control.go": "75fc768aa2aabd3d79c7ad852031ba4d52b829ca15d2888c281ee903be41d978",
+            "cmd/gochain/main.go": "6184032581d87f1f26cb862513616d785c626a6df6d8e7ee87d22854274aa968",
+            "pkg/chain/chain.go": "13d430737cad7039a98b1515cc92e39523430174465f719466a91c20f29b53b2",
+            "pkg/chain/forkchoice.go": "d3e07930a5be0d2e2ae8faa4f51e8e805ca066869c6c8f741e200cffbb85915d",
+            "pkg/miner/miner.go": "c9e4c846a079a9c50480f540629b35b67289423775e6fdeb196e969c5cafeccf",
+            "pkg/miner/regression_test.go": "abc92601542aa66fd4881147fecbdf64de47dc372f367b3d97c31be6b92432ef",
+            "pkg/nativev2/budget_test.go": "d765a4348bd22ccdc46ddd7ba1def85ac01d6de8275d09ea5eb81c8e8a8116f5",
+            "pkg/nativev2/validate.go": "e772b265e88df89c33539b8a03dbc7e3fab0d2f1beaf8441c7936c40a1fba307",
+            "pkg/storage/storage.go": "05e14152331f39a42a4bd898a2e5d187cbbb8e1f53a2094bd550c85127bb7572",
+            "tools/protocolref/v2hist.py": "a808fb4a903f32c052ea98e07a56881a6baad2224fb130e88865267678f25788",
+            "tools/qualify/dist_native_v2.py": "a9c9d4cf32ede9d7e5b643a4b3633b804cee1d6ad8b21bb5732a8c16c3757496",
+            "tools/qualify/xiii_receiver.py": "34faf0f0b82dbe8949720bb208dd119d1adc06bdf5e7b5c1a1f32c52ab3fc455"
+          },
+          "postimage": {
+            "cmd/gochain/control.go": "889a0bb00155ab71227d3a0cba769daa2398ecd1491d003375a56e38f4ab5f56",
+            "cmd/gochain/main.go": "22082ea688ce9697294442ef86f4b11ecc67cfc64436d6667382454e0e97cdf3",
+            "pkg/chain/chain.go": "ef9133cb0915a5f102b16d4187e7573c9d1da8e4a6a64526aed97468e484d248",
+            "pkg/chain/forkchoice.go": "f1386b4532e741720beb3892172c6124d41fbe9084959459686db7d93aaaaff7",
+            "pkg/miner/miner.go": "8b41288774108b4e7153caefd1a87fc1ff34f3691d35d506afb7dd7a43533dfc",
+            "pkg/miner/regression_test.go": "78599e2d72dfb89cbef8a7410d5417c9f7f28d865f306f26db10f662ca6b19e0",
+            "pkg/nativev2/budget_test.go": "cfb8d4e697a58d9f8109a46c0630b4bf892024eb35ad8fc0f65e772ab1d1be57",
+            "pkg/nativev2/validate.go": "3ccbb92a26e36c5e595846d3eecf9ccad2deebb78c40370cade84bdef672ca14",
+            "pkg/storage/storage.go": "da428c1a2dcf323e2c8e775d25968376224c1050024bdc349adfb70f2ecd073f",
+            "tools/protocolref/v2hist.py": "6cca2bb9b0ef73cf1e515339271459acb0740c377052293bec549784d34b4c4f",
+            "tools/qualify/dist_native_v2.py": "8091c2bfdbf236d7f6714fdafda200a363464b00d4e3c1e0013363bf51d48de2",
+            "tools/qualify/xiii_receiver.py": "3965663116f85f45f4a8db97d7b2c3774fde7a0c0a693698de240aaf18ce14d1"
+          },
+          "added": [],
+          "removed": [],
+          "checks": [
+            "PATCH_APPLY_CHECK_PASSED",
+            "ARCHIVE_ONLY_RECONSTRUCTION_PASSED"
+          ]
+        }
+      }
+    },
+    "remediation": {
+      "base_commit": "e852f5a149fc8a7ea02117cd635eef37454fbf12",
+      "dirty_fingerprint_sha256": "ebec32cb96f6080450c904465fcf3313ce1b9a262e21617cea5406ecf8e0e1d9",
+      "dirty_paths": {
+        "QUICKSTART.md": {
+          "status": " M",
+          "sha256": "54e56d0a84e8e318c38043b4b293b97338610d2f037990ba0bcbd79fac3bce75"
+        },
+        "README.md": {
+          "status": " M",
+          "sha256": "daa6562f069874f0462e8a6e1bfaca0bc66ba638f52d271bf50e192762a239cb"
+        },
+        "cmd/gochain/main.go": {
+          "status": " M",
+          "sha256": "1109c71a10106bea4cb6e09666e7bc1c978b9de22255181dc7ce5c2f93ad057e"
+        },
+        "config/config.yaml": {
+          "status": " M",
+          "sha256": "4f2c093e95348155fb81680a4fdef816339095c2f466ffb9925670e83605269e"
+        },
+        "config/experimental.yaml": {
+          "status": "??",
+          "sha256": "6c420d97f2ecf707c16ba50a64db61314aa68a0a4e9fd79f19ec3886503ca06c"
+        },
+        "config/production.yaml": {
+          "status": " M",
+          "sha256": "9740ff7213336bfe425c6ea6b31d6e2c1b55214bf3615cf7a1f65f05a4d7fd52"
+        },
+        "docs/DEFI_DEVELOPMENT.md": {
+          "status": " M",
+          "sha256": "ce4899941f926e1ec5a819db29bc09f48a9efda38deab728e9c7a9e15bc5ccef"
+        },
+        "docs/PRIVACY_ZK_LAYER.md": {
+          "status": " M",
+          "sha256": "a08f23ce29c69a98c5bbffc93ed15c64039daa13f5330cb29e9a709ecbb54c52"
+        },
+        "docs/SMART_CONTRACTS.md": {
+          "status": " M",
+          "sha256": "3ad1bbacb6f8dec329c618e2f5feca923834a2fca1725666a2c0a8fc5e4927d4"
+        },
+        "docs/hardening/CAPABILITY_MATRIX.md": {
+          "status": " M",
+          "sha256": "ebf38c8a597d9fedf7b82b308f747353b5cdfa83fb755e8765603d60e6b6b376"
+        },
+        "docs/hardening/remediation/ARCHITECTURE_BOUNDARIES.md": {
+          "status": "??",
+          "sha256": "d831468ad9ec3055376388164ce2312a26ebe41bdf4272ee607054602e3a587d"
+        },
+        "docs/hardening/remediation/CONSENSUS_DECISIONS_REQUIRED.md": {
+          "status": "??",
+          "sha256": "586c4110361812eb53549262458fcef89807da52fda9db55de03f0a408747849"
+        },
+        "docs/hardening/remediation/FINDING_RESOLUTION.json": {
+          "status": "??",
+          "sha256": "600c815228298eb32ff87434a43c26cf3a571e48485af6015d1bd46a66f48a14"
+        },
+        "docs/hardening/remediation/HANDOFF.md": {
+          "status": "??",
+          "sha256": "e07e749e096db30e29d0ffcd81ed824342edb1a42e5c63a2b62ec2f70302fe9e"
+        },
+        "docs/hardening/remediation/INTEGRITY_REMEDIATION.md": {
+          "status": "??",
+          "sha256": "2d3058df4125b507fa3373dd3776214ec4be6c36e1adc76887c4cb03f0910656"
+        },
+        "docs/hardening/remediation/REGRESSION_EVIDENCE.md": {
+          "status": "??",
+          "sha256": "8d80416c822b2ecb09be804f998356dfddc38b27d60d4e3792db86269ef063ac"
+        },
+        "docs/hardening/remediation/REMAINING_RESEARCH_WORK.md": {
+          "status": "??",
+          "sha256": "82409ca26bce7abd9787e0615849be5e8812d6450b8f94a0f36ee9e5c91c858b"
+        },
+        "docs/hardening/remediation/RESEARCH_CAPABILITIES.json": {
+          "status": "??",
+          "sha256": "78b848217b977697649730a0691ccbd8400e7caa0fd30d84c39108324ba3ee3a"
+        },
+        "pkg/ai/strategy_gen/automated_strategy_generator.go": {
+          "status": " M",
+          "sha256": "dad235e73b5e0ea9152be3b9f1a5976a8c207f3bcf03a64231cb3416e2c4551d"
+        },
+        "pkg/ai/strategy_gen/automated_strategy_generator_test.go": {
+          "status": " M",
+          "sha256": "d1d9738ba88a37fb5433ae0ebca77e3fa4494be0b8d41502ec55c1435606d3d3"
+        },
+        "pkg/api/server.go": {
+          "status": " M",
+          "sha256": "dab4bcf98dc3a1196ce75b59fd1a89b9c51203ce1183bc8e991de38a965c6462"
+        },
+        "pkg/api/server_test.go": {
+          "status": " M",
+          "sha256": "fb5b2b684fb39853b2ecb0aaee96014d54fadab0b9de1945e682731267be5d1d"
+        },
+        "pkg/consensus/consensus.go": {
+          "status": " M",
+          "sha256": "26aa357bffd915e5682aa642c87c08f64f637ac1766d91cb6528cfdf9bab967d"
+        },
+        "pkg/consensus/consensus_test.go": {
+          "status": " M",
+          "sha256": "836ca46f18655f499d0f91d7a77ba91ccca0ae3caf0260b341ebeea0231a8dd6"
+        },
+        "pkg/consensus/hybrid_consensus.go": {
+          "status": " M",
+          "sha256": "44df670900420bdb53062c5531e19646fc39a890b4453410517d523a0a73fbb9"
+        },
+        "pkg/contracts/consensus/consensus_integration.go": {
+          "status": " M",
+          "sha256": "77ae6e3702a80c6f74e30bab0a7beb94637cbc18941b748a4918653addfc011f"
+        },
+        "pkg/contracts/consensus/consensus_test.go": {
+          "status": " M",
+          "sha256": "11d3c13e105f4f694a6f06cd2ce2b90e3f2925bc08d10fbb5d861d4e3664d777"
+        },
+        "pkg/contracts/evm/evm_engine.go": {
+          "status": " M",
+          "sha256": "c104ab920da2c465ad12486e9aef73f2c2afd3122cc83c370828f9916498b974"
+        },
+        "pkg/contracts/evm/opcode_reject_test.go": {
+          "status": "??",
+          "sha256": "3f9e87dbcd552d7d01dfa38f5844c577d62937220960cefd220e802c93fa53a9"
+        },
+        "pkg/contracts/wasm/errors.go": {
+          "status": " M",
+          "sha256": "60645ccea5990fb1f72bb66fa2df9d9bfd331d1d776702f1536228180e31416f"
+        },
+        "pkg/contracts/wasm/invocation_test.go": {
+          "status": "??",
+          "sha256": "702cdba24228c3be50191c1e7ba68172e1a634fcf5bd9679849e5b687336849a"
+        },
+        "pkg/contracts/wasm/wasm_engine.go": {
+          "status": " M",
+          "sha256": "4141d0ee3dec9bf554c7b65b9cde502f485f3f06cc0574627399d922890130d0"
+        },
+        "pkg/contracts/wasm/wasm_engine_test.go": {
+          "status": " M",
+          "sha256": "c14668446bc2cdc29b8b6904ad24d8b586829b71d716478240f37ef70aeb38b3"
+        },
+        "pkg/crypto/pqc/README.md": {
+          "status": " M",
+          "sha256": "da0c7b50d3f0ae31aae88397c290df74d69c4970f977a29b2d08149ab505d262"
+        },
+        "pkg/crypto/pqc/pqc.go": {
+          "status": " M",
+          "sha256": "c74b4e3d2cb6a5dcc5ff52c33fd6de9d25c9203cc6a9f6ad7e6d881982f47d49"
+        },
+        "pkg/crypto/pqc/pqc_test.go": {
+          "status": " M",
+          "sha256": "a390985d8b09ecbc3f8e5114bfb85c9724b17cae8fec7f5fa398e1d5a5aec453"
+        },
+        "pkg/defi/amm/amm.go": {
+          "status": " M",
+          "sha256": "7c1cc170770863f5f2ade862a82cd0b2adcc5b03168fe04f0094343835b10150"
+        },
+        "pkg/defi/amm/direction_test.go": {
+          "status": "??",
+          "sha256": "dd9447574515bce1e344b904d275e8b113b9d2631bbd1b2e384d1a87f580f6dc"
+        },
+        "pkg/layer2/rollups/zk_rollup.go": {
+          "status": " M",
+          "sha256": "46cca68521921bafd9e609abe61b92ed324b2461a4b2344371a1d31367773efc"
+        },
+        "pkg/layer2/rollups/zk_rollup_test.go": {
+          "status": " M",
+          "sha256": "7e4d8a931d90080aa21bdcfb79749f652b985154bbecdae4341dddf630a15214"
+        },
+        "pkg/mev/mev.go": {
+          "status": " M",
+          "sha256": "ad1e30fed3e9792e0fd98c03a3a0f78b30ca0e2e59de717dc449123a6b9832d2"
+        },
+        "pkg/mev/mev_test.go": {
+          "status": " M",
+          "sha256": "cbe794516afff39f9ae8f0662c5f60df310af403bfea37bf47ed0397062e769f"
+        },
+        "pkg/privacy/defi/private_defi.go": {
+          "status": " M",
+          "sha256": "7e1515b2060609e317f85bff4f2467c1c6d232d2ad14ac80dcc8d6aed0219180"
+        },
+        "pkg/privacy/defi/private_defi_test.go": {
+          "status": " M",
+          "sha256": "b198ffc17c17d4eaf9ce4865d61ec214d06dfee146b78883a1e50e037c7920ac"
+        },
+        "pkg/privacy/pools/privacy_pools.go": {
+          "status": " M",
+          "sha256": "ec0d5e4ac005dc67aae0e6c9f961678b711e1e0e5cf33e075c0e6cde2a03c501"
+        },
+        "pkg/privacy/pools/privacy_pools_test.go": {
+          "status": " M",
+          "sha256": "ba774250effcfb3ceecaa874013de75daa11711bf675b55d7ff2c8624c8603a8"
+        },
+        "pkg/security/quantum_resistant.go": {
+          "status": " M",
+          "sha256": "0c045e11d9fc1bbf1371cb969c244859c89687ad5b105af92fba023b5d30efbf"
+        },
+        "pkg/security/quantum_resistant_test.go": {
+          "status": " M",
+          "sha256": "92c767a6116a7ee2544050291bbbd4c778562ad09de729f122e53ae171004bf1"
+        },
+        "pkg/security/zk_proofs.go": {
+          "status": " M",
+          "sha256": "e23f8e28e3cf829d2b466416dfbb0c57d338c5255e09a57d56c1e10879d24ada"
+        },
+        "pkg/security/zk_proofs_test.go": {
+          "status": " M",
+          "sha256": "7c334e035d99deb7300479996643522c0e405de187ed1150b840bc1699811e03"
+        },
+        "pkg/storage/atomic_test.go": {
+          "status": "??",
+          "sha256": "30cf8d50ebe9544b286886abc75b87ccce188fda76607a8a1ff86e9aaf4a1b64"
+        },
+        "pkg/storage/storage.go": {
+          "status": " M",
+          "sha256": "ea87676662a0306d183d8b8246a4db3d23c9532559cb6fa4446be856c8b44d8f"
+        },
+        "pkg/sync/protocol.go": {
+          "status": " M",
+          "sha256": "454a4097be9e078959c00e7eaf172cfea4f2a0918ae945dceb10f0624ff0b630"
+        },
+        "pkg/wallet/durability_test.go": {
+          "status": "??",
+          "sha256": "0cd3fd7922d94df617395a814d96284bd7fe39f7b78320046cf9d0b45cd4d79f"
+        },
+        "pkg/wallet/wallet.go": {
+          "status": " M",
+          "sha256": "a891b76ae8129f27ae18356a529e0b7efc612034b7a591d53d3e9599693432ed"
+        },
+        "pkg/wallet/wallet_test.go": {
+          "status": " M",
+          "sha256": "09a3617c8a2a2ccee00bb820ba4030459e1f64dbf27d58de0dd84ff5ec93b0f7"
+        },
+        "pkg/zk/README.md": {
+          "status": " M",
+          "sha256": "b4c976dbaf2f134d9511a6cdc925ed8a4776d7eb6af7306bdc7d1683ba7c3bdd"
+        },
+        "pkg/zk/zk.go": {
+          "status": " M",
+          "sha256": "296c7021748312854acc0baae6077de36658ede9c53b8dc624595e80be421280"
+        },
+        "pkg/zk/zk_test.go": {
+          "status": " M",
+          "sha256": "eaa1a936060b270b177cc0698f77b4ff0c2afcd01ba7a5c8fb1e3fcc6bb2a8dc"
+        },
+        "scripts/check-research-imports.py": {
+          "status": "??",
+          "sha256": "d969c31257da49c9888474e8b13c0f511d628904006eddfb436d23f6583f7c5f"
+        },
+        "scripts/deployment/k8s/configmap.yaml": {
+          "status": " M",
+          "sha256": "0fde960613f322b70c7b8d442f3646e5fbfc0a05d2d98234c4e8289586e7e16a"
+        }
+      },
+      "patches": {
+        "original": {
+          "path": "remediation.patch",
+          "sha256": "7a19c82160864dee6abfb01b2a6484097dd3acf05d390f909c0e81108ed4a4ea",
+          "preimage": {
+            "pkg/chain/chain.go": "daa71eb273a159ef19f18af0908b98edc1f2e17ace42785eb0ba1ee220534371",
+            "pkg/chain/forkchoice.go": "d3e07930a5be0d2e2ae8faa4f51e8e805ca066869c6c8f741e200cffbb85915d",
+            "pkg/chain/recovery.go": "e69eb9ae78bf9c2f57ba47b58c27a4e9306d6b26137ac6dc94765fff2afdb03b",
+            "pkg/storage/storage.go": "ea87676662a0306d183d8b8246a4db3d23c9532559cb6fa4446be856c8b44d8f"
+          },
+          "postimage": {
+            "pkg/chain/chain.go": "b0c286065ed6144dd0bac088eecf008be144271dfa2e33e44d3818186a6f9c8e",
+            "pkg/chain/forkchoice.go": "c348efb855aa9e4c1be2dbb3d970138aa57f06accd2e9a0221e187f13bee64e0",
+            "pkg/chain/recovery.go": "9fba1b14d282cc2715833b1bc8ed7881fe63636af501700dcfd0b3b274933f8d",
+            "pkg/storage/storage.go": "1a734fbed73ef1bad671469a11ac6d4f26a311036e0b9b499315889c848ba650"
+          },
+          "added": [],
+          "removed": [],
+          "checks": [
+            "PATCH_APPLY_CHECK_PASSED",
+            "ARCHIVE_ONLY_RECONSTRUCTION_PASSED"
+          ]
+        },
+        "revised": {
+          "path": "revised/remediation.patch",
+          "sha256": "07d28be6c84fb1fb6f3934dde17582cbe5b23446c69c0eca4c3a17ac9d522f08",
+          "preimage": {
+            "pkg/chain/chain.go": "daa71eb273a159ef19f18af0908b98edc1f2e17ace42785eb0ba1ee220534371",
+            "pkg/chain/forkchoice.go": "d3e07930a5be0d2e2ae8faa4f51e8e805ca066869c6c8f741e200cffbb85915d",
+            "pkg/chain/recovery.go": "e69eb9ae78bf9c2f57ba47b58c27a4e9306d6b26137ac6dc94765fff2afdb03b",
+            "pkg/miner/miner.go": "add796009e36912753c50cbb509af5d9a83a19f794937cf2dd38bf506b514820",
+            "pkg/storage/storage.go": "ea87676662a0306d183d8b8246a4db3d23c9532559cb6fa4446be856c8b44d8f"
+          },
+          "postimage": {
+            "pkg/chain/chain.go": "b0c286065ed6144dd0bac088eecf008be144271dfa2e33e44d3818186a6f9c8e",
+            "pkg/chain/forkchoice.go": "f1386b4532e741720beb3892172c6124d41fbe9084959459686db7d93aaaaff7",
+            "pkg/chain/recovery.go": "9fba1b14d282cc2715833b1bc8ed7881fe63636af501700dcfd0b3b274933f8d",
+            "pkg/miner/miner.go": "0bc1a5ed4117e7ca17313ffb5cc892f705f066c6fd90395f212a5bbf3f29aef5",
+            "pkg/storage/storage.go": "1a734fbed73ef1bad671469a11ac6d4f26a311036e0b9b499315889c848ba650"
+          },
+          "added": [],
+          "removed": [],
+          "checks": [
+            "PATCH_APPLY_CHECK_PASSED",
+            "ARCHIVE_ONLY_RECONSTRUCTION_PASSED"
+          ]
+        }
+      }
+    }
+  }
+}

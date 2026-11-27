@@ -1,0 +1,376 @@
+--- a/pkg/chain/chain.go
++++ b/pkg/chain/chain.go
+@@ -16,19 +16,20 @@
+ 
+ // Chain represents the blockchain, managing blocks, chain state, and interactions with storage, UTXO set, and consensus.
+ type Chain struct {
+-	mutationMu    sync.Mutex
+-	mu            sync.RWMutex             // mu protects concurrent access to chain fields.
+-	blocks        map[string]*block.Block  // blocks is an in-memory cache of hash -> block.
+-	blockByHeight map[uint64]*block.Block  // blockByHeight is an in-memory cache of height -> block.
+-	bestBlock     *block.Block             // bestBlock is the current tip of the longest chain.
+-	genesisBlock  *block.Block             // genesisBlock is the first block in the chain.
+-	tipHash       []byte                   // tipHash is the hash of the current best block.
+-	height        uint64                   // height is the current height of the chain (number of blocks).
+-	config        *ChainConfig             // config holds the chain's configuration parameters.
+-	storage       storage.StorageInterface // storage provides persistent storage for blocks and chain state.
+-	UTXOSet       *utxo.UTXOSet            // UTXOSet manages the unspent transaction outputs.
+-	consensus     *consensus.Consensus     // consensus handles the blockchain's consensus rules.
+-	logger        *logger.Logger           // logger provides structured logging.
++	mutationMu     sync.Mutex
++	publicationErr error                    // guarded by mutationMu
++	mu             sync.RWMutex             // mu protects concurrent access to chain fields.
++	blocks         map[string]*block.Block  // blocks is an in-memory cache of hash -> block.
++	blockByHeight  map[uint64]*block.Block  // blockByHeight is an in-memory cache of height -> block.
++	bestBlock      *block.Block             // bestBlock is the current tip of the longest chain.
++	genesisBlock   *block.Block             // genesisBlock is the first block in the chain.
++	tipHash        []byte                   // tipHash is the hash of the current best block.
++	height         uint64                   // height is the current height of the chain (number of blocks).
++	config         *ChainConfig             // config holds the chain's configuration parameters.
++	storage        storage.StorageInterface // storage provides persistent storage for blocks and chain state.
++	UTXOSet        *utxo.UTXOSet            // UTXOSet manages the unspent transaction outputs.
++	consensus      *consensus.Consensus     // consensus handles the blockchain's consensus rules.
++	logger         *logger.Logger           // logger provides structured logging.
+ 
+ 	// Fork choice and finality fields.
+ 	// accumulatedDifficulty is the legacy sum of header difficulty values, kept for the
+@@ -250,10 +251,8 @@
+ 	return state
+ }
+ 
+-// createGenesisBlock creates the genesis block
+-// createGenesisBlock creates the very first block in the blockchain.
+-// It initializes the genesis block with predefined values and a coinbase transaction.
+-func (c *Chain) createGenesisBlock() {
++// expectedGenesisBlock constructs the configured genesis block.
++func (c *Chain) expectedGenesisBlock() *block.Block {
+ 	genesis := &block.Block{
+ 		Header: &block.Header{
+ 			Version:       1,
+@@ -274,7 +273,11 @@
+ 	// Calculate Merkle root
+ 	genesis.Header.MerkleRoot = genesis.CalculateMerkleRoot()
+ 
+-	// Calculate hash
++	return genesis
++}
++
++func (c *Chain) createGenesisBlock() {
++	genesis := c.expectedGenesisBlock()
+ 	hash := genesis.CalculateHash()
+ 
+ 	// Store genesis block
+--- a/pkg/chain/forkchoice.go
++++ b/pkg/chain/forkchoice.go
+@@ -166,6 +166,9 @@
+ }
+ 
+ func (c *Chain) insertBlockLocked(b *block.Block) error {
++	if c.publicationErr != nil {
++		return c.publicationErr
++	}
+ 	hash := b.CalculateHash()
+ 	key := string(hash)
+ 	c.mu.RLock()
+@@ -286,8 +289,8 @@
+ 	if err := c.hitCommitProbe(CommitAfterStore); err != nil {
+ 		return err
+ 	}
+-	if err := c.storage.StoreChainState(&storage.ChainState{BestBlockHash: hash, Height: b.Header.Height}); err != nil {
+-		return fmt.Errorf("failed to store chain state: %w", err)
++	if err := c.storeCanonicalMarker(hash, b.Header.Height); err != nil {
++		return err
+ 	}
+ 	if err := c.hitCommitProbe(CommitBeforePublish); err != nil {
+ 		return err
+@@ -298,6 +301,21 @@
+ 	}
+ 	if parent != nil && parent.Header != nil {
+ 		c.consensus.UpdateDifficulty(b.Header.Timestamp.Sub(parent.Header.Timestamp))
++	}
++	return c.publicationErr
++}
++
++// storeCanonicalMarker records the visible generation. If its durability is
++// uncertain, the caller still publishes that generation in memory and the
++// chain refuses further block mutations until it is reopened.
++func (c *Chain) storeCanonicalMarker(hash []byte, height uint64) error {
++	err := c.storage.StoreChainState(&storage.ChainState{BestBlockHash: hash, Height: height})
++	if errors.Is(err, storage.ErrReplacementDurabilityUnknown) {
++		c.publicationErr = fmt.Errorf("canonical marker requires reopen: %w", err)
++		return nil
++	}
++	if err != nil {
++		return fmt.Errorf("failed to store chain state: %w", err)
+ 	}
+ 	return nil
+ }
+@@ -566,8 +584,8 @@
+ 	if err := c.hitCommitProbe(CommitAfterStore); err != nil {
+ 		return err
+ 	}
+-	if err := c.storage.StoreChainState(&storage.ChainState{BestBlockHash: hash, Height: b.Header.Height}); err != nil {
+-		return fmt.Errorf("failed to store chain state: %w", err)
++	if err := c.storeCanonicalMarker(hash, b.Header.Height); err != nil {
++		return err
+ 	}
+ 	if err := c.hitCommitProbe(CommitBeforePublish); err != nil {
+ 		return err
+@@ -606,7 +624,7 @@
+ 	if err := c.hitCommitProbe(CommitAfterPublish); err != nil {
+ 		return err
+ 	}
+-	return nil
++	return c.publicationErr
+ }
+ 
+ func (c *Chain) appendNoticeLocked(connected, disconnected []*block.Block) {
+--- a/pkg/chain/recovery.go
++++ b/pkg/chain/recovery.go
+@@ -28,6 +28,9 @@
+ 		return fmt.Errorf("stored block at height %d has a merkle root that does not match its transactions", height)
+ 	}
+ 	if height == 0 {
++		if !bytes.Equal(current.CalculateHash(), c.expectedGenesisBlock().CalculateHash()) {
++			return fmt.Errorf("stored genesis does not match the configured genesis")
++		}
+ 		return nil
+ 	}
+ 	if err := c.consensus.ValidateBlock(current, c.blockByHeight[height-1]); err != nil {
+--- a/pkg/storage/storage.go
++++ b/pkg/storage/storage.go
+@@ -22,6 +22,9 @@
+ // It is not a consensus rejection. The previous committed file is left in place.
+ var ErrOperationalCapacity = errors.New("operational storage capacity")
+ 
++// ErrReplacementDurabilityUnknown means the replacement is visible but its directory sync failed.
++var ErrReplacementDurabilityUnknown = errors.New("replacement durability unknown")
++
+ // Storage implements a file-based storage for blocks and chain state.
+ type Storage struct {
+ 	dataDir string
+@@ -457,15 +460,18 @@
+ 	if err := file.Close(); err != nil {
+ 		return err
+ 	}
++	dir, err := os.Open(s.dataDir)
++	if err != nil {
++		return err
++	}
++	defer dir.Close()
+ 	if err := os.Rename(path, filepath.Join(s.dataDir, name)); err != nil {
+ 		return err
+ 	}
+-	dir, err := os.Open(s.dataDir)
+-	if err != nil {
+-		return err
+-	}
+-	defer dir.Close()
+-	return dir.Sync()
++	if err := dir.Sync(); err != nil {
++		return fmt.Errorf("%w: %v", ErrReplacementDurabilityUnknown, err)
++	}
++	return nil
+ }
+ 
+ // CountBlockRecords includes corrupt records so missing metadata cannot reset history.
+--- a/pkg/sync/budget.go
++++ b/pkg/sync/budget.go
+@@ -94,7 +94,11 @@
+ 	l.mu.Lock()
+ 	defer l.mu.Unlock()
+ 	if l.perPeer[peer] > 0 {
+-		l.perPeer[peer]--
++		if l.perPeer[peer] == 1 {
++			delete(l.perPeer, peer)
++		} else {
++			l.perPeer[peer]--
++		}
+ 		if l.streams > 0 {
+ 			l.streams--
+ 		}
+--- a/pkg/sync/incremental.go
++++ b/pkg/sync/incremental.go
+@@ -148,14 +148,16 @@
+ 		s.fail(peerKey)
+ 		return incompleteError(reason)
+ 	case framePage:
+-		page, decErr := decodePageBody(body, s.lim.limits.MaxFrameBytes)
++		page, decErr := decodePageBody(body, s.lim.limits.MaxFrameBytes, s.lim.limits.MaxPageBlocks)
+ 		if decErr != nil {
+ 			s.fail(peerKey)
+ 			return decErr
+ 		}
+ 		progress, applyErr := ApplyPage(s.hist, locators, page, s.lim.limits)
+ 		if progress.Hash != ([32]byte{}) {
+-			_ = rememberCursor(s.hist, s.path, progress)
++			if err := rememberCursor(s.hist, s.path, progress); err != nil {
++				applyErr = errors.Join(applyErr, fmt.Errorf("persist validated sync cursor: %w", err))
++			}
+ 		}
+ 		if applyErr != nil {
+ 			s.fail(peerKey)
+@@ -279,6 +281,21 @@
+ func (s *Incremental) fail(peerKey string) {
+ 	s.mu.Lock()
+ 	defer s.mu.Unlock()
++	const maxBackoffPeers = 1024
++	now := time.Now()
++	if len(s.next) >= maxBackoffPeers {
++		var oldest string
++		var earliest time.Time
++		for key, due := range s.next {
++			if earliest.IsZero() || due.Before(earliest) {
++				oldest, earliest = key, due
++			}
++		}
++		if _, tracked := s.next[peerKey]; !tracked {
++			delete(s.next, oldest)
++			delete(s.fails, oldest)
++		}
++	}
+ 	n := s.fails[peerKey] + 1
+ 	if n > 8 {
+ 		n = 8
+@@ -296,7 +313,7 @@
+ 		spread = 1
+ 	}
+ 	delay += time.Duration(s.rng.Int63n(spread))
+-	s.next[peerKey] = time.Now().Add(delay)
++	s.next[peerKey] = now.Add(delay)
+ }
+ 
+ func unsupported(err error) bool {
+--- a/pkg/sync/incremental_test.go
++++ b/pkg/sync/incremental_test.go
+@@ -357,3 +357,38 @@
+ 	_, err := os.Stat(filepath.Join(filepath.Dir(inc.path), "cursor.json"))
+ 	require.NoError(t, err)
+ }
++
++func TestServePageFitsFrameWithWorkHint(t *testing.T) {
++	server := chainHistoryFixture(3)
++	client := server.prefix(0)
++	limits := DefaultLimits()
++	limits.MaxFrameBytes = 1024
++	limits.MaxPageBytes = 2048
++	limits.MaxPageBlocks = 3
++	for height := uint64(1); height <= 3; height++ {
++		server.raw[height] = make([]byte, 220)
++	}
++
++	page, err := ServePage(server, requestFor(server, client), limits)
++	require.NoError(t, err)
++	require.Len(t, page.Blocks, 2)
++	require.False(t, page.TipReached)
++	page.AdvertisedWork = new(big.Int).Lsh(big.NewInt(1), 527)
++	raw, err := EncodePage(page, limits.MaxFrameBytes)
++	require.NoError(t, err)
++	decoded, err := DecodePage(bytes.NewReader(raw), limits.MaxFrameBytes)
++	require.NoError(t, err)
++	require.Len(t, decoded.Blocks, 2)
++}
++
++func TestSideResumePreservesGenesisLocator(t *testing.T) {
++	hist := chainHistoryFixture(100)
++	var hash [32]byte
++	hash[0] = 255
++	hist.have[hash] = 50
++	points, err := buildLocators(hist, &BlockPoint{Height: 50, Hash: hash}, 4)
++	require.NoError(t, err)
++	require.Len(t, points, 4)
++	require.Equal(t, hash, points[0].Hash)
++	require.Equal(t, BlockPoint{Hash: hist.hashAt[0]}, points[3])
++}
+--- a/pkg/sync/paging.go
++++ b/pkg/sync/paging.go
+@@ -168,6 +168,19 @@
+ 	if maxBytes < 1 || maxBytes > limits.MaxPageBytes {
+ 		maxBytes = limits.MaxPageBytes
+ 	}
++	// Account for the largest permitted work hint and the record headers.
++	const pageOverhead = 1 + 32 + 2*40 + 1 + 66 + 1 + 2
++	const recordOverhead = 40 + 32 + 4
++	if maxBlocks > (limits.MaxFrameBytes-pageOverhead)/(recordOverhead+1) {
++		maxBlocks = (limits.MaxFrameBytes - pageOverhead) / (recordOverhead + 1)
++	}
++	if maxBlocks < 1 {
++		return Page{}, ErrIncomplete
++	}
++	wirePayload := limits.MaxFrameBytes - pageOverhead - maxBlocks*recordOverhead
++	if maxBytes > wirePayload {
++		maxBytes = wirePayload
++	}
+ 	snap, blocks, err := h.CanonicalSpan(anchor, maxBlocks, maxBytes)
+ 	if err != nil {
+ 		return Page{}, err
+@@ -406,10 +419,10 @@
+ 	if err != nil {
+ 		return Page{}, err
+ 	}
+-	return decodePageBody(body, maxFrame)
+-}
+-
+-func decodePageBody(body []byte, maxFrame int) (Page, error) {
++	return decodePageBody(body, maxFrame, DefaultLimits().MaxPageBlocks)
++}
++
++func decodePageBody(body []byte, maxFrame, maxBlocks int) (Page, error) {
+ 	// kind + network + anchor + snapshot + work len
+ 	if len(body) < 1+32+40+40+1 || body[0] != framePage {
+ 		return Page{}, ErrMalformed
+@@ -440,6 +453,10 @@
+ 	off++
+ 	count := int(binary.BigEndian.Uint16(body[off : off+2]))
+ 	off += 2
++	const minRecordBytes = 40 + 32 + 4 + 1
++	if count > maxBlocks || count > (len(body)-off)/minRecordBytes {
++		return Page{}, ErrMalformed
++	}
+ 	page.Blocks = make([]PageBlock, 0, count)
+ 	used := 0
+ 	for i := 0; i < count; i++ {
+--- a/pkg/sync/progress.go
++++ b/pkg/sync/progress.go
+@@ -57,11 +57,22 @@
+ 	if err := os.MkdirAll(filepath.Dir(path), 0700); err != nil {
+ 		return err
+ 	}
+-	tmp := path + ".tmp"
+-	if err := os.WriteFile(tmp, raw, 0600); err != nil {
++	file, err := os.CreateTemp(filepath.Dir(path), ".sync-progress-*")
++	if err != nil {
+ 		return err
+ 	}
+-	return os.Rename(tmp, path)
++	defer os.Remove(file.Name())
++	defer file.Close()
++	if _, err := file.Write(raw); err != nil {
++		return err
++	}
++	if err := file.Sync(); err != nil {
++		return err
++	}
++	if err := file.Close(); err != nil {
++		return err
++	}
++	return os.Rename(file.Name(), path)
+ }
+ 
+ func cursorFromHistory(h History, path string) (*BlockPoint, error) {
+@@ -135,6 +146,15 @@
+ 		}
+ 		out = append(out, point)
+ 		if len(out) == limit {
++			if point.Height != 0 {
++				genesis, ok, err := h.HashAt(0)
++				if err != nil {
++					return nil, err
++				}
++				if ok {
++					out[len(out)-1] = genesis
++				}
++			}
+ 			break
+ 		}
+ 	}

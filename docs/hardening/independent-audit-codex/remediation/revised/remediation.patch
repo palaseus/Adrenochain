@@ -1,0 +1,276 @@
+--- a/pkg/chain/chain.go
++++ b/pkg/chain/chain.go
+@@ -16,19 +16,20 @@
+ 
+ // Chain represents the blockchain, managing blocks, chain state, and interactions with storage, UTXO set, and consensus.
+ type Chain struct {
+-	mutationMu    sync.Mutex
+-	mu            sync.RWMutex             // mu protects concurrent access to chain fields.
+-	blocks        map[string]*block.Block  // blocks is an in-memory cache of hash -> block.
+-	blockByHeight map[uint64]*block.Block  // blockByHeight is an in-memory cache of height -> block.
+-	bestBlock     *block.Block             // bestBlock is the current tip of the longest chain.
+-	genesisBlock  *block.Block             // genesisBlock is the first block in the chain.
+-	tipHash       []byte                   // tipHash is the hash of the current best block.
+-	height        uint64                   // height is the current height of the chain (number of blocks).
+-	config        *ChainConfig             // config holds the chain's configuration parameters.
+-	storage       storage.StorageInterface // storage provides persistent storage for blocks and chain state.
+-	UTXOSet       *utxo.UTXOSet            // UTXOSet manages the unspent transaction outputs.
+-	consensus     *consensus.Consensus     // consensus handles the blockchain's consensus rules.
+-	logger        *logger.Logger           // logger provides structured logging.
++	mutationMu     sync.Mutex
++	publicationErr error                    // guarded by mutationMu
++	mu             sync.RWMutex             // mu protects concurrent access to chain fields.
++	blocks         map[string]*block.Block  // blocks is an in-memory cache of hash -> block.
++	blockByHeight  map[uint64]*block.Block  // blockByHeight is an in-memory cache of height -> block.
++	bestBlock      *block.Block             // bestBlock is the current tip of the longest chain.
++	genesisBlock   *block.Block             // genesisBlock is the first block in the chain.
++	tipHash        []byte                   // tipHash is the hash of the current best block.
++	height         uint64                   // height is the current height of the chain (number of blocks).
++	config         *ChainConfig             // config holds the chain's configuration parameters.
++	storage        storage.StorageInterface // storage provides persistent storage for blocks and chain state.
++	UTXOSet        *utxo.UTXOSet            // UTXOSet manages the unspent transaction outputs.
++	consensus      *consensus.Consensus     // consensus handles the blockchain's consensus rules.
++	logger         *logger.Logger           // logger provides structured logging.
+ 
+ 	// Fork choice and finality fields.
+ 	// accumulatedDifficulty is the legacy sum of header difficulty values, kept for the
+@@ -250,10 +251,8 @@
+ 	return state
+ }
+ 
+-// createGenesisBlock creates the genesis block
+-// createGenesisBlock creates the very first block in the blockchain.
+-// It initializes the genesis block with predefined values and a coinbase transaction.
+-func (c *Chain) createGenesisBlock() {
++// expectedGenesisBlock constructs the configured genesis block.
++func (c *Chain) expectedGenesisBlock() *block.Block {
+ 	genesis := &block.Block{
+ 		Header: &block.Header{
+ 			Version:       1,
+@@ -274,7 +273,11 @@
+ 	// Calculate Merkle root
+ 	genesis.Header.MerkleRoot = genesis.CalculateMerkleRoot()
+ 
+-	// Calculate hash
++	return genesis
++}
++
++func (c *Chain) createGenesisBlock() {
++	genesis := c.expectedGenesisBlock()
+ 	hash := genesis.CalculateHash()
+ 
+ 	// Store genesis block
+--- a/pkg/chain/forkchoice.go
++++ b/pkg/chain/forkchoice.go
+@@ -135,6 +135,9 @@
+ 	err := func() error {
+ 		c.mutationMu.Lock()
+ 		defer c.mutationMu.Unlock()
++		if c.publicationErr != nil {
++			return c.publicationErr
++		}
+ 		c.pendingNotice = nil
+ 		err := c.insertBlockLocked(b)
+ 		if err == nil {
+@@ -152,6 +155,13 @@
+ 		}
+ 	}
+ 	return err
++}
++
++// PublicationError reports when block mutation must wait for a reopen.
++func (c *Chain) PublicationError() error {
++	c.mutationMu.Lock()
++	defer c.mutationMu.Unlock()
++	return c.publicationErr
+ }
+ 
+ // ChainWork returns the cumulative expected proof-of-work of the branch ending at hash.
+@@ -166,6 +176,9 @@
+ }
+ 
+ func (c *Chain) insertBlockLocked(b *block.Block) error {
++	if c.publicationErr != nil {
++		return c.publicationErr
++	}
+ 	hash := b.CalculateHash()
+ 	key := string(hash)
+ 	c.mu.RLock()
+@@ -286,10 +299,10 @@
+ 	if err := c.hitCommitProbe(CommitAfterStore); err != nil {
+ 		return err
+ 	}
+-	if err := c.storage.StoreChainState(&storage.ChainState{BestBlockHash: hash, Height: b.Header.Height}); err != nil {
+-		return fmt.Errorf("failed to store chain state: %w", err)
+-	}
+-	if err := c.hitCommitProbe(CommitBeforePublish); err != nil {
++	if err := c.storeCanonicalMarker(hash, b.Header.Height); err != nil {
++		return err
++	}
++	if err := c.hitCommitProbe(CommitBeforePublish); err != nil && c.publicationErr == nil {
+ 		return err
+ 	}
+ 	c.publishCanonical(b, hash, totalWork, staged)
+@@ -298,6 +311,21 @@
+ 	}
+ 	if parent != nil && parent.Header != nil {
+ 		c.consensus.UpdateDifficulty(b.Header.Timestamp.Sub(parent.Header.Timestamp))
++	}
++	return c.publicationErr
++}
++
++// storeCanonicalMarker records the visible generation. If its durability is
++// uncertain, the caller still publishes that generation in memory and the
++// chain refuses further block mutations until it is reopened.
++func (c *Chain) storeCanonicalMarker(hash []byte, height uint64) error {
++	err := c.storage.StoreChainState(&storage.ChainState{BestBlockHash: hash, Height: height})
++	if errors.Is(err, storage.ErrReplacementDurabilityUnknown) {
++		c.publicationErr = fmt.Errorf("canonical marker requires reopen: %w", err)
++		return nil
++	}
++	if err != nil {
++		return fmt.Errorf("failed to store chain state: %w", err)
+ 	}
+ 	return nil
+ }
+@@ -566,10 +594,10 @@
+ 	if err := c.hitCommitProbe(CommitAfterStore); err != nil {
+ 		return err
+ 	}
+-	if err := c.storage.StoreChainState(&storage.ChainState{BestBlockHash: hash, Height: b.Header.Height}); err != nil {
+-		return fmt.Errorf("failed to store chain state: %w", err)
+-	}
+-	if err := c.hitCommitProbe(CommitBeforePublish); err != nil {
++	if err := c.storeCanonicalMarker(hash, b.Header.Height); err != nil {
++		return err
++	}
++	if err := c.hitCommitProbe(CommitBeforePublish); err != nil && c.publicationErr == nil {
+ 		return err
+ 	}
+ 
+@@ -606,7 +634,7 @@
+ 	if err := c.hitCommitProbe(CommitAfterPublish); err != nil {
+ 		return err
+ 	}
+-	return nil
++	return c.publicationErr
+ }
+ 
+ func (c *Chain) appendNoticeLocked(connected, disconnected []*block.Block) {
+--- a/pkg/chain/recovery.go
++++ b/pkg/chain/recovery.go
+@@ -28,6 +28,9 @@
+ 		return fmt.Errorf("stored block at height %d has a merkle root that does not match its transactions", height)
+ 	}
+ 	if height == 0 {
++		if !bytes.Equal(current.CalculateHash(), c.expectedGenesisBlock().CalculateHash()) {
++			return fmt.Errorf("stored genesis does not match the configured genesis")
++		}
+ 		return nil
+ 	}
+ 	if err := c.consensus.ValidateBlock(current, c.blockByHeight[height-1]); err != nil {
+--- a/pkg/miner/miner.go
++++ b/pkg/miner/miner.go
+@@ -234,6 +234,9 @@
+ 		return fmt.Errorf("mining stopped")
+ 	default:
+ 	}
++	if err := m.chain.PublicationError(); err != nil {
++		return err
++	}
+ 	// Get the current best block
+ 	bestBlock := m.chain.GetBestBlock()
+ 	if bestBlock == nil {
+--- a/pkg/storage/storage.go
++++ b/pkg/storage/storage.go
+@@ -22,6 +22,9 @@
+ // It is not a consensus rejection. The previous committed file is left in place.
+ var ErrOperationalCapacity = errors.New("operational storage capacity")
+ 
++// ErrReplacementDurabilityUnknown means the replacement is visible but its directory sync failed.
++var ErrReplacementDurabilityUnknown = errors.New("replacement durability unknown")
++
+ // Storage implements a file-based storage for blocks and chain state.
+ type Storage struct {
+ 	dataDir string
+@@ -194,8 +197,9 @@
+ }
+ 
+ // WriteAtomic replaces key with value by writing a temporary file in the data
+-// directory, syncing it, and renaming it over the destination. A failed write
+-// leaves the previous file in place. The temporary file mode is 0600. This is
++// directory, syncing it, and renaming it over the destination. A failure
++// before replacement leaves the previous file in place. A directory sync
++// failure after replacement leaves durability indeterminate. This is
+ // not a proof of durability across power loss. The bytes are the same encoding
+ // Write would store, including optional storage-layer encryption.
+ func (s *Storage) WriteAtomic(key []byte, value []byte) error {
+@@ -215,12 +219,9 @@
+ 		dataToWrite = encryptedData
+ 	}
+ 
+-	file, err := os.OpenFile(filepath.Join(s.dataDir, ".pending-wallet"), os.O_RDWR|os.O_CREATE|os.O_EXCL, 0600)
+-	if err != nil {
+-		file, err = os.CreateTemp(s.dataDir, ".pending-*")
+-		if err != nil {
+-			return err
+-		}
++	file, err := os.CreateTemp(s.dataDir, ".pending-wallet-*")
++	if err != nil {
++		return err
+ 	}
+ 	path := file.Name()
+ 	defer os.Remove(path)
+@@ -241,18 +242,18 @@
+ 		return err
+ 	}
+ 	dest := filepath.Join(s.dataDir, hex.EncodeToString(key))
++	dir, err := os.Open(s.dataDir)
++	if err != nil {
++		return err
++	}
++	defer dir.Close()
+ 	if err := os.Rename(path, dest); err != nil {
+ 		return err
+ 	}
+-	if err := os.Chmod(dest, 0600); err != nil {
+-		return err
+-	}
+-	dir, err := os.Open(s.dataDir)
+-	if err != nil {
+-		return err
+-	}
+-	defer dir.Close()
+-	return dir.Sync()
++	if err := dir.Sync(); err != nil {
++		return fmt.Errorf("%w: %v", ErrReplacementDurabilityUnknown, err)
++	}
++	return nil
+ }
+ 
+ // Read reads a value from storage given a key.
+@@ -519,15 +520,18 @@
+ 	if err := file.Close(); err != nil {
+ 		return err
+ 	}
++	dir, err := os.Open(s.dataDir)
++	if err != nil {
++		return err
++	}
++	defer dir.Close()
+ 	if err := os.Rename(path, filepath.Join(s.dataDir, name)); err != nil {
+ 		return err
+ 	}
+-	dir, err := os.Open(s.dataDir)
+-	if err != nil {
+-		return err
+-	}
+-	defer dir.Close()
+-	return dir.Sync()
++	if err := dir.Sync(); err != nil {
++		return fmt.Errorf("%w: %v", ErrReplacementDurabilityUnknown, err)
++	}
++	return nil
+ }
+ 
+ // CountBlockRecords includes corrupt records so missing metadata cannot reset history.

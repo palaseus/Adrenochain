@@ -1,0 +1,259 @@
+{
+  "scope": "revised isolated candidates, no adoption or executable verification",
+  "findings": [
+    {
+      "id": "N01",
+      "disposition": "FIX_IMPLEMENTED",
+      "verification": [
+        "STATIC_REVIEWED",
+        "PATCH_APPLY_CHECK_PASSED",
+        "PREPARED_NOT_RUN"
+      ],
+      "source_change": "Revised main, XIII and remediation use the same genesis constructor for recheck. XXII-B already checks it.",
+      "blocker_and_next_step": "Inventory historical known-good stores and run exact-identity and compatibility tests."
+    },
+    {
+      "id": "N02",
+      "disposition": "PARTIALLY_IMPLEMENTED",
+      "verification": [
+        "STATIC_REVIEWED",
+        "PATCH_APPLY_CHECK_PASSED",
+        "PREPARED_NOT_RUN",
+        "DYNAMIC_REPRODUCTION_REQUIRED"
+      ],
+      "source_change": "Four file-store candidates publish already-visible state and fence block mutation. Miners stop new work. XXII-B adds admission and diagnostic checks.",
+      "blocker_and_next_step": "Fence or explicitly scope remaining ingress surfaces and run actual pre/post-rename and reorg fault injection."
+    },
+    {
+      "id": "N03",
+      "disposition": "FIX_IMPLEMENTED",
+      "verification": [
+        "STATIC_REVIEWED",
+        "PATCH_APPLY_CHECK_PASSED",
+        "PREPARED_NOT_RUN"
+      ],
+      "source_change": "Revised main routes wallet saves through a unique-temp atomic writer and preserves generic Write.",
+      "blocker_and_next_step": "Verify encrypted wallet recovery, behavior under quota and interrupted writes."
+    },
+    {
+      "id": "N04",
+      "disposition": "ARCHITECTURAL_REDESIGN_REQUIRED",
+      "verification": [
+        "STATIC_REVIEWED",
+        "NOT_VERIFIED"
+      ],
+      "source_change": "Native state copies and branch replay remain expensive.",
+      "blocker_and_next_step": "Design validator-owned incremental deltas and separately bounded historical work with independent reconstruction."
+    },
+    {
+      "id": "S01",
+      "disposition": "FIX_IMPLEMENTED",
+      "verification": [
+        "STATIC_REVIEWED",
+        "PATCH_APPLY_CHECK_PASSED",
+        "PREPARED_NOT_RUN"
+      ],
+      "source_change": "Shared frame overhead accounting, progress-preserving prefix and bounded encoding.",
+      "blocker_and_next_step": "Run exact-size, truncated, oversized-next and dense-history checks. Measure permanently incompatible peer behavior."
+    },
+    {
+      "id": "S02",
+      "disposition": "FIX_IMPLEMENTED",
+      "verification": [
+        "STATIC_REVIEWED",
+        "PATCH_APPLY_CHECK_PASSED",
+        "PREPARED_NOT_RUN"
+      ],
+      "source_change": "Locator fallback preserves genesis when a distinct saved anchor occupies a slot.",
+      "blocker_and_next_step": "Run peer substitution and full-locator regressions."
+    },
+    {
+      "id": "S03",
+      "disposition": "FIX_IMPLEMENTED",
+      "verification": [
+        "STATIC_REVIEWED",
+        "PATCH_APPLY_CHECK_PASSED",
+        "PREPARED_NOT_RUN"
+      ],
+      "source_change": "Bounded decoded record count, peer map cleanup and bounded backoff metadata.",
+      "blocker_and_next_step": "Run memory and peer-churn tests under approved resource limits."
+    },
+    {
+      "id": "S04",
+      "disposition": "PARTIALLY_IMPLEMENTED",
+      "verification": [
+        "STATIC_REVIEWED",
+        "PATCH_APPLY_CHECK_PASSED",
+        "PREPARED_NOT_RUN",
+        "DYNAMIC_REPRODUCTION_REQUIRED"
+      ],
+      "source_change": "Unique cursor temp files, file/directory sync, surfaced errors and saved-anchor evidence.",
+      "blocker_and_next_step": "Set branch-hint ownership or explicitly accept the one-hint policy; test concurrent pulls and disconnection."
+    },
+    {
+      "id": "P01",
+      "disposition": "FIX_IMPLEMENTED",
+      "verification": [
+        "STATIC_REVIEWED",
+        "PATCH_APPLY_CHECK_PASSED",
+        "PREPARED_NOT_RUN",
+        "DYNAMIC_REPRODUCTION_REQUIRED"
+      ],
+      "source_change": "Per-handle serialization plus winner, UTXO, supply, reopen and stale-plan checks.",
+      "blocker_and_next_step": "Run focused race and recovery tests; any cross-handle source must preserve generation ownership."
+    },
+    {
+      "id": "P02",
+      "disposition": "ARCHITECTURAL_REDESIGN_REQUIRED",
+      "verification": [
+        "STATIC_REVIEWED",
+        "NOT_VERIFIED"
+      ],
+      "source_change": "XIV remains a caller-validated component. Structural reopen is weaker than state reconstruction.",
+      "blocker_and_next_step": "Approve validator-owned transition and full-state reconciliation contract before Schema 2 integration."
+    },
+    {
+      "id": "P03",
+      "disposition": "ARCHITECTURAL_REDESIGN_REQUIRED",
+      "verification": [
+        "STATIC_REVIEWED",
+        "NOT_VERIFIED"
+      ],
+      "source_change": "Journal prefix revalidation and plan rewrites remain.",
+      "blocker_and_next_step": "Approve append-only immutable plan records, bounded shadow processing and explicit recovery rules."
+    },
+    {
+      "id": "V01",
+      "disposition": "OWNER_DECISION_REQUIRED",
+      "verification": [
+        "STATIC_REVIEWED",
+        "NOT_VERIFIED"
+      ],
+      "source_change": "Coinbase layout and budget applicability remain underspecified.",
+      "blocker_and_next_step": "Specify valid typed outputs and limits before freeze; add protocol vectors."
+    },
+    {
+      "id": "V02",
+      "disposition": "OWNER_DECISION_REQUIRED",
+      "verification": [
+        "STATIC_REVIEWED",
+        "NOT_VERIFIED"
+      ],
+      "source_change": "Envelope-keyed admission and canonical-parent policy remain unchanged.",
+      "blocker_and_next_step": "Decide dependency, witness conflict and reorg policy before changing admission order and indexing."
+    },
+    {
+      "id": "Q01",
+      "disposition": "FIX_IMPLEMENTED",
+      "verification": [
+        "STATIC_REVIEWED",
+        "PATCH_APPLY_CHECK_PASSED",
+        "PREPARED_NOT_RUN",
+        "DYNAMIC_REPRODUCTION_REQUIRED"
+      ],
+      "source_change": "Revised harness requires sealed attribution and positive equal-work side validation on each incumbent.",
+      "blocker_and_next_step": "Build and independently seal a revised node. Demonstrate missing-delivery negative check and actual branch exchange."
+    },
+    {
+      "id": "Q02",
+      "disposition": "EXTERNAL_DEPENDENCY_REQUIRED",
+      "verification": [
+        "STATIC_REVIEWED",
+        "PATCH_APPLY_CHECK_PASSED",
+        "PREPARED_NOT_RUN",
+        "DYNAMIC_REPRODUCTION_REQUIRED"
+      ],
+      "source_change": "Revised reference exports actual committed PQ material and fails diagnostic disagreement.",
+      "blocker_and_next_step": "Verify all exported rows with pinned second implementation and add separate invalid-block and admission observations."
+    },
+    {
+      "id": "Q03",
+      "disposition": "FIX_IMPLEMENTED",
+      "verification": [
+        "STATIC_REVIEWED",
+        "PATCH_APPLY_CHECK_PASSED",
+        "PREPARED_NOT_RUN",
+        "DYNAMIC_REPRODUCTION_REQUIRED"
+      ],
+      "source_change": "Revised receiver requires exact saved anchor, actual progressing XIII page from substitute peer and manifests.",
+      "blocker_and_next_step": "Run authorized long-history profile against matching XIII and harness revisions. Demonstrate missing trace/anchor failure."
+    },
+    {
+      "id": "R01",
+      "disposition": "ALREADY_RESOLVED",
+      "verification": [
+        "STATIC_REVIEWED",
+        "PATCH_APPLY_CHECK_PASSED",
+        "PREPARED_NOT_RUN"
+      ],
+      "source_change": "Grok fail-closed legacy PQ change is ported to standalone main; published main still requires adoption.",
+      "blocker_and_next_step": "Run fail-closed and API contract tests on chosen candidate. Keep genuine V2 separate."
+    },
+    {
+      "id": "R02",
+      "disposition": "ALREADY_RESOLVED",
+      "verification": [
+        "STATIC_REVIEWED",
+        "PATCH_APPLY_CHECK_PASSED",
+        "PREPARED_NOT_RUN"
+      ],
+      "source_change": "Grok rollup correction is ported to standalone main; published main still requires adoption.",
+      "blocker_and_next_step": "Verify no operational-success fallback and keep unsupported rollup out of native startup."
+    },
+    {
+      "id": "R03",
+      "disposition": "ALREADY_RESOLVED",
+      "verification": [
+        "STATIC_REVIEWED",
+        "PATCH_APPLY_CHECK_PASSED",
+        "PREPARED_NOT_RUN"
+      ],
+      "source_change": "Grok reserve-direction correction is ported to standalone main; published main still requires adoption.",
+      "blocker_and_next_step": "Run both reserve-direction cases, checked accounting and negative liquidity cases."
+    },
+    {
+      "id": "R04",
+      "disposition": "ALREADY_RESOLVED",
+      "verification": [
+        "STATIC_REVIEWED",
+        "PATCH_APPLY_CHECK_PASSED",
+        "PREPARED_NOT_RUN"
+      ],
+      "source_change": "Grok fail-closed WASM correction is ported to standalone main; published main still requires adoption.",
+      "blocker_and_next_step": "Verify unsupported execution and actual boundary behavior with existing callers."
+    },
+    {
+      "id": "M01",
+      "disposition": "FIX_IMPLEMENTED",
+      "verification": [
+        "STATIC_REVIEWED",
+        "PATCH_APPLY_CHECK_PASSED",
+        "PREPARED_NOT_RUN"
+      ],
+      "source_change": "Unique wallet temp file and precise post-rename result implemented for Grok baseline.",
+      "blocker_and_next_step": "Run wallet fault and recovery regressions on that baseline."
+    },
+    {
+      "id": "V03",
+      "disposition": "FIX_IMPLEMENTED",
+      "verification": [
+        "STATIC_REVIEWED",
+        "PATCH_APPLY_CHECK_PASSED",
+        "PREPARED_NOT_RUN",
+        "DYNAMIC_REPRODUCTION_REQUIRED"
+      ],
+      "source_change": "Revised V2 mines a size- and signature-bounded dependency prefix and computes fees only for included transactions.",
+      "blocker_and_next_step": "Run budget and size checks and add signed dependency, mixed suite and fee exclusion scenarios."
+    },
+    {
+      "id": "V04",
+      "disposition": "OWNER_DECISION_REQUIRED",
+      "verification": [
+        "STATIC_REVIEWED",
+        "NOT_VERIFIED"
+      ],
+      "source_change": "Proposed separation of immutable network/genesis identity and local payout.",
+      "blocker_and_next_step": "Select digest or handshake design and approve migration and activation rules."
+    }
+  ]
+}

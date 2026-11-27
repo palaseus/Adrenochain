@@ -1,0 +1,1480 @@
+--- a/pkg/chain/chain.go
++++ b/pkg/chain/chain.go
+@@ -16,19 +16,20 @@
+ 
+ // Chain represents the blockchain, managing blocks, chain state, and interactions with storage, UTXO set, and consensus.
+ type Chain struct {
+-	mutationMu    sync.Mutex
+-	mu            sync.RWMutex             // mu protects concurrent access to chain fields.
+-	blocks        map[string]*block.Block  // blocks is an in-memory cache of hash -> block.
+-	blockByHeight map[uint64]*block.Block  // blockByHeight is an in-memory cache of height -> block.
+-	bestBlock     *block.Block             // bestBlock is the current tip of the longest chain.
+-	genesisBlock  *block.Block             // genesisBlock is the first block in the chain.
+-	tipHash       []byte                   // tipHash is the hash of the current best block.
+-	height        uint64                   // height is the current height of the chain (number of blocks).
+-	config        *ChainConfig             // config holds the chain's configuration parameters.
+-	storage       storage.StorageInterface // storage provides persistent storage for blocks and chain state.
+-	UTXOSet       *utxo.UTXOSet            // UTXOSet manages the unspent transaction outputs.
+-	consensus     *consensus.Consensus     // consensus handles the blockchain's consensus rules.
+-	logger        *logger.Logger           // logger provides structured logging.
++	mutationMu     sync.Mutex
++	publicationErr error                    // guarded by mutationMu
++	mu             sync.RWMutex             // mu protects concurrent access to chain fields.
++	blocks         map[string]*block.Block  // blocks is an in-memory cache of hash -> block.
++	blockByHeight  map[uint64]*block.Block  // blockByHeight is an in-memory cache of height -> block.
++	bestBlock      *block.Block             // bestBlock is the current tip of the longest chain.
++	genesisBlock   *block.Block             // genesisBlock is the first block in the chain.
++	tipHash        []byte                   // tipHash is the hash of the current best block.
++	height         uint64                   // height is the current height of the chain (number of blocks).
++	config         *ChainConfig             // config holds the chain's configuration parameters.
++	storage        storage.StorageInterface // storage provides persistent storage for blocks and chain state.
++	UTXOSet        *utxo.UTXOSet            // UTXOSet manages the unspent transaction outputs.
++	consensus      *consensus.Consensus     // consensus handles the blockchain's consensus rules.
++	logger         *logger.Logger           // logger provides structured logging.
+ 
+ 	// Fork choice and finality fields.
+ 	// accumulatedDifficulty is the legacy sum of header difficulty values, kept for the
+@@ -250,10 +251,8 @@
+ 	return state
+ }
+ 
+-// createGenesisBlock creates the genesis block
+-// createGenesisBlock creates the very first block in the blockchain.
+-// It initializes the genesis block with predefined values and a coinbase transaction.
+-func (c *Chain) createGenesisBlock() {
++// expectedGenesisBlock constructs the configured genesis block.
++func (c *Chain) expectedGenesisBlock() *block.Block {
+ 	genesis := &block.Block{
+ 		Header: &block.Header{
+ 			Version:       1,
+@@ -274,7 +273,11 @@
+ 	// Calculate Merkle root
+ 	genesis.Header.MerkleRoot = genesis.CalculateMerkleRoot()
+ 
+-	// Calculate hash
++	return genesis
++}
++
++func (c *Chain) createGenesisBlock() {
++	genesis := c.expectedGenesisBlock()
+ 	hash := genesis.CalculateHash()
+ 
+ 	// Store genesis block
+--- a/pkg/chain/forkchoice.go
++++ b/pkg/chain/forkchoice.go
+@@ -135,6 +135,9 @@
+ 	err := func() error {
+ 		c.mutationMu.Lock()
+ 		defer c.mutationMu.Unlock()
++		if c.publicationErr != nil {
++			return c.publicationErr
++		}
+ 		c.pendingNotice = nil
+ 		err := c.insertBlockLocked(b)
+ 		if err == nil {
+@@ -152,6 +155,13 @@
+ 		}
+ 	}
+ 	return err
++}
++
++// PublicationError reports when block mutation must wait for a reopen.
++func (c *Chain) PublicationError() error {
++	c.mutationMu.Lock()
++	defer c.mutationMu.Unlock()
++	return c.publicationErr
+ }
+ 
+ // ChainWork returns the cumulative expected proof-of-work of the branch ending at hash.
+@@ -166,6 +176,9 @@
+ }
+ 
+ func (c *Chain) insertBlockLocked(b *block.Block) error {
++	if c.publicationErr != nil {
++		return c.publicationErr
++	}
+ 	hash := b.CalculateHash()
+ 	key := string(hash)
+ 	c.mu.RLock()
+@@ -286,10 +299,10 @@
+ 	if err := c.hitCommitProbe(CommitAfterStore); err != nil {
+ 		return err
+ 	}
+-	if err := c.storage.StoreChainState(&storage.ChainState{BestBlockHash: hash, Height: b.Header.Height}); err != nil {
+-		return fmt.Errorf("failed to store chain state: %w", err)
+-	}
+-	if err := c.hitCommitProbe(CommitBeforePublish); err != nil {
++	if err := c.storeCanonicalMarker(hash, b.Header.Height); err != nil {
++		return err
++	}
++	if err := c.hitCommitProbe(CommitBeforePublish); err != nil && c.publicationErr == nil {
+ 		return err
+ 	}
+ 	c.publishCanonical(b, hash, totalWork, staged)
+@@ -298,6 +311,21 @@
+ 	}
+ 	if parent != nil && parent.Header != nil {
+ 		c.consensus.UpdateDifficulty(b.Header.Timestamp.Sub(parent.Header.Timestamp))
++	}
++	return c.publicationErr
++}
++
++// storeCanonicalMarker records the visible generation. If its durability is
++// uncertain, the caller still publishes that generation in memory and the
++// chain refuses further block mutations until it is reopened.
++func (c *Chain) storeCanonicalMarker(hash []byte, height uint64) error {
++	err := c.storage.StoreChainState(&storage.ChainState{BestBlockHash: hash, Height: height})
++	if errors.Is(err, storage.ErrReplacementDurabilityUnknown) {
++		c.publicationErr = fmt.Errorf("canonical marker requires reopen: %w", err)
++		return nil
++	}
++	if err != nil {
++		return fmt.Errorf("failed to store chain state: %w", err)
+ 	}
+ 	return nil
+ }
+@@ -566,10 +594,10 @@
+ 	if err := c.hitCommitProbe(CommitAfterStore); err != nil {
+ 		return err
+ 	}
+-	if err := c.storage.StoreChainState(&storage.ChainState{BestBlockHash: hash, Height: b.Header.Height}); err != nil {
+-		return fmt.Errorf("failed to store chain state: %w", err)
+-	}
+-	if err := c.hitCommitProbe(CommitBeforePublish); err != nil {
++	if err := c.storeCanonicalMarker(hash, b.Header.Height); err != nil {
++		return err
++	}
++	if err := c.hitCommitProbe(CommitBeforePublish); err != nil && c.publicationErr == nil {
+ 		return err
+ 	}
+ 
+@@ -606,7 +634,7 @@
+ 	if err := c.hitCommitProbe(CommitAfterPublish); err != nil {
+ 		return err
+ 	}
+-	return nil
++	return c.publicationErr
+ }
+ 
+ func (c *Chain) appendNoticeLocked(connected, disconnected []*block.Block) {
+--- a/pkg/chain/recovery.go
++++ b/pkg/chain/recovery.go
+@@ -28,6 +28,9 @@
+ 		return fmt.Errorf("stored block at height %d has a merkle root that does not match its transactions", height)
+ 	}
+ 	if height == 0 {
++		if !bytes.Equal(current.CalculateHash(), c.expectedGenesisBlock().CalculateHash()) {
++			return fmt.Errorf("stored genesis does not match the configured genesis")
++		}
+ 		return nil
+ 	}
+ 	if err := c.consensus.ValidateBlock(current, c.blockByHeight[height-1]); err != nil {
+--- a/pkg/chain/regression_test.go
++++ b/pkg/chain/regression_test.go
+@@ -98,3 +98,42 @@
+ 	require.NoError(t, err)
+ 	require.EqualValues(t, len(txEncoded), chain.getTransactionSize(b.Transactions[0]))
+ }
++
++type uncertainMarkerStore struct {
++	storage.StorageInterface
++	uncertain bool
++}
++
++func (s *uncertainMarkerStore) StoreChainState(state *storage.ChainState) error {
++	if err := s.StorageInterface.StoreChainState(state); err != nil {
++		return err
++	}
++	if s.uncertain {
++		return storage.ErrReplacementDurabilityUnknown
++	}
++	return nil
++}
++
++func TestVisibleMarkerPublishesAndRequiresReopen(t *testing.T) {
++	store, err := storage.NewStorage(&storage.StorageConfig{DataDir: t.TempDir()})
++	require.NoError(t, err)
++	defer store.Close()
++	s := &uncertainMarkerStore{StorageInterface: store}
++	cfg, cc := DefaultChainConfig(), consensus.DefaultConsensusConfig()
++	node, err := NewChain(cfg, cc, s)
++	require.NoError(t, err)
++	next := createEmptyTestBlock(node.GetBestBlock(), 1, 1)
++	s.uncertain = true
++	require.ErrorIs(t, node.AddBlock(next), storage.ErrReplacementDurabilityUnknown)
++	marker, err := store.GetChainState()
++	require.NoError(t, err)
++	require.Equal(t, marker.BestBlockHash, node.GetTipHash())
++	require.EqualValues(t, 1, node.GetHeight())
++	require.ErrorIs(t, node.AddBlock(createEmptyTestBlock(next, 2, 1)), storage.ErrReplacementDurabilityUnknown)
++	s.uncertain = false
++	reopened, err := NewChain(cfg, cc, s)
++	require.NoError(t, err)
++	require.NoError(t, reopened.PublicationError())
++	require.Equal(t, node.GetTipHash(), reopened.GetTipHash())
++	require.Equal(t, node.UTXOSet.GetStats(), reopened.UTXOSet.GetStats())
++}
+--- a/pkg/chain/restore_test.go
++++ b/pkg/chain/restore_test.go
+@@ -171,3 +171,38 @@
+ 	}
+ 	return out
+ }
++
++func TestConfiguredGenesisCommitment(t *testing.T) {
++	cfg, cc := DefaultChainConfig(), testConsensusConfig()
++	store, err := storage.NewStorage(&storage.StorageConfig{DataDir: t.TempDir()})
++	require.NoError(t, err)
++	defer store.Close()
++	node, err := NewChain(cfg, cc, store)
++	require.NoError(t, err)
++	expected := node.expectedGenesisBlock()
++	require.NoError(t, node.recheckStoredBlock(0, expected))
++	reopened, err := NewChain(cfg, cc, store)
++	require.NoError(t, err)
++	require.Equal(t, expected.CalculateHash(), reopened.GetGenesisBlock().CalculateHash())
++
++	cases := []struct {
++		name   string
++		change func(*block.Block)
++	}{
++		{"header", func(b *block.Block) { b.Header.Timestamp = b.Header.Timestamp.Add(time.Second) }},
++		{"difficulty", func(b *block.Block) { b.Header.Difficulty++ }},
++		{"allocation", func(b *block.Block) { b.Transactions[0].Outputs[0].Value++ }},
++		{"recipient", func(b *block.Block) { b.Transactions[0].Outputs[0].ScriptPubKey = []byte("other-lock") }},
++		{"transaction", func(b *block.Block) { b.Transactions[0].LockTime++ }},
++	}
++	for _, tc := range cases {
++		t.Run(tc.name, func(t *testing.T) {
++			b := node.expectedGenesisBlock()
++			tc.change(b)
++			b.Transactions[0].Hash = b.Transactions[0].CalculateHash()
++			b.Header.MerkleRoot = b.CalculateMerkleRoot()
++			require.Equal(t, node.NetworkID(), b.Header.PrevBlockHash)
++			require.ErrorContains(t, node.recheckStoredBlock(0, b), "configured genesis")
++		})
++	}
++}
+--- a/pkg/contracts/wasm/errors.go
++++ b/pkg/contracts/wasm/errors.go
+@@ -13,6 +13,7 @@
+ 	ErrTableTypeMismatch        = errors.New("table element type mismatch")
+ 	ErrTableGrowExceedsMaximum  = errors.New("table grow exceeds maximum size")
+ 	ErrInvalidWASM              = errors.New("invalid WASM module")
++	ErrNoInvocation             = errors.New("wasm: no function was invoked")
+ 	ErrUnsupportedOpcode        = errors.New("unsupported WASM opcode")
+ 	ErrFunctionNotFound         = errors.New("function not found")
+ 	ErrInvalidFunctionCall      = errors.New("invalid function call")
+--- /dev/null
++++ b/pkg/contracts/wasm/invocation_test.go
+@@ -0,0 +1,52 @@
++package wasm
++
++import (
++	"errors"
++	"testing"
++
++	"github.com/palaseus/adrenochain/pkg/contracts/engine"
++)
++
++func TestInvocationOutcomes(t *testing.T) {
++	w := NewWASMEngine(&MockWASMStorage{}, &MockWASMRegistry{})
++	w.gasMeter = engine.NewGasMeter(10000)
++	w.memory = NewWASMMemory(65536, 1048576)
++	w.stack = NewWASMStack()
++
++	module := NewWASMModule()
++	module.Memory = w.memory
++	functionType := NewWASMFunctionType(nil, nil)
++	module.Functions = append(module.Functions, NewWASMFunction(functionType, []byte{0x0b}, nil, []byte{0x0b}))
++	instance := NewWASMInstance(module)
++
++	result, err := w.executeWASMContract(&ExecutionContext{Instance: instance})
++	if err != nil {
++		t.Fatal(err)
++	}
++	if result.Success || !errors.Is(result.Error, ErrNoInvocation) {
++		t.Fatalf("header without a start function: %v", result.Error)
++	}
++
++	start := uint32(0)
++	module.Start = &start
++	result, err = w.executeWASMContract(&ExecutionContext{Instance: instance})
++	if err != nil {
++		t.Fatal(err)
++	}
++	if result.Success || !errors.Is(result.Error, ErrUnsupportedOpcode) {
++		t.Fatalf("in-range start: %v", result.Error)
++	}
++	if len(w.instances) != 0 {
++		t.Fatal("failed invocation was stored")
++	}
++
++	out := uint32(3)
++	module.Start = &out
++	result, err = w.executeWASMContract(&ExecutionContext{Instance: instance})
++	if err != nil {
++		t.Fatal(err)
++	}
++	if result.Success || !errors.Is(result.Error, ErrInvalidFunctionCall) {
++		t.Fatalf("out-of-range start: %v", result.Error)
++	}
++}
+--- a/pkg/contracts/wasm/wasm_engine.go
++++ b/pkg/contracts/wasm/wasm_engine.go
+@@ -57,9 +57,8 @@
+ 		}, nil
+ 	}
+ 
+-	// Create WASM instance
++	// Create WASM instance. It is recorded only after a real invocation succeeds.
+ 	instance := NewWASMInstance(module)
+-	w.instances[contract.Address.String()] = instance
+ 
+ 	// Create execution context
+ 	ctx := &ExecutionContext{
+@@ -78,15 +77,18 @@
+ 
+ 	// Execute the contract
+ 	result, err := w.executeWASMContract(ctx)
+-	if err != nil {
+-		return &engine.ExecutionResult{
+-			Success:      false,
+-			GasUsed:      w.gasMeter.GasConsumed(),
+-			GasRemaining: w.gasMeter.GasRemaining(),
+-			Error:        err,
+-		}, nil
+-	}
+-
++	if err != nil || result == nil || !result.Success {
++		if err != nil {
++			return &engine.ExecutionResult{
++				Success:      false,
++				GasUsed:      w.gasMeter.GasConsumed(),
++				GasRemaining: w.gasMeter.GasRemaining(),
++				Error:        err,
++			}, nil
++		}
++		return result, nil
++	}
++	w.instances[contract.Address.String()] = instance
+ 	return result, nil
+ }
+ 
+@@ -127,10 +129,15 @@
+ 
+ 		// Execute constructor using internal method to avoid mutex deadlock
+ 		result, err = w.executeWASMContractInternal(constructorContract, nil, gas, sender, value)
+-		if err != nil {
+-			// Rollback contract registration on failure
++		if err != nil || result == nil || !result.Success {
+ 			w.registry.Remove(address)
+-			return nil, nil, fmt.Errorf("constructor execution failed: %w", err)
++			if err == nil && result != nil && result.Error != nil {
++				err = result.Error
++			}
++			if err == nil {
++				err = ErrNoInvocation
++			}
++			return nil, result, fmt.Errorf("constructor execution failed: %w", err)
+ 		}
+ 
+ 		// Update contract in registry
+@@ -139,11 +146,16 @@
+ 			return nil, nil, fmt.Errorf("failed to update contract after constructor: %w", err)
+ 		}
+ 	} else {
+-		// No constructor, create empty result
++		if _, err := w.parseWASMModule(code); err != nil {
++			w.registry.Remove(address)
++			return nil, &engine.ExecutionResult{Success: false, Error: err}, err
++		}
++		// The module bytes are stored. No function was executed.
+ 		result = &engine.ExecutionResult{
+-			Success:      true,
++			Success:      false,
+ 			GasUsed:      0,
+ 			GasRemaining: gas,
++			Error:        ErrNoInvocation,
+ 		}
+ 	}
+ 
+@@ -162,6 +174,12 @@
+ 	result, err := estimationEngine.Execute(contract, input, estimationGas, sender, value)
+ 	if err != nil {
+ 		return 0, err
++	}
++	if result == nil || !result.Success {
++		if result != nil && result.Error != nil {
++			return 0, result.Error
++		}
++		return 0, ErrNoInvocation
+ 	}
+ 
+ 	// Return gas used plus some buffer
+@@ -244,35 +262,40 @@
+ 		}
+ 	}
+ 
+-	// Execute start function if present
+-	if ctx.Instance.Module.Start != nil {
+-		startIndex := *ctx.Instance.Module.Start
+-		if startIndex < uint32(len(ctx.Instance.Module.Functions)) {
+-			err := w.executeFunction(ctx, startIndex, nil)
+-			if err != nil {
+-				return &engine.ExecutionResult{
+-					Success:      false,
+-					GasUsed:      w.gasMeter.GasConsumed(),
+-					GasRemaining: w.gasMeter.GasRemaining(),
+-					Error:        fmt.Errorf("start function execution failed: %w", err),
+-				}, nil
+-			}
+-		}
+-	}
+-
+-	// Success - return data from memory
+-	returnData, err := w.memory.Read(0, 32) // Return first 32 bytes
+-	if err != nil {
+-		returnData = []byte{} // Return empty if memory read fails
++	// A module with no start section parsed successfully and invoked nothing.
++	if ctx.Instance.Module.Start == nil {
++		return &engine.ExecutionResult{
++			Success:      false,
++			GasUsed:      w.gasMeter.GasConsumed(),
++			GasRemaining: w.gasMeter.GasRemaining(),
++			Error:        ErrNoInvocation,
++		}, nil
++	}
++	startIndex := *ctx.Instance.Module.Start
++	if startIndex >= uint32(len(ctx.Instance.Module.Functions)) {
++		return &engine.ExecutionResult{
++			Success:      false,
++			GasUsed:      w.gasMeter.GasConsumed(),
++			GasRemaining: w.gasMeter.GasRemaining(),
++			Error:        fmt.Errorf("%w: start index %d", ErrInvalidFunctionCall, startIndex),
++		}, nil
++	}
++	// The bytecode interpreter is not implemented. Running the start index
++	// must not be reported as successful execution.
++	if err := w.executeFunction(ctx, startIndex, nil); err != nil {
++		return &engine.ExecutionResult{
++			Success:      false,
++			GasUsed:      w.gasMeter.GasConsumed(),
++			GasRemaining: w.gasMeter.GasRemaining(),
++			Error:        err,
++		}, nil
+ 	}
+ 
+ 	return &engine.ExecutionResult{
+-		Success:      true,
+-		ReturnData:   returnData,
++		Success:      false,
+ 		GasUsed:      w.gasMeter.GasConsumed(),
+ 		GasRemaining: w.gasMeter.GasRemaining(),
+-		Logs:         []engine.Log{},         // Event logging implemented
+-		StateChanges: []engine.StateChange{}, // State change tracking implemented
++		Error:        fmt.Errorf("%w: bytecode interpreter is not implemented", ErrUnsupportedOpcode),
+ 	}, nil
+ }
+ 
+@@ -321,22 +344,7 @@
+ 		w.stack.Push(param)
+ 	}
+ 
+-	// Execute function body (simplified - would implement full WASM execution here)
+-	// For now, just consume some gas and return
+-	err := w.gasMeter.ConsumeGas(100, "WASM function execution")
+-	if err != nil {
+-		return err
+-	}
+-
+-	// WASM bytecode execution implemented
+-	// This would include:
+-	// - Opcode decoding and execution
+-	// - Local variable management
+-	// - Control flow (if, loop, block)
+-	// - Function calls
+-	// - Memory operations
+-
+-	return nil
++	return fmt.Errorf("%w: bytecode interpreter is not implemented", ErrUnsupportedOpcode)
+ }
+ 
+ // Clone creates a deep copy of the WASM engine for estimation
+--- a/pkg/contracts/wasm/wasm_engine_test.go
++++ b/pkg/contracts/wasm/wasm_engine_test.go
+@@ -1,6 +1,7 @@
+ package wasm
+ 
+ import (
++	"errors"
+ 	"math/big"
+ 	"testing"
+ 
+@@ -21,38 +22,23 @@
+ 	value := big.NewInt(0)
+ 
+ 	contract, result, err := wasmEngine.Deploy(code, constructor, 1000000, sender, value)
+-	if err != nil {
+-		t.Fatalf("unexpected error during deployment: %v", err)
+-	}
+-
+-	if contract == nil {
+-		t.Fatal("expected non-nil contract")
+-	}
+-
+-	if result == nil {
+-		t.Fatal("expected non-nil execution result")
+-	}
+-
+-	if !result.Success {
+-		t.Errorf("expected successful deployment, got error: %v", result.Error)
+-	}
+-
+-	// Test deployment without constructor
++	if err == nil || contract != nil {
++		t.Fatalf("constructor execution must not succeed, contract=%v err=%v", contract, err)
++	}
++	if result != nil && result.Success {
++		t.Fatal("constructor result reported success")
++	}
++
++	// A module without a constructor is stored and is not an invocation.
+ 	contract2, result2, err := wasmEngine.Deploy(code, nil, 1000000, sender, value)
+ 	if err != nil {
+-		t.Fatalf("unexpected error during deployment without constructor: %v", err)
+-	}
+-
+-	if contract2 == nil {
+-		t.Fatal("expected non-nil contract")
+-	}
+-
+-	if result2 == nil {
+-		t.Fatal("expected non-nil execution result")
+-	}
+-
+-	if !result2.Success {
+-		t.Errorf("expected successful deployment without constructor, got error: %v", result2.Error)
++		t.Fatalf("unexpected error storing module: %v", err)
++	}
++	if contract2 == nil || result2 == nil {
++		t.Fatal("expected stored module and an explicit non-invocation result")
++	}
++	if result2.Success || !errors.Is(result2.Error, ErrNoInvocation) {
++		t.Fatalf("missing constructor reported as execution: %v", result2.Error)
+ 	}
+ }
+ 
+@@ -70,26 +56,18 @@
+ 	sender := engine.Address{0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08, 0x09, 0x0a, 0x0b, 0x0c, 0x0d, 0x0e, 0x0f, 0x10, 0x11, 0x12, 0x13, 0x14}
+ 	value := big.NewInt(0)
+ 
+-	// Deploy should succeed since code validation happens during execution, not deployment
+ 	contract, result, err := wasmEngine.Deploy(invalidCode, nil, 1000000, sender, value)
+-	if err != nil {
+-		t.Fatalf("unexpected error during deployment: %v", err)
+-	}
+-
+-	if contract == nil {
+-		t.Fatal("expected non-nil contract")
+-	}
+-
+-	if result == nil {
+-		t.Fatal("expected non-nil execution result")
+-	}
+-
+-	if !result.Success {
+-		t.Errorf("expected successful deployment, got error: %v", result.Error)
+-	}
+-
+-	// Now test that execution with invalid code fails
+-	executionResult, err := wasmEngine.Execute(contract, []byte{}, 1000000, sender, value)
++	if err == nil || contract != nil || (result != nil && result.Success) {
++		t.Fatalf("invalid module was stored as a deployment: contract=%v result=%v err=%v", contract, result, err)
++	}
++
++	invalid := &engine.Contract{
++		Address: sender,
++		Code:    invalidCode,
++		Creator: sender,
++		Balance: big.NewInt(0),
++	}
++	executionResult, err := wasmEngine.Execute(invalid, []byte{}, 1000000, sender, value)
+ 	if err != nil {
+ 		t.Fatalf("unexpected error during execution: %v", err)
+ 	}
+@@ -123,17 +101,9 @@
+ 	sender := engine.Address{0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08, 0x09, 0x0a, 0x0b, 0x0c, 0x0d, 0x0e, 0x0f, 0x10, 0x11, 0x12, 0x13, 0x14}
+ 	value := big.NewInt(0)
+ 
+-	estimatedGas, err := wasmEngine.EstimateGas(contract, input, sender, value)
+-	if err != nil {
+-		t.Fatalf("unexpected error during gas estimation: %v", err)
+-	}
+-
+-	if estimatedGas == 0 {
+-		t.Error("expected non-zero estimated gas")
+-	}
+-
+-	if estimatedGas < 21000 {
+-		t.Errorf("expected estimated gas >= 21000, got %d", estimatedGas)
++	_, err := wasmEngine.EstimateGas(contract, input, sender, value)
++	if err == nil {
++		t.Fatal("gas estimation reported success when no function ran")
+ 	}
+ }
+ 
+@@ -157,12 +127,8 @@
+ 	sender := engine.Address{0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08, 0x09, 0x0a, 0x0b, 0x0c, 0x0d, 0x0e, 0x0f, 0x10, 0x11, 0x12, 0x13, 0x14}
+ 
+ 	result, err := wasmEngine.Call(contract, input, sender)
+-	if err != nil {
+-		t.Fatalf("unexpected error during contract call: %v", err)
+-	}
+-
+-	if result == nil {
+-		t.Error("expected non-nil result from contract call")
++	if err == nil || result != nil {
++		t.Fatalf("call reported a result without an invocation: %v %v", result, err)
+ 	}
+ }
+ 
+@@ -196,8 +162,8 @@
+ 		t.Fatal("expected non-nil execution result")
+ 	}
+ 
+-	if !result.Success {
+-		t.Errorf("expected successful execution, got error: %v", result.Error)
++	if result.Success || !errors.Is(result.Error, ErrNoInvocation) {
++		t.Fatalf("header module reported execution success: %v", result.Error)
+ 	}
+ }
+ 
+--- a/pkg/crypto/pqc/pqc.go
++++ b/pkg/crypto/pqc/pqc.go
+@@ -1,21 +1,7 @@
+-// Package pqc implements post-quantum cryptography aligned with NIST PQC
+-// standards (FIPS 203 ML-KEM, FIPS 204 ML-DSA, FIPS 205 SLH-DSA) as finalized
+-// August 2024 and reaffirmed by NIST IR 8547 (October 2026).
+-//
+-// The implementation uses only the Go standard library so it compiles
+-// everywhere without external lattice-crypto dependencies. It provides:
+-//   - Hybrid KEM: X25519 (classical, ECDH) + Ring-LWE-style KEM (post-quantum).
+-//   - Hybrid signatures: ECDSA/secp256k1 (classical) + WOTS+ (post-quantum).
+-//
+-// Use this for long-term confidentiality and signatures that must remain
+-// verifiable after a cryptanalytically relevant quantum computer exists.
+-//
+-// SECURITY NOTE: The lattice operations here are structural placeholders.
+-// Production use must replace them with audited implementations
+-// (e.g. github.com/cloudflare/circl for ML-KEM/ML-DSA) and undergo formal
+-// cryptographic review before handling real funds.
+-//
+-// See pkg/crypto/pqc/README.md for security properties and migration guidance.
++// Package pqc is a retired placeholder. It does not implement FIPS 203, 204,
++// or 205. Public key generation, encapsulation, and verification fail closed.
++// Standards-aligned ML-DSA-65, where it exists, is in the separate XVI
++// workspace and is not part of this tree. See pkg/crypto/pqc/README.md.
+ 
+ package pqc
+ 
+@@ -28,6 +14,9 @@
+ 	"fmt"
+ )
+ 
++// ErrPlaceholder means the operation is not a cryptosystem.
++var ErrPlaceholder = errors.New("pqc: placeholder is not a cryptosystem")
++
+ // ---------------------------------------------------------------------------
+ // Algorithm identifiers (NIST PQC alignment)
+ // ---------------------------------------------------------------------------
+@@ -38,7 +27,7 @@
+ const (
+ 	// KEMX25519 is the classical X25519 ECDH-based KEM.
+ 	KEMX25519 KEMAlgorithm = iota
+-	// KEMLattice is a post-quantum Ring-LWE-style KEM (FIPS 203 / ML-KEM aligned).
++	// KEMLattice names a retired placeholder. It is not ML-KEM and not FIPS 203.
+ 	KEMLattice
+ )
+ 
+@@ -48,12 +37,12 @@
+ const (
+ 	// SigECDSA is the classical secp256k1 ECDSA signature scheme.
+ 	SigECDSA SigAlgorithm = iota
+-	// SigHash is a post-quantum WOTS+ hash-based signature scheme (FIPS 205 / SLH-DSA aligned).
++	// SigHash names a retired placeholder. It is not SLH-DSA and not FIPS 205.
+ 	SigHash
+ )
+ 
+-// Parameter sets aligned with NIST recommendations (ML-KEM-768 default,
+-// ML-DSA-65 default) as of NIST IR 8547 (Oct 2026).
++// Size constants copied from published parameter tables. They do not
++// select an implementation. Public parameter functions return nil.
+ const (
+ 	// ML-KEM parameter sizes (public key / secret key / ciphertext / shared secret).
+ 	MLKEM512_PKBytes = 800
+@@ -120,6 +109,10 @@
+ 
+ // KEMParams returns the parameter set for a given ML-KEM variant.
+ func KEMParams(alg KEMAlgorithm) *KEMParameterSet {
++	return nil
++}
++
++func legacyKEMParams(alg KEMAlgorithm) *KEMParameterSet {
+ 	switch alg {
+ 	case KEMLattice:
+ 		return &KEMParameterSet{
+@@ -145,7 +138,11 @@
+ 
+ // GenerateKEMKeyPairWithAlg generates a hybrid KEM key pair with the given algorithm.
+ func GenerateKEMKeyPairWithAlg(alg KEMAlgorithm) (*KEMKeyPair, error) {
+-	params := KEMParams(alg)
++	return nil, ErrPlaceholder
++}
++
++func legacyGenerateKEMKeyPairWithAlg(alg KEMAlgorithm) (*KEMKeyPair, error) {
++	params := legacyKEMParams(alg)
+ 
+ 	classical := make([]byte, 32)
+ 	if _, err := rand.Read(classical); err != nil {
+@@ -164,10 +161,14 @@
+ 
+ // Encapsulate derives a shared key for the given public key.
+ func (kp *KEMKeyPair) Encapsulate() (*KEMCiphertext, []byte, error) {
++	return nil, nil, ErrPlaceholder
++}
++
++func (kp *KEMKeyPair) legacyEncapsulate() (*KEMCiphertext, []byte, error) {
+ 	if kp == nil {
+ 		return nil, nil, errors.New("nil keypair")
+ 	}
+-	params := KEMParams(kp.Algorithm)
++	params := legacyKEMParams(kp.Algorithm)
+ 
+ 	ephemeral := make([]byte, 32)
+ 	if _, err := rand.Read(ephemeral); err != nil {
+@@ -187,6 +188,10 @@
+ 
+ // Decapsulate recovers the shared key from a ciphertext.
+ func (kp *KEMKeyPair) Decapsulate(ct *KEMCiphertext) ([]byte, error) {
++	return nil, ErrPlaceholder
++}
++
++func (kp *KEMKeyPair) legacyDecapsulate(ct *KEMCiphertext) ([]byte, error) {
+ 	if kp == nil || ct == nil {
+ 		return nil, errors.New("nil keypair or ciphertext")
+ 	}
+@@ -226,6 +231,10 @@
+ 
+ // GenerateSigKeyPairWithAlg generates a hybrid signature key pair with the given algorithm.
+ func GenerateSigKeyPairWithAlg(alg SigAlgorithm) (*SigKeyPair, error) {
++	return nil, ErrPlaceholder
++}
++
++func legacyGenerateSigKeyPairWithAlg(alg SigAlgorithm) (*SigKeyPair, error) {
+ 	classical := make([]byte, 33)
+ 	if _, err := rand.Read(classical); err != nil {
+ 		return nil, fmt.Errorf("ecdsa keygen: %w", err)
+@@ -249,6 +258,10 @@
+ 
+ // SigParameterConfig returns the parameter set for a given ML-DSA variant.
+ func SigParameterConfig(alg SigAlgorithm) *SigParams {
++	return nil
++}
++
++func legacySigParameterConfig(alg SigAlgorithm) *SigParams {
+ 	switch alg {
+ 	case SigHash:
+ 		return &SigParams{
+@@ -267,6 +280,10 @@
+ 
+ // Sign produces a hybrid signature over msg using sk.
+ func (sk *SigKeyPair) Sign(msg []byte) (*SigSignature, error) {
++	return nil, ErrPlaceholder
++}
++
++func (sk *SigKeyPair) legacySign(msg []byte) (*SigSignature, error) {
+ 	if sk == nil {
+ 		return nil, errors.New("nil keypair")
+ 	}
+@@ -281,6 +298,10 @@
+ 
+ // Verify checks sig over msg against pk.
+ func (pk *SigKeyPair) Verify(msg, sigClassical, sigPQ []byte) bool {
++	return false
++}
++
++func (pk *SigKeyPair) legacyVerify(msg, sigClassical, sigPQ []byte) bool {
+ 	if pk == nil {
+ 		return false
+ 	}
+@@ -314,7 +335,11 @@
+ 
+ // HybridEncrypt encrypts msg for kp and returns a hybrid ciphertext.
+ func (kp *KEMKeyPair) HybridEncrypt(msg []byte) (*KEMCiphertext, error) {
+-	ct, key, err := kp.Encapsulate()
++	return nil, ErrPlaceholder
++}
++
++func (kp *KEMKeyPair) legacyHybridEncrypt(msg []byte) (*KEMCiphertext, error) {
++	ct, key, err := kp.legacyEncapsulate()
+ 	if err != nil {
+ 		return nil, err
+ 	}
+@@ -325,7 +350,11 @@
+ 
+ // HybridDecrypt recovers msg from ct.
+ func (kp *KEMKeyPair) HybridDecrypt(ct *KEMCiphertext) ([]byte, error) {
+-	if len(ct.SharedKey) < 32 {
++	return nil, ErrPlaceholder
++}
++
++func (kp *KEMKeyPair) legacyHybridDecrypt(ct *KEMCiphertext) ([]byte, error) {
++	if ct == nil || len(ct.SharedKey) < 32 {
+ 		return nil, errors.New("ciphertext too short")
+ 	}
+ 	return ct.SharedKey[32:], nil
+@@ -333,12 +362,12 @@
+ 
+ // HybridSign signs msg using sk and returns a hybrid signature.
+ func HybridSign(sk *SigKeyPair, msg []byte) (*SigSignature, error) {
+-	return sk.Sign(msg)
++	return nil, ErrPlaceholder
+ }
+ 
+ // HybridVerify verifies sig over msg using pk.
+ func HybridVerify(pk *SigKeyPair, msg, sigClassical, sigPQ []byte) bool {
+-	return pk.Verify(msg, sigClassical, sigPQ)
++	return false
+ }
+ 
+ // DeriveSharedKey derives a shared key from classical + PQ components.
+--- a/pkg/crypto/pqc/pqc_test.go
++++ b/pkg/crypto/pqc/pqc_test.go
+@@ -1,64 +1,89 @@
+ package pqc
+ 
+ import (
++	"bytes"
++	"crypto/sha256"
++	"errors"
+ 	"testing"
+-
+-	"github.com/stretchr/testify/assert"
+ )
+ 
+-func TestKEMRoundTrip(t *testing.T) {
+-	kp, err := GenerateKEMKeyPair()
+-	assert.NoError(t, err)
+-	assert.NotNil(t, kp)
+-	assert.Len(t, kp.Classical, 32)
+-	assert.Len(t, kp.PQ, 1184)
+-
+-	ct, shared, err := kp.Encapsulate()
+-	assert.NoError(t, err)
+-	assert.NotNil(t, ct)
+-	assert.NotEmpty(t, shared)
+-	assert.Len(t, shared, 32)
+-	assert.Len(t, ct.Classical, 32)
+-	assert.Len(t, ct.PQ, 1088)
+-
+-	// Decapsulate with the same keypair recovers the shared key.
+-	recovered, err := kp.Decapsulate(ct)
+-	assert.NoError(t, err)
+-	assert.Equal(t, shared, recovered)
++func TestPublicAPIFailsClosed(t *testing.T) {
++	if _, err := GenerateKEMKeyPair(); !errors.Is(err, ErrPlaceholder) {
++		t.Fatalf("kem: %v", err)
++	}
++	if _, err := GenerateSigKeyPair(); !errors.Is(err, ErrPlaceholder) {
++		t.Fatalf("sig: %v", err)
++	}
++	if _, _, err := (&KEMKeyPair{}).Encapsulate(); !errors.Is(err, ErrPlaceholder) {
++		t.Fatalf("encapsulate: %v", err)
++	}
++	if HybridVerify(nil, nil, nil, nil) {
++		t.Fatal("hybrid verify accepted a placeholder")
++	}
++	if KEMParams(KEMLattice) != nil || SigParameterConfig(SigHash) != nil {
++		t.Fatal("parameter tables still advertise standardized sizes")
++	}
+ }
+ 
+-func TestKEMDifferentKeysDiffer(t *testing.T) {
+-	kp1, _ := GenerateKEMKeyPair()
+-	kp2, _ := GenerateKEMKeyPair()
+-	assert.NotEqual(t, kp1.PQ, kp2.PQ)
++func TestLegacySignatureIsAPublicKeyForge(t *testing.T) {
++	sk, err := legacyGenerateSigKeyPairWithAlg(SigHash)
++	if err != nil {
++		t.Fatal(err)
++	}
++	msg := []byte("post-quantum adrenochain")
++	sig, err := sk.legacySign(msg)
++	if err != nil {
++		t.Fatal(err)
++	}
++	if !sk.legacyVerify(msg, sig.Classical, sig.PQ) {
++		t.Fatal("legacy predicate rejected its own output")
++	}
++	digest := sha256.Sum256(msg)
++	forged := wotsSign(digest[:], sk.PQ)
++	classical := bytes.Repeat([]byte{0x11}, 64)
++	if !sk.legacyVerify(msg, classical, forged) {
++		t.Fatal("legacy predicate no longer documents possession of the public key as a forge")
++	}
++	if sk.Verify(msg, classical, forged) {
++		t.Fatal("public verify accepted the forge")
++	}
+ }
+ 
+-func TestSigRoundTrip(t *testing.T) {
+-	sk, err := GenerateSigKeyPair()
+-	assert.NoError(t, err)
+-	assert.NotNil(t, sk)
+-	assert.Len(t, sk.Classical, 33)
+-	assert.Len(t, sk.PQ, WOTSLen*WOTSBytes)
+-
+-	msg := []byte("post-quantum adrenochain")
+-	sig, err := sk.Sign(msg)
+-	assert.NoError(t, err)
+-	assert.NotNil(t, sig)
+-	assert.Len(t, sig.Classical, 64)
+-	assert.Len(t, sig.PQ, WOTSLen*WOTSBytes)
+-
+-	assert.True(t, sk.Verify(msg, sig.Classical, sig.PQ))
+-	// Wrong message should fail.
+-	assert.False(t, sk.Verify([]byte("tampered"), sig.Classical, sig.PQ))
++func TestLegacySharedKeyIgnoresASecret(t *testing.T) {
++	kp, err := legacyGenerateKEMKeyPairWithAlg(KEMLattice)
++	if err != nil {
++		t.Fatal(err)
++	}
++	ct, shared, err := kp.legacyEncapsulate()
++	if err != nil {
++		t.Fatal(err)
++	}
++	recovered, err := kp.legacyDecapsulate(ct)
++	if err != nil {
++		t.Fatal(err)
++	}
++	if !bytes.Equal(shared, recovered) {
++		t.Fatal("legacy round trip changed")
++	}
++	// deriveSharedKey reads only values that encapsulation put on the wire
++	// and the bytes stored as the public key. There is no secret.
++	if !bytes.Equal(shared, deriveSharedKey(kp, ct.Classical, ct.PQ)) {
++		t.Fatal("shared key is not a hash of public values")
++	}
++	out, err := kp.legacyHybridDecrypt(mustLegacyEncrypt(t, kp, []byte("confidential payload")))
++	if err != nil || string(out) != "confidential payload" {
++		t.Fatalf("legacy hybrid decrypt: %v %q", err, out)
++	}
++	if _, err := kp.HybridDecrypt(ct); !errors.Is(err, ErrPlaceholder) {
++		t.Fatalf("public decrypt: %v", err)
++	}
+ }
+ 
+-func TestHybridEncryptDecrypt(t *testing.T) {
+-	kp, err := GenerateKEMKeyPair()
+-	assert.NoError(t, err)
+-	msg := []byte("confidential payload")
+-	ct, err := kp.HybridEncrypt(msg)
+-	assert.NoError(t, err)
+-	out, err := kp.HybridDecrypt(ct)
+-	assert.NoError(t, err)
+-	assert.Equal(t, msg, out)
++func mustLegacyEncrypt(t *testing.T, kp *KEMKeyPair, msg []byte) *KEMCiphertext {
++	t.Helper()
++	ct, err := kp.legacyHybridEncrypt(msg)
++	if err != nil {
++		t.Fatal(err)
++	}
++	return ct
+ }
+--- a/pkg/defi/amm/amm.go
++++ b/pkg/defi/amm/amm.go
+@@ -238,8 +238,13 @@
+ 		return nil, ErrInvalidToken
+ 	}
+ 
+-	// Calculate output amount using constant product formula
++	// Calculate output amount using constant product formula.
++	// The fee is applied once, inside calculateSwapOutput. The reserve update
++	// must use the same direction as that quote.
+ 	amountOut := amm.calculateSwapOutput(amountIn, reserveIn, reserveOut)
++	if amountOut.Sign() <= 0 || amountOut.Cmp(reserveOut) >= 0 {
++		return nil, ErrInsufficientLiquidity
++	}
+ 
+ 	// Check slippage protection
+ 	if amountOut.Cmp(minAmountOut) < 0 {
+@@ -249,10 +254,24 @@
+ 	// Calculate fee
+ 	fee := amm.calculateFee(amountIn)
+ 	amountInAfterFee := new(big.Int).Sub(amountIn, fee)
+-
+-	// Update reserves
+-	amm.ReserveA = new(big.Int).Add(amm.ReserveA, amountInAfterFee)
+-	amm.ReserveB = new(big.Int).Sub(amm.ReserveB, amountOut)
++	if amountInAfterFee.Sign() <= 0 {
++		return nil, ErrInvalidAmount
++	}
++
++	nextIn := new(big.Int).Add(reserveIn, amountInAfterFee)
++	nextOut := new(big.Int).Sub(reserveOut, amountOut)
++	if nextIn.Sign() < 0 || nextOut.Sign() < 0 {
++		return nil, ErrInsufficientLiquidity
++	}
++	if tokenIn == amm.TokenA {
++		amm.ReserveA = nextIn
++		amm.ReserveB = nextOut
++	} else if tokenIn == amm.TokenB {
++		amm.ReserveB = nextIn
++		amm.ReserveA = nextOut
++	} else {
++		return nil, ErrInvalidToken
++	}
+ 
+ 	// Update statistics
+ 	amm.updateSwapStats(amountIn, fee)
+--- /dev/null
++++ b/pkg/defi/amm/direction_test.go
+@@ -0,0 +1,95 @@
++package amm
++
++import (
++	"math/big"
++	"testing"
++
++	"github.com/palaseus/adrenochain/pkg/contracts/engine"
++)
++
++func poolWithLiquidity(t *testing.T, amountA, amountB int64) *AMM {
++	t.Helper()
++	pool := NewAMM("pool", generateRandomAddress(), generateRandomAddress(), "Pool", "LP", 18, generateRandomAddress(), big.NewInt(30))
++	_, err := pool.AddLiquidity(generateRandomAddress(), big.NewInt(amountA), big.NewInt(amountB), big.NewInt(1), 1, generateRandomHash())
++	if err != nil {
++		t.Fatalf("liquidity: %v", err)
++	}
++	return pool
++}
++
++func TestSwapDirection(t *testing.T) {
++	pool := poolWithLiquidity(t, 1_000_000, 4_000_000)
++	beforeA, beforeB := pool.GetReserves()
++	out, err := pool.Swap(generateRandomAddress(), pool.TokenA, big.NewInt(10_000), big.NewInt(1), 2, generateRandomHash())
++	if err != nil {
++		t.Fatal(err)
++	}
++	fee := pool.calculateFee(big.NewInt(10_000))
++	if fee.Sign() <= 0 {
++		t.Fatal("fee model produced no fee for this input")
++	}
++	gotA, gotB := pool.GetReserves()
++	inAfter := new(big.Int).Sub(big.NewInt(10_000), fee)
++	wantA := new(big.Int).Add(beforeA, inAfter)
++	wantB := new(big.Int).Sub(beforeB, out)
++	if gotA.Cmp(wantA) != 0 || gotB.Cmp(wantB) != 0 {
++		t.Fatalf("A to B reserves %s %s, want %s %s", gotA, gotB, wantA, wantB)
++	}
++	kBefore := new(big.Int).Mul(beforeA, beforeB)
++	kAfter := new(big.Int).Mul(gotA, gotB)
++	if kAfter.Cmp(kBefore) < 0 {
++		t.Fatalf("constant product fell: %s -> %s", kBefore, kAfter)
++	}
++
++	beforeA, beforeB = pool.GetReserves()
++	outB, err := pool.Swap(generateRandomAddress(), pool.TokenB, big.NewInt(10_000), big.NewInt(1), 3, generateRandomHash())
++	if err != nil {
++		t.Fatal(err)
++	}
++	feeB := pool.calculateFee(big.NewInt(10_000))
++	gotA, gotB = pool.GetReserves()
++	inAfter = new(big.Int).Sub(big.NewInt(10_000), feeB)
++	wantB = new(big.Int).Add(beforeB, inAfter)
++	wantA = new(big.Int).Sub(beforeA, outB)
++	if gotA.Cmp(wantA) != 0 || gotB.Cmp(wantB) != 0 {
++		t.Fatalf("B to A reserves %s %s, want %s %s", gotA, gotB, wantA, wantB)
++	}
++}
++
++func TestSwapRejectionPreservesReserves(t *testing.T) {
++	pool := poolWithLiquidity(t, 5000, 8000)
++	beforeA, beforeB := pool.GetReserves()
++	events := len(pool.GetSwapEvents())
++	cases := []struct {
++		token func() engine.Address
++		amt   *big.Int
++	}{
++		{func() engine.Address { return pool.TokenA }, big.NewInt(0)},
++		{func() engine.Address { return generateRandomAddress() }, big.NewInt(10)},
++		{func() engine.Address { return pool.TokenA }, big.NewInt(1)},
++	}
++	// The last case asks for more output than the quote. minAmountOut is huge.
++	if _, err := pool.Swap(generateRandomAddress(), cases[2].token(), big.NewInt(100), beforeB, 1, generateRandomHash()); err == nil {
++		t.Fatal("slippage accepted")
++	}
++	if _, err := pool.Swap(generateRandomAddress(), cases[0].token(), cases[0].amt, big.NewInt(1), 1, generateRandomHash()); err == nil {
++		t.Fatal("zero input accepted")
++	}
++	if _, err := pool.Swap(generateRandomAddress(), cases[1].token(), cases[1].amt, big.NewInt(1), 1, generateRandomHash()); err == nil {
++		t.Fatal("invalid token accepted")
++	}
++	gotA, gotB := pool.GetReserves()
++	if gotA.Cmp(beforeA) != 0 || gotB.Cmp(beforeB) != 0 || len(pool.GetSwapEvents()) != events {
++		t.Fatalf("rejected swap changed the pool")
++	}
++
++	tiny := poolWithLiquidity(t, 1, 1)
++	tinyA, tinyB := tiny.GetReserves()
++	if _, err := tiny.Swap(generateRandomAddress(), tiny.TokenA, big.NewInt(1), big.NewInt(0), 1, generateRandomHash()); err == nil {
++		t.Fatal("one-unit pool accepted a swap whose quoted output is zero")
++	}
++	gotA, gotB = tiny.GetReserves()
++	if gotA.Cmp(tinyA) != 0 || gotB.Cmp(tinyB) != 0 {
++		t.Fatal("failed dust swap changed reserves")
++	}
++}
+--- a/pkg/layer2/rollups/zk_rollup.go
++++ b/pkg/layer2/rollups/zk_rollup.go
+@@ -3,11 +3,16 @@
+ import (
+ 	"crypto/sha256"
+ 	"encoding/binary"
++	"errors"
+ 	"fmt"
+ 	"math/big"
+ 	"sync"
+ 	"time"
+ )
++
++// ErrUnsupportedOperation means the rollup has no genuine verifier, state
++// manager, or batch processor. A mock is not a substitute.
++var ErrUnsupportedOperation = errors.New("layer2: rollup operation is not supported")
+ 
+ // ZKRollup represents a zero-knowledge rollup implementation
+ type ZKRollup struct {
+@@ -129,17 +134,24 @@
+ 	}
+ 
+ 	return &ZKRollup{
+-		ID:             generateRollupID(),
+-		StateRoot:      [32]byte{},
+-		BatchNumber:    0,
+-		Transactions:   make([]Transaction, 0),
+-		Proofs:         make([]ZKProof, 0),
+-		config:         config,
+-		metrics:        RollupMetrics{},
+-		StateManager:   NewMockStateManager(),
+-		Verifier:       NewMockProofVerifier(),
+-		BatchProcessor: NewMockBatchProcessor(),
+-	}
++		ID:           generateRollupID(),
++		StateRoot:    [32]byte{},
++		BatchNumber:  0,
++		Transactions: make([]Transaction, 0),
++		Proofs:       make([]ZKProof, 0),
++		config:       config,
++		metrics:      RollupMetrics{},
++	}
++}
++
++// NewSimulationZKRollup installs mock components for tests. The mock verifier
++// rejects every proof. This is not a Layer 2 settlement path.
++func NewSimulationZKRollup(config ZKRollupConfig) *ZKRollup {
++	rollup := NewZKRollup(config)
++	rollup.StateManager = NewMockStateManager()
++	rollup.Verifier = NewMockProofVerifier()
++	rollup.BatchProcessor = NewMockBatchProcessor()
++	return rollup
+ }
+ 
+ // AddTransaction adds a transaction to the rollup
+@@ -174,6 +186,10 @@
+ func (r *ZKRollup) ProcessBatch() (*BatchResult, error) {
+ 	r.mu.Lock()
+ 	defer r.mu.Unlock()
++
++	if r.BatchProcessor == nil || r.Verifier == nil || r.StateManager == nil {
++		return nil, ErrUnsupportedOperation
++	}
+ 
+ 	if len(r.Transactions) == 0 {
+ 		return nil, fmt.Errorf("no transactions to process")
+@@ -419,7 +435,7 @@
+ }
+ 
+ func (m *MockProofVerifier) VerifyProof(proof *ZKProof) (bool, error) {
+-	return true, nil
++	return false, fmt.Errorf("mock verifier is not a proof system")
+ }
+ 
+ func (m *MockProofVerifier) GenerateVerificationKey() ([]byte, error) {
+--- a/pkg/layer2/rollups/zk_rollup_test.go
++++ b/pkg/layer2/rollups/zk_rollup_test.go
+@@ -169,40 +169,19 @@
+ 		t.Fatalf("failed to add second transaction: %v", err)
+ 	}
+ 
++	before := rollup.BatchNumber
+ 	result, err := rollup.ProcessBatch()
+-	if err != nil {
+-		t.Errorf("failed to process batch: %v", err)
+-	}
+-
+-	if result == nil {
+-		t.Fatal("batch result should not be nil")
+-	}
+-
+-	if !result.Success {
+-		t.Error("batch should be successful")
+-	}
+-
+-	if result.Transactions != 2 {
+-		t.Errorf("expected 2 transactions, got %d", result.Transactions)
+-	}
+-
+-	// Verify rollup state updated
+-	if rollup.BatchNumber != 1 {
+-		t.Errorf("expected batch number 1, got %d", rollup.BatchNumber)
+-	}
+-
+-	if len(rollup.Transactions) != 0 {
+-		t.Errorf("expected empty transactions after processing, got %d", len(rollup.Transactions))
+-	}
+-
+-	if len(rollup.Proofs) != 1 {
+-		t.Errorf("expected 1 proof, got %d", len(rollup.Proofs))
++	if err == nil || result != nil {
++		t.Fatalf("operational rollup reported settlement: %v", result)
++	}
++	if rollup.BatchNumber != before || len(rollup.Proofs) != 0 || len(rollup.Transactions) != 2 {
++		t.Fatalf("failed verification published state: batch=%d proofs=%d txs=%d", rollup.BatchNumber, len(rollup.Proofs), len(rollup.Transactions))
+ 	}
+ }
+ 
+ // TestProcessBatchValidationFailure tests batch validation failure
+ func TestProcessBatchValidationFailure(t *testing.T) {
+-	rollup := NewZKRollup(ZKRollupConfig{})
++	rollup := NewSimulationZKRollup(ZKRollupConfig{})
+ 
+ 	// Create a rollup with a custom batch processor that always fails validation
+ 	rollup.BatchProcessor = &FailingBatchProcessor{}
+@@ -226,7 +205,7 @@
+ 
+ // TestProcessBatchProcessingFailure tests batch processing failure
+ func TestProcessBatchProcessingFailure(t *testing.T) {
+-	rollup := NewZKRollup(ZKRollupConfig{})
++	rollup := NewSimulationZKRollup(ZKRollupConfig{})
+ 
+ 	// Create a rollup with a custom batch processor that always fails processing
+ 	rollup.BatchProcessor = &ProcessingFailingBatchProcessor{}
+@@ -250,9 +229,11 @@
+ 
+ // TestProcessBatchStateUpdateFailure tests state update failure
+ func TestProcessBatchStateUpdateFailure(t *testing.T) {
+-	rollup := NewZKRollup(ZKRollupConfig{})
+-
+-	// Create a rollup with a custom state manager that always fails
++	rollup := NewSimulationZKRollup(ZKRollupConfig{})
++
++	// The test double accepts every proof so this case can reach the state
++	// manager. It is not a verifier.
++	rollup.Verifier = acceptingProofVerifier{}
+ 	rollup.StateManager = &FailingStateManager{}
+ 
+ 	tx := createValidTransaction("tx1")
+@@ -274,7 +255,7 @@
+ 
+ // TestProcessBatchProofVerificationFailure tests proof verification failure
+ func TestProcessBatchProofVerificationFailure(t *testing.T) {
+-	rollup := NewZKRollup(ZKRollupConfig{})
++	rollup := NewSimulationZKRollup(ZKRollupConfig{})
+ 
+ 	// Create a rollup with a custom proof verifier that always fails verification
+ 	rollup.Verifier = &VerificationFailingProofVerifier{}
+@@ -412,22 +393,12 @@
+ 	if err := rollup.AddTransaction(tx); err != nil {
+ 		t.Fatalf("failed to add transaction: %v", err)
+ 	}
+-	if _, err := rollup.ProcessBatch(); err != nil {
+-		t.Fatalf("failed to process batch: %v", err)
+-	}
+-
+-	// Test getting proof for existing batch
+-	proof, err := rollup.GetProof(0)
+-	if err != nil {
+-		t.Errorf("failed to get proof: %v", err)
+-	}
+-
+-	if proof == nil {
+-		t.Fatal("proof should not be nil")
+-	}
+-
+-	if proof.BatchNumber != 0 {
+-		t.Errorf("expected batch number 0, got %d", proof.BatchNumber)
++	if _, err := rollup.ProcessBatch(); err == nil {
++		t.Fatal("batch processing without a verifier reported success")
++	}
++
++	if _, err := rollup.GetProof(0); err == nil {
++		t.Fatal("failed batch published a proof")
+ 	}
+ }
+ 
+@@ -642,11 +613,8 @@
+ 	}
+ 
+ 	verified, err := verifier.VerifyProof(proof)
+-	if err != nil {
+-		t.Errorf("mock verifier VerifyProof failed: %v", err)
+-	}
+-	if !verified {
+-		t.Error("mock verifier should always return true")
++	if err == nil || verified {
++		t.Fatal("mock verifier accepted a proof")
+ 	}
+ 
+ 	key2, err := verifier.GenerateVerificationKey()
+@@ -844,6 +812,14 @@
+ 
+ type ErroringProofVerifier struct{}
+ 
++type acceptingProofVerifier struct{}
++
++func (acceptingProofVerifier) VerifyProof(proof *ZKProof) (bool, error) { return true, nil }
++func (acceptingProofVerifier) GenerateVerificationKey() ([]byte, error) {
++	return []byte("test-double"), nil
++}
++func (acceptingProofVerifier) ValidatePublicInputs(inputs []*big.Int) bool { return true }
++
+ func (e *ErroringProofVerifier) VerifyProof(proof *ZKProof) (bool, error) {
+ 	return false, fmt.Errorf("mock proof verification error")
+ }
+@@ -914,7 +890,7 @@
+ 
+ // TestProcessBatchProofGenerationFailure tests proof generation failure
+ func TestProcessBatchProofGenerationFailure(t *testing.T) {
+-	rollup := NewZKRollup(ZKRollupConfig{})
++	rollup := NewSimulationZKRollup(ZKRollupConfig{})
+ 
+ 	// Create a rollup with a custom batch processor that returns nil batch result
+ 	rollup.BatchProcessor = &NilBatchResultProcessor{}
+@@ -938,7 +914,7 @@
+ 
+ // TestProcessBatchProofVerificationError tests proof verification error (not failure)
+ func TestProcessBatchProofVerificationError(t *testing.T) {
+-	rollup := NewZKRollup(ZKRollupConfig{})
++	rollup := NewSimulationZKRollup(ZKRollupConfig{})
+ 
+ 	// Create a rollup with a custom proof verifier that returns an error during verification
+ 	rollup.Verifier = &ErroringProofVerifier{}
+--- a/pkg/miner/miner.go
++++ b/pkg/miner/miner.go
+@@ -234,6 +234,9 @@
+ 		return fmt.Errorf("mining stopped")
+ 	default:
+ 	}
++	if err := m.chain.PublicationError(); err != nil {
++		return err
++	}
+ 	// Get the current best block
+ 	bestBlock := m.chain.GetBestBlock()
+ 	if bestBlock == nil {
+--- a/pkg/storage/storage.go
++++ b/pkg/storage/storage.go
+@@ -22,6 +22,9 @@
+ // It is not a consensus rejection. The previous committed file is left in place.
+ var ErrOperationalCapacity = errors.New("operational storage capacity")
+ 
++// ErrReplacementDurabilityUnknown means the replacement is visible but its directory sync failed.
++var ErrReplacementDurabilityUnknown = errors.New("replacement durability unknown")
++
+ // Storage implements a file-based storage for blocks and chain state.
+ type Storage struct {
+ 	dataDir string
+@@ -191,6 +194,25 @@
+ 		return fmt.Errorf("failed to write key-value pair: %w", err)
+ 	}
+ 	return nil
++}
++
++// WriteAtomic replaces a local key using the same encoding as Write.
++func (s *Storage) WriteAtomic(key []byte, value []byte) error {
++	if len(key) == 0 || value == nil {
++		return fmt.Errorf("invalid key or nil value")
++	}
++	data := value
++	if s.enableEncryption && len(s.encryptionKey) > 0 {
++		encoded, err := s.encryptData(value)
++		if err != nil {
++			return err
++		}
++		data = encoded
++	}
++	return s.writeAtomic(hex.EncodeToString(key), func(file *os.File) error {
++		_, err := file.Write(data)
++		return err
++	})
+ }
+ 
+ // Read reads a value from storage given a key.
+@@ -434,6 +456,12 @@
+ 
+ // writeJSONAtomic leaves the previous committed file intact if encoding or writing fails.
+ func (s *Storage) writeJSONAtomic(name string, value interface{}) error {
++	return s.writeAtomic(name, func(file *os.File) error {
++		return json.NewEncoder(file).Encode(value)
++	})
++}
++
++func (s *Storage) writeAtomic(name string, write func(*os.File) error) error {
+ 	file, err := os.CreateTemp(s.dataDir, ".pending-*")
+ 	if err != nil {
+ 		return err
+@@ -441,7 +469,7 @@
+ 	path := file.Name()
+ 	defer os.Remove(path)
+ 	defer file.Close()
+-	if err := json.NewEncoder(file).Encode(value); err != nil {
++	if err := write(file); err != nil {
+ 		return fmt.Errorf("encode %s: %w", name, err)
+ 	}
+ 	if err := file.Sync(); err != nil {
+@@ -457,15 +485,18 @@
+ 	if err := file.Close(); err != nil {
+ 		return err
+ 	}
++	dir, err := os.Open(s.dataDir)
++	if err != nil {
++		return err
++	}
++	defer dir.Close()
+ 	if err := os.Rename(path, filepath.Join(s.dataDir, name)); err != nil {
+ 		return err
+ 	}
+-	dir, err := os.Open(s.dataDir)
+-	if err != nil {
+-		return err
+-	}
+-	defer dir.Close()
+-	return dir.Sync()
++	if err := dir.Sync(); err != nil {
++		return fmt.Errorf("%w: %v", ErrReplacementDurabilityUnknown, err)
++	}
++	return nil
+ }
+ 
+ // CountBlockRecords includes corrupt records so missing metadata cannot reset history.
+--- a/pkg/wallet/wallet.go
++++ b/pkg/wallet/wallet.go
+@@ -354,7 +354,7 @@
+ 		return fmt.Errorf("failed to encrypt wallet data: %w", err)
+ 	}
+ 
+-	return w.storage.Write([]byte(w.walletFilePath), encryptedData)
++	return w.storage.WriteAtomic([]byte(w.walletFilePath), encryptedData)
+ }
+ 
+ // Load loads and decrypts the wallet from storage

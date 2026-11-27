@@ -1,0 +1,306 @@
+--- a/pkg/chain/chain.go
++++ b/pkg/chain/chain.go
+@@ -18,19 +18,20 @@
+ 
+ // Chain represents the blockchain, managing blocks, chain state, and interactions with storage, UTXO set, and consensus.
+ type Chain struct {
+-	mutationMu    sync.Mutex
+-	mu            sync.RWMutex             // mu protects concurrent access to chain fields.
+-	blocks        map[string]*block.Block  // blocks is an in-memory cache of hash -> block.
+-	blockByHeight map[uint64]*block.Block  // blockByHeight is an in-memory cache of height -> block.
+-	bestBlock     *block.Block             // bestBlock is the current tip of the longest chain.
+-	genesisBlock  *block.Block             // genesisBlock is the first block in the chain.
+-	tipHash       []byte                   // tipHash is the hash of the current best block.
+-	height        uint64                   // height is the current height of the chain (number of blocks).
+-	config        *ChainConfig             // config holds the chain's configuration parameters.
+-	storage       storage.StorageInterface // storage provides persistent storage for blocks and chain state.
+-	UTXOSet       *utxo.UTXOSet            // UTXOSet manages the unspent transaction outputs.
+-	consensus     *consensus.Consensus     // consensus handles the blockchain's consensus rules.
+-	logger        *logger.Logger           // logger provides structured logging.
++	mutationMu     sync.Mutex
++	publicationErr error                    // guarded by mutationMu
++	mu             sync.RWMutex             // mu protects concurrent access to chain fields.
++	blocks         map[string]*block.Block  // blocks is an in-memory cache of hash -> block.
++	blockByHeight  map[uint64]*block.Block  // blockByHeight is an in-memory cache of height -> block.
++	bestBlock      *block.Block             // bestBlock is the current tip of the longest chain.
++	genesisBlock   *block.Block             // genesisBlock is the first block in the chain.
++	tipHash        []byte                   // tipHash is the hash of the current best block.
++	height         uint64                   // height is the current height of the chain (number of blocks).
++	config         *ChainConfig             // config holds the chain's configuration parameters.
++	storage        storage.StorageInterface // storage provides persistent storage for blocks and chain state.
++	UTXOSet        *utxo.UTXOSet            // UTXOSet manages the unspent transaction outputs.
++	consensus      *consensus.Consensus     // consensus handles the blockchain's consensus rules.
++	logger         *logger.Logger           // logger provides structured logging.
+ 
+ 	// Fork choice and finality fields.
+ 	// accumulatedDifficulty is the legacy sum of header difficulty values, kept for the
+--- a/pkg/chain/forkchoice.go
++++ b/pkg/chain/forkchoice.go
+@@ -166,6 +166,9 @@
+ }
+ 
+ func (c *Chain) insertBlockLocked(b *block.Block) error {
++	if c.publicationErr != nil {
++		return c.publicationErr
++	}
+ 	hash := b.CalculateHash()
+ 	key := string(hash)
+ 	c.mu.RLock()
+@@ -286,8 +289,8 @@
+ 	if err := c.hitCommitProbe(CommitAfterStore); err != nil {
+ 		return err
+ 	}
+-	if err := c.storage.StoreChainState(&storage.ChainState{BestBlockHash: hash, Height: b.Header.Height}); err != nil {
+-		return fmt.Errorf("failed to store chain state: %w", err)
++	if err := c.storeCanonicalMarker(hash, b.Header.Height); err != nil {
++		return err
+ 	}
+ 	if err := c.hitCommitProbe(CommitBeforePublish); err != nil {
+ 		return err
+@@ -298,6 +301,21 @@
+ 	}
+ 	if parent != nil && parent.Header != nil {
+ 		c.consensus.UpdateDifficulty(b.Header.Timestamp.Sub(parent.Header.Timestamp))
++	}
++	return c.publicationErr
++}
++
++// storeCanonicalMarker records the visible generation. If its durability is
++// uncertain, the caller still publishes that generation in memory and the
++// chain refuses further block mutations until it is reopened.
++func (c *Chain) storeCanonicalMarker(hash []byte, height uint64) error {
++	err := c.storage.StoreChainState(&storage.ChainState{BestBlockHash: hash, Height: height})
++	if errors.Is(err, storage.ErrReplacementDurabilityUnknown) {
++		c.publicationErr = fmt.Errorf("canonical marker requires reopen: %w", err)
++		return nil
++	}
++	if err != nil {
++		return fmt.Errorf("failed to store chain state: %w", err)
+ 	}
+ 	return nil
+ }
+@@ -566,8 +584,8 @@
+ 	if err := c.hitCommitProbe(CommitAfterStore); err != nil {
+ 		return err
+ 	}
+-	if err := c.storage.StoreChainState(&storage.ChainState{BestBlockHash: hash, Height: b.Header.Height}); err != nil {
+-		return fmt.Errorf("failed to store chain state: %w", err)
++	if err := c.storeCanonicalMarker(hash, b.Header.Height); err != nil {
++		return err
+ 	}
+ 	if err := c.hitCommitProbe(CommitBeforePublish); err != nil {
+ 		return err
+@@ -606,7 +624,7 @@
+ 	if err := c.hitCommitProbe(CommitAfterPublish); err != nil {
+ 		return err
+ 	}
+-	return nil
++	return c.publicationErr
+ }
+ 
+ func (c *Chain) appendNoticeLocked(connected, disconnected []*block.Block) {
+--- a/pkg/miner/miner.go
++++ b/pkg/miner/miner.go
+@@ -303,6 +303,18 @@
+ func (m *Miner) createNewBlock(prevBlock *block.Block) *block.Block {
+ 	// Get transactions from mempool
+ 	transactions := m.mempool.GetTransactionsForBlock(m.config.MaxBlockSize)
++	if len(m.chain.V2CoinbaseProgram()) > 0 {
++		var budget nativev2.VerificationBudget
++		selected := transactions[:0]
++		for _, tx := range transactions {
++			if budget.Add(tx) != nil {
++				// Keep a prefix so a selected child cannot lose its selected parent.
++				break
++			}
++			selected = append(selected, tx)
++		}
++		transactions = selected
++	}
+ 
+ 	// Create new block
+ 	newBlock := &block.Block{
+--- a/pkg/nativev2/validate.go
++++ b/pkg/nativev2/validate.go
+@@ -96,45 +96,56 @@
+ // BlockBudget rejects a block before any signature verification when the
+ // structural verification count exceeds the block cap.
+ func BlockBudget(txs []*block.Transaction) error {
+-	var classical, ml int
++	var budget VerificationBudget
+ 	for _, tx := range txs {
+-		if tx == nil {
++		if err := budget.Add(tx); err != nil {
++			return err
++		}
++	}
++	return nil
++}
++
++// VerificationBudget accumulates the consensus verification cost of one block.
++type VerificationBudget struct {
++	classical int
++	mldsa     int
++}
++
++// Add reserves a transaction's cost. Failure leaves the budget unchanged.
++func (budget *VerificationBudget) Add(tx *block.Transaction) error {
++	if tx == nil {
++		return txv2.ErrMalformed
++	}
++	ops := Ops{}
++	for _, in := range tx.Inputs {
++		if in == nil || len(in.ScriptSig) < 2 {
+ 			return txv2.ErrMalformed
+ 		}
+-		if len(tx.Inputs) == 0 {
+-			continue
+-		}
+-		ops := Ops{}
+-		for _, in := range tx.Inputs {
+-			if in == nil || len(in.ScriptSig) < 2 {
+-				return txv2.ErrMalformed
+-			}
+-			wit, err := txv2.ParseWitnessScript(in.ScriptSig)
+-			if err != nil {
+-				return err
+-			}
+-			ops.WitnessBytes += len(in.ScriptSig)
+-			switch wit.Type {
+-			case txv2.WitLegacy:
+-				ops.Classical++
+-			case txv2.WitMLDSA:
+-				ops.MLDSA++
+-			case txv2.WitHybrid:
+-				ops.Classical++
+-				ops.MLDSA++
+-			default:
+-				return txv2.ErrUnsupported
+-			}
+-		}
+-		if err := txLimit(ops); err != nil {
++		wit, err := txv2.ParseWitnessScript(in.ScriptSig)
++		if err != nil {
+ 			return err
+ 		}
+-		classical += ops.Classical
+-		ml += ops.MLDSA
+-		if classical > MaxClassicalPerBlock || ml > MaxMLDSAPerBlock {
+-			return ErrBudget
++		ops.WitnessBytes += len(in.ScriptSig)
++		switch wit.Type {
++		case txv2.WitLegacy:
++			ops.Classical++
++		case txv2.WitMLDSA:
++			ops.MLDSA++
++		case txv2.WitHybrid:
++			ops.Classical++
++			ops.MLDSA++
++		default:
++			return txv2.ErrUnsupported
+ 		}
+ 	}
++	if err := txLimit(ops); err != nil {
++		return err
++	}
++	if budget.classical+ops.Classical > MaxClassicalPerBlock || budget.mldsa+ops.MLDSA > MaxMLDSAPerBlock {
++		return ErrBudget
++	}
++	budget.classical += ops.Classical
++	budget.mldsa += ops.MLDSA
+ 	return nil
+ }
+ 
+--- a/pkg/storage/storage.go
++++ b/pkg/storage/storage.go
+@@ -22,6 +22,9 @@
+ // It is not a consensus rejection. The previous committed file is left in place.
+ var ErrOperationalCapacity = errors.New("operational storage capacity")
+ 
++// ErrReplacementDurabilityUnknown means the replacement is visible but its directory sync failed.
++var ErrReplacementDurabilityUnknown = errors.New("replacement durability unknown")
++
+ // Storage implements a file-based storage for blocks and chain state.
+ type Storage struct {
+ 	dataDir string
+@@ -457,15 +460,18 @@
+ 	if err := file.Close(); err != nil {
+ 		return err
+ 	}
++	dir, err := os.Open(s.dataDir)
++	if err != nil {
++		return err
++	}
++	defer dir.Close()
+ 	if err := os.Rename(path, filepath.Join(s.dataDir, name)); err != nil {
+ 		return err
+ 	}
+-	dir, err := os.Open(s.dataDir)
+-	if err != nil {
+-		return err
+-	}
+-	defer dir.Close()
+-	return dir.Sync()
++	if err := dir.Sync(); err != nil {
++		return fmt.Errorf("%w: %v", ErrReplacementDurabilityUnknown, err)
++	}
++	return nil
+ }
+ 
+ // CountBlockRecords includes corrupt records so missing metadata cannot reset history.
+--- a/tools/qualify/dist_native_v2.py
++++ b/tools/qualify/dist_native_v2.py
+@@ -154,6 +154,8 @@
+     evidence["binary_sha256"] = digest
+     evidence["binary_label"] = label
+     evidence["binary_qualified"] = False
++    if evidence["profile"] in {"standard", "adversarial", "witness"} and digest != CANDIDATE:
++        raise Fail("qualification profile requires the pinned XXII-B executable")
+     return digest, label
+ 
+ 
+--- a/tools/qualify/xiii_receiver.py
++++ b/tools/qualify/xiii_receiver.py
+@@ -43,6 +43,23 @@
+ 
+ class Fail(Exception):
+     pass
++
++
++def source_manifest():
++    """Record tracked and untracked build inputs, including dirty Go files."""
++    paths = subprocess.check_output(
++        ["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"],
++        cwd=XIII,
++    ).split(b"\0")
++    files = {}
++    for name in sorted(set(os.fsdecode(path) for path in paths if path)):
++        source = XIII / name
++        if name in {"go.mod", "go.sum"} or name.endswith(".go"):
++            files[name] = hashlib.sha256(source.read_bytes()).hexdigest() if source.is_file() else None
++    return {
++        "head": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=XIII, text=True).strip(),
++        "files": files,
++    }
+ 
+ 
+ def endurance_active():
+@@ -232,11 +249,17 @@
+     }
+     try:
+         env = go_env()
++        manifest = source_manifest()
+         subprocess.run(["go", "build", "-buildvcs=false", "-o", str(run / "syncqualify"), "./cmd/syncqualify"], cwd=XIII, env=env, check=True)
+         subprocess.run(["go", "build", "-buildvcs=false", "-o", str(run / "adrenochain"), "./cmd/gochain"], cwd=XIII, env=env, check=True)
+         evidence["syncqualify_sha256"] = hashlib.sha256((run / "syncqualify").read_bytes()).hexdigest()
+         evidence["node_sha256"] = hashlib.sha256((run / "adrenochain").read_bytes()).hexdigest()
+-        evidence["source_head"] = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=XIII, text=True).strip()
++        if source_manifest() != manifest:
++            raise Fail("XIII source changed during build")
++        manifest_bytes = (json.dumps(manifest, sort_keys=True, indent=2) + "\n").encode()
++        (run / "xiii-source-manifest.json").write_bytes(manifest_bytes)
++        evidence["source_head"] = manifest["head"]
++        evidence["source_manifest_sha256"] = hashlib.sha256(manifest_bytes).hexdigest()
+         first = generate(str(run / "syncqualify"), run / "server-a", blocks, [])
+         second = generate(str(run / "syncqualify"), run / "server-b", blocks, [])
+         evidence["history_generated"] = True

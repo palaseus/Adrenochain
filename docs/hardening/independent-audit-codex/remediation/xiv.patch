@@ -1,0 +1,246 @@
+--- a/pkg/storage/txledger/journal.go
++++ b/pkg/storage/txledger/journal.go
+@@ -26,6 +26,11 @@
+ //     Canonical bodies already written stay as non-canonical history.
+ //   - Close does not commit a new generation. The last successful batch remains.
+ func (s *Store) Begin(plan Plan) error {
++	if s == nil {
++		return ErrReopen
++	}
++	s.mu.Lock()
++	defer s.mu.Unlock()
+ 	if err := s.usable(); err != nil {
+ 		return err
+ 	}
+@@ -77,6 +82,11 @@
+ // ApplyNext writes the next shadow transition and its cursor in one batch.
+ // A cursor that is already past this step returns nil and does not write.
+ func (s *Store) ApplyNext() error {
++	if s == nil {
++		return ErrReopen
++	}
++	s.mu.Lock()
++	defer s.mu.Unlock()
+ 	if err := s.usable(); err != nil {
+ 		return err
+ 	}
+@@ -133,6 +143,15 @@
+ // Publish makes the finished shadow authoritative in one batch.
+ // Until this write succeeds, View still returns the previous tip.
+ func (s *Store) Publish() error {
++	if s == nil {
++		return ErrReopen
++	}
++	s.mu.Lock()
++	defer s.mu.Unlock()
++	return s.publishLocked()
++}
++
++func (s *Store) publishLocked() error {
+ 	if err := s.usable(); err != nil {
+ 		return err
+ 	}
+@@ -229,6 +248,11 @@
+ // Abort drops an open journal and its shadow. The published tip stays.
+ // A second call, or a call with no journal, returns nil.
+ func (s *Store) Abort() error {
++	if s == nil {
++		return ErrReopen
++	}
++	s.mu.Lock()
++	defer s.mu.Unlock()
+ 	if err := s.usable(); err != nil {
+ 		return err
+ 	}
+@@ -249,6 +273,11 @@
+ 
+ // Resume finishes a journal. It is safe to call more than once.
+ func (s *Store) Resume() error {
++	if s == nil {
++		return ErrReopen
++	}
++	s.mu.Lock()
++	defer s.mu.Unlock()
+ 	if err := s.usable(); err != nil {
+ 		return err
+ 	}
+@@ -267,7 +296,7 @@
+ 			}
+ 			continue
+ 		}
+-		return s.Publish()
++		return s.publishLocked()
+ 	}
+ }
+ 
+--- a/pkg/storage/txledger/store.go
++++ b/pkg/storage/txledger/store.go
+@@ -6,6 +6,7 @@
+ 	"math/big"
+ 	"os"
+ 	"path/filepath"
++	"sync"
+ 
+ 	"github.com/syndtr/goleveldb/leveldb"
+ 	"github.com/syndtr/goleveldb/leveldb/opt"
+@@ -49,6 +50,7 @@
+ // Store is one experimental database. A failed write makes the handle unusable
+ // until Close and Open. Open is structural reopen, not full historical validation.
+ type Store struct {
++	mu       sync.Mutex
+ 	db       *leveldb.DB
+ 	dir      string
+ 	network  [32]byte
+@@ -234,6 +236,8 @@
+ 	if s == nil {
+ 		return
+ 	}
++	s.mu.Lock()
++	defer s.mu.Unlock()
+ 	s.hook = fn
+ }
+ 
+@@ -242,11 +246,18 @@
+ 	if s == nil {
+ 		return WriteStat{}
+ 	}
++	s.mu.Lock()
++	defer s.mu.Unlock()
+ 	return s.writes
+ }
+ 
+ func (s *Store) Close() error {
+-	if s == nil || s.db == nil {
++	if s == nil {
++		return nil
++	}
++	s.mu.Lock()
++	defer s.mu.Unlock()
++	if s.db == nil {
+ 		return nil
+ 	}
+ 	err := s.db.Close()
+@@ -255,6 +266,11 @@
+ }
+ 
+ func (s *Store) View() (View, error) {
++	if s == nil {
++		return View{}, ErrReopen
++	}
++	s.mu.Lock()
++	defer s.mu.Unlock()
+ 	if err := s.usable(); err != nil {
+ 		return View{}, err
+ 	}
+@@ -281,6 +297,11 @@
+ }
+ 
+ func (s *Store) GetUTXO(tx [32]byte, index uint32) (UTXORec, bool, error) {
++	if s == nil {
++		return UTXORec{}, false, ErrReopen
++	}
++	s.mu.Lock()
++	defer s.mu.Unlock()
+ 	if err := s.usable(); err != nil {
+ 		return UTXORec{}, false, err
+ 	}
+@@ -300,6 +321,11 @@
+ 
+ // UTXOs returns the published set, ordered by transaction hash then index.
+ func (s *Store) UTXOs() ([]UTXORec, error) {
++	if s == nil {
++		return nil, ErrReopen
++	}
++	s.mu.Lock()
++	defer s.mu.Unlock()
+ 	if err := s.usable(); err != nil {
+ 		return nil, err
+ 	}
+@@ -313,6 +339,11 @@
+ // Commit publishes one validated extension. The UTXO delta, undo, canonical
+ // index, and tip generation are one synchronous batch. A journal must not be open.
+ func (s *Store) Commit(tr Transition) error {
++	if s == nil {
++		return ErrReopen
++	}
++	s.mu.Lock()
++	defer s.mu.Unlock()
+ 	if err := s.usable(); err != nil {
+ 		return err
+ 	}
+@@ -354,6 +385,11 @@
+ // the new tip are one batch. A second call with the same request is a no-op
+ // once that batch has committed.
+ func (s *Store) Rollback(expectedTip [32]byte, expectedGen uint64, target [32]byte) error {
++	if s == nil {
++		return ErrReopen
++	}
++	s.mu.Lock()
++	defer s.mu.Unlock()
+ 	if err := s.usable(); err != nil {
+ 		return err
+ 	}
+@@ -423,6 +459,11 @@
+ 
+ // PutSide stores a non-canonical body. It does not change the published tip or UTXOs.
+ func (s *Store) PutSide(body []byte) error {
++	if s == nil {
++		return ErrReopen
++	}
++	s.mu.Lock()
++	defer s.mu.Unlock()
+ 	if err := s.usable(); err != nil {
+ 		return err
+ 	}
+--- a/pkg/storage/txledger/store_test.go
++++ b/pkg/storage/txledger/store_test.go
+@@ -610,3 +610,49 @@
+ 	}
+ 	return raw
+ }
++
++func TestConcurrentCommitPublishesOneGeneration(t *testing.T) {
++	net := network()
++	s := openLedger(t, t.TempDir(), net, 0)
++	defer s.Close()
++	start := make(chan struct{})
++	results := make(chan error, 2)
++	var ids [2][32]byte
++	for i := range ids {
++		script := []byte{byte(i + 1)}
++		body, id := sampleBlock(t, net, 0, script, 10)
++		ids[i] = id
++		tr := transition(zero(), 0, id, net, 0, 1, 10, 10, body, nil, []UTXORec{
++			recHash(id, 0, 10, 0, true, script),
++		})
++		go func(tr Transition) {
++			<-start
++			results <- s.Commit(tr)
++		}(tr)
++	}
++	close(start)
++
++	var committed, stale int
++	for i := 0; i < len(ids); i++ {
++		switch err := <-results; {
++		case err == nil:
++			committed++
++		case errors.Is(err, ErrStale):
++			stale++
++		default:
++			t.Fatal(err)
++		}
++	}
++	if committed != 1 || stale != 1 {
++		t.Fatalf("committed=%d stale=%d", committed, stale)
++	}
++	view, err := s.View()
++	if err != nil || view.Generation != 1 || view.UTXOCount != 1 {
++		t.Fatalf("view=%+v err=%v", view, err)
++	}
++	for _, id := range ids {
++		if _, found, err := s.GetUTXO(id, 0); err != nil || found != (id == view.Tip) {
++			t.Fatalf("outpoint=%x found=%v err=%v", id, found, err)
++		}
++	}
++}

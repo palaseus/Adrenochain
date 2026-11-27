@@ -1,0 +1,848 @@
+--- a/cmd/gochain/control.go
++++ b/cmd/gochain/control.go
+@@ -181,28 +181,29 @@
+ 		profile = "native-v2"
+ 	}
+ 	writeJSON(w, http.StatusOK, map[string]interface{}{
+-		"software":          version.Software,
+-		"protocol":          version.Protocol,
+-		"consensus_profile": profile,
+-		"release":           version.Release,
+-		"network":           hex.EncodeToString(state.NetworkID),
+-		"tip":               hex.EncodeToString(state.Tip),
+-		"tip_scope":         "local",
+-		"height":            state.Height,
+-		"work":              work,
+-		"difficulty":        c.chain.TipDifficulty(),
+-		"state_digest":      hex.EncodeToString(digest),
+-		"outstanding":       state.Outstanding,
+-		"coinbase_paid":     state.CoinbasePaid,
+-		"utxo_count":        len(utxos),
+-		"peer_id":           peerID,
+-		"peer_count":        peerCount,
+-		"bootstrap_paused":  bootstrapPaused,
+-		"bootstrap_dials":   c.net.BootstrapDials(),
+-		"health":            c.operationalHealth(state.Height, peerCount),
+-		"goroutines":        runtime.NumGoroutine(),
+-		"utxos":             utxos,
+-		"mempool":           pending,
++		"software":                    version.Software,
++		"protocol":                    version.Protocol,
++		"consensus_profile":           profile,
++		"release":                     version.Release,
++		"network":                     hex.EncodeToString(state.NetworkID),
++		"tip":                         hex.EncodeToString(state.Tip),
++		"tip_scope":                   "local",
++		"publication_reopen_required": c.chain.PublicationError() != nil,
++		"height":                      state.Height,
++		"work":                        work,
++		"difficulty":                  c.chain.TipDifficulty(),
++		"state_digest":                hex.EncodeToString(digest),
++		"outstanding":                 state.Outstanding,
++		"coinbase_paid":               state.CoinbasePaid,
++		"utxo_count":                  len(utxos),
++		"peer_id":                     peerID,
++		"peer_count":                  peerCount,
++		"bootstrap_paused":            bootstrapPaused,
++		"bootstrap_dials":             c.net.BootstrapDials(),
++		"health":                      c.operationalHealth(state.Height, peerCount),
++		"goroutines":                  runtime.NumGoroutine(),
++		"utxos":                       utxos,
++		"mempool":                     pending,
+ 	})
+ }
+ 
+@@ -305,6 +306,10 @@
+ 	}
+ 	if r.Method != http.MethodPost {
+ 		http.Error(w, "method", http.StatusMethodNotAllowed)
++		return
++	}
++	if err := c.chain.PublicationError(); err != nil {
++		http.Error(w, err.Error(), http.StatusServiceUnavailable)
+ 		return
+ 	}
+ 	raw, err := io.ReadAll(io.LimitReader(r.Body, 1<<20))
+@@ -642,6 +647,7 @@
+ 		"difficulty":          b.Header.Difficulty,
+ 		"nonce":               b.Header.Nonce,
+ 		"canonical":           canonical,
++		"validated_work":      node.ChainWork(hash).Text(10),
+ 		"tip_scope":           "local",
+ 		"confirmations":       depth,
+ 		"finality":            "not_irreversible",
+--- a/cmd/gochain/main.go
++++ b/cmd/gochain/main.go
+@@ -271,6 +271,9 @@
+ 	networkConfig.BeforeBootstrap = func(h host.Host) {
+ 		workSync = nodesync.NewWorkSync(h, chain)
+ 		txRelay = nodesync.NewTxRelay(h, func(raw []byte) error {
++			if err := chain.PublicationError(); err != nil {
++				return err
++			}
+ 			_, err := acceptNetworkTransaction(txPool, raw)
+ 			return err
+ 		})
+@@ -575,6 +578,9 @@
+ 				// Handle transaction message content
+ 				switch content := networkMsg.Content.(type) {
+ 				case *proto_net.Message_TransactionMessage:
++					if chain.PublicationError() != nil {
++						continue
++					}
+ 					startTime := time.Now()
+ 					tx, err := acceptNetworkTransaction(txPool, content.TransactionMessage.TransactionData)
+ 					if err != nil {
+--- a/pkg/chain/chain.go
++++ b/pkg/chain/chain.go
+@@ -18,19 +18,20 @@
+ 
+ // Chain represents the blockchain, managing blocks, chain state, and interactions with storage, UTXO set, and consensus.
+ type Chain struct {
+-	mutationMu    sync.Mutex
+-	mu            sync.RWMutex             // mu protects concurrent access to chain fields.
+-	blocks        map[string]*block.Block  // blocks is an in-memory cache of hash -> block.
+-	blockByHeight map[uint64]*block.Block  // blockByHeight is an in-memory cache of height -> block.
+-	bestBlock     *block.Block             // bestBlock is the current tip of the longest chain.
+-	genesisBlock  *block.Block             // genesisBlock is the first block in the chain.
+-	tipHash       []byte                   // tipHash is the hash of the current best block.
+-	height        uint64                   // height is the current height of the chain (number of blocks).
+-	config        *ChainConfig             // config holds the chain's configuration parameters.
+-	storage       storage.StorageInterface // storage provides persistent storage for blocks and chain state.
+-	UTXOSet       *utxo.UTXOSet            // UTXOSet manages the unspent transaction outputs.
+-	consensus     *consensus.Consensus     // consensus handles the blockchain's consensus rules.
+-	logger        *logger.Logger           // logger provides structured logging.
++	mutationMu     sync.Mutex
++	publicationErr error                    // guarded by mutationMu
++	mu             sync.RWMutex             // mu protects concurrent access to chain fields.
++	blocks         map[string]*block.Block  // blocks is an in-memory cache of hash -> block.
++	blockByHeight  map[uint64]*block.Block  // blockByHeight is an in-memory cache of height -> block.
++	bestBlock      *block.Block             // bestBlock is the current tip of the longest chain.
++	genesisBlock   *block.Block             // genesisBlock is the first block in the chain.
++	tipHash        []byte                   // tipHash is the hash of the current best block.
++	height         uint64                   // height is the current height of the chain (number of blocks).
++	config         *ChainConfig             // config holds the chain's configuration parameters.
++	storage        storage.StorageInterface // storage provides persistent storage for blocks and chain state.
++	UTXOSet        *utxo.UTXOSet            // UTXOSet manages the unspent transaction outputs.
++	consensus      *consensus.Consensus     // consensus handles the blockchain's consensus rules.
++	logger         *logger.Logger           // logger provides structured logging.
+ 
+ 	// Fork choice and finality fields.
+ 	// accumulatedDifficulty is the legacy sum of header difficulty values, kept for the
+@@ -429,6 +430,9 @@
+ 	return nil
+ }
+ 
++// MaxBlockBytes returns the configured native block size cap.
++func (c *Chain) MaxBlockBytes() uint64 { return c.config.MaxBlockSize }
++
+ // GetBlockSize calculates the approximate size of a block
+ // GetBlockSize calculates the approximate size of a block in bytes.
+ func (c *Chain) GetBlockSize(b *block.Block) uint64 {
+--- a/pkg/chain/forkchoice.go
++++ b/pkg/chain/forkchoice.go
+@@ -135,6 +135,9 @@
+ 	err := func() error {
+ 		c.mutationMu.Lock()
+ 		defer c.mutationMu.Unlock()
++		if c.publicationErr != nil {
++			return c.publicationErr
++		}
+ 		c.pendingNotice = nil
+ 		err := c.insertBlockLocked(b)
+ 		if err == nil {
+@@ -152,6 +155,13 @@
+ 		}
+ 	}
+ 	return err
++}
++
++// PublicationError reports when block mutation must wait for a reopen.
++func (c *Chain) PublicationError() error {
++	c.mutationMu.Lock()
++	defer c.mutationMu.Unlock()
++	return c.publicationErr
+ }
+ 
+ // ChainWork returns the cumulative expected proof-of-work of the branch ending at hash.
+@@ -166,6 +176,9 @@
+ }
+ 
+ func (c *Chain) insertBlockLocked(b *block.Block) error {
++	if c.publicationErr != nil {
++		return c.publicationErr
++	}
+ 	hash := b.CalculateHash()
+ 	key := string(hash)
+ 	c.mu.RLock()
+@@ -286,10 +299,10 @@
+ 	if err := c.hitCommitProbe(CommitAfterStore); err != nil {
+ 		return err
+ 	}
+-	if err := c.storage.StoreChainState(&storage.ChainState{BestBlockHash: hash, Height: b.Header.Height}); err != nil {
+-		return fmt.Errorf("failed to store chain state: %w", err)
+-	}
+-	if err := c.hitCommitProbe(CommitBeforePublish); err != nil {
++	if err := c.storeCanonicalMarker(hash, b.Header.Height); err != nil {
++		return err
++	}
++	if err := c.hitCommitProbe(CommitBeforePublish); err != nil && c.publicationErr == nil {
+ 		return err
+ 	}
+ 	c.publishCanonical(b, hash, totalWork, staged)
+@@ -298,6 +311,21 @@
+ 	}
+ 	if parent != nil && parent.Header != nil {
+ 		c.consensus.UpdateDifficulty(b.Header.Timestamp.Sub(parent.Header.Timestamp))
++	}
++	return c.publicationErr
++}
++
++// storeCanonicalMarker records the visible generation. If its durability is
++// uncertain, the caller still publishes that generation in memory and the
++// chain refuses further block mutations until it is reopened.
++func (c *Chain) storeCanonicalMarker(hash []byte, height uint64) error {
++	err := c.storage.StoreChainState(&storage.ChainState{BestBlockHash: hash, Height: height})
++	if errors.Is(err, storage.ErrReplacementDurabilityUnknown) {
++		c.publicationErr = fmt.Errorf("canonical marker requires reopen: %w", err)
++		return nil
++	}
++	if err != nil {
++		return fmt.Errorf("failed to store chain state: %w", err)
+ 	}
+ 	return nil
+ }
+@@ -566,10 +594,10 @@
+ 	if err := c.hitCommitProbe(CommitAfterStore); err != nil {
+ 		return err
+ 	}
+-	if err := c.storage.StoreChainState(&storage.ChainState{BestBlockHash: hash, Height: b.Header.Height}); err != nil {
+-		return fmt.Errorf("failed to store chain state: %w", err)
+-	}
+-	if err := c.hitCommitProbe(CommitBeforePublish); err != nil {
++	if err := c.storeCanonicalMarker(hash, b.Header.Height); err != nil {
++		return err
++	}
++	if err := c.hitCommitProbe(CommitBeforePublish); err != nil && c.publicationErr == nil {
+ 		return err
+ 	}
+ 
+@@ -606,7 +634,7 @@
+ 	if err := c.hitCommitProbe(CommitAfterPublish); err != nil {
+ 		return err
+ 	}
+-	return nil
++	return c.publicationErr
+ }
+ 
+ func (c *Chain) appendNoticeLocked(connected, disconnected []*block.Block) {
+--- a/pkg/miner/miner.go
++++ b/pkg/miner/miner.go
+@@ -236,6 +236,9 @@
+ 		return fmt.Errorf("mining stopped")
+ 	default:
+ 	}
++	if err := m.chain.PublicationError(); err != nil {
++		return err
++	}
+ 	// Get the current best block
+ 	bestBlock := m.chain.GetBestBlock()
+ 	if bestBlock == nil {
+@@ -309,7 +312,7 @@
+ 		Header: &block.Header{
+ 			Version:       1,
+ 			PrevBlockHash: prevBlock.CalculateHash(),
+-			MerkleRoot:    nil, // Will be calculated after adding transactions
++			MerkleRoot:    make([]byte, 32), // Reserve the final commitment size.
+ 			// The header commits Unix seconds. Drop nanoseconds and the monotonic
+ 			// clock so two miners in the same second produce the same timestamp.
+ 			Timestamp:  time.Unix(time.Now().Unix(), 0),
+@@ -320,27 +323,53 @@
+ 		Transactions: make([]*block.Transaction, 0),
+ 	}
+ 
+-	// Protect currentBlock access with mutex
++	if m.chain.NativeV2() {
++		baseCoinbase, err := m.coinbaseFor(newBlock.Header.Height, nil)
++		if err != nil {
++			return nil
++		}
++		newBlock.Transactions = append(newBlock.Transactions, baseCoinbase)
++		headerBytes := m.chain.GetBlockSize(&block.Block{Header: newBlock.Header})
++		baseBytes := m.chain.GetBlockSize(newBlock)
++		limits := min(m.config.MaxBlockSize, m.chain.MaxBlockBytes())
++		if baseBytes > limits {
++			return nil
++		}
++		var budget nativev2.VerificationBudget
++		var selected int
++		for _, tx := range transactions {
++			newBlock.Transactions[0] = tx
++			txBytes := m.chain.GetBlockSize(newBlock) - headerBytes
++			if txBytes > limits-baseBytes || budget.Add(tx) != nil {
++				break
++			}
++			baseBytes += txBytes
++			selected++
++		}
++		transactions = transactions[:selected]
++		newBlock.Transactions = newBlock.Transactions[:0]
++	}
++
++	coinbaseTx, err := m.coinbaseFor(prevBlock.Header.Height+1, transactions)
++	if err != nil {
++		return nil
++	}
++
++	// Add coinbase transaction first
++	newBlock.AddTransaction(coinbaseTx)
++
++	// Add other transactions
++	for _, tx := range transactions {
++		newBlock.AddTransaction(tx)
++	}
++
++	// Calculate Merkle root
++	newBlock.Header.MerkleRoot = newBlock.CalculateMerkleRoot()
++
++	// Publish the finished template under the miner lock.
+ 	m.mu.Lock()
+ 	m.currentBlock = newBlock
+ 	m.mu.Unlock()
+-
+-	coinbaseTx, err := m.coinbaseFor(prevBlock.Header.Height+1, transactions)
+-	if err != nil {
+-		return nil
+-	}
+-
+-	// Add coinbase transaction first
+-	newBlock.AddTransaction(coinbaseTx)
+-
+-	// Add other transactions
+-	for _, tx := range transactions {
+-		newBlock.AddTransaction(tx)
+-	}
+-
+-	// Calculate Merkle root
+-	newBlock.Header.MerkleRoot = newBlock.CalculateMerkleRoot()
+-
+ 	return newBlock
+ }
+ 
+--- a/pkg/miner/regression_test.go
++++ b/pkg/miner/regression_test.go
+@@ -4,6 +4,7 @@
+ 	"github.com/palaseus/adrenochain/pkg/chain"
+ 	"github.com/palaseus/adrenochain/pkg/consensus"
+ 	"github.com/palaseus/adrenochain/pkg/mempool"
++	"github.com/palaseus/adrenochain/pkg/nativev2"
+ 	"github.com/palaseus/adrenochain/pkg/storage"
+ 	"github.com/stretchr/testify/require"
+ 	"testing"
+@@ -28,3 +29,25 @@
+ 	require.NotNil(t, chain.UTXOSet.GetUTXO(second.Hash, 0))
+ 	require.EqualValues(t, 2, chain.GetHeight())
+ }
++
++func TestNativeV2TemplateReservesCoinbaseAndHeaderBytes(t *testing.T) {
++	store, err := storage.NewStorage(&storage.StorageConfig{DataDir: t.TempDir()})
++	require.NoError(t, err)
++	defer store.Close()
++	cfg, cc := chain.DefaultChainConfig(), consensus.DefaultConsensusConfig()
++	cfg.MonetaryPolicy = nativev2.Policy()
++	node, err := chain.NewChain(cfg, cc, store)
++	require.NoError(t, err)
++	pool := mempool.NewMempool(mempool.TestMempoolConfig())
++	minerCfg := DefaultMinerConfig()
++	m := NewMiner(node, pool, minerCfg, cc)
++	parent := node.GetBestBlock()
++	template := m.createNewBlock(parent)
++	require.NotNil(t, template)
++	raw, err := template.Serialize()
++	require.NoError(t, err)
++	minerCfg.MaxBlockSize = uint64(len(raw))
++	require.NotNil(t, m.createNewBlock(parent))
++	minerCfg.MaxBlockSize--
++	require.Nil(t, m.createNewBlock(parent))
++}
+--- a/pkg/nativev2/budget_test.go
++++ b/pkg/nativev2/budget_test.go
+@@ -91,3 +91,21 @@
+ 	binary.BigEndian.PutUint32(b[:], v)
+ 	return append(buf, b[:]...)
+ }
++
++func TestVerificationBudgetFailedReservationLeavesHeadroom(t *testing.T) {
++	var budget VerificationBudget
++	for _, n := range []int{4, 3} {
++		if err := budget.Add(mlTx(t, n)); err != nil {
++			t.Fatal(err)
++		}
++	}
++	if err := budget.Add(mlTx(t, 2)); !errors.Is(err, ErrBudget) {
++		t.Fatalf("expected an aggregate budget error, got %v", err)
++	}
++	if err := budget.Add(mlTx(t, 1)); err != nil {
++		t.Fatalf("failed reservation consumed remaining capacity: %v", err)
++	}
++	if err := budget.Add(mlTx(t, 1)); !errors.Is(err, ErrBudget) {
++		t.Fatalf("expected exact exhaustion, got %v", err)
++	}
++}
+--- a/pkg/nativev2/validate.go
++++ b/pkg/nativev2/validate.go
+@@ -96,45 +96,56 @@
+ // BlockBudget rejects a block before any signature verification when the
+ // structural verification count exceeds the block cap.
+ func BlockBudget(txs []*block.Transaction) error {
+-	var classical, ml int
++	var budget VerificationBudget
+ 	for _, tx := range txs {
+-		if tx == nil {
++		if err := budget.Add(tx); err != nil {
++			return err
++		}
++	}
++	return nil
++}
++
++// VerificationBudget accumulates the consensus verification cost of one block.
++type VerificationBudget struct {
++	classical int
++	mldsa     int
++}
++
++// Add reserves a transaction's cost. Failure leaves the budget unchanged.
++func (budget *VerificationBudget) Add(tx *block.Transaction) error {
++	if tx == nil {
++		return txv2.ErrMalformed
++	}
++	ops := Ops{}
++	for _, in := range tx.Inputs {
++		if in == nil || len(in.ScriptSig) < 2 {
+ 			return txv2.ErrMalformed
+ 		}
+-		if len(tx.Inputs) == 0 {
+-			continue
+-		}
+-		ops := Ops{}
+-		for _, in := range tx.Inputs {
+-			if in == nil || len(in.ScriptSig) < 2 {
+-				return txv2.ErrMalformed
+-			}
+-			wit, err := txv2.ParseWitnessScript(in.ScriptSig)
+-			if err != nil {
+-				return err
+-			}
+-			ops.WitnessBytes += len(in.ScriptSig)
+-			switch wit.Type {
+-			case txv2.WitLegacy:
+-				ops.Classical++
+-			case txv2.WitMLDSA:
+-				ops.MLDSA++
+-			case txv2.WitHybrid:
+-				ops.Classical++
+-				ops.MLDSA++
+-			default:
+-				return txv2.ErrUnsupported
+-			}
+-		}
+-		if err := txLimit(ops); err != nil {
++		wit, err := txv2.ParseWitnessScript(in.ScriptSig)
++		if err != nil {
+ 			return err
+ 		}
+-		classical += ops.Classical
+-		ml += ops.MLDSA
+-		if classical > MaxClassicalPerBlock || ml > MaxMLDSAPerBlock {
+-			return ErrBudget
++		ops.WitnessBytes += len(in.ScriptSig)
++		switch wit.Type {
++		case txv2.WitLegacy:
++			ops.Classical++
++		case txv2.WitMLDSA:
++			ops.MLDSA++
++		case txv2.WitHybrid:
++			ops.Classical++
++			ops.MLDSA++
++		default:
++			return txv2.ErrUnsupported
+ 		}
+ 	}
++	if err := txLimit(ops); err != nil {
++		return err
++	}
++	if budget.classical+ops.Classical > MaxClassicalPerBlock || budget.mldsa+ops.MLDSA > MaxMLDSAPerBlock {
++		return ErrBudget
++	}
++	budget.classical += ops.Classical
++	budget.mldsa += ops.MLDSA
+ 	return nil
+ }
+ 
+--- a/pkg/storage/storage.go
++++ b/pkg/storage/storage.go
+@@ -22,6 +22,9 @@
+ // It is not a consensus rejection. The previous committed file is left in place.
+ var ErrOperationalCapacity = errors.New("operational storage capacity")
+ 
++// ErrReplacementDurabilityUnknown means the replacement is visible but its directory sync failed.
++var ErrReplacementDurabilityUnknown = errors.New("replacement durability unknown")
++
+ // Storage implements a file-based storage for blocks and chain state.
+ type Storage struct {
+ 	dataDir string
+@@ -457,15 +460,18 @@
+ 	if err := file.Close(); err != nil {
+ 		return err
+ 	}
++	dir, err := os.Open(s.dataDir)
++	if err != nil {
++		return err
++	}
++	defer dir.Close()
+ 	if err := os.Rename(path, filepath.Join(s.dataDir, name)); err != nil {
+ 		return err
+ 	}
+-	dir, err := os.Open(s.dataDir)
+-	if err != nil {
+-		return err
+-	}
+-	defer dir.Close()
+-	return dir.Sync()
++	if err := dir.Sync(); err != nil {
++		return fmt.Errorf("%w: %v", ErrReplacementDurabilityUnknown, err)
++	}
++	return nil
+ }
+ 
+ // CountBlockRecords includes corrupt records so missing metadata cannot reset history.
+--- a/tools/protocolref/v2hist.py
++++ b/tools/protocolref/v2hist.py
+@@ -282,7 +282,7 @@
+     return faults
+ 
+ 
+-def replay(directory, expected_script=None):
++def replay(directory, expected_script=None, pq_export=None):
+     blocks = load_blocks(directory)
+     if not blocks:
+         raise SystemExit("no blocks")
+@@ -303,6 +303,7 @@
+     classical = "NOT_EXERCISED"
+     hybrid = "NOT_EXERCISED"
+     pq_present = False
++    pq_rows = []
+     classical_negatives = False
+     notes = []
+     previous_view = None
+@@ -404,6 +405,26 @@
+                         if "HYBRID" in note or "PQ" in note:
+                             hybrid = "FAIL" if "HYBRID" in note else hybrid
+                         notes.append(f"height {view['height']}: {note}")
++                    if pq_export and note in ("HYBRID_SECP_OK", "PQ_AUTH_UNVERIFIED"):
++                        witness = v2auth.parse_witness(inp["script"])
++                        public = next(pub for alg, pub in witness["keys"] if alg == v2auth.ALG_MLDSA)
++                        signature = next(sig for alg, sig in witness["sigs"] if alg == v2auth.ALG_MLDSA)
++                        if len(public) != 1952 or len(signature) != 3309:
++                            raise ValueError("incorrect ML-DSA-65 material length")
++                        pq_rows.append({
++                            "block_hash": view["hash"],
++                            "envelope": item["envelope"],
++                            "intent": intent.hex(),
++                            "input_index": inp_index,
++                            "prevout": inp["prev"].hex(),
++                            "prevout_index": inp["index"],
++                            "network": network_id.hex(),
++                            "suite": "hybrid-and" if note == "HYBRID_SECP_OK" else "mldsa65",
++                            "public_key_hex": public.hex(),
++                            "signature_hex": signature.hex(),
++                            "message_hex": v2auth.auth_digest(tx, inp_index, prev, network_id).hex(),
++                            "context_hex": b"adrenochain-auth-v1".hex(),
++                        })
+                     if note in ("CLASSICAL_AUTH_OK", "HYBRID_SECP_OK") and classical_negatives is False:
+                         witness = v2auth.parse_witness(tx["inputs"][inp_index]["script"])
+                         public, signature = secp_material(witness)
+@@ -445,6 +466,11 @@
+         # Fix outstanding from the remaining set. The incremental update above
+         # intentionally does not guess a partial subtraction.
+         for out_index, out in enumerate(coin_tx["outputs"]):
++            if out["kind"] == 2:
++                if out["value"] != 0:
++                    monetary = False
++                    notes.append("nonzero coinbase data output")
++                continue
+             utxos[(coin_intent, out_index)] = {
+                 "txid": coin_intent,
+                 "index": out_index,
+@@ -525,6 +551,7 @@
+     print("OUTSTANDING", outstanding)
+     print("COINBASE_PAID", paid)
+     print("WORK", work)
++    agreed = False
+     if diag is not None:
+         agreed = (
+             diag.get("state_digest") == digest.hex()
+@@ -546,16 +573,26 @@
+         print("NOTE", note)
+     if not (encoding and monetary and pow_ok and identity_ok and difficulty_ok and classical != "FAIL"):
+         return 1
++    if diag is not None and not agreed:
++        return 1
++    if pq_export:
++        if not agreed or not pq_rows:
++            raise ValueError("PQ export requires matching diagnostics and at least one committed PQ input")
++        with open(pq_export, "x", encoding="utf-8") as output:
++            json.dump({"format": "adrenochain-mldsa65-inputs-v1",
++                       "status": "PQ_AUTH_NOT_VERIFIED", "tip": tip.hex(),
++                       "inputs": pq_rows}, output, indent=2)
++            output.write("\n")
+     return 0
+ 
+ 
+ def main():
+-    if len(sys.argv) not in (2, 3):
+-        print("usage: v2hist.py BLOCK_DIR [GENESIS_SCRIPT_HEX]", file=sys.stderr)
++    if len(sys.argv) not in (2, 3, 4):
++        print("usage: v2hist.py BLOCK_DIR [GENESIS_SCRIPT_HEX [PQ_EXPORT_JSON]]", file=sys.stderr)
+         return 2
+     try:
+-        script = bytes.fromhex(sys.argv[2]) if len(sys.argv) == 3 else None
+-        return replay(sys.argv[1], script)
++        script = bytes.fromhex(sys.argv[2]) if len(sys.argv) >= 3 else None
++        return replay(sys.argv[1], script, sys.argv[3] if len(sys.argv) == 4 else None)
+     except Exception as exc:
+         print("ENCODING_FAIL")
+         print("BLOCK_HASH_FAIL")
+--- a/tools/qualify/dist_native_v2.py
++++ b/tools/qualify/dist_native_v2.py
+@@ -154,6 +154,22 @@
+     evidence["binary_sha256"] = digest
+     evidence["binary_label"] = label
+     evidence["binary_qualified"] = False
++    if evidence["profile"] in {"standard", "adversarial", "witness"}:
++        identity_path = os.environ.get("ADRENO_QUALIFICATION_IDENTITY")
++        if not identity_path:
++            raise Fail("qualification profile requires a sealed candidate identity record")
++        raw = Path(identity_path).read_bytes()
++        identity = json.loads(raw)
++        if (identity.get("binary_sha256") != digest
++                or identity.get("harness_sha256") != harness_id()
++                or identity.get("consensus_profile") != "native-v2"
++                or not identity.get("source_fingerprint")
++                or not identity.get("dependencies")
++                or not identity.get("network")):
++            raise Fail("candidate attribution record does not match this run")
++        evidence["identity"] = identity
++        evidence["identity_sha256"] = hashlib.sha256(raw).hexdigest()
++        evidence["binary_label"] = "SEALED_REMEDIATION_CANDIDATE"
+     return digest, label
+ 
+ 
+@@ -173,14 +189,37 @@
+ 
+ 
+ def observe_incumbents(nodes, snapshots):
+-    """After reconnect, tips, heights, and work must stay put for 3 seconds."""
+-    deadline = time.time() + 15
+-    while time.time() < deadline:
+-        if all(diag(node["control"]).get("peer_count", 0) >= 1 for node in nodes):
++    """Require indexed local validation of both competing equal-work tips."""
++    if len(nodes) != 2 or len(snapshots) != 2:
++        raise Fail("equal-work observation requires two branches")
++    deadline = time.monotonic() + 15
++    delivered = {}
++    while time.monotonic() < deadline:
++        for node in nodes:
++            name = node["name"]
++            if name in delivered:
++                continue
++            incumbent, height, work = snapshots[name]
++            other_hash, other_height, other_work = next(
++                row for peer, row in snapshots.items() if peer != name
++            )
++            if other_hash == incumbent or other_work != work or int(work) <= 0:
++                raise Fail("competing tips must have the same positive work")
++            try:
++                other = get(node["control"], "/v1/block?hash=" + other_hash)
++            except urllib.error.HTTPError as exc:
++                if exc.code == 404:
++                    continue
++                raise
++            if (other.get("hash") == other_hash and other.get("height") == other_height
++                    and other.get("validated_work") == other_work and other.get("canonical") is False):
++                delivered[name] = other_hash
++        if len(delivered) == len(nodes):
+             break
+         time.sleep(0.2)
+     else:
+-        raise Fail("peer did not reconnect")
++        raise Fail("competing equal-work branch was not positively validated on both nodes")
++
+     end = time.time() + 3
+     while time.time() < end:
+         for node in nodes:
+@@ -191,6 +230,7 @@
+             if view.get("peer_count", 0) < 1:
+                 raise Fail("peer dropped during equal-work observation")
+         time.sleep(0.25)
++    return delivered
+ 
+ 
+ def classify_rejection(reason, require, forbid):
+@@ -1015,6 +1055,8 @@
+             raise Fail("restart diverged")
+         evidence["restart"] = "PASS"
+         nodes.stop(restarted)
++        if final["network"] != evidence["identity"]["network"]:
++            raise Fail("actual network differs from sealed identity record")
+         evidence["result"] = "PASS"
+         write_result(run, evidence)
+         print("STANDARD_OK tip=%s height=%s txs=%d" % (final["tip"], final["height"], len(evidence["transactions"])))
+@@ -1150,7 +1192,7 @@
+             n1["name"]: (right, right_view["height"], str(right_view["work"])),
+         }
+         connect_pair(n1, n0)
+-        observe_incumbents((n0, n1), snapshots)
++        evidence["equal_work_validated_blocks"] = observe_incumbents((n0, n1), snapshots)
+         evidence["equal_work"] = "PASS"
+         equal_height = diag(n0["control"])["height"]
+         mine_until(n0, lambda: "ok" if diag(n0["control"])["height"] > equal_height else "waiting", 40)
+@@ -1191,6 +1233,8 @@
+             replay_history(run, item["name"], script)
+         evidence["replay"] = "PARTIAL_PQ_NOT_VERIFIED"
+         evidence["final"] = {key: final[key] for key in ("tip", "height", "work", "outstanding", "coinbase_paid", "state_digest", "network")}
++        if final["network"] != evidence["identity"]["network"]:
++            raise Fail("actual network differs from sealed identity record")
+         evidence["result"] = "PASS"
+         write_result(run, evidence)
+         print("ADVERSARIAL_OK tip=%s height=%s" % (final["tip"], final["height"]))
+@@ -1337,7 +1381,7 @@
+             n1["name"]: (right, right_view["height"], str(right_view["work"])),
+         }
+         connect_pair(n1, n0)
+-        observe_incumbents((n0, n1), snapshots)
++        evidence["equal_work_validated_blocks"] = observe_incumbents((n0, n1), snapshots)
+         evidence["equal_work"] = "PASS"
+         mine_until(n1, lambda: "ok" if canonical(n1["control"], child["envelope"]) else "waiting", 50)
+         wait_until(
+@@ -1379,6 +1423,8 @@
+             raise Fail("restart diverged")
+         evidence["restart"] = "PASS"
+         nodes.stop(restarted)
++        if final["network"] != evidence["identity"]["network"]:
++            raise Fail("actual network differs from sealed identity record")
+         evidence["result"] = "PASS"
+         write_result(run, evidence)
+         print("WITNESS_OK tip=%s intent=%s" % (final["tip"], parent_a["intent"]))
+--- a/tools/qualify/xiii_receiver.py
++++ b/tools/qualify/xiii_receiver.py
+@@ -13,6 +13,7 @@
+ import hashlib
+ import json
+ import os
++import re
+ import shutil
+ import signal
+ import subprocess
+@@ -21,7 +22,7 @@
+ import urllib.request
+ from pathlib import Path
+ 
+-XIII = Path("/tmp/adreno-xiii")
++XIII = Path(os.environ.get("ADRENO_XIII_SOURCE", "/tmp/adreno-xiii"))
+ UNIT = "adreno-24h-e70825d326bf.service"
+ PROFILES = (130, 9999, 10000, 10001, 10301, 25000, 100000)
+ GATE_B_HEIGHT = 10000
+@@ -43,6 +44,23 @@
+ 
+ class Fail(Exception):
+     pass
++
++
++def source_manifest():
++    """Record tracked and untracked build inputs, including dirty Go files."""
++    paths = subprocess.check_output(
++        ["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"],
++        cwd=XIII,
++    ).split(b"\0")
++    files = {}
++    for name in sorted(set(os.fsdecode(path) for path in paths if path)):
++        source = XIII / name
++        if name in {"go.mod", "go.sum"} or name.endswith(".go"):
++            files[name] = hashlib.sha256(source.read_bytes()).hexdigest() if source.is_file() else None
++    return {
++        "head": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=XIII, text=True).strip(),
++        "files": files,
++    }
+ 
+ 
+ def endurance_active():
+@@ -151,7 +169,8 @@
+ 
+ 
+ def height_of(control):
+-    return int(get(control, "/v1/diagnostic")["height"]), get(control, "/v1/diagnostic")
++    view = get(control, "/v1/diagnostic")
++    return int(view["height"]), view
+ 
+ 
+ def generate(binary, directory, blocks, owned_note):
+@@ -232,11 +251,17 @@
+     }
+     try:
+         env = go_env()
++        manifest = source_manifest()
+         subprocess.run(["go", "build", "-buildvcs=false", "-o", str(run / "syncqualify"), "./cmd/syncqualify"], cwd=XIII, env=env, check=True)
+         subprocess.run(["go", "build", "-buildvcs=false", "-o", str(run / "adrenochain"), "./cmd/gochain"], cwd=XIII, env=env, check=True)
+         evidence["syncqualify_sha256"] = hashlib.sha256((run / "syncqualify").read_bytes()).hexdigest()
+         evidence["node_sha256"] = hashlib.sha256((run / "adrenochain").read_bytes()).hexdigest()
+-        evidence["source_head"] = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=XIII, text=True).strip()
++        if source_manifest() != manifest:
++            raise Fail("XIII source changed during build")
++        manifest_bytes = (json.dumps(manifest, sort_keys=True, indent=2) + "\n").encode()
++        (run / "xiii-source-manifest.json").write_bytes(manifest_bytes)
++        evidence["source_head"] = manifest["head"]
++        evidence["source_manifest_sha256"] = hashlib.sha256(manifest_bytes).hexdigest()
+         first = generate(str(run / "syncqualify"), run / "server-a", blocks, [])
+         second = generate(str(run / "syncqualify"), run / "server-b", blocks, [])
+         evidence["history_generated"] = True
+@@ -260,7 +285,13 @@
+         if not (0 < evidence["interrupt_height"] < blocks):
+             raise Fail("interruption did not land inside the history")
+         progress_path = Path(receiver["data"]) / "sync-progress-v2.json"
+-        progress = json.loads(progress_path.read_text()) if progress_path.exists() else {}
++        if not progress_path.is_file():
++            raise Fail("interrupted receiver has no validated sync cursor")
++        progress = json.loads(progress_path.read_text())
++        if (progress.get("hash") != interrupted["tip"]
++                or progress.get("height") != evidence["interrupt_height"]
++                or progress.get("network") != receiver["network"]):
++            raise Fail("persisted cursor does not identify the interrupted canonical tip")
+         evidence["progress_before_restart"] = progress
+         chainstate = json.loads((Path(receiver["data"]) / "chainstate").read_text())
+         if int(chainstate["height"]) != evidence["interrupt_height"]:
+@@ -281,6 +312,23 @@
+             max(120, blocks // 5),
+             samples,
+         )
++        page_pattern = re.compile(
++            r"XIII_PAGE peer=(\S+) anchor=([0-9a-f]{64}) height=(\d+) "
++            r"progress=([0-9a-f]{64}) progress_height=(\d+) saved_anchor=(true|false)"
++        )
++        resume_log = (run / "receiver-restart.log").read_text()
++        pages = list(page_pattern.finditer(resume_log))
++        if not pages:
++            raise Fail("no applied XIII page recorded after restart")
++        first_page = pages[0]
++        peer_id = server_b["peer"].rsplit("/p2p/", 1)[-1]
++        peer_a = server_a["peer"].rsplit("/p2p/", 1)[-1]
++        if (peer_a == peer_id or first_page[1] != peer_id
++                or first_page[2] != progress["hash"]
++                or int(first_page[3]) != progress["height"]
++                or int(first_page[5]) <= progress["height"] or first_page[6] != "true"):
++            raise Fail("first progressing page did not use the expected anchor and substitute peer")
++        evidence["verified_resume_page"] = first_page.group(0)
+         evidence["samples"] = len(samples)
+         evidence["distinct_heights"] = sorted(set(samples))[:12]
+         if len(set(samples)) < 2:

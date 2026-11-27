@@ -1,0 +1,575 @@
+--- a/pkg/chain/chain.go
++++ b/pkg/chain/chain.go
+@@ -16,19 +16,20 @@
+ 
+ // Chain represents the blockchain, managing blocks, chain state, and interactions with storage, UTXO set, and consensus.
+ type Chain struct {
+-	mutationMu    sync.Mutex
+-	mu            sync.RWMutex             // mu protects concurrent access to chain fields.
+-	blocks        map[string]*block.Block  // blocks is an in-memory cache of hash -> block.
+-	blockByHeight map[uint64]*block.Block  // blockByHeight is an in-memory cache of height -> block.
+-	bestBlock     *block.Block             // bestBlock is the current tip of the longest chain.
+-	genesisBlock  *block.Block             // genesisBlock is the first block in the chain.
+-	tipHash       []byte                   // tipHash is the hash of the current best block.
+-	height        uint64                   // height is the current height of the chain (number of blocks).
+-	config        *ChainConfig             // config holds the chain's configuration parameters.
+-	storage       storage.StorageInterface // storage provides persistent storage for blocks and chain state.
+-	UTXOSet       *utxo.UTXOSet            // UTXOSet manages the unspent transaction outputs.
+-	consensus     *consensus.Consensus     // consensus handles the blockchain's consensus rules.
+-	logger        *logger.Logger           // logger provides structured logging.
++	mutationMu     sync.Mutex
++	publicationErr error                    // guarded by mutationMu
++	mu             sync.RWMutex             // mu protects concurrent access to chain fields.
++	blocks         map[string]*block.Block  // blocks is an in-memory cache of hash -> block.
++	blockByHeight  map[uint64]*block.Block  // blockByHeight is an in-memory cache of height -> block.
++	bestBlock      *block.Block             // bestBlock is the current tip of the longest chain.
++	genesisBlock   *block.Block             // genesisBlock is the first block in the chain.
++	tipHash        []byte                   // tipHash is the hash of the current best block.
++	height         uint64                   // height is the current height of the chain (number of blocks).
++	config         *ChainConfig             // config holds the chain's configuration parameters.
++	storage        storage.StorageInterface // storage provides persistent storage for blocks and chain state.
++	UTXOSet        *utxo.UTXOSet            // UTXOSet manages the unspent transaction outputs.
++	consensus      *consensus.Consensus     // consensus handles the blockchain's consensus rules.
++	logger         *logger.Logger           // logger provides structured logging.
+ 
+ 	// Fork choice and finality fields.
+ 	// accumulatedDifficulty is the legacy sum of header difficulty values, kept for the
+@@ -250,10 +251,8 @@
+ 	return state
+ }
+ 
+-// createGenesisBlock creates the genesis block
+-// createGenesisBlock creates the very first block in the blockchain.
+-// It initializes the genesis block with predefined values and a coinbase transaction.
+-func (c *Chain) createGenesisBlock() {
++// expectedGenesisBlock constructs the configured genesis block.
++func (c *Chain) expectedGenesisBlock() *block.Block {
+ 	genesis := &block.Block{
+ 		Header: &block.Header{
+ 			Version:       1,
+@@ -274,7 +273,11 @@
+ 	// Calculate Merkle root
+ 	genesis.Header.MerkleRoot = genesis.CalculateMerkleRoot()
+ 
+-	// Calculate hash
++	return genesis
++}
++
++func (c *Chain) createGenesisBlock() {
++	genesis := c.expectedGenesisBlock()
+ 	hash := genesis.CalculateHash()
+ 
+ 	// Store genesis block
+--- a/pkg/chain/forkchoice.go
++++ b/pkg/chain/forkchoice.go
+@@ -135,6 +135,9 @@
+ 	err := func() error {
+ 		c.mutationMu.Lock()
+ 		defer c.mutationMu.Unlock()
++		if c.publicationErr != nil {
++			return c.publicationErr
++		}
+ 		c.pendingNotice = nil
+ 		err := c.insertBlockLocked(b)
+ 		if err == nil {
+@@ -152,6 +155,13 @@
+ 		}
+ 	}
+ 	return err
++}
++
++// PublicationError reports when block mutation must wait for a reopen.
++func (c *Chain) PublicationError() error {
++	c.mutationMu.Lock()
++	defer c.mutationMu.Unlock()
++	return c.publicationErr
+ }
+ 
+ // ChainWork returns the cumulative expected proof-of-work of the branch ending at hash.
+@@ -166,6 +176,9 @@
+ }
+ 
+ func (c *Chain) insertBlockLocked(b *block.Block) error {
++	if c.publicationErr != nil {
++		return c.publicationErr
++	}
+ 	hash := b.CalculateHash()
+ 	key := string(hash)
+ 	c.mu.RLock()
+@@ -286,10 +299,10 @@
+ 	if err := c.hitCommitProbe(CommitAfterStore); err != nil {
+ 		return err
+ 	}
+-	if err := c.storage.StoreChainState(&storage.ChainState{BestBlockHash: hash, Height: b.Header.Height}); err != nil {
+-		return fmt.Errorf("failed to store chain state: %w", err)
+-	}
+-	if err := c.hitCommitProbe(CommitBeforePublish); err != nil {
++	if err := c.storeCanonicalMarker(hash, b.Header.Height); err != nil {
++		return err
++	}
++	if err := c.hitCommitProbe(CommitBeforePublish); err != nil && c.publicationErr == nil {
+ 		return err
+ 	}
+ 	c.publishCanonical(b, hash, totalWork, staged)
+@@ -298,6 +311,21 @@
+ 	}
+ 	if parent != nil && parent.Header != nil {
+ 		c.consensus.UpdateDifficulty(b.Header.Timestamp.Sub(parent.Header.Timestamp))
++	}
++	return c.publicationErr
++}
++
++// storeCanonicalMarker records the visible generation. If its durability is
++// uncertain, the caller still publishes that generation in memory and the
++// chain refuses further block mutations until it is reopened.
++func (c *Chain) storeCanonicalMarker(hash []byte, height uint64) error {
++	err := c.storage.StoreChainState(&storage.ChainState{BestBlockHash: hash, Height: height})
++	if errors.Is(err, storage.ErrReplacementDurabilityUnknown) {
++		c.publicationErr = fmt.Errorf("canonical marker requires reopen: %w", err)
++		return nil
++	}
++	if err != nil {
++		return fmt.Errorf("failed to store chain state: %w", err)
+ 	}
+ 	return nil
+ }
+@@ -566,10 +594,10 @@
+ 	if err := c.hitCommitProbe(CommitAfterStore); err != nil {
+ 		return err
+ 	}
+-	if err := c.storage.StoreChainState(&storage.ChainState{BestBlockHash: hash, Height: b.Header.Height}); err != nil {
+-		return fmt.Errorf("failed to store chain state: %w", err)
+-	}
+-	if err := c.hitCommitProbe(CommitBeforePublish); err != nil {
++	if err := c.storeCanonicalMarker(hash, b.Header.Height); err != nil {
++		return err
++	}
++	if err := c.hitCommitProbe(CommitBeforePublish); err != nil && c.publicationErr == nil {
+ 		return err
+ 	}
+ 
+@@ -606,7 +634,7 @@
+ 	if err := c.hitCommitProbe(CommitAfterPublish); err != nil {
+ 		return err
+ 	}
+-	return nil
++	return c.publicationErr
+ }
+ 
+ func (c *Chain) appendNoticeLocked(connected, disconnected []*block.Block) {
+--- a/pkg/chain/recovery.go
++++ b/pkg/chain/recovery.go
+@@ -28,6 +28,9 @@
+ 		return fmt.Errorf("stored block at height %d has a merkle root that does not match its transactions", height)
+ 	}
+ 	if height == 0 {
++		if !bytes.Equal(current.CalculateHash(), c.expectedGenesisBlock().CalculateHash()) {
++			return fmt.Errorf("stored genesis does not match the configured genesis")
++		}
+ 		return nil
+ 	}
+ 	if err := c.consensus.ValidateBlock(current, c.blockByHeight[height-1]); err != nil {
+--- a/pkg/miner/miner.go
++++ b/pkg/miner/miner.go
+@@ -234,6 +234,9 @@
+ 		return fmt.Errorf("mining stopped")
+ 	default:
+ 	}
++	if err := m.chain.PublicationError(); err != nil {
++		return err
++	}
+ 	// Get the current best block
+ 	bestBlock := m.chain.GetBestBlock()
+ 	if bestBlock == nil {
+--- a/pkg/storage/storage.go
++++ b/pkg/storage/storage.go
+@@ -22,6 +22,9 @@
+ // It is not a consensus rejection. The previous committed file is left in place.
+ var ErrOperationalCapacity = errors.New("operational storage capacity")
+ 
++// ErrReplacementDurabilityUnknown means the replacement is visible but its directory sync failed.
++var ErrReplacementDurabilityUnknown = errors.New("replacement durability unknown")
++
+ // Storage implements a file-based storage for blocks and chain state.
+ type Storage struct {
+ 	dataDir string
+@@ -457,15 +460,18 @@
+ 	if err := file.Close(); err != nil {
+ 		return err
+ 	}
++	dir, err := os.Open(s.dataDir)
++	if err != nil {
++		return err
++	}
++	defer dir.Close()
+ 	if err := os.Rename(path, filepath.Join(s.dataDir, name)); err != nil {
+ 		return err
+ 	}
+-	dir, err := os.Open(s.dataDir)
+-	if err != nil {
+-		return err
+-	}
+-	defer dir.Close()
+-	return dir.Sync()
++	if err := dir.Sync(); err != nil {
++		return fmt.Errorf("%w: %v", ErrReplacementDurabilityUnknown, err)
++	}
++	return nil
+ }
+ 
+ // CountBlockRecords includes corrupt records so missing metadata cannot reset history.
+--- a/pkg/sync/budget.go
++++ b/pkg/sync/budget.go
+@@ -94,7 +94,11 @@
+ 	l.mu.Lock()
+ 	defer l.mu.Unlock()
+ 	if l.perPeer[peer] > 0 {
+-		l.perPeer[peer]--
++		if l.perPeer[peer] == 1 {
++			delete(l.perPeer, peer)
++		} else {
++			l.perPeer[peer]--
++		}
+ 		if l.streams > 0 {
+ 			l.streams--
+ 		}
+--- a/pkg/sync/incremental.go
++++ b/pkg/sync/incremental.go
+@@ -6,6 +6,7 @@
+ 	"errors"
+ 	"fmt"
+ 	"io"
++	"log"
+ 	"math/rand"
+ 	"strings"
+ 	"sync"
+@@ -148,18 +149,24 @@
+ 		s.fail(peerKey)
+ 		return incompleteError(reason)
+ 	case framePage:
+-		page, decErr := decodePageBody(body, s.lim.limits.MaxFrameBytes)
++		page, decErr := decodePageBody(body, s.lim.limits.MaxFrameBytes, s.lim.limits.MaxPageBlocks)
+ 		if decErr != nil {
+ 			s.fail(peerKey)
+ 			return decErr
+ 		}
+ 		progress, applyErr := ApplyPage(s.hist, locators, page, s.lim.limits)
+ 		if progress.Hash != ([32]byte{}) {
+-			_ = rememberCursor(s.hist, s.path, progress)
++			if err := rememberCursor(s.hist, s.path, progress); err != nil {
++				applyErr = errors.Join(applyErr, fmt.Errorf("persist validated sync cursor: %w", err))
++			}
+ 		}
+ 		if applyErr != nil {
+ 			s.fail(peerKey)
+ 			return applyErr
++		}
++		if len(page.Blocks) != 0 && progress.Hash != page.Anchor.Hash {
++			resumed := resume != nil && *resume == page.Anchor
++			log.Printf("XIII_PAGE peer=%s anchor=%x height=%d progress=%x progress_height=%d saved_anchor=%t", peerKey, page.Anchor.Hash, page.Anchor.Height, progress.Hash, progress.Height, resumed)
+ 		}
+ 		s.success(peerKey)
+ 		return nil
+@@ -279,6 +286,21 @@
+ func (s *Incremental) fail(peerKey string) {
+ 	s.mu.Lock()
+ 	defer s.mu.Unlock()
++	const maxBackoffPeers = 1024
++	now := time.Now()
++	if len(s.next) >= maxBackoffPeers {
++		var oldest string
++		var earliest time.Time
++		for key, due := range s.next {
++			if earliest.IsZero() || due.Before(earliest) {
++				oldest, earliest = key, due
++			}
++		}
++		if _, tracked := s.next[peerKey]; !tracked {
++			delete(s.next, oldest)
++			delete(s.fails, oldest)
++		}
++	}
+ 	n := s.fails[peerKey] + 1
+ 	if n > 8 {
+ 		n = 8
+@@ -296,7 +318,7 @@
+ 		spread = 1
+ 	}
+ 	delay += time.Duration(s.rng.Int63n(spread))
+-	s.next[peerKey] = time.Now().Add(delay)
++	s.next[peerKey] = now.Add(delay)
+ }
+ 
+ func unsupported(err error) bool {
+--- a/pkg/sync/incremental_test.go
++++ b/pkg/sync/incremental_test.go
+@@ -357,3 +357,77 @@
+ 	_, err := os.Stat(filepath.Join(filepath.Dir(inc.path), "cursor.json"))
+ 	require.NoError(t, err)
+ }
++
++func TestServePageFitsFrameWithWorkHint(t *testing.T) {
++	server := chainHistoryFixture(3)
++	client := server.prefix(0)
++	limits := DefaultLimits()
++	limits.MaxFrameBytes = 1024
++	limits.MaxPageBytes = 2048
++	limits.MaxPageBlocks = 3
++	for height := uint64(1); height <= 3; height++ {
++		server.raw[height] = make([]byte, 220)
++	}
++
++	page, err := ServePage(server, requestFor(server, client), limits)
++	require.NoError(t, err)
++	require.Len(t, page.Blocks, 2)
++	require.False(t, page.TipReached)
++	page.AdvertisedWork = new(big.Int).Lsh(big.NewInt(1), 527)
++	raw, err := EncodePage(page, limits.MaxFrameBytes)
++	require.NoError(t, err)
++	decoded, err := DecodePage(bytes.NewReader(raw), limits.MaxFrameBytes)
++	require.NoError(t, err)
++	require.Len(t, decoded.Blocks, 2)
++}
++
++func TestSideResumePreservesGenesisLocator(t *testing.T) {
++	hist := chainHistoryFixture(100)
++	var hash [32]byte
++	hash[0] = 255
++	hist.have[hash] = 50
++	points, err := buildLocators(hist, &BlockPoint{Height: 50, Hash: hash}, 4)
++	require.NoError(t, err)
++	require.Len(t, points, 4)
++	require.Equal(t, hash, points[0].Hash)
++	require.Equal(t, BlockPoint{Hash: hist.hashAt[0]}, points[3])
++}
++
++func TestPageFrameExactBoundaryAndSingleBlockProgress(t *testing.T) {
++	const limit = 1024
++	server := chainHistoryFixture(1)
++	client := server.prefix(0)
++	limits := DefaultLimits()
++	limits.MaxFrameBytes = limit
++	server.raw[1] = make([]byte, limit-pageFixedSize-pageWorkHintMax-pageRecordSize)
++	req := requestFor(server, client)
++
++	page, err := ServePage(server, req, limits)
++	require.NoError(t, err)
++	require.True(t, page.TipReached)
++	page.AdvertisedWork = new(big.Int).Lsh(big.NewInt(1), 527)
++	raw, err := EncodePage(page, limit)
++	require.NoError(t, err)
++	require.Len(t, raw, limit+4)
++	_, err = DecodePage(bytes.NewReader(raw[:len(raw)-1]), limit)
++	require.Error(t, err)
++
++	page.Blocks[0].Raw = append(page.Blocks[0].Raw, 0)
++	_, err = EncodePage(page, limit)
++	require.Error(t, err)
++	server.raw[1] = page.Blocks[0].Raw
++	_, err = ServePage(server, req, limits)
++	require.ErrorIs(t, err, ErrIncomplete)
++}
++
++func TestPageRejectsInconsistentTipMetadata(t *testing.T) {
++	server := chainHistoryFixture(1)
++	client := server.prefix(0)
++	req := requestFor(server, client)
++	page, err := ServePage(server, req, DefaultLimits())
++	require.NoError(t, err)
++	page.TipReached = false
++	_, err = ApplyPage(client, req.Locators, page, DefaultLimits())
++	require.ErrorIs(t, err, ErrMalformed)
++	require.Zero(t, client.accepted)
++}
+--- a/pkg/sync/paging.go
++++ b/pkg/sync/paging.go
+@@ -9,6 +9,9 @@
+ )
+ 
+ const (
++	pageWorkHintMax = 66
++	pageFixedSize   = 1 + 32 + 2*40 + 1 + 1 + 2
++	pageRecordSize  = 40 + 32 + 4
+ 	frameRequest    = 1
+ 	framePage       = 3
+ 	frameIncomplete = 4
+@@ -168,29 +171,42 @@
+ 	if maxBytes < 1 || maxBytes > limits.MaxPageBytes {
+ 		maxBytes = limits.MaxPageBytes
+ 	}
++	// Reserve the optional work hint and one record before asking for a span.
++	wireBytes := limits.MaxFrameBytes - pageFixedSize - pageWorkHintMax
++	if wireBytes <= pageRecordSize {
++		return Page{}, ErrIncomplete
++	}
++	if maxBytes > wireBytes-pageRecordSize {
++		maxBytes = wireBytes - pageRecordSize
++	}
+ 	snap, blocks, err := h.CanonicalSpan(anchor, maxBlocks, maxBytes)
+ 	if err != nil {
+ 		return Page{}, err
+ 	}
+ 	page := Page{Network: local, Anchor: anchor, Snapshot: snap, Blocks: blocks}
+ 	if len(page.Blocks) == 0 {
+-		if snap.Height > anchor.Height {
+-			return Page{}, ErrIncomplete
+-		}
+-		page.TipReached = snap == anchor
++		if snap != anchor {
++			return Page{}, fmt.Errorf("%w: no next block fits the negotiated page at height %d", ErrIncomplete, anchor.Height)
++		}
++		page.TipReached = true
+ 		return page, nil
+ 	}
+ 	prev := anchor
+-	used := 0
+-	for _, block := range page.Blocks {
++	used, rawUsed := 0, 0
++	for index, block := range page.Blocks {
+ 		size := len(block.Raw)
+-		if size < 1 || size > limits.MaxFrameBytes || used > maxBytes-size {
++		if size < 1 || size > limits.MaxFrameBytes || rawUsed > maxBytes-size {
+ 			return Page{}, ErrIncomplete
+ 		}
+ 		if block.Parent != prev.Hash || block.Point.Height != prev.Height+1 || block.Point.Height > snap.Height {
+ 			return Page{}, ErrIncomplete
+ 		}
+-		used += size
++		if size > wireBytes-used-pageRecordSize {
++			page.Blocks = page.Blocks[:index]
++			break
++		}
++		rawUsed += size
++		used += size + pageRecordSize
+ 		prev = block.Point
+ 	}
+ 	page.TipReached = prev == snap
+@@ -218,7 +234,7 @@
+ 	if !offeredOK {
+ 		return BlockPoint{}, ErrMalformed
+ 	}
+-	if _, ok := h.Has(page.Anchor.Hash); !ok {
++	if height, ok := h.Has(page.Anchor.Hash); !ok || height != page.Anchor.Height {
+ 		return BlockPoint{}, ErrNoAncestor
+ 	}
+ 	if len(page.Blocks) > limits.MaxPageBlocks {
+@@ -243,7 +259,7 @@
+ 		}
+ 		previous = block.Point
+ 	}
+-	if previous.Height == page.Snapshot.Height && previous != page.Snapshot {
++	if page.TipReached != (previous == page.Snapshot) || (previous.Height == page.Snapshot.Height && previous != page.Snapshot) {
+ 		return BlockPoint{}, ErrMalformed
+ 	}
+ 	progress := page.Anchor
+@@ -365,7 +381,7 @@
+ 	if page.AdvertisedWork != nil && page.AdvertisedWork.Sign() > 0 {
+ 		work = page.AdvertisedWork.Bytes()
+ 	}
+-	if len(work) > 66 {
++	if len(work) > pageWorkHintMax {
+ 		return nil, ErrMalformed
+ 	}
+ 	body = append(body, byte(len(work)))
+@@ -382,7 +398,7 @@
+ 	binary.BigEndian.PutUint16(count[:], uint16(len(page.Blocks)))
+ 	body = append(body, count[:]...)
+ 	for _, block := range page.Blocks {
+-		if len(block.Raw) > maxFrame {
++		if len(block.Raw) == 0 || len(block.Raw) > maxFrame-len(body)-pageRecordSize {
+ 			return nil, ErrMalformed
+ 		}
+ 		body = append(body, putPoint(block.Point)...)
+@@ -406,10 +422,10 @@
+ 	if err != nil {
+ 		return Page{}, err
+ 	}
+-	return decodePageBody(body, maxFrame)
+-}
+-
+-func decodePageBody(body []byte, maxFrame int) (Page, error) {
++	return decodePageBody(body, maxFrame, DefaultLimits().MaxPageBlocks)
++}
++
++func decodePageBody(body []byte, maxFrame, maxBlocks int) (Page, error) {
+ 	// kind + network + anchor + snapshot + work len
+ 	if len(body) < 1+32+40+40+1 || body[0] != framePage {
+ 		return Page{}, ErrMalformed
+@@ -429,17 +445,24 @@
+ 	}
+ 	workLen := int(body[off])
+ 	off++
+-	if workLen > 66 || off+workLen+1+2 > len(body) {
++	if workLen > pageWorkHintMax || off+workLen+1+2 > len(body) {
+ 		return Page{}, ErrMalformed
+ 	}
+ 	if workLen > 0 {
+ 		page.AdvertisedWork = new(big.Int).SetBytes(body[off : off+workLen])
+ 	}
+ 	off += workLen
++	if body[off] & ^byte(flagTipReached) != 0 {
++		return Page{}, ErrMalformed
++	}
+ 	page.TipReached = body[off]&flagTipReached != 0
+ 	off++
+ 	count := int(binary.BigEndian.Uint16(body[off : off+2]))
+ 	off += 2
++	const minRecordBytes = pageRecordSize + 1
++	if count > maxBlocks || count > (len(body)-off)/minRecordBytes {
++		return Page{}, ErrMalformed
++	}
+ 	page.Blocks = make([]PageBlock, 0, count)
+ 	used := 0
+ 	for i := 0; i < count; i++ {
+--- a/pkg/sync/progress.go
++++ b/pkg/sync/progress.go
+@@ -57,11 +57,30 @@
+ 	if err := os.MkdirAll(filepath.Dir(path), 0700); err != nil {
+ 		return err
+ 	}
+-	tmp := path + ".tmp"
+-	if err := os.WriteFile(tmp, raw, 0600); err != nil {
++	file, err := os.CreateTemp(filepath.Dir(path), ".sync-progress-*")
++	if err != nil {
+ 		return err
+ 	}
+-	return os.Rename(tmp, path)
++	defer os.Remove(file.Name())
++	defer file.Close()
++	if _, err := file.Write(raw); err != nil {
++		return err
++	}
++	if err := file.Sync(); err != nil {
++		return err
++	}
++	if err := file.Close(); err != nil {
++		return err
++	}
++	dir, err := os.Open(filepath.Dir(path))
++	if err != nil {
++		return err
++	}
++	defer dir.Close()
++	if err := os.Rename(file.Name(), path); err != nil {
++		return err
++	}
++	return dir.Sync()
+ }
+ 
+ func cursorFromHistory(h History, path string) (*BlockPoint, error) {
+@@ -135,6 +154,15 @@
+ 		}
+ 		out = append(out, point)
+ 		if len(out) == limit {
++			if point.Height != 0 {
++				genesis, ok, err := h.HashAt(0)
++				if err != nil {
++					return nil, err
++				}
++				if ok {
++					out[len(out)-1] = genesis
++				}
++			}
+ 			break
+ 		}
+ 	}
