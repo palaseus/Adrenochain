@@ -153,7 +153,8 @@ func (mp *Mempool) admits(state *utxo.UTXOSet, tx *block.Transaction) bool {
 			return false
 		}
 	}
-	if mp.calculateFeeRate(tx, size) < mp.minFeeRate {
+	fee, err := mp.policyFee(state, nil, tx)
+	if err != nil || mp.validateFeeRate(tx, fee, size) != nil {
 		return false
 	}
 	return true
@@ -168,9 +169,14 @@ func (mp *Mempool) install(txs []*block.Transaction) {
 	heap.Init(mp.byTime)
 	for _, tx := range txs {
 		size := mp.calculateTransactionSize(tx)
+		fee, err := mp.policyFee(mp.utxoSet, txs, tx)
+		if err != nil {
+			fee = 0
+		}
 		entry := &TransactionEntry{
 			Transaction: tx,
-			FeeRate:     mp.calculateFeeRate(tx, size),
+			Fee:         fee,
+			FeeRate:     mp.feeRateOf(fee, size),
 			Size:        size,
 			Timestamp:   time.Now(),
 		}
@@ -180,7 +186,7 @@ func (mp *Mempool) install(txs []*block.Transaction) {
 		heap.Push(mp.byTime, entry)
 	}
 	if mp.currentSize > mp.maxSize {
-		mp.evictLowFeeTransactions(mp.currentSize - mp.maxSize)
+		mp.evictDownToCap()
 	}
 }
 

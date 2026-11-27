@@ -72,7 +72,8 @@ def endurance_active():
     except (OSError, subprocess.TimeoutExpired):
         return True
     fields = dict(line.split("=", 1) for line in out.stdout.splitlines() if "=" in line)
-    return fields.get("ActiveState") == "active" and fields.get("SubState") == "running" and not fields.get("ExecMainExitTimestamp")
+    return (out.returncode != 0 or fields.get("ActiveState") not in {"inactive", "failed"}
+            or not fields.get("ExecMainExitTimestamp"))
 
 
 def refuse_path(path):
@@ -152,7 +153,7 @@ def wait_ready(log_path, proc, timeout=30):
     deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
         if proc.poll() is not None:
-            raise Fail("node exited during startup")
+            raise Fail(f"node exited during startup: exit={proc.returncode}, log={log_path.name}")
         text = Path(log_path).read_text(errors="replace") if Path(log_path).exists() else ""
         control = peer = network = ""
         for line in text.splitlines():
@@ -165,7 +166,7 @@ def wait_ready(log_path, proc, timeout=30):
         if control and peer and network:
             return control, peer, network
         time.sleep(0.2)
-    raise Fail("node did not become ready")
+    raise Fail(f"node readiness deadline {timeout}s exceeded: log={log_path.name}")
 
 
 def height_of(control):
@@ -190,6 +191,44 @@ def generate(binary, directory, blocks, owned_note):
     return row
 
 
+def reuse_verified_senders(source, run, blocks):
+    source = source.resolve(strict=True)
+    refuse_path(source)
+    if run.resolve().is_relative_to(source):
+        raise Fail("new run must be outside the retained sender evidence")
+    paths = [source / f"server-{side}" for side in ("a", "b")]
+    verifier = Path(__file__).resolve().parents[1] / "protocolref" / "v1store.py"
+    proc = subprocess.run(
+        [sys.executable, str(verifier), *map(str, paths)],
+        capture_output=True, text=True, timeout=120,
+    )
+    (run / "reused-sender-replay.txt").write_text(proc.stdout + proc.stderr)
+    tokens = dict(line.split(" ", 1) for line in proc.stdout.splitlines() if " " in line)
+    if (proc.returncode or "V1_STORE_AGREE" not in proc.stdout.splitlines()
+            or tokens.get("HEIGHT") != str(blocks)):
+        raise Fail("saved sender ancestry, proof of work, or requested boundary did not verify")
+    for label, original in zip(("server-a", "server-b"), paths, strict=True):
+        target = run / label
+        target.mkdir()
+        size = 0
+        for path in original.iterdir():
+            if path.name != "chainstate" and not re.fullmatch(r"[0-9a-f]{64}", path.name):
+                continue
+            if path.is_symlink() or not path.is_file():
+                raise Fail(f"unsafe sender record: {path.name}")
+            size += path.stat().st_size
+            if size > blocks * 8192:
+                raise Fail("saved sender exceeds the profile disk budget")
+            shutil.copyfile(path, target / path.name)
+    copycheck = subprocess.run(
+        [sys.executable, str(verifier), str(run / "server-a"), str(run / "server-b")],
+        capture_output=True, text=True, timeout=120,
+    )
+    (run / "reused-sender-copies-replay.txt").write_text(copycheck.stdout + copycheck.stderr)
+    if copycheck.returncode != 0 or copycheck.stdout != proc.stdout:
+        raise Fail("copied sender records differ from verified retained histories")
+    return {"tip": tokens["TIP"], "work": tokens["WORK"], "supply": int(tokens["ISSUED"])}
+
 def start_node(owned, binary, data, log_path):
     proc = owned.spawn([binary, "--data-dir", str(data), *NODE_ARGS], log_path)
     control, peer, network = wait_ready(log_path, proc)
@@ -210,7 +249,7 @@ def sample_until(control, predicate, timeout, samples):
     raise Fail("timed out at height %s" % (None if last is None else last.get("height")))
 
 
-def run_profile(blocks, run, allow_large):
+def run_profile(blocks, run, allow_large, reuse_senders=None):
     refuse_path(run)
     if blocks not in PROFILES:
         raise Fail("height is not a declared profile")
@@ -226,7 +265,7 @@ def run_profile(blocks, run, allow_large):
         run.mkdir(parents=True, exist_ok=True)
         record = {
             "result": "BLOCKED",
-            "reason": "adreno-24h-e70825d326bf.service is active and has no exit timestamp",
+            "reason": "endurance supervisor has no confirmed inactive exit record",
             "nodes_started": False,
             "history_generated": False,
             "go_build": False,
@@ -262,11 +301,15 @@ def run_profile(blocks, run, allow_large):
         (run / "xiii-source-manifest.json").write_bytes(manifest_bytes)
         evidence["source_head"] = manifest["head"]
         evidence["source_manifest_sha256"] = hashlib.sha256(manifest_bytes).hexdigest()
-        first = generate(str(run / "syncqualify"), run / "server-a", blocks, [])
-        second = generate(str(run / "syncqualify"), run / "server-b", blocks, [])
-        evidence["history_generated"] = True
-        if first["tip"] != second["tip"] or first["work"] != second["work"] or first["supply"] != second["supply"]:
-            raise Fail("the two generated histories are not the same chain")
+        if reuse_senders is not None:
+            first = reuse_verified_senders(reuse_senders, run, blocks)
+            evidence["reused_verified_senders"] = str(reuse_senders.resolve())
+        else:
+            first = generate(str(run / "syncqualify"), run / "server-a", blocks, [])
+            second = generate(str(run / "syncqualify"), run / "server-b", blocks, [])
+            evidence["history_generated"] = True
+            if any(first[key] != second[key] for key in ("tip", "work", "supply")):
+                raise Fail("the two generated histories are not the same chain")
         server_a = start_node(owned, str(run / "adrenochain"), run / "server-a", run / "server-a.log")
         receiver = start_node(owned, str(run / "adrenochain"), run / "receiver", run / "receiver.log")
         evidence["nodes_started"] = True
@@ -365,7 +408,7 @@ def run_profile(blocks, run, allow_large):
 
 def main(argv):
     if len(argv) < 2 or argv[1] not in {"guard", "plan", "run"}:
-        print("usage: xiii_receiver.py guard|plan|run HEIGHT RUNDIR [--allow-100000]", file=sys.stderr)
+        print("usage: xiii_receiver.py guard|plan|run HEIGHT RUNDIR [--reuse-senders DIRECTORY]", file=sys.stderr)
         return 2
     if argv[1] == "guard":
         active = endurance_active()
@@ -384,9 +427,12 @@ def main(argv):
         print("execution NOT_RUN")
         return 0
     if len(argv) < 4:
-        print("usage: xiii_receiver.py run HEIGHT RUNDIR [--allow-100000]", file=sys.stderr)
+        print("usage: xiii_receiver.py run HEIGHT RUNDIR [--reuse-senders DIRECTORY]", file=sys.stderr)
         return 2
-    return run_profile(int(argv[2]), Path(argv[3]), "--allow-100000" in argv)
+    extra = argv[4:]
+    if extra and (len(extra) != 2 or extra[0] != "--reuse-senders"):
+        return 2
+    return run_profile(int(argv[2]), Path(argv[3]), False, Path(extra[1]) if extra else None)
 
 
 if __name__ == "__main__":

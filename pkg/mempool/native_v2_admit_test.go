@@ -2,6 +2,7 @@ package mempool
 
 import (
 	"crypto/sha256"
+	"encoding/hex"
 	"testing"
 	"time"
 
@@ -158,6 +159,81 @@ func TestNativeV2ChildWaitsForConfirmedParent(t *testing.T) {
 	require.NotNil(t, node.UTXOSet.GetUTXO(parentIntent[:], 0))
 	require.NoError(t, mp.AddTransaction(child))
 	require.NotNil(t, mp.GetTransaction(child.CalculateHash()))
+}
+
+func TestRecoveredNativeChildFollowsParent(t *testing.T) {
+	priv, pub := newSecp(t)
+	program := hash160(pub)
+	mlPub, mlPriv := newML(t)
+	desc := mlDescriptor(t, mlPub)
+	lock := commitOf(t, desc)
+	cons := consensus.DefaultConsensusConfig()
+	cons.DifficultyAdjustmentInterval = 100000
+	cons.MinDifficulty = 1
+	cons.MaxDifficulty = 256
+	cons.TargetBlockTime = 10 * time.Second
+	store, err := storage.NewStorage(&storage.StorageConfig{DataDir: t.TempDir()})
+	require.NoError(t, err)
+	defer store.Close()
+	cfg := chain.DefaultChainConfig()
+	cfg.MonetaryPolicy = nativev2.Policy()
+	cfg.V2CoinbaseProgram = append([]byte(nil), program...)
+	node, err := chain.NewChain(cfg, cons, store)
+	require.NoError(t, err)
+	subsidy, err := node.BlockSubsidy(1)
+	require.NoError(t, err)
+	genesis := node.GetGenesisBlock()
+	coinbase := nativeCoinbase(t, 1, subsidy, txv2.OutLegacy, program)
+	block1 := mineOn(t, node, genesis, genesis.Header.Timestamp.Add(time.Second), coinbase)
+	require.NoError(t, node.AddBlock(block1))
+	coinID, err := nativev2.IntentOf(node.NetworkID(), coinbase)
+	require.NoError(t, err)
+	fund := signNative(t, node.NetworkID(), []admitInput{{
+		prev: coinID[:], index: 0, prevOut: txv2.Output{Type: txv2.OutLegacy, Value: subsidy, Body: program},
+		sec: txauth.Secrets{Secp: priv},
+	}}, 400_000, txv2.Output{Type: txv2.OutMLDSA, Value: 600_000, Body: lock})
+	pay, err := node.BlockSubsidy(2)
+	require.NoError(t, err)
+	block2 := mineOn(t, node, block1, block1.Header.Timestamp.Add(time.Second),
+		nativeCoinbase(t, 2, pay, txv2.OutLegacy, program), fund)
+	require.NoError(t, node.AddBlock(block2))
+	fundID, err := nativev2.IntentOf(node.NetworkID(), fund)
+	require.NoError(t, err)
+	parent := signNative(t, node.NetworkID(), []admitInput{{
+		prev: fundID[:], index: 0, prevOut: txv2.Output{Type: txv2.OutMLDSA, Value: 600_000, Body: lock},
+		sec: txauth.Secrets{ML: mlPriv, Descriptor: desc},
+	}}, 1_000, txv2.Output{Type: txv2.OutLegacy, Value: 599_000, Body: program})
+	parentIntent, err := nativev2.IntentOf(node.NetworkID(), parent)
+	require.NoError(t, err)
+	child := signNative(t, node.NetworkID(), []admitInput{{
+		prev: parentIntent[:], index: 0, prevOut: txv2.Output{Type: txv2.OutLegacy, Value: 599_000, Body: program},
+		sec: txauth.Secrets{Secp: priv},
+	}}, 80_000, txv2.Output{Type: txv2.OutLegacy, Value: 519_000, Body: program})
+	mp := NewMempool(&MempoolConfig{MaxSize: 1 << 20, MinFeeRate: 1, MaxTxSize: 1 << 20, TestMode: false})
+	mp.SetUTXOSet(node.UTXOSet)
+	mp.install([]*block.Transaction{child, parent})
+	got := mp.GetTransactionsForBlock(1 << 20)
+	require.Len(t, got, 2)
+	require.Equal(t, parent.CalculateHash(), got[0].CalculateHash())
+	require.Equal(t, child.CalculateHash(), got[1].CalculateHash())
+	var events []LifecycleEvent
+	mp.SetLifecycleObserver(func(event LifecycleEvent) { events = append(events, event) })
+	parentEntry := mp.transactions[string(parent.Hash)]
+	childEntry := mp.transactions[string(child.Hash)]
+	require.False(t, mp.evictForAdmission(parentEntry.Fee+parentEntry.Size, parentEntry.Size, parentEntry.Size))
+	require.Len(t, mp.transactions, 2)
+	require.Empty(t, events)
+	require.True(t, mp.evictForAdmission(childEntry.Fee+childEntry.Size, childEntry.Size, parentEntry.Size+childEntry.Size))
+	require.Empty(t, mp.transactions)
+	require.Len(t, events, 2)
+	require.Equal(t, hex.EncodeToString(child.Hash), events[0].Tx)
+	require.Equal(t, hex.EncodeToString(parent.Hash), events[1].Tx)
+	for _, event := range events {
+		require.Equal(t, "capacity_evicted", event.State)
+		require.Len(t, event.IntentID, 64)
+		require.Len(t, event.SignedID, 64)
+	}
+
 }
 
 type admitInput struct {

@@ -222,6 +222,7 @@ func runNode(cmd *cobra.Command, args []string) error {
 
 	// Admission uses the chain UTXO set, including its network identity.
 	txPool.SetUTXOSet(chain.UTXOSet)
+	txPool.SetPublicationGuard(chain.PublicationError)
 	var net *netpkg.Network
 	var txRelay *nodesync.TxRelay
 	announcements := make(chan []byte, 128)
@@ -268,8 +269,10 @@ func runNode(cmd *cobra.Command, args []string) error {
 		networkConfig.BootstrapPeers = append([]string(nil), peerAddrs...)
 	}
 	var workSync *nodesync.WorkSync
+	var incremental *nodesync.Incremental
 	networkConfig.BeforeBootstrap = func(h host.Host) {
 		workSync = nodesync.NewWorkSync(h, chain)
+		incremental = nodesync.NewIncremental(h, chain, nil, filepath.Join(dataDir, "sync-progress-v2.json"))
 		txRelay = nodesync.NewTxRelay(h, func(raw []byte) error {
 			if err := chain.PublicationError(); err != nil {
 				return err
@@ -633,7 +636,11 @@ func runNode(cmd *cobra.Command, args []string) error {
 				return
 			}
 			defer inflight.Delete(id)
-			if err := workSync.Pull(context.Background(), id); err != nil && err != nodesync.ErrIncompatibleNetwork {
+			err := incremental.Pull(ctx, id)
+			if nodesync.Unsupported(err) {
+				err = workSync.Pull(ctx, id)
+			}
+			if err != nil && err != nodesync.ErrIncompatibleNetwork && err != nodesync.ErrBackoff {
 				logger.Warn("work sync from %s: %v", id.String(), err)
 			}
 		}
@@ -643,7 +650,9 @@ func runNode(cmd *cobra.Command, args []string) error {
 		// Gossip can miss a block. One pull per peer runs at a time. A slow
 		// peer must not block the others.
 		go func() {
-			ticker := time.NewTicker(time.Second)
+			// Each bidirectional idle poll consumes four frame charges.
+			// Five seconds leaves headroom under the 64-charge peer window.
+			ticker := time.NewTicker(5 * time.Second)
 			defer ticker.Stop()
 			for {
 				select {

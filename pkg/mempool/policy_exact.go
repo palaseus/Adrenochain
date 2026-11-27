@@ -1,0 +1,252 @@
+package mempool
+
+import (
+	"fmt"
+	"math/bits"
+	"sort"
+
+	"github.com/palaseus/adrenochain/pkg/block"
+	"github.com/palaseus/adrenochain/pkg/nativev2"
+	"github.com/palaseus/adrenochain/pkg/utxo"
+)
+
+// strictlyBetterFee reports feeA/sizeA > feeB/sizeB without integer division.
+// Equal rates are not better. Products are compared at full 128-bit width.
+func strictlyBetterFee(feeA, sizeA, feeB, sizeB uint64) bool {
+	if sizeA == 0 || sizeB == 0 {
+		return false
+	}
+	leftHi, leftLo := bits.Mul64(feeA, sizeB)
+	rightHi, rightLo := bits.Mul64(feeB, sizeA)
+	return leftHi > rightHi || (leftHi == rightHi && leftLo > rightLo)
+}
+
+// policyFee is the value moved to the miner: inputs minus outputs.
+// Test fixtures have no UTXO set, so they keep the declared fee.
+// A production call that cannot price every input returns an error
+// instead of trusting the declared fee.
+func (mp *Mempool) policyFee(state *utxo.UTXOSet, batch []*block.Transaction, tx *block.Transaction) (uint64, error) {
+	if tx == nil {
+		return 0, fmt.Errorf("transaction is nil")
+	}
+	if mp.testMode {
+		return tx.Fee, nil
+	}
+	var inputSum uint64
+	for i, input := range tx.Inputs {
+		if input == nil {
+			return 0, fmt.Errorf("input %d is nil", i)
+		}
+		value, ok := mp.inputValue(state, batch, input)
+		if !ok {
+			return 0, fmt.Errorf("input %d value is unknown", i)
+		}
+		if value > ^uint64(0)-inputSum {
+			return 0, fmt.Errorf("input value overflow")
+		}
+		inputSum += value
+	}
+	var outputSum uint64
+	for i, output := range tx.Outputs {
+		if output == nil {
+			return 0, fmt.Errorf("output %d is nil", i)
+		}
+		if output.Value > ^uint64(0)-outputSum {
+			return 0, fmt.Errorf("output value overflow")
+		}
+		outputSum += output.Value
+	}
+	if outputSum > inputSum {
+		return 0, fmt.Errorf("outputs exceed inputs")
+	}
+	return inputSum - outputSum, nil
+}
+
+func (mp *Mempool) inputValue(state *utxo.UTXOSet, batch []*block.Transaction, input *block.TxInput) (uint64, bool) {
+	if state != nil {
+		if found := state.GetUTXO(input.PrevTxHash, input.PrevTxIndex); found != nil {
+			return found.Value, true
+		}
+	}
+	if parent := mp.parentTx(batch, input.PrevTxHash); parent != nil {
+		if int(input.PrevTxIndex) < len(parent.Outputs) && parent.Outputs[input.PrevTxIndex] != nil {
+			return parent.Outputs[input.PrevTxIndex].Value, true
+		}
+	}
+	return 0, false
+}
+
+func (mp *Mempool) parentTx(batch []*block.Transaction, prev []byte) *block.Transaction {
+	key := string(prev)
+	for _, tx := range batch {
+		if tx != nil && string(tx.Hash) == key {
+			return tx
+		}
+	}
+	for _, tx := range batch {
+		if id, ok := mp.intentKey(tx); ok && id == key {
+			return tx
+		}
+	}
+	if entry := mp.transactions[key]; entry != nil {
+		return entry.Transaction
+	}
+	for _, entry := range mp.transactions {
+		if entry == nil || entry.Transaction == nil {
+			continue
+		}
+		if id, ok := mp.intentKey(entry.Transaction); ok && id == key {
+			return entry.Transaction
+		}
+	}
+	return nil
+}
+
+func (mp *Mempool) intentKey(tx *block.Transaction) (string, bool) {
+	if mp == nil || mp.utxoSet == nil || !mp.utxoSet.NativeV2() || tx == nil {
+		return "", false
+	}
+	network := mp.utxoSet.NetworkID()
+	if len(network) != 32 {
+		return "", false
+	}
+	id, err := nativev2.IntentOf(network, tx)
+	if err != nil {
+		return "", false
+	}
+	return string(id[:]), true
+}
+
+func (mp *Mempool) feeRateOf(fee, size uint64) uint64 {
+	if size == 0 {
+		return 0
+	}
+	return fee / size
+}
+
+// evictForAdmission removes the worst residents only when the incoming
+// transaction is strictly better and the freed bytes cover need.
+// Equal fee is retained. A shortfall leaves the pool unchanged.
+func (mp *Mempool) evictForAdmission(incomingFee, incomingSize, need uint64) bool {
+	drop, enough := mp.capacityPlan(need, func(entry *TransactionEntry) bool {
+		return strictlyBetterFee(incomingFee, incomingSize, entry.Fee, entry.Size)
+	})
+	if !enough {
+		return false
+	}
+	for _, entry := range drop {
+		mp.removeEntry(entry, "capacity_evicted", "replaced by a strictly higher exact fee rate")
+	}
+	return true
+}
+
+// capacityPlan selects leaves before their parents so no retained transaction
+// loses a pending producer. It does not mutate the resident pool.
+func (mp *Mempool) capacityPlan(need uint64, eligible func(*TransactionEntry) bool) ([]*TransactionEntry, bool) {
+	if need == 0 {
+		return nil, true
+	}
+	entries := make([]*TransactionEntry, 0, len(mp.transactions))
+	producers := make(map[string]string, len(mp.transactions))
+	v2 := mp.utxoSet != nil && mp.utxoSet.NativeV2()
+	for envelope, entry := range mp.transactions {
+		if entry == nil || entry.Transaction == nil {
+			continue
+		}
+		entries = append(entries, entry)
+		if v2 {
+			if intent, ok := mp.intentKey(entry.Transaction); ok {
+				producers[intent] = envelope
+			}
+		} else {
+			producers[envelope] = envelope
+		}
+	}
+	sort.Slice(entries, func(i, j int) bool {
+		a, b := entries[i], entries[j]
+		if strictlyBetterFee(b.Fee, b.Size, a.Fee, a.Size) {
+			return true
+		}
+		if strictlyBetterFee(a.Fee, a.Size, b.Fee, b.Size) {
+			return false
+		}
+		return string(a.Transaction.Hash) < string(b.Transaction.Hash)
+	})
+	dependents := make(map[string]int)
+	parents := make(map[string][]string)
+	for _, entry := range entries {
+		child := string(entry.Transaction.Hash)
+		for _, input := range entry.Transaction.Inputs {
+			if input != nil {
+				if parent := producers[string(input.PrevTxHash)]; parent != "" {
+					parents[child] = append(parents[child], parent)
+					dependents[parent]++
+				}
+			}
+		}
+	}
+	var drop []*TransactionEntry
+	removed := make(map[string]bool)
+	for {
+		progress := false
+		for _, entry := range entries {
+			id := string(entry.Transaction.Hash)
+			if removed[id] || dependents[id] != 0 || !eligible(entry) {
+				continue
+			}
+			drop = append(drop, entry)
+			if entry.Size >= need {
+				return drop, true
+			}
+			need -= entry.Size
+			removed[id] = true
+			for _, parent := range parents[id] {
+				dependents[parent]--
+			}
+			progress = true
+			// Removing a child can make an earlier, lower-rate parent eligible.
+			// Reconsider priorities before choosing another leaf.
+			break
+		}
+		if !progress {
+			return nil, false
+		}
+	}
+}
+
+func (mp *Mempool) evictDownToCap() {
+	if mp.currentSize <= mp.maxSize {
+		return
+	}
+	drop, enough := mp.capacityPlan(mp.currentSize-mp.maxSize, func(*TransactionEntry) bool { return true })
+	if !enough {
+		// Recovery must stay bounded even if pending dependency state is inconsistent.
+		ids := make([]string, 0, len(mp.transactions))
+		for id := range mp.transactions {
+			ids = append(ids, id)
+		}
+		sort.Strings(ids)
+		for _, id := range ids {
+			mp.removeEntry(mp.transactions[id], "capacity_evicted", "inconsistent recovery dependency state")
+		}
+		return
+	}
+	for _, entry := range drop {
+		mp.removeEntry(entry, "capacity_evicted", "recovery exceeded the mempool cap")
+	}
+}
+
+func (mp *Mempool) removeEntry(entry *TransactionEntry, state, reason string) {
+	if entry == nil || entry.Transaction == nil {
+		return
+	}
+	delete(mp.transactions, string(entry.Transaction.Hash))
+	if mp.currentSize >= entry.Size {
+		mp.currentSize -= entry.Size
+	} else {
+		mp.currentSize = 0
+	}
+	mp.byFee.Remove(entry)
+	mp.byTime.Remove(entry)
+	mp.event(entry.Transaction, state, reason)
+}
