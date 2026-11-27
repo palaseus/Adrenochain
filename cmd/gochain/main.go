@@ -222,6 +222,7 @@ func runNode(cmd *cobra.Command, args []string) error {
 
 	// Admission uses the chain UTXO set, including its network identity.
 	txPool.SetUTXOSet(chain.UTXOSet)
+	txPool.SetPublicationGuard(chain.PublicationError)
 	var net *netpkg.Network
 	var txRelay *nodesync.TxRelay
 	announcements := make(chan []byte, 128)

@@ -55,9 +55,10 @@ def header_bytes(header):
 
 def header_unix(stamp):
     # Go emits RFC3339. Only Unix seconds are part of the header hash.
-    text = stamp.split(".")[0].replace("Z", "")
-    moment = datetime.datetime.strptime(text, "%Y-%m-%dT%H:%M:%S").replace(tzinfo=datetime.timezone.utc)
-    return int(moment.timestamp())
+    parsed = datetime.datetime.fromisoformat(stamp)
+    if parsed.utcoffset() is None:
+        raise ValueError("header timestamp must include an RFC3339 offset")
+    return int(parsed.replace(microsecond=0).timestamp())
 
 
 def tx_bytes(tx):

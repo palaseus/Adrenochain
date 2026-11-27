@@ -348,6 +348,8 @@ func (m *Miner) createNewBlock(prevBlock *block.Block) *block.Block {
 		}
 		transactions = transactions[:selected]
 		newBlock.Transactions = newBlock.Transactions[:0]
+	} else {
+		transactions = m.fitChainBytes(newBlock.Header, transactions)
 	}
 
 	coinbaseTx, err := m.coinbaseFor(prevBlock.Header.Height+1, transactions)
@@ -362,6 +364,11 @@ func (m *Miner) createNewBlock(prevBlock *block.Block) *block.Block {
 	for _, tx := range transactions {
 		newBlock.AddTransaction(tx)
 	}
+	if !m.chain.NativeV2() {
+		if limit := m.templateLimit(); limit > 0 && m.chain.GetBlockSize(newBlock) > limit {
+			return nil
+		}
+	}
 
 	// Calculate Merkle root
 	newBlock.Header.MerkleRoot = newBlock.CalculateMerkleRoot()
@@ -371,6 +378,42 @@ func (m *Miner) createNewBlock(prevBlock *block.Block) *block.Block {
 	m.currentBlock = newBlock
 	m.mu.Unlock()
 	return newBlock
+}
+
+func (m *Miner) templateLimit() uint64 {
+	limit := m.config.MaxBlockSize
+	if m.chain == nil {
+		return limit
+	}
+	if capBytes := m.chain.MaxBlockBytes(); capBytes > 0 && (limit == 0 || capBytes < limit) {
+		limit = capBytes
+	}
+	return limit
+}
+
+// fitChainBytes keeps a V1 template inside the chain's byte measurement.
+// Mempool sizes omit the length prefix the chain counts, and they do not
+// reserve the coinbase. A transaction that does not fit, or whose fee cannot
+// be priced, is skipped. The validator is not relaxed.
+func (m *Miner) fitChainBytes(header *block.Header, candidates []*block.Transaction) []*block.Transaction {
+	limit := m.templateLimit()
+	selected := make([]*block.Transaction, 0, len(candidates))
+	for _, tx := range candidates {
+		if tx == nil || len(tx.Inputs) == 0 {
+			continue
+		}
+		trial := append(append([]*block.Transaction{}, selected...), tx)
+		coinbase, err := m.coinbaseFor(header.Height, trial)
+		if err != nil {
+			continue
+		}
+		blk := &block.Block{Header: header, Transactions: append([]*block.Transaction{coinbase}, trial...)}
+		if limit > 0 && m.chain.GetBlockSize(blk) > limit {
+			continue
+		}
+		selected = trial
+	}
+	return selected
 }
 
 // createCoinbaseTransaction creates a coinbase transaction

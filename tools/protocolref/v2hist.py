@@ -373,6 +373,8 @@ def replay(directory, expected_script=None, pq_export=None):
             notes.append(f"height {view['height']}: no transactions")
             previous_view = view
             continue
+        if sum(not tx["inputs"] for _, tx, _ in txs) != 1:
+            raise ValueError(f"height {view['height']}: expected exactly one coinbase")
         _, coin_tx, coin_intent = txs[0]
         if coin_tx["inputs"]:
             monetary = False

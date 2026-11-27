@@ -11,6 +11,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"sync"
 	"syscall"
 	"unicode"
 
@@ -25,6 +26,9 @@ var ErrOperationalCapacity = errors.New("operational storage capacity")
 // ErrReplacementDurabilityUnknown means the replacement is visible but its directory sync failed.
 var ErrReplacementDurabilityUnknown = errors.New("replacement durability unknown")
 
+// ErrStorageBusy means another opener holds the directory.
+var ErrStorageBusy = errors.New("storage directory is owned by another opener")
+
 // Storage implements a file-based storage for blocks and chain state.
 type Storage struct {
 	dataDir string
@@ -34,6 +38,14 @@ type Storage struct {
 	enableEncryption bool
 	maxDataBytes     int64
 	minFreeBytes     int64
+
+	mutationMu   sync.Mutex // serializes quota checks, file mutation, and ownership release
+	accountMu    sync.Mutex
+	accountValid bool
+	accountFiles map[string]int64
+	accountTotal int64
+	accountScans int
+	owner        *os.File
 }
 
 // StorageConfig holds configuration for storage.
@@ -84,13 +96,27 @@ func NewStorage(storageConfig *StorageConfig) (*Storage, error) {
 		}
 	}
 
-	return &Storage{
+	owner, err := os.OpenFile(filepath.Join(storageConfig.DataDir, ".storage-owner"), os.O_CREATE|os.O_RDWR, 0600)
+	if err != nil {
+		return nil, err
+	}
+	if err := syscall.Flock(int(owner.Fd()), syscall.LOCK_EX|syscall.LOCK_NB); err != nil {
+		owner.Close()
+		return nil, ErrStorageBusy
+	}
+	store := &Storage{
 		dataDir:          storageConfig.DataDir,
 		encryptionKey:    encryptionKey,
 		enableEncryption: storageConfig.EnableEncryption,
 		maxDataBytes:     storageConfig.MaxDataBytes,
 		minFreeBytes:     storageConfig.MinFreeBytes,
-	}, nil
+		owner:            owner,
+	}
+	if err := store.reconstructAccount(); err != nil {
+		owner.Close()
+		return nil, err
+	}
+	return store, nil
 }
 
 // SetCapacity changes the operational quota. Zero disables that check.
@@ -98,6 +124,8 @@ func (s *Storage) SetCapacity(maxDataBytes, minFreeBytes int64) {
 	if s == nil {
 		return
 	}
+	s.mutationMu.Lock()
+	defer s.mutationMu.Unlock()
 	s.maxDataBytes = maxDataBytes
 	s.minFreeBytes = minFreeBytes
 }
@@ -177,7 +205,7 @@ func (s *Storage) Write(key []byte, value []byte) error {
 		return fmt.Errorf("invalid value: cannot be nil")
 	}
 
-	filename := filepath.Join(s.dataDir, hex.EncodeToString(key))
+	name := hex.EncodeToString(key)
 
 	// SECURITY FIX: Encrypt data if encryption is enabled
 	dataToWrite := value
@@ -189,11 +217,10 @@ func (s *Storage) Write(key []byte, value []byte) error {
 		dataToWrite = encryptedData
 	}
 
-	// SECURITY FIX: Use secure file permissions (owner read/write only)
-	if err := os.WriteFile(filename, dataToWrite, 0600); err != nil {
-		return fmt.Errorf("failed to write key-value pair: %w", err)
-	}
-	return nil
+	return s.writeAtomic(name, func(file *os.File) error {
+		_, err := file.Write(dataToWrite)
+		return err
+	})
 }
 
 // Read reads a value from storage given a key.
@@ -285,11 +312,7 @@ func (s *Storage) Delete(key []byte) error {
 		return fmt.Errorf("invalid key: cannot be nil or empty")
 	}
 
-	filename := filepath.Join(s.dataDir, hex.EncodeToString(key))
-	if err := os.Remove(filename); err != nil {
-		return fmt.Errorf("failed to delete key-value pair: %w", err)
-	}
-	return nil
+	return s.removeAccounted(hex.EncodeToString(key))
 }
 
 // Has checks if a key exists in storage.
@@ -309,9 +332,22 @@ func (s *Storage) Has(key []byte) (bool, error) {
 	return true, nil
 }
 
-// Close is a no-op for file-based storage.
+// Close releases the exclusive directory lock.
 func (s *Storage) Close() error {
-	return nil
+	if s == nil {
+		return nil
+	}
+	s.mutationMu.Lock()
+	defer s.mutationMu.Unlock()
+	if s.owner == nil {
+		return nil
+	}
+	err := s.owner.Close()
+	s.owner = nil
+	s.accountMu.Lock()
+	s.accountValid = false
+	s.accountMu.Unlock()
+	return err
 }
 
 // ListBlocks returns persisted block records whose file name is the hex hash
@@ -372,7 +408,7 @@ func (s *Storage) RemoveBlockFile(hexName string) error {
 	if !hexBlockName(hexName) {
 		return fmt.Errorf("refusing to remove %q", hexName)
 	}
-	err := os.Remove(filepath.Join(s.dataDir, hexName))
+	err := s.removeAccounted(hexName)
 	if errors.Is(err, os.ErrNotExist) {
 		return nil
 	}
@@ -401,30 +437,38 @@ func (s *Storage) BlockFileSizes() (map[string]int64, error) {
 }
 
 func (s *Storage) admitBytes(name string, newSize int64) error {
+	s.mutationMu.Lock()
+	defer s.mutationMu.Unlock()
+	return s.admitReplacing(name, newSize, "")
+}
+
+// admitReplacing prices a replacement. name is the committed file being
+// replaced. ignorePending is the in-progress temp file, which is not yet
+// committed. Other .pending- files are crash leftovers and count toward
+// the quota. The cache is reconstructed at open and after an uncertain error.
+func (s *Storage) admitReplacing(name string, newSize int64, ignorePending string) error {
 	if s.maxDataBytes <= 0 && s.minFreeBytes <= 0 {
 		return nil
 	}
-	entries, err := os.ReadDir(s.dataDir)
-	if err != nil {
+	s.accountMu.Lock()
+	defer s.accountMu.Unlock()
+	if err := s.reconstructAccountLocked(); err != nil {
 		return err
 	}
-	var used int64
-	for _, entry := range entries {
-		info, err := entry.Info()
-		if err != nil {
-			return err
-		}
-		if entry.Name() == name || len(entry.Name()) >= 9 && entry.Name()[:9] == ".pending-" {
-			continue
-		}
-		used += info.Size()
+	used := s.accountTotal - s.accountFiles[name]
+	if ignorePending != "" {
+		used -= s.accountFiles[ignorePending]
 	}
-	if s.maxDataBytes > 0 && used+newSize > s.maxDataBytes {
+	if used < 0 {
+		used = 0
+	}
+	if s.maxDataBytes > 0 && (used > s.maxDataBytes || newSize > s.maxDataBytes-used) {
 		return fmt.Errorf("%w: data directory would exceed %d bytes", ErrOperationalCapacity, s.maxDataBytes)
 	}
 	if s.minFreeBytes > 0 {
 		var stat syscall.Statfs_t
 		if err := syscall.Statfs(s.dataDir, &stat); err != nil {
+			s.accountValid = false
 			return err
 		}
 		free := int64(stat.Bavail) * int64(stat.Bsize)
@@ -437,6 +481,17 @@ func (s *Storage) admitBytes(name string, newSize int64) error {
 
 // writeJSONAtomic leaves the previous committed file intact if encoding or writing fails.
 func (s *Storage) writeJSONAtomic(name string, value interface{}) error {
+	return s.writeAtomic(name, func(file *os.File) error {
+		return json.NewEncoder(file).Encode(value)
+	})
+}
+
+func (s *Storage) writeAtomic(name string, write func(*os.File) error) error {
+	s.mutationMu.Lock()
+	defer s.mutationMu.Unlock()
+	if s.owner == nil {
+		return os.ErrClosed
+	}
 	file, err := os.CreateTemp(s.dataDir, ".pending-*")
 	if err != nil {
 		return err
@@ -444,7 +499,7 @@ func (s *Storage) writeJSONAtomic(name string, value interface{}) error {
 	path := file.Name()
 	defer os.Remove(path)
 	defer file.Close()
-	if err := json.NewEncoder(file).Encode(value); err != nil {
+	if err := write(file); err != nil {
 		return fmt.Errorf("encode %s: %w", name, err)
 	}
 	if err := file.Sync(); err != nil {
@@ -454,21 +509,25 @@ func (s *Storage) writeJSONAtomic(name string, value interface{}) error {
 	if err != nil {
 		return err
 	}
-	if err := s.admitBytes(name, info.Size()); err != nil {
+	if err := s.admitReplacing(name, info.Size(), filepath.Base(path)); err != nil {
 		return err
 	}
 	if err := file.Close(); err != nil {
+		s.invalidateAccount()
 		return err
 	}
 	dir, err := os.Open(s.dataDir)
 	if err != nil {
+		s.invalidateAccount()
 		return err
 	}
 	defer dir.Close()
 	if err := os.Rename(path, filepath.Join(s.dataDir, name)); err != nil {
 		return err
 	}
+	s.noteReplacement(name, info.Size())
 	if err := dir.Sync(); err != nil {
+		s.invalidateAccount()
 		return fmt.Errorf("%w: %v", ErrReplacementDurabilityUnknown, err)
 	}
 	return nil

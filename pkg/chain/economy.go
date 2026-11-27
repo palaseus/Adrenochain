@@ -44,11 +44,7 @@ func (c *Chain) applyBlock(state *utxo.UTXOSet, b *block.Block) error {
 	if err := c.checkEconomy(state, b); err != nil {
 		return err
 	}
-	if err := state.ValidateBlockTransactions(b); err != nil {
-		return err
-	}
-	// ProcessBlock repeats the contextual check and then mutates. A sealed
-	// live set rejects ApplyBlock, so startup replay has to use this path.
+	// ProcessBlock validates contextual authorization before checked mutation.
 	return state.ProcessBlock(b)
 }
 
@@ -149,6 +145,9 @@ func (c *Chain) checkEconomy(state *utxo.UTXOSet, b *block.Block) error {
 }
 
 func (c *Chain) blockFees(state *utxo.UTXOSet, b *block.Block) (uint64, error) {
+	if len(b.Transactions) <= 1 {
+		return 0, nil
+	}
 	snap := state.Clone()
 	var fees uint64
 	for i, tx := range b.Transactions {

@@ -12,6 +12,7 @@ import (
 	"github.com/palaseus/adrenochain/pkg/block"
 	"github.com/palaseus/adrenochain/pkg/utxo"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 // Helper function to create a dummy UTXO
@@ -207,27 +208,19 @@ func TestMempool(t *testing.T) {
 
 func TestMempoolEviction(t *testing.T) {
 	config := TestMempoolConfig()
-	config.MaxSize = 1000
+	resident := createBasicValidTransaction("resident", 1000)
+	config.MaxSize = NewMempool(config).calculateTransactionSize(resident)
 	mp := NewMempool(config)
 
-	// Add transactions until mempool is full
-	for i := 0; i < 20; i++ {
-		tx := createBasicValidTransaction(fmt.Sprintf("tx_%d", i), 1000) // Increased fee to pass validation
-		err := mp.AddTransaction(tx)
-		assert.NoError(t, err)
-	}
-
-	// Verify mempool has transactions (may be less than 20 due to eviction)
-	assert.True(t, mp.GetTransactionCount() > 0)
-	assert.True(t, mp.currentSize > 0)
-
-	// Add one more transaction to trigger eviction
-	tx := createBasicValidTransaction("eviction_tx", 1000) // Increased fee to pass validation
-	err := mp.AddTransaction(tx)
-	assert.NoError(t, err)
-
-	// Verify that transactions were processed (may have evicted some)
-	assert.True(t, mp.GetTransactionCount() > 0)
+	require.NoError(t, mp.AddTransaction(resident))
+	equal := createBasicValidTransaction("equal", 1000)
+	require.Error(t, mp.AddTransaction(equal))
+	require.NotNil(t, mp.GetTransaction(resident.Hash))
+	superior := createBasicValidTransaction("superior", 2000)
+	require.NoError(t, mp.AddTransaction(superior))
+	require.Nil(t, mp.GetTransaction(resident.Hash))
+	require.NotNil(t, mp.GetTransaction(superior.Hash))
+	require.Equal(t, 1, mp.GetTransactionCount())
 }
 
 // TestTransactionValidation tests the new comprehensive transaction validation
