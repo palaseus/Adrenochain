@@ -135,6 +135,9 @@ func (c *Chain) AddBlock(b *block.Block) error {
 	err := func() error {
 		c.mutationMu.Lock()
 		defer c.mutationMu.Unlock()
+		if c.publicationErr != nil {
+			return c.publicationErr
+		}
 		c.pendingNotice = nil
 		err := c.insertBlockLocked(b)
 		if err == nil {
@@ -154,6 +157,13 @@ func (c *Chain) AddBlock(b *block.Block) error {
 	return err
 }
 
+// PublicationError reports when block mutation must wait for a reopen.
+func (c *Chain) PublicationError() error {
+	c.mutationMu.Lock()
+	defer c.mutationMu.Unlock()
+	return c.publicationErr
+}
+
 // ChainWork returns the cumulative expected proof-of-work of the branch ending at hash.
 func (c *Chain) ChainWork(hash []byte) *big.Int {
 	c.mu.RLock()
@@ -166,6 +176,9 @@ func (c *Chain) ChainWork(hash []byte) *big.Int {
 }
 
 func (c *Chain) insertBlockLocked(b *block.Block) error {
+	if c.publicationErr != nil {
+		return c.publicationErr
+	}
 	hash := b.CalculateHash()
 	key := string(hash)
 	c.mu.RLock()
@@ -286,10 +299,10 @@ func (c *Chain) commitExtension(b *block.Block, hash []byte, totalWork *big.Int,
 	if err := c.hitCommitProbe(CommitAfterStore); err != nil {
 		return err
 	}
-	if err := c.storage.StoreChainState(&storage.ChainState{BestBlockHash: hash, Height: b.Header.Height}); err != nil {
-		return fmt.Errorf("failed to store chain state: %w", err)
+	if err := c.storeCanonicalMarker(hash, b.Header.Height); err != nil {
+		return err
 	}
-	if err := c.hitCommitProbe(CommitBeforePublish); err != nil {
+	if err := c.hitCommitProbe(CommitBeforePublish); err != nil && c.publicationErr == nil {
 		return err
 	}
 	c.publishCanonical(b, hash, totalWork, staged)
@@ -298,6 +311,21 @@ func (c *Chain) commitExtension(b *block.Block, hash []byte, totalWork *big.Int,
 	}
 	if parent != nil && parent.Header != nil {
 		c.consensus.UpdateDifficulty(b.Header.Timestamp.Sub(parent.Header.Timestamp))
+	}
+	return c.publicationErr
+}
+
+// storeCanonicalMarker records the visible generation. If its durability is
+// uncertain, the caller still publishes that generation in memory and the
+// chain refuses further block mutations until it is reopened.
+func (c *Chain) storeCanonicalMarker(hash []byte, height uint64) error {
+	err := c.storage.StoreChainState(&storage.ChainState{BestBlockHash: hash, Height: height})
+	if errors.Is(err, storage.ErrReplacementDurabilityUnknown) {
+		c.publicationErr = fmt.Errorf("canonical marker requires reopen: %w", err)
+		return nil
+	}
+	if err != nil {
+		return fmt.Errorf("failed to store chain state: %w", err)
 	}
 	return nil
 }
@@ -566,10 +594,10 @@ func (c *Chain) reorganizeTo(b *block.Block, hash []byte, totalWork *big.Int) er
 	if err := c.hitCommitProbe(CommitAfterStore); err != nil {
 		return err
 	}
-	if err := c.storage.StoreChainState(&storage.ChainState{BestBlockHash: hash, Height: b.Header.Height}); err != nil {
-		return fmt.Errorf("failed to store chain state: %w", err)
+	if err := c.storeCanonicalMarker(hash, b.Header.Height); err != nil {
+		return err
 	}
-	if err := c.hitCommitProbe(CommitBeforePublish); err != nil {
+	if err := c.hitCommitProbe(CommitBeforePublish); err != nil && c.publicationErr == nil {
 		return err
 	}
 
@@ -606,7 +634,7 @@ func (c *Chain) reorganizeTo(b *block.Block, hash []byte, totalWork *big.Int) er
 	if err := c.hitCommitProbe(CommitAfterPublish); err != nil {
 		return err
 	}
-	return nil
+	return c.publicationErr
 }
 
 func (c *Chain) appendNoticeLocked(connected, disconnected []*block.Block) {

@@ -16,19 +16,20 @@ import (
 
 // Chain represents the blockchain, managing blocks, chain state, and interactions with storage, UTXO set, and consensus.
 type Chain struct {
-	mutationMu    sync.Mutex
-	mu            sync.RWMutex             // mu protects concurrent access to chain fields.
-	blocks        map[string]*block.Block  // blocks is an in-memory cache of hash -> block.
-	blockByHeight map[uint64]*block.Block  // blockByHeight is an in-memory cache of height -> block.
-	bestBlock     *block.Block             // bestBlock is the current tip of the longest chain.
-	genesisBlock  *block.Block             // genesisBlock is the first block in the chain.
-	tipHash       []byte                   // tipHash is the hash of the current best block.
-	height        uint64                   // height is the current height of the chain (number of blocks).
-	config        *ChainConfig             // config holds the chain's configuration parameters.
-	storage       storage.StorageInterface // storage provides persistent storage for blocks and chain state.
-	UTXOSet       *utxo.UTXOSet            // UTXOSet manages the unspent transaction outputs.
-	consensus     *consensus.Consensus     // consensus handles the blockchain's consensus rules.
-	logger        *logger.Logger           // logger provides structured logging.
+	mutationMu     sync.Mutex
+	publicationErr error                    // guarded by mutationMu
+	mu             sync.RWMutex             // mu protects concurrent access to chain fields.
+	blocks         map[string]*block.Block  // blocks is an in-memory cache of hash -> block.
+	blockByHeight  map[uint64]*block.Block  // blockByHeight is an in-memory cache of height -> block.
+	bestBlock      *block.Block             // bestBlock is the current tip of the longest chain.
+	genesisBlock   *block.Block             // genesisBlock is the first block in the chain.
+	tipHash        []byte                   // tipHash is the hash of the current best block.
+	height         uint64                   // height is the current height of the chain (number of blocks).
+	config         *ChainConfig             // config holds the chain's configuration parameters.
+	storage        storage.StorageInterface // storage provides persistent storage for blocks and chain state.
+	UTXOSet        *utxo.UTXOSet            // UTXOSet manages the unspent transaction outputs.
+	consensus      *consensus.Consensus     // consensus handles the blockchain's consensus rules.
+	logger         *logger.Logger           // logger provides structured logging.
 
 	// Fork choice and finality fields.
 	// accumulatedDifficulty is the legacy sum of header difficulty values, kept for the
@@ -250,10 +251,8 @@ func (c *Chain) newUTXOSet() *utxo.UTXOSet {
 	return state
 }
 
-// createGenesisBlock creates the genesis block
-// createGenesisBlock creates the very first block in the blockchain.
-// It initializes the genesis block with predefined values and a coinbase transaction.
-func (c *Chain) createGenesisBlock() {
+// expectedGenesisBlock constructs the configured genesis block.
+func (c *Chain) expectedGenesisBlock() *block.Block {
 	genesis := &block.Block{
 		Header: &block.Header{
 			Version:       1,
@@ -274,7 +273,11 @@ func (c *Chain) createGenesisBlock() {
 	// Calculate Merkle root
 	genesis.Header.MerkleRoot = genesis.CalculateMerkleRoot()
 
-	// Calculate hash
+	return genesis
+}
+
+func (c *Chain) createGenesisBlock() {
+	genesis := c.expectedGenesisBlock()
 	hash := genesis.CalculateHash()
 
 	// Store genesis block
@@ -482,7 +485,8 @@ func (c *Chain) getBlockLocked(hash []byte) *block.Block {
 }
 
 // GetBlockByHeight returns a block by its height.
-// It first checks the in-memory cache, then iterates through blocks (less efficient) if not found.
+// A warm canonical index is one map lookup. A miss walks from the tip once and
+// stores every block on that walk, so a later scan does not repeat the walk.
 func (c *Chain) GetBlockByHeight(height uint64) *block.Block {
 	c.mu.Lock()
 	defer c.mu.Unlock()
@@ -490,24 +494,81 @@ func (c *Chain) GetBlockByHeight(height uint64) *block.Block {
 }
 
 func (c *Chain) getBlockByHeightLocked(height uint64) *block.Block {
-	// Try to get from in-memory cache first
-	if block, exists := c.blockByHeight[height]; exists {
-		return block
+	if b, ok := c.cachedHeightLocked(height); ok {
+		return b
 	}
+	if !c.fillDownLocked(height) {
+		c.rebuildCanonicalIndexLocked()
+	}
+	b, _ := c.cachedHeightLocked(height)
+	return b
+}
 
-	if height > c.height {
-		return nil
+func (c *Chain) cachedHeightLocked(height uint64) (*block.Block, bool) {
+	b, ok := c.blockByHeight[height]
+	if !ok {
+		return nil, false
+	}
+	if b == nil || b.Header == nil || b.Header.Height != height {
+		delete(c.blockByHeight, height)
+		return nil, false
+	}
+	return b, true
+}
+
+// fillDownLocked caches the canonical walk from the tip down through height.
+// One miss therefore makes every height on that walk a direct lookup.
+func (c *Chain) fillDownLocked(height uint64) bool {
+	if c.bestBlock == nil || c.bestBlock.Header == nil || height > c.height {
+		return false
 	}
 	current := c.bestBlock
-	for current != nil && current.Header.Height > height {
+	walk := make([]*block.Block, 0, c.bestBlock.Header.Height-height+1)
+	limit := int(c.height) + 2
+	for seen := 0; seen <= limit; seen++ {
+		if current == nil || current.Header == nil {
+			return false
+		}
+		walk = append(walk, current)
+		if current.Header.Height == height {
+			for _, item := range walk {
+				c.blockByHeight[item.Header.Height] = item
+			}
+			return true
+		}
+		if current.Header.Height == 0 || current.Header.Height < height {
+			return false
+		}
 		current = c.getBlockLocked(current.Header.PrevBlockHash)
 	}
-	if current != nil && current.Header.Height == height {
-		c.blockByHeight[height] = current
-		return current
-	}
+	return false
+}
 
-	return nil
+// rebuildCanonicalIndexLocked replaces the height map from the current tip.
+// It does not change stored blocks, work, or the UTXO set.
+func (c *Chain) rebuildCanonicalIndexLocked() {
+	next := make(map[uint64]*block.Block, c.height+1)
+	current := c.bestBlock
+	seen := make(map[string]struct{})
+	limit := int(c.height) + 2
+	for steps := 0; current != nil && current.Header != nil && steps <= limit; steps++ {
+		sum := current.CalculateHash()
+		key := string(sum)
+		if _, ok := seen[key]; ok {
+			break
+		}
+		seen[key] = struct{}{}
+		h := current.Header.Height
+		if _, ok := next[h]; ok {
+			break
+		}
+		next[h] = current
+		if h == 0 {
+			break
+		}
+		current = c.getBlockLocked(current.Header.PrevBlockHash)
+	}
+	c.blockByHeight = next
 }
 
 // GetBestBlock returns the current best block (tip) of the chain.
@@ -606,30 +667,16 @@ func (c *Chain) rebuildAccumulatedDifficulty() error {
 	// Initialize genesis
 	c.accumulatedDifficulty[0] = big.NewInt(0)
 
-	// Only rebuild for heights that actually have blocks
-	if c.height > 0 {
-		for h := uint64(1); h <= c.height; h++ {
-			// Check if we actually have a block at this height before calculating difficulty
-			block := c.getBlockByHeightLocked(h)
-			if block == nil {
-				// Skip this height if no block exists
-				// This can happen if the chain state is inconsistent
-				continue
-			}
-
-			// Calculate accumulated difficulty up to this height
-			accumulated := big.NewInt(0)
-			for height := uint64(1); height <= h; height++ {
-				blockAtHeight := c.getBlockByHeightLocked(height)
-				if blockAtHeight == nil {
-					// Skip this height if no block exists
-					continue
-				}
-				blockDiff := big.NewInt(int64(blockAtHeight.Header.Difficulty))
-				accumulated.Add(accumulated, blockDiff)
-			}
-			c.accumulatedDifficulty[h] = accumulated
+	// Retain the running legacy difficulty sum even if a cache miss rebuilds
+	// the height index and removes an earlier height from the current view.
+	accumulated := new(big.Int)
+	for h := uint64(1); h <= c.height; h++ {
+		current := c.getBlockByHeightLocked(h)
+		if current == nil {
+			continue
 		}
+		accumulated.Add(accumulated, new(big.Int).SetUint64(current.Header.Difficulty))
+		c.accumulatedDifficulty[h] = new(big.Int).Set(accumulated)
 	}
 
 	return nil

@@ -176,27 +176,28 @@ func (c *controller) diagnostic(w http.ResponseWriter, r *http.Request) {
 		bootstrapPaused = c.net.BootstrapPaused()
 	}
 	writeJSON(w, http.StatusOK, map[string]interface{}{
-		"software":         version.Software,
-		"protocol":         version.Protocol,
-		"release":          version.Release,
-		"network":          hex.EncodeToString(state.NetworkID),
-		"tip":              hex.EncodeToString(state.Tip),
-		"tip_scope":        "local",
-		"height":           state.Height,
-		"work":             work,
-		"difficulty":       c.chain.TipDifficulty(),
-		"state_digest":     hex.EncodeToString(digest),
-		"outstanding":      state.Outstanding,
-		"coinbase_paid":    state.CoinbasePaid,
-		"utxo_count":       len(utxos),
-		"peer_id":          peerID,
-		"peer_count":       peerCount,
-		"bootstrap_paused": bootstrapPaused,
-		"bootstrap_dials":  c.net.BootstrapDials(),
-		"health":           c.operationalHealth(state.Height, peerCount),
-		"goroutines":       runtime.NumGoroutine(),
-		"utxos":            utxos,
-		"mempool":          pending,
+		"software":                    version.Software,
+		"protocol":                    version.Protocol,
+		"release":                     version.Release,
+		"network":                     hex.EncodeToString(state.NetworkID),
+		"tip":                         hex.EncodeToString(state.Tip),
+		"tip_scope":                   "local",
+		"height":                      state.Height,
+		"work":                        work,
+		"difficulty":                  c.chain.TipDifficulty(),
+		"state_digest":                hex.EncodeToString(digest),
+		"outstanding":                 state.Outstanding,
+		"coinbase_paid":               state.CoinbasePaid,
+		"utxo_count":                  len(utxos),
+		"peer_id":                     peerID,
+		"peer_count":                  peerCount,
+		"bootstrap_paused":            bootstrapPaused,
+		"bootstrap_dials":             c.net.BootstrapDials(),
+		"publication_reopen_required": c.chain.PublicationError() != nil,
+		"health":                      c.operationalHealth(state.Height, peerCount),
+		"goroutines":                  runtime.NumGoroutine(),
+		"utxos":                       utxos,
+		"mempool":                     pending,
 	})
 }
 
@@ -299,6 +300,10 @@ func (c *controller) transaction(w http.ResponseWriter, r *http.Request) {
 	}
 	if r.Method != http.MethodPost {
 		http.Error(w, "method", http.StatusMethodNotAllowed)
+		return
+	}
+	if err := c.chain.PublicationError(); err != nil {
+		http.Error(w, err.Error(), http.StatusServiceUnavailable)
 		return
 	}
 	raw, err := io.ReadAll(io.LimitReader(r.Body, 1<<20))
@@ -551,6 +556,9 @@ func (c *controller) operationalHealth(height uint64, peers int) map[string]inte
 	if err := c.chain.OperationalCapacity(); err != nil {
 		capacity = err.Error()
 		readiness = "resource_limited"
+	}
+	if c.chain.PublicationError() != nil {
+		readiness = "reopen_required"
 	}
 	syncState := "unknown"
 	if height == 0 {

@@ -57,6 +57,7 @@ var (
 	advertiseAddresses []string
 	coinbaseScriptHex  string
 	mineInterval       time.Duration
+	mineTracePath      string
 	difficultyFactor   float64
 	retargetInterval   uint64
 	targetBlockTime    time.Duration
@@ -89,6 +90,7 @@ and wallet functionality.`,
 	rootCmd.PersistentFlags().StringSliceVar(&peerAddrs, "peer", nil, "explicit bootstrap multiaddr")
 	rootCmd.PersistentFlags().StringVar(&coinbaseScriptHex, "coinbase-script-hex", "", "hex scriptPubKey for mined coinbase outputs")
 	rootCmd.PersistentFlags().DurationVar(&mineInterval, "mine-interval", 0, "miner tick interval override")
+	rootCmd.PersistentFlags().StringVar(&mineTracePath, "mine-trace", "", "opt-in JSONL of mining attempts; elapsed time is not a consensus input or a header gap")
 	rootCmd.PersistentFlags().Float64Var(&difficultyFactor, "difficulty-factor", 0, "custom-network difficulty adjustment factor")
 	rootCmd.PersistentFlags().Uint64Var(&retargetInterval, "retarget-interval", 0, "custom-network retarget interval in blocks")
 	rootCmd.PersistentFlags().DurationVar(&targetBlockTime, "target-block-time", 0, "custom-network target block time")
@@ -107,6 +109,14 @@ and wallet functionality.`,
 }
 
 func runNode(cmd *cobra.Command, args []string) error {
+	startup := time.Now()
+	phase := startup
+	recordStartup := func(name string) {
+		now := time.Now()
+		fmt.Printf("ADRENO_STARTUP phase=%s elapsed_ns=%d total_ns=%d\n", name, now.Sub(phase).Nanoseconds(), now.Sub(startup).Nanoseconds())
+		phase = now
+	}
+
 	// Load configuration
 	if err := loadConfig(); err != nil {
 		return fmt.Errorf("failed to load config: %w", err)
@@ -143,10 +153,12 @@ func runNode(cmd *cobra.Command, args []string) error {
 		dataDir = "./data"
 	}
 
+	recordStartup("configuration")
 	nodeStorage, err := storageFactory.CreateStorage(storageType, dataDir)
 	if err != nil {
 		return fmt.Errorf("failed to create storage: %w", err)
 	}
+	recordStartup("store_open")
 	defer nodeStorage.Close()
 
 	chainConfig := chain.DefaultChainConfig()
@@ -177,8 +189,30 @@ func runNode(cmd *cobra.Command, args []string) error {
 	if err != nil {
 		return fmt.Errorf("failed to create chain: %w", err)
 	}
+	recordStartup("chain_reconstruction")
 	fmt.Printf("NetworkDigest: %x\n", chain.NetworkID())
 	fmt.Printf("Peer identity file: %s\n", filepath.Join(dataDir, "p2p.key"))
+	if mineTracePath != "" {
+		traceFile, err := os.OpenFile(mineTracePath, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0600)
+		if err != nil {
+			return fmt.Errorf("open mine trace: %w", err)
+		}
+		chain.GetConsensus().SetMineObserver(func(sample consensus.MineSample) {
+			line, err := json.Marshal(map[string]any{
+				"started_wall": sample.Started.Format(time.RFC3339Nano),
+				"elapsed_ns":   sample.Ended.Sub(sample.Started).Nanoseconds(),
+				"attempts":     sample.Attempts,
+				"stopped":      sample.Stopped,
+				"height":       sample.Height,
+				"difficulty":   sample.Difficulty,
+				"nonce":        sample.Nonce,
+				"header_unix":  sample.HeaderUnix,
+			})
+			if err == nil {
+				_, _ = traceFile.Write(append(line, '\n'))
+			}
+		})
+	}
 
 	mempoolConfig := mempool.DefaultMempoolConfig()
 	txPool := mempool.NewMempool(mempoolConfig)
@@ -248,19 +282,28 @@ func runNode(cmd *cobra.Command, args []string) error {
 		networkConfig.BootstrapPeers = append([]string(nil), peerAddrs...)
 	}
 	var workSync *nodesync.WorkSync
+	var incremental *nodesync.Incremental
+	syncLimiter := nodesync.NewLimiter(nodesync.DefaultLimits())
 	networkConfig.BeforeBootstrap = func(h host.Host) {
 		workSync = nodesync.NewWorkSync(h, chain)
+		workSync.SetLimiter(syncLimiter)
+		incremental = nodesync.NewIncremental(h, chain, syncLimiter, filepath.Join(dataDir, "sync-progress-v2.json"))
 		txRelay = nodesync.NewTxRelay(h, func(raw []byte) error {
+			if err := chain.PublicationError(); err != nil {
+				return err
+			}
 			_, err := acceptNetworkTransaction(txPool, raw)
 			return err
 		})
 	}
 
+	recordStartup("node_setup")
 	net, err = netpkg.NewNetwork(networkConfig, chain, txPool)
 	if err != nil {
 		return fmt.Errorf("failed to create network: %w", err)
 	}
 
+	recordStartup("network_initialization")
 	// Set up logging
 	logger := setupLogger()
 
@@ -555,6 +598,9 @@ func runNode(cmd *cobra.Command, args []string) error {
 				// Handle transaction message content
 				switch content := networkMsg.Content.(type) {
 				case *proto_net.Message_TransactionMessage:
+					if chain.PublicationError() != nil {
+						continue
+					}
 					startTime := time.Now()
 					tx, err := acceptNetworkTransaction(txPool, content.TransactionMessage.TransactionData)
 					if err != nil {
@@ -600,15 +646,25 @@ func runNode(cmd *cobra.Command, args []string) error {
 			logger.Info("Block mined: Height=%d Hash=%x", minedBlock.Header.Height, minedBlock.CalculateHash())
 		})
 	}
-	if workSync != nil {
+	if workSync != nil || incremental != nil {
 		var inflight sync.Map
 		pullPeer := func(id peer.ID) {
 			if _, loaded := inflight.LoadOrStore(id, struct{}{}); loaded {
 				return
 			}
 			defer inflight.Delete(id)
-			if err := workSync.Pull(context.Background(), id); err != nil && err != nodesync.ErrIncompatibleNetwork {
-				logger.Warn("work sync from %s: %v", id.String(), err)
+			var err error
+			if incremental != nil {
+				err = incremental.Pull(context.Background(), id)
+			}
+			if incremental == nil || (err != nil && nodesync.Unsupported(err)) {
+				if workSync == nil {
+					return
+				}
+				err = workSync.Pull(context.Background(), id)
+			}
+			if err != nil && err != nodesync.ErrIncompatibleNetwork && err != nodesync.ErrBackoff {
+				logger.Warn("history sync from %s: %v", id.String(), err)
 			}
 		}
 		net.SetOnConnected(func(id peer.ID) {
@@ -642,6 +698,7 @@ func runNode(cmd *cobra.Command, args []string) error {
 		if err != nil {
 			return err
 		}
+		recordStartup("readiness_publication")
 		fmt.Printf("ADRENO_READY control=%s\n", bound)
 		fmt.Printf("ADRENO_PEER %s\n", advertiseAddr(net.GetHost()))
 		fmt.Printf("ADRENO_NETWORK %s\n", hex.EncodeToString(chain.NetworkID()))

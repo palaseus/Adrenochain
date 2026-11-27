@@ -98,3 +98,42 @@ func TestBlockSizeMatchesWireEncoding(t *testing.T) {
 	require.NoError(t, err)
 	require.EqualValues(t, len(txEncoded), chain.getTransactionSize(b.Transactions[0]))
 }
+
+type uncertainMarkerStore struct {
+	storage.StorageInterface
+	uncertain bool
+}
+
+func (s *uncertainMarkerStore) StoreChainState(state *storage.ChainState) error {
+	if err := s.StorageInterface.StoreChainState(state); err != nil {
+		return err
+	}
+	if s.uncertain {
+		return storage.ErrReplacementDurabilityUnknown
+	}
+	return nil
+}
+
+func TestVisibleMarkerPublishesAndRequiresReopen(t *testing.T) {
+	store, err := storage.NewStorage(&storage.StorageConfig{DataDir: t.TempDir()})
+	require.NoError(t, err)
+	defer store.Close()
+	s := &uncertainMarkerStore{StorageInterface: store}
+	cfg, cc := DefaultChainConfig(), consensus.DefaultConsensusConfig()
+	node, err := NewChain(cfg, cc, s)
+	require.NoError(t, err)
+	next := createEmptyTestBlock(node.GetBestBlock(), 1, 1)
+	s.uncertain = true
+	require.ErrorIs(t, node.AddBlock(next), storage.ErrReplacementDurabilityUnknown)
+	marker, err := store.GetChainState()
+	require.NoError(t, err)
+	require.Equal(t, marker.BestBlockHash, node.GetTipHash())
+	require.EqualValues(t, 1, node.GetHeight())
+	require.ErrorIs(t, node.AddBlock(createEmptyTestBlock(next, 2, 1)), storage.ErrReplacementDurabilityUnknown)
+	s.uncertain = false
+	reopened, err := NewChain(cfg, cc, s)
+	require.NoError(t, err)
+	require.NoError(t, reopened.PublicationError())
+	require.Equal(t, node.GetTipHash(), reopened.GetTipHash())
+	require.Equal(t, node.UTXOSet.GetStats(), reopened.UTXOSet.GetStats())
+}

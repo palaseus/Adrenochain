@@ -28,6 +28,9 @@ func (c *Chain) recheckStoredBlock(height uint64, current *block.Block) error {
 		return fmt.Errorf("stored block at height %d has a merkle root that does not match its transactions", height)
 	}
 	if height == 0 {
+		if !bytes.Equal(current.CalculateHash(), c.expectedGenesisBlock().CalculateHash()) {
+			return fmt.Errorf("stored genesis does not match the configured genesis")
+		}
 		return nil
 	}
 	if err := c.consensus.ValidateBlock(current, c.blockByHeight[height-1]); err != nil {

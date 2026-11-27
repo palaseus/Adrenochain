@@ -234,6 +234,9 @@ func (m *Miner) mineNextBlockWithStop(stop <-chan struct{}) error {
 		return fmt.Errorf("mining stopped")
 	default:
 	}
+	if err := m.chain.PublicationError(); err != nil {
+		return err
+	}
 	// Get the current best block
 	bestBlock := m.chain.GetBestBlock()
 	if bestBlock == nil {

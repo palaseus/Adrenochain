@@ -1,0 +1,9 @@
+# Difficulty comparison for a later decision
+
+No consensus parameter changed. The active rule remains the two-block adjustment with factor 4 on the custom endurance profile, and the devnet interval of 2,016 with factor 2. This note only compares the existing 2,760-trial series in `artifacts/hardening/verification/xi/simulation/comparison.json`.
+
+Window 16 is the strongest of the already measured discrete choices for the shocks in that series. It recovered from a 100× hash-rate increase in about 89 seconds, while window 2,016 took a median 5,501 seconds and did not recover in the 100× loss trials. Window 16 also had the lowest filtered tail after dominant loss, bursts, and a prolonged low rate, with median trial p99 values near 53–59 seconds. The current two-block window had the worst completed gap under the bounded backward-clock proxy, about 55,487 seconds against 2,289 seconds when creation timestamps were used. A low tail by itself can mean blocks are arriving too quickly, so it is not a reason to activate a rule.
+
+The ASERT-like model held a median trial mean near the 10-second target in the stable series. An exponent window of 32 was close. Neither is specified as an integer consensus function here. A continuous integer target would need an explicit encoding, a work-rounding rule, and bounds before it could be a prototype. LWMA-like recovery from a 100× loss was slower than the DigiShield-like model in that series. A complete miner outage still stops any block-triggered adjustment. A median-time floor does not create blocks while every miner is gone.
+
+Recommendation: keep the active parameters. The next research step is an isolated integer prototype of a 16-block window and an anchored per-block rule, fed by `--mine-trace` samples rather than by header gaps. Header timestamps remain the consensus clock. Elapsed mining time is instrumentation only. Activation still requires the consensus-change gates and owner approval.

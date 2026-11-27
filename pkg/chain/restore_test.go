@@ -171,3 +171,38 @@ func snapshotData(t *testing.T, dir string) map[string][]byte {
 	}
 	return out
 }
+
+func TestConfiguredGenesisCommitment(t *testing.T) {
+	cfg, cc := DefaultChainConfig(), testConsensusConfig()
+	store, err := storage.NewStorage(&storage.StorageConfig{DataDir: t.TempDir()})
+	require.NoError(t, err)
+	defer store.Close()
+	node, err := NewChain(cfg, cc, store)
+	require.NoError(t, err)
+	expected := node.expectedGenesisBlock()
+	require.NoError(t, node.recheckStoredBlock(0, expected))
+	reopened, err := NewChain(cfg, cc, store)
+	require.NoError(t, err)
+	require.Equal(t, expected.CalculateHash(), reopened.GetGenesisBlock().CalculateHash())
+
+	cases := []struct {
+		name   string
+		change func(*block.Block)
+	}{
+		{"header", func(b *block.Block) { b.Header.Timestamp = b.Header.Timestamp.Add(time.Second) }},
+		{"difficulty", func(b *block.Block) { b.Header.Difficulty++ }},
+		{"allocation", func(b *block.Block) { b.Transactions[0].Outputs[0].Value++ }},
+		{"recipient", func(b *block.Block) { b.Transactions[0].Outputs[0].ScriptPubKey = []byte("other-lock") }},
+		{"transaction", func(b *block.Block) { b.Transactions[0].LockTime++ }},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			b := node.expectedGenesisBlock()
+			tc.change(b)
+			b.Transactions[0].Hash = b.Transactions[0].CalculateHash()
+			b.Header.MerkleRoot = b.CalculateMerkleRoot()
+			require.Equal(t, node.NetworkID(), b.Header.PrevBlockHash)
+			require.ErrorContains(t, node.recheckStoredBlock(0, b), "configured genesis")
+		})
+	}
+}

@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"math/big"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/palaseus/adrenochain/pkg/block"
@@ -58,6 +59,37 @@ type Consensus struct {
 	// Finality-related fields
 	finalityDepth uint64            // finalityDepth is the number of blocks required for finality
 	checkpoints   map[uint64][]byte // checkpoints stores known good block hashes at specific heights
+	mineObserver  atomic.Pointer[mineObserverFunc]
+}
+
+// MineSample is opt-in instrumentation. It is not a consensus input.
+// HeaderUnix is the timestamp committed in the header. Elapsed wall time
+// between Started and Ended is not a header gap and is not solve-time proof.
+type MineSample struct {
+	Started    time.Time
+	Ended      time.Time
+	Attempts   uint64
+	Stopped    bool
+	Height     uint64
+	Difficulty uint64
+	Nonce      uint64
+	HeaderUnix int64
+}
+
+type mineObserverFunc func(MineSample)
+
+// SetMineObserver installs a callback invoked after a mining attempt finishes.
+// A nil callback disables it. The callback must not re-enter consensus.
+func (c *Consensus) SetMineObserver(fn func(MineSample)) {
+	if c == nil {
+		return
+	}
+	if fn == nil {
+		c.mineObserver.Store(nil)
+		return
+	}
+	wrapped := mineObserverFunc(fn)
+	c.mineObserver.Store(&wrapped)
 }
 
 // ConsensusConfig holds configuration parameters for the consensus mechanism.
@@ -534,15 +566,23 @@ func (c *Consensus) MineBlock(block *block.Block, stopChan <-chan struct{}) erro
 		return fmt.Errorf("difficulty is outside the proof-of-work range")
 	}
 	target := c.calculateTarget(block.Header.Difficulty)
+	started := time.Now()
+	var attempts uint64
+	stopped := false
+	found := false
 
 	// Try different nonces
 	for nonce := uint64(0); nonce < ^uint64(0); nonce++ {
 		select {
 		case <-stopChan:
-			return fmt.Errorf("mining stopped")
+			stopped = true
 		default:
 			// Continue mining
 		}
+		if stopped {
+			break
+		}
+		attempts++
 
 		// Set nonce
 		block.Header.Nonce = nonce
@@ -552,10 +592,28 @@ func (c *Consensus) MineBlock(block *block.Block, stopChan <-chan struct{}) erro
 
 		// Check if hash meets target
 		if c.hashLessThan(hash, target) {
-			return nil // Block mined successfully
+			found = true
+			break
 		}
 	}
-
+	if obs := c.mineObserver.Load(); obs != nil && *obs != nil {
+		(*obs)(MineSample{
+			Started:    started,
+			Ended:      time.Now(),
+			Attempts:   attempts,
+			Stopped:    stopped,
+			Height:     block.Header.Height,
+			Difficulty: block.Header.Difficulty,
+			Nonce:      block.Header.Nonce,
+			HeaderUnix: block.Header.Timestamp.Unix(),
+		})
+	}
+	if stopped {
+		return fmt.Errorf("mining stopped")
+	}
+	if found {
+		return nil
+	}
 	return fmt.Errorf("failed to find valid nonce")
 }
 

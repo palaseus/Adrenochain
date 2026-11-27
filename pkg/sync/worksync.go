@@ -45,9 +45,22 @@ type workFrame struct {
 }
 
 // WorkSync serves and pulls canonical histories over an authenticated libp2p stream.
+// Above maxWorkSyncHeight the legacy server sends status and then stops. That
+// cap is not a consensus rule. Peers that speak IncrementalProtocolID continue
+// with bounded pages and no height ceiling. A shared Limiter, when set, applies
+// the same byte and stream budgets to this older protocol.
 type WorkSync struct {
 	host  host.Host
 	chain *chain.Chain
+	lim   *Limiter
+}
+
+// SetLimiter attaches the process-wide sync budget. A nil limiter preserves
+// the historical per-frame behavior used by existing callers.
+func (w *WorkSync) SetLimiter(lim *Limiter) {
+	if w != nil {
+		w.lim = lim
+	}
 }
 
 // NewWorkSync registers the stream handler on host.
@@ -74,22 +87,28 @@ func (w *WorkSync) Pull(ctx context.Context, id peer.ID) error {
 	// Pull runs on peers that are already connected. NewStream would dial
 	// again, which reconnects a peer an operator just disconnected.
 	ctx = network.WithNoDial(ctx, "work sync does not dial")
+	if err := w.acquire(id); err != nil {
+		return err
+	}
+	defer w.release(id)
 	stream, err := w.host.NewStream(ctx, id, protocol.ID(WorkProtocolID))
 	if err != nil {
 		return fmt.Errorf("open work sync stream: %w", err)
 	}
 	defer stream.Close()
-	_ = stream.SetDeadline(time.Now().Add(30 * time.Second))
+	_ = stream.SetReadDeadline(time.Now().Add(10 * time.Second))
+	_ = stream.SetWriteDeadline(time.Now().Add(20 * time.Second))
 	local, err := w.localStatus()
 	if err != nil {
 		return err
 	}
-	if err := writeFrame(stream, workFrame{Kind: "status", Status: &local}); err != nil {
+	if err := writeFrame(stream, workFrame{Kind: "status", Status: &local}, w.charger(id)); err != nil {
 		return err
 	}
 	var blocks int
 	for {
-		frame, err := readFrame(stream)
+		_ = stream.SetReadDeadline(time.Now().Add(10 * time.Second))
+		frame, err := readFrame(stream, w.charger(id))
 		if err == io.EOF {
 			break
 		}
@@ -127,11 +146,16 @@ func (w *WorkSync) Pull(ctx context.Context, id peer.ID) error {
 
 func (w *WorkSync) handle(stream network.Stream) {
 	defer stream.Close()
-	_ = stream.SetDeadline(time.Now().Add(30 * time.Second))
 	if w == nil || w.chain == nil {
 		return
 	}
-	request, err := readFrame(stream)
+	remote := stream.Conn().RemotePeer()
+	if err := w.acquire(remote); err != nil {
+		return
+	}
+	defer w.release(remote)
+	_ = stream.SetReadDeadline(time.Now().Add(10 * time.Second))
+	request, err := readFrame(stream, w.charger(remote))
 	if err != nil || request.Status == nil {
 		return
 	}
@@ -139,7 +163,8 @@ func (w *WorkSync) handle(stream network.Stream) {
 	if err != nil {
 		return
 	}
-	if err := writeFrame(stream, workFrame{Kind: "status", Status: &local}); err != nil {
+	_ = stream.SetWriteDeadline(time.Now().Add(20 * time.Second))
+	if err := writeFrame(stream, workFrame{Kind: "status", Status: &local}, w.charger(remote)); err != nil {
 		return
 	}
 	if request.Status.Network != local.Network {
@@ -165,10 +190,33 @@ func (w *WorkSync) handle(stream network.Stream) {
 		if err != nil {
 			return
 		}
-		if err := writeFrame(stream, workFrame{Kind: "block", Block: raw}); err != nil {
+		if err := writeFrame(stream, workFrame{Kind: "block", Block: raw}, w.charger(remote)); err != nil {
 			return
 		}
 	}
+}
+
+func (w *WorkSync) charger(id peer.ID) func(int) error {
+	return func(n int) error {
+		if w == nil || w.lim == nil {
+			return nil
+		}
+		return w.lim.Charge(id.String(), n)
+	}
+}
+
+func (w *WorkSync) acquire(id peer.ID) error {
+	if w == nil || w.lim == nil {
+		return nil
+	}
+	return w.lim.Acquire(id.String())
+}
+
+func (w *WorkSync) release(id peer.ID) {
+	if w == nil || w.lim == nil {
+		return
+	}
+	w.lim.Release(id.String())
 }
 
 func (w *WorkSync) localStatus() (workStatus, error) {
@@ -196,13 +244,18 @@ func benignSyncAdd(err error) bool {
 	return text == "block already exists" || text == "genesis block is created with the chain"
 }
 
-func writeFrame(w io.Writer, frame workFrame) error {
+func writeFrame(w io.Writer, frame workFrame, charge func(int) error) error {
 	payload, err := json.Marshal(frame)
 	if err != nil {
 		return err
 	}
-	if len(payload) > maxWorkFrame {
+	if len(payload) == 0 || len(payload) > maxWorkFrame {
 		return fmt.Errorf("work sync frame is too large")
+	}
+	if charge != nil {
+		if err := charge(len(payload) + 4); err != nil {
+			return err
+		}
 	}
 	var hdr [4]byte
 	binary.BigEndian.PutUint32(hdr[:], uint32(len(payload)))
@@ -213,14 +266,19 @@ func writeFrame(w io.Writer, frame workFrame) error {
 	return err
 }
 
-func readFrame(r io.Reader) (workFrame, error) {
+func readFrame(r io.Reader, charge func(int) error) (workFrame, error) {
 	var hdr [4]byte
 	if _, err := io.ReadFull(r, hdr[:]); err != nil {
 		return workFrame{}, err
 	}
 	n := binary.BigEndian.Uint32(hdr[:])
-	if n > maxWorkFrame {
+	if n == 0 || n > maxWorkFrame {
 		return workFrame{}, fmt.Errorf("work sync frame is too large")
+	}
+	if charge != nil {
+		if err := charge(int(n) + 4); err != nil {
+			return workFrame{}, err
+		}
 	}
 	buf := make([]byte, n)
 	if _, err := io.ReadFull(r, buf); err != nil {

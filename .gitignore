@@ -102,6 +102,8 @@ adrenochain
 TODO.md
 COMPREHENSIVE_AUDIT_REPORT.md
 AUDIT_REPORT.md
+# Local engineering constitution. Not part of the published tree.
+AGENTS.md
 
 # Test files and generated content
 # test.pdf is a committed test fixture for pkg/pdf tests; generated PDFs remain ignored

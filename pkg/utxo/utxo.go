@@ -997,7 +997,10 @@ func (us *UTXOSet) ValidateBlockTransactions(b *block.Block) error {
 	if b == nil || b.Header == nil {
 		return fmt.Errorf("block or header is nil")
 	}
-	staged := us.snapshot()
+	return us.validationSnapshot(b).validateTransactions(b)
+}
+
+func (staged *UTXOSet) validateTransactions(b *block.Block) error {
 	seen := make(map[string]bool)
 	for i, tx := range b.Transactions {
 		if err := tx.IsValid(); err != nil {
@@ -1021,6 +1024,30 @@ func (us *UTXOSet) ValidateBlockTransactions(b *block.Block) error {
 		}
 	}
 	return nil
+}
+
+// validationSnapshot projects exactly the state read by coinbase-only validation.
+// Other blocks retain a full snapshot for ordered spends and authorization.
+func (us *UTXOSet) validationSnapshot(b *block.Block) *UTXOSet {
+	if len(b.Transactions) != 1 || b.Transactions[0] == nil || len(b.Transactions[0].Inputs) != 0 {
+		return us.snapshot()
+	}
+	tx := b.Transactions[0]
+	staged := NewUTXOSet()
+	us.mu.RLock()
+	defer us.mu.RUnlock()
+	for i, output := range tx.Outputs {
+		if output == nil {
+			continue // The common validator rejects malformed output before use.
+		}
+		key := us.makeKey(tx.Hash, uint32(i))
+		if existing := us.utxos[key]; existing != nil {
+			staged.utxos[key] = cloneUTXO(existing)
+		}
+		address := us.extractAddress(output.ScriptPubKey)
+		staged.balances[address] = us.balances[address]
+	}
+	return staged
 }
 
 // Clone returns a deep copy of the set. Callers can replay or discard it
