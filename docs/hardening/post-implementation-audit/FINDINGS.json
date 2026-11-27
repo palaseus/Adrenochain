@@ -1,0 +1,304 @@
+{
+  "audit": "post-implementation-2026-11-27",
+  "clock": "2026-11-27T07:33:48-06:00",
+  "candidate_source_before": "b0fc412848986252e936affc8771568de4851eec9267fa0471d8f120f628e364",
+  "candidate_source_after": "95f40ad2e1c137a82d5adff152ff711ec4031cbe314918e42416ba4bd9b47449",
+  "qualified_binary_unchanged": "96d8b1fb0fdea72054cec02efd13c8208dcf03e5d78ddee2b4612f47d3a6a9a7",
+  "inspected_not_defects": [
+    {
+      "id": "F1",
+      "summary": "Configured genesis is the only proof-of-work exemption. AddBlock rejects height 0. Restart compares the full header to expectedGenesisBlock before skipping ProofOfWorkMet.",
+      "disposition": "NOT_A_DEFECT",
+      "basis": "source inspection of pkg/chain/chain.go expectedGenesisBlock, pkg/chain/recovery.go, pkg/chain/forkchoice.go. Existing genesis identity tests were not rerun."
+    },
+    {
+      "id": "F2",
+      "summary": "authorizePQ returns ErrUnauthorized when any descriptor key fails. A valid classical half does not accept a failed ML-DSA half, and the reverse is also rejected.",
+      "disposition": "NOT_A_DEFECT_IN_THE_FUNCTION_READ",
+      "basis": "pkg/txauth/auth.go authorizePQ. txauth tests were not rerun. The independent checker rejects a damaged classical half locally and a damaged ML-DSA half only through verify65."
+    }
+  ],
+  "findings": [
+    {
+      "id": "AUDIT-01",
+      "title": "Nested health hid an uncertain canonical publication",
+      "severity": "MEDIUM",
+      "class": "confirmed",
+      "component": "cmd/gochain operational health and pkg/health ChainHealthChecker",
+      "source_before": "b0fc412848986252e936affc8771568de4851eec9267fa0471d8f120f628e364",
+      "locations": [
+        "candidates/xxii-b/cmd/gochain/control.go operationalHealth",
+        "candidates/xxii-b/pkg/health/blockchain_checks.go Check"
+      ],
+      "description": "controller.status already exposed publication_reopen_required. operationalHealth still returned liveness live and storage_integrity startup_replay_verified. ChainHealthChecker returned healthy without reading PublicationError.",
+      "preconditions": "storeCanonicalMarker observed ErrReplacementDurabilityUnknown, published the generation in memory, and set publicationErr.",
+      "reachability": "Any status poll or ChainHealthChecker.Check after that fence.",
+      "consequences": "An operator or a monitor that trusts the nested health object can keep treating a node that must reopen as healthy. Block admission at the HTTP, relay, network, and miner edges was already fenced.",
+      "root_cause": "The health objects were written before the publication fence and were not updated when the fence was added.",
+      "correction": "operationalHealth and ChainHealthChecker now report degraded / reopen_required when PublicationError is set. SetPublicationErrorForTest installs the fence without a disk fault.",
+      "disposition": "CORRECTED_IN_SOURCE_NOT_IN_BINARY_96d8b1fb",
+      "regression": "cmd/gochain TestLocalHealthStartupIsolationCapacityAndRecovery",
+      "mutation": "docs/hardening/post-implementation-audit/evidence/health-mutation-fail.log"
+    },
+    {
+      "id": "AUDIT-02",
+      "title": "Sealed mempool evicts without comparing the incoming fee",
+      "severity": "HIGH",
+      "class": "confirmed",
+      "component": "pkg/mempool",
+      "locations": [
+        "candidates/xxii-b/pkg/mempool/mempool.go evictLowFeeTransactions"
+      ],
+      "description": "When the pool is full, eviction pops the lowest-fee resident until enough bytes are free. It does not require the newcomer to pay a strictly greater exact fee, and equal fee does not retain the resident.",
+      "preconditions": "AddTransaction on the sealed pool, currentSize plus the new transaction exceeds maxSize, and at least one resident exists.",
+      "reachability": "Local mempool admission. Not the qualified policy binary 388b8d0f.",
+      "consequences": "A lower-fee transaction can remove a higher-fee resident. This is local policy, not consensus validity.",
+      "root_cause": "The sealed Native V2 tree did not integrate opt/v2mempool. The qualified exact comparison, bits.Mul64, remains outside this binary.",
+      "correction": "Not applied. Integrating it here would replace the sealed pool and could not be requalified while the XIII generator is the heavy job.",
+      "disposition": "OPEN_INTEGRATION_NOT_STARTED"
+    },
+    {
+      "id": "AUDIT-03",
+      "title": "Sealed mempool orders by the declared Fee field",
+      "severity": "HIGH",
+      "class": "confirmed",
+      "component": "pkg/mempool",
+      "locations": [
+        "candidates/xxii-b/pkg/mempool/mempool.go calculateFeeRate"
+      ],
+      "description": "Fee rate is tx.Fee divided by the mempool size estimate. Authoritative coinbase accounting uses CalculateFee, the input sum minus the output sum.",
+      "preconditions": "A consensus-valid transaction whose declared Fee differs from the value it actually leaves unspent.",
+      "reachability": "Mempool ordering, eviction priority, and GetTransactionsForBlock. Block validation still caps the coinbase at subsidy plus actual fees.",
+      "consequences": "A transaction can buy mempool priority without paying that fee in the block. The block can still be valid. Miners using this pool can prefer cheap transactions.",
+      "root_cause": "Same as AUDIT-02. Declared fee and actual fee were not unified in the sealed pool.",
+      "correction": "Not applied.",
+      "disposition": "OPEN_INTEGRATION_NOT_STARTED"
+    },
+    {
+      "id": "AUDIT-04",
+      "title": "Mempool treats LockTime as a unix timestamp",
+      "severity": "MEDIUM",
+      "class": "confirmed",
+      "component": "pkg/mempool",
+      "locations": [
+        "candidates/xxii-b/pkg/mempool/mempool.go validateTransactionSecurity"
+      ],
+      "description": "A nonzero LockTime greater than time.Now().Unix() is rejected. Consensus does not compare LockTime with time or height, except that a coinbase locktime must equal the block height and validateAmounts rejects a locktime above 2^32-1.",
+      "preconditions": "A non-coinbase transaction with LockTime set to a future unix time that is still at most 2^32-1.",
+      "reachability": "Every mempool admission, including Native V2 spends.",
+      "consequences": "A consensus-valid transaction can be refused by the local pool. The check uses the wall clock, so admission is not a pure function of the transaction.",
+      "root_cause": "Legacy mempool policy. Owner decision C recommends leaving locktime unenforced. That recommendation was not activated, and this check is the opposite local policy.",
+      "correction": "Not applied. Changing it is an admission-policy decision.",
+      "disposition": "OPEN_OWNER_POLICY"
+    },
+    {
+      "id": "AUDIT-05",
+      "title": "Fee and apply paths reject locktime above 2^32-1",
+      "severity": "LOW",
+      "class": "confirmed",
+      "component": "pkg/utxo validateAmounts",
+      "locations": [
+        "candidates/xxii-b/pkg/utxo/utxo.go validateAmounts"
+      ],
+      "description": "The V2 authorization preimage encodes locktime as u64. CalculateFee and ApplyBlock call validateAmounts, which rejects LockTime > math.MaxUint32. Native ValidateSpend does not.",
+      "preconditions": "A spend whose locktime does not fit in uint32, included in a block.",
+      "reachability": "checkEconomy via blockFees, and mutateBlock.",
+      "consequences": "The node rejects a transaction the V2 codec and the independent preimage can represent. No qualified profile uses such a locktime. Tightening or removing the check would be a consensus change.",
+      "root_cause": "The legacy signature-format limit was left on the shared amount check.",
+      "correction": "Not applied.",
+      "disposition": "OPEN_OWNER_POLICY"
+    },
+    {
+      "id": "AUDIT-06",
+      "title": "In-pool parent lookup uses the envelope hash",
+      "severity": "INFORMATIONAL",
+      "class": "architectural_limitation",
+      "component": "pkg/mempool",
+      "locations": [
+        "candidates/xxii-b/pkg/mempool/mempool.go producerInMempool"
+      ],
+      "description": "The mempool map is keyed by CalculateHash. producerInMempool looks for PrevTxHash in that map. Native V2 previous outputs are IntentIDs, which are not envelope hashes.",
+      "preconditions": "A child and its unconfirmed parent both present in the sealed pool.",
+      "reachability": "Admission requires the previous output to exist in the chain UTXO set, so an unconfirmed parent does not make its child admissible. The ordering branch is latent.",
+      "consequences": "Package selection of an unconfirmed Native V2 parent is unsupported. This is not a demonstrated path that puts an invalid child into a block.",
+      "root_cause": "V1 identity was not replaced when Native V2 outpoints moved to IntentID.",
+      "correction": "Not applied. Belongs with the V2 mempool integration.",
+      "disposition": "OPEN_LATENT"
+    },
+    {
+      "id": "AUDIT-07",
+      "title": "Legacy work sync has no aggregate byte budget",
+      "severity": "MEDIUM",
+      "class": "architectural_limitation",
+      "component": "pkg/sync/worksync.go",
+      "locations": [
+        "candidates/xxii-b/pkg/sync/worksync.go handle",
+        "candidates/xxii-b/pkg/sync/worksync.go Pull"
+      ],
+      "description": "A peer with greater or equal work sends heights 1..tip. Caps are 10000 blocks, 8 MiB frames, and 30 seconds on one stream. Pull can be repeated. Equal work is applied through AddBlock.",
+      "preconditions": "An operator connects the legacy work protocol to an untrusted peer and pulls more than once.",
+      "reachability": "WorkSync.Pull and the stream handler. XIII incremental sync is a different program and was not this code path.",
+      "consequences": "Repeated pulls multiply historical validation. Fork choice is unchanged: isBetterChain and insertBlockLocked replace the tip only when accumulated work is strictly greater.",
+      "root_cause": "The equal-work send was added so a peer can validate a tie. No aggregate budget was added with it.",
+      "correction": "Not applied. Owner decision G says not to extend this protocol.",
+      "disposition": "OPEN_KNOWN_LIMITATION"
+    },
+    {
+      "id": "AUDIT-08",
+      "title": "Capacity accounting skips pending files",
+      "severity": "LOW",
+      "class": "confirmed",
+      "component": "pkg/storage",
+      "locations": [
+        "candidates/xxii-b/pkg/storage/storage.go admitBytes"
+      ],
+      "description": "admitBytes ignores names that start with .pending- and ignores the destination name being replaced. A crash between CreateTemp and Remove can leave pending files that later admissions do not count.",
+      "preconditions": "maxDataBytes is set, and pending files remain in the data directory.",
+      "reachability": "Every writeJSONAtomic admission check after such files exist.",
+      "consequences": "The configured directory cap can be exceeded by files the accountant does not see. Normal returns still Remove the temp name. This is not a consensus bug.",
+      "root_cause": "Pending files were excluded so a replacement is not double-counted. Abandoned temps were excluded with them.",
+      "correction": "Not applied. Counting them is the conservative change and needs a storage test on a quiet machine.",
+      "disposition": "OPEN"
+    },
+    {
+      "id": "AUDIT-09",
+      "title": "Mempool.AddTransaction does not read the publication fence",
+      "severity": "LOW",
+      "class": "confirmed",
+      "component": "pkg/mempool and embedders",
+      "locations": [
+        "candidates/xxii-b/pkg/mempool/mempool.go AddTransaction"
+      ],
+      "description": "HTTP submission, relay, the network handler, and the miner return before admission or template creation when PublicationError is set. AddTransaction itself does not.",
+      "preconditions": "A caller in the same process invokes AddTransaction while the chain is fenced.",
+      "reachability": "In-process embedders. The node edges that were read do not take this path.",
+      "consequences": "The local pool can gain a transaction while the chain will not mine it. Restart drops the pool. Canonical state is not mutated by AddTransaction.",
+      "root_cause": "The fence was applied at the node edges, not inside the pool.",
+      "correction": "Not applied. The health report now shows the fence. Pushing the check into the pool is a separate policy change.",
+      "disposition": "OPEN"
+    },
+    {
+      "id": "AUDIT-10",
+      "title": "V1 miner template does not reserve coinbase bytes",
+      "severity": "MEDIUM",
+      "class": "confirmed_by_source_not_executed",
+      "component": "pkg/miner",
+      "locations": [
+        "candidates/xxii-b/pkg/miner/miner.go createNewBlock"
+      ],
+      "description": "The byte and verification-budget loop runs only when NativeV2 is true. The V1 path fills GetTransactionsForBlock up to MaxBlockSize and then prepends a coinbase.",
+      "preconditions": "NativeV2() is false, and the selected transactions plus header plus coinbase exceed MaxBlockSize under GetBlockSize.",
+      "reachability": "V1 mining. The Native V2 branch measures the coinbase first and stops before the cap. Distributed Native V2 runs used that branch.",
+      "consequences": "A V1 miner can produce a block insertBlockLocked rejects for size. That is a liveness failure of the miner, not an acceptance of an invalid block.",
+      "root_cause": "The reservation was added for Native V2 and not shared with the older path.",
+      "correction": "Not applied. The miner package was not executed in this audit. The validator must not be weakened to accept the oversized block.",
+      "disposition": "OPEN"
+    },
+    {
+      "id": "AUDIT-11",
+      "title": "Qualified binary and post-audit source are no longer the same candidate",
+      "severity": "INFORMATIONAL",
+      "class": "identity",
+      "component": "candidates/xxii-b",
+      "description": "The health correction changed the dirty-tree fingerprint. evidence/v2/gochain was not rebuilt. candidates/xxii-b/gochain remains the older worktree binary.",
+      "consequences": "Pass results for 96d8b1fb must not be cited as results of fingerprint 95f40ad2. The health fix and the mempool cap must not be cited as present in 96d8b1fb.",
+      "disposition": "RECORDED"
+    },
+    {
+      "id": "AUDIT-12",
+      "title": "cmd/security can report PASS for a scanner that found issues",
+      "severity": "INFORMATIONAL",
+      "class": "claim_hazard",
+      "component": "pkg/security/real_security_validator.go",
+      "locations": [
+        "candidates/xxii-b/pkg/security/real_security_validator.go"
+      ],
+      "description": "A comment states that finding issues in fuzz testing is a PASS. cmd/gochain does not import this package. Public ZK verification still returns ErrPlaceholder, and the rollup mock verifier returns false.",
+      "consequences": "A security-command report is not evidence about the native node. It was not executed.",
+      "disposition": "OPEN_NOT_ON_NATIVE_PATH"
+    },
+    {
+      "id": "AUDIT-13",
+      "title": "Recovery can exceed mempool capacity and the next admission wraps",
+      "severity": "HIGH",
+      "class": "confirmed",
+      "component": "pkg/mempool",
+      "locations": [
+        "candidates/xxii-b/pkg/mempool/reconcile.go install",
+        "candidates/xxii-b/pkg/mempool/mempool.go AddTransaction"
+      ],
+      "description": "install accepted every recovered transaction and added its size with no cap. AddTransaction then computed maxSize-currentSize. When currentSize was already above maxSize that subtraction wrapped, the eviction branch was skipped, and the new transaction was appended.",
+      "preconditions": "A recovery batch larger than maxSize, then another AddTransaction.",
+      "reachability": "CanonicalCommitted after a disconnected set that selectEligible accepts, then any later admission.",
+      "consequences": "The local pool can grow without its configured cap. This is not consensus issuance.",
+      "root_cause": "The recovery replacement trusted the eligible set to already fit, and the admission check used unsigned subtraction.",
+      "correction": "install evicts down to the cap. bytesToFree treats an over-cap pool as needing eviction. Fee priority is unchanged.",
+      "disposition": "CORRECTED_IN_SOURCE_NOT_IN_BINARY_96d8b1fb",
+      "regression": "pkg/mempool TestInstallRestoresCapAndLaterAdmitStaysInside and TestBytesToFreeDoesNotWrap",
+      "mutation": "docs/hardening/post-implementation-audit/evidence/mempool-cap-mutation-fail.log"
+    },
+    {
+      "id": "AUDIT-14",
+      "title": "V1 template size and chain size disagree",
+      "severity": "MEDIUM",
+      "class": "confirmed_by_source_not_executed",
+      "component": "pkg/miner",
+      "locations": [
+        "candidates/xxii-b/pkg/miner/miner.go createNewBlock",
+        "candidates/xxii-b/pkg/mempool/mempool.go calculateTransactionSize",
+        "candidates/xxii-b/pkg/chain/chain.go GetBlockSize"
+      ],
+      "description": "For one input and one output with 32-byte hashes, calculateTransactionSize is 52 bytes smaller than that transaction's contribution to GetBlockSize. The non-native miner fills the mempool size budget and then adds a coinbase. insertBlockLocked rejects on GetBlockSize. An independent reviewer calculated a 225-byte mempool transaction as 277 bytes in GetBlockSize; the 52-byte gap matches the two formulas. Filling a 1000000-byte mempool budget with 225-byte transactions is 4444 transactions and about 1230988 bytes of transaction contributions, above the 1048576-byte chain cap, before header and coinbase.",
+      "preconditions": "NativeV2() is false and the template is full.",
+      "reachability": "V1 mining. The Native V2 branch measures GetBlockSize, including the coinbase, before selection.",
+      "consequences": "The miner can build a block its validator rejects for size. The validator is the one that must stay strict.",
+      "disposition": "OPEN",
+      "correction": "Not applied. The miner package was not executed."
+    },
+    {
+      "id": "AUDIT-15",
+      "title": "A recovered Native V2 child can stall the miner",
+      "severity": "MEDIUM",
+      "class": "confirmed_by_source_not_executed",
+      "component": "pkg/mempool and pkg/miner",
+      "locations": [
+        "candidates/xxii-b/pkg/mempool/mempool.go producerInMempool",
+        "candidates/xxii-b/pkg/miner/miner.go coinbaseFor"
+      ],
+      "description": "Recovery can admit a parent and a child because the staged UTXO set uses IntentID. The pool then keys both by envelope hash. producerInMempool does not find the parent, so a higher-fee child is ordered first. coinbaseFor fails CalculateFee on that child and createNewBlock returns nil.",
+      "preconditions": "A disconnected block contained a parent and a child, both are eligible on recovery, and the child has the higher declared fee rate.",
+      "reachability": "The next mining attempt after that recovery, on the sealed pool.",
+      "consequences": "Mining stops while the pair remains. No invalid block is submitted. No monetary state changes.",
+      "disposition": "OPEN",
+      "correction": "Not applied. It belongs with IntentID-aware pool ordering."
+    },
+    {
+      "id": "AUDIT-16",
+      "title": "corrupt.outcome accepts pending ML-DSA without verify65",
+      "severity": "MEDIUM",
+      "class": "confirmed",
+      "component": "opt/v2ref/corrupt.py",
+      "locations": [
+        "opt/v2ref/corrupt.py outcome"
+      ],
+      "description": "outcome returns class ok when every auth row is accept or pending-mldsa. It does not run verify65. A refreshed history whose only fault is a damaged ML-DSA signature stays pending-mldsa and is class ok. check.main would still fail that history because the tip changes and the queued verify65 expectation fails. The published corruption file checks the damaged PQ half through pq_verify65, not through outcome.",
+      "consequences": "A caller that treats outcome class ok as authorization has not checked ML-DSA. The published RESULT does not make that mistake for the hybrid case.",
+      "disposition": "OPEN_DISCLOSED_LIMITATION",
+      "correction": "Not applied. Changing outcome would change the baseline of chains that contain valid ML-DSA transactions, and check.py main was not rerun."
+    },
+    {
+      "id": "AUDIT-17",
+      "title": "Independent replay keeps only the last index-0 coinbase in the cap",
+      "severity": "LOW",
+      "class": "confirmed",
+      "component": "opt/v2ref/check.py",
+      "locations": [
+        "opt/v2ref/check.py replay"
+      ],
+      "description": "A second no-input transaction stored with detail index 0 overwrites coinbase_here. coinbase_paid still adds every coinbase output. The node rejects a second coinbase in economy.go. Preserved profiles have one coinbase, so the recorded replays are not this case.",
+      "consequences": "A hand-built history with two index-0 coinbases can satisfy the checker's cap while paying both. check.main would still mismatch a preserved final.",
+      "disposition": "OPEN",
+      "correction": "Not applied in this pass."
+    }
+  ]
+}

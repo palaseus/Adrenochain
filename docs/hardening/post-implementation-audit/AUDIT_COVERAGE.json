@@ -1,0 +1,91 @@
+{
+  "audit": "post-implementation-2026-11-27",
+  "method": "The implementing session reread the authoritative paths, checked evidence hashes, and ran two focused Go tests with temporary mutations that were restored. Three read-only reviewers then reported separately. Their confirmations are notes, not proof. Disagreements were checked against the source. The mempool capacity finding was reproduced by the new test and by removing the fix.",
+  "source_files_read": [
+    "candidates/xxii-b/pkg/txauth/auth.go",
+    "candidates/xxii-b/pkg/utxo/utxo.go validateNativeV2, ApplyBlock, CalculateFee, ValidateBlockTransactions, validateAmounts",
+    "candidates/xxii-b/pkg/nativev2/validate.go",
+    "candidates/xxii-b/pkg/nativev2/tx.go",
+    "candidates/xxii-b/pkg/chain/chain.go expectedGenesisBlock, validateBlock, GetBlockSize",
+    "candidates/xxii-b/pkg/chain/economy.go",
+    "candidates/xxii-b/pkg/chain/forkchoice.go insertBlockLocked, commitExtension, storeCanonicalMarker",
+    "candidates/xxii-b/pkg/miner/miner.go createNewBlock, coinbaseFor",
+    "candidates/xxii-b/pkg/mempool/mempool.go AddTransaction through calculateFeeRate",
+    "candidates/xxii-b/pkg/sync/worksync.go",
+    "candidates/xxii-b/pkg/storage/storage.go writeJSONAtomic, admitBytes",
+    "candidates/xxii-b/pkg/block/block.go Serialize",
+    "candidates/xxii-b/pkg/txv2/intent.go ParseWitnessScript",
+    "candidates/xxii-b/pkg/txv2/codec.go witnessBody, parseMLDSA, parseHybrid",
+    "candidates/xxii-b/pkg/health/blockchain_checks.go",
+    "candidates/xxii-b/cmd/gochain/control.go status and operationalHealth",
+    "candidates/xxii-b/pkg/security/zk_proofs.go public VerifyProof",
+    "candidates/xxii-b/pkg/layer2/rollups/zk_rollup.go MockProofVerifier",
+    "opt/v2ref/check.py authorize, proof_of_work, replay coinbase section, main acceptance"
+  ],
+  "execution_paths_traced": [
+    "AddBlock to insertBlockLocked to ValidateBlock and applyBlock",
+    "applyBlock to checkEconomy and ValidateBlockTransactions",
+    "ValidateSpend to txauth.Authorize to authorizePQ",
+    "Native V2 createNewBlock size and budget loop",
+    "storeCanonicalMarker publication fence and the new health report",
+    "worksync equal-work send into AddBlock incumbent retention"
+  ],
+  "tests_reviewed": [
+    "cmd/gochain/health_test.go",
+    "pkg/health/health_test.go TestChainHealthChecker (mock)",
+    "evidence/v2ref/props/RESULT.json",
+    "evidence/v2ref/corrupt/RESULT.json"
+  ],
+  "tests_executed": [
+    "TestLocalHealthStartupIsolationCapacityAndRecovery PASS",
+    "same test FAIL on a reverted publication check, then PASS after restore",
+    "TestBytesToFreeDoesNotWrap PASS",
+    "TestInstallRestoresCapAndLaterAdmitStaysInside PASS",
+    "install test FAIL when eviction removed: 170 bytes in an 85 byte pool, then PASS after restore"
+  ],
+  "integration_scenarios_exercised": [],
+  "findings_reproduced": [
+    "AUDIT-01",
+    "AUDIT-13"
+  ],
+  "not_reviewed": [
+    "Most of pkg/consensus beyond the call into ValidateBlock",
+    "Network handlers other than the PublicationError branch",
+    "Wallet, bridge, DeFi, AI, and multichain packages",
+    "Dependency graph and licenses",
+    "XIV source, other than the recorded P02 and P03 decisions",
+    "The live XIII store contents"
+  ],
+  "not_tested": [
+    "Half-hybrid fixtures through the Go node in this audit",
+    "Miner boundary fixtures",
+    "Mempool capacity",
+    "Process interruption",
+    "Receiver synchronization",
+    "Race and fuzz"
+  ],
+  "external_assumptions_not_verified": [
+    "mldsa-native KAT was not rerun",
+    "The unsigned ML-DSA tag was not checked against a key",
+    "No CVE database was queried",
+    "Disk durability after power loss was not tested"
+  ],
+  "statement": "No additional consensus or monetary defect was established in the functions listed as read. That is not a statement that the system is free of vulnerabilities.",
+  "reviewers": [
+    {
+      "id": "01a21d37-3738-7043-9142-f879b924df1e",
+      "domain": "consensus and authorization",
+      "result": "no defect established on the paths it read"
+    },
+    {
+      "id": "01a21d37-3738-7043-9142-f8826b7dc4eb",
+      "domain": "mempool, miner, worksync",
+      "result": "confirmed V1 size mismatch, cap wrap, unfair eviction, and native child ordering; equal work does not replace the tip"
+    },
+    {
+      "id": "01a21d37-3738-7043-9142-f893e866f045",
+      "domain": "independent verifier",
+      "result": "authorize does not verify ML-DSA; outcome class ok includes pending-mldsa; props.py does not check signatures"
+    }
+  ]
+}

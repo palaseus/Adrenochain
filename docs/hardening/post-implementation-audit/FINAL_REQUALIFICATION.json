@@ -1,0 +1,86 @@
+{
+  "audit": "post-implementation-2026-11-27",
+  "clock": "2026-11-27T07:33:48-06:00",
+  "candidate": {
+    "tree": "candidates/xxii-b",
+    "head": "aabefb4d9b993a135f1635ba13d196045dd66bec",
+    "source_fingerprint_before_health_fix": "b0fc412848986252e936affc8771568de4851eec9267fa0471d8f120f628e364",
+    "qualified_binary": "96d8b1fb0fdea72054cec02efd13c8208dcf03e5d78ddee2b4612f47d3a6a9a7",
+    "worktree_binary_not_qualified": "5803c108205f4747b86a7f319ffaeedd6a71a46fe353a46f860e65a389617154",
+    "binary_rebuilt": false,
+    "source_fingerprint_after_audit": "95f40ad2e1c137a82d5adff152ff711ec4031cbe314918e42416ba4bd9b47449"
+  },
+  "invalidated_by_the_source_edit": [
+    "Any claim that binary 96d8b1fb reports nested health as degraded, or that it refuses to grow a mempool already above its cap. Those behaviors exist only in source fingerprint 95f40ad2.",
+    "No monetary, authorization, encoding, or fork-choice qualification was invalidated. Those paths were not edited."
+  ],
+  "executed": [
+    {
+      "name": "health regression",
+      "command": "CGO_ENABLED=0 go test -count=1 -timeout 180s -run TestLocalHealthStartupIsolationCapacityAndRecovery$ ./cmd/gochain/",
+      "cwd": "candidates/xxii-b",
+      "result": "PASS"
+    },
+    {
+      "name": "health mutation",
+      "result": "FAIL then restored PASS",
+      "evidence": "docs/hardening/post-implementation-audit/evidence/health-mutation-fail.log"
+    },
+    {
+      "name": "mempool cap",
+      "command": "CGO_ENABLED=0 go test -count=1 -timeout 180s -run 'TestBytesToFreeDoesNotWrap|TestInstallRestoresCapAndLaterAdmitStaysInside' ./pkg/mempool/",
+      "cwd": "candidates/xxii-b",
+      "result": "PASS"
+    },
+    {
+      "name": "mempool cap mutation",
+      "result": "FAIL then restored PASS",
+      "observed": "install left 170 bytes in an 85 byte pool",
+      "evidence": "docs/hardening/post-implementation-audit/evidence/mempool-cap-mutation-fail.log"
+    }
+  ],
+  "not_run": [
+    "gofmt check beyond the four edited files, which were passed through gofmt",
+    "static analysis",
+    "full unit suite",
+    "integration suite",
+    "race detector",
+    "fuzzing",
+    "ML-DSA KAT",
+    "verify65",
+    "independent replay main",
+    "distributed native qualification",
+    "storage recovery",
+    "synchronization resource tests",
+    "mempool capacity tests",
+    "reproducible build",
+    "dependency vulnerability scan",
+    "bounded soak",
+    "4-hour, 24-hour, and 7-day endurance"
+  ],
+  "carried_forward_not_rerun": [
+    "evidence/v2/standard-4, adversarial-2, and witness on binary 96d8b1fb",
+    "evidence/v2ref/RESULT.json",
+    "evidence/v2ref/corrupt/RESULT.json",
+    "evidence/mldsa/RESULT.json",
+    "mempool policy binary 388b8d0f",
+    "Gate D research fail-closed qualification"
+  ],
+  "xiii": {
+    "state": "IN_PROGRESS",
+    "pid": 3666167,
+    "result_json": false,
+    "sample_files": 8214,
+    "sample_clock": "2026-11-27T07:33:48-06:00",
+    "later_sample": {
+      "clock": "2026-11-27T07:51:10-06:00",
+      "pid": 3666167,
+      "parent_pid": 3665564,
+      "elapsed": "02:38:47",
+      "cpu_percent": 35.7,
+      "files": 8724,
+      "result_json": false
+    },
+    "note": "File counts are samples, not a terminal result."
+  }
+}

@@ -1,0 +1,126 @@
+{
+  "audit": "post-implementation-2026-11-27",
+  "consolidation": "NOT_READY",
+  "production": "NOT_ESTABLISHED",
+  "path": "PATH_A",
+  "integration": "NOT_STARTED",
+  "endurance_24h": "FAIL",
+  "ready_for_extended_endurance": false,
+  "ready_for_public_experimental_testnet": false,
+  "gates": {
+    "A_native_v2": {
+      "disposition": "PARTIAL",
+      "supported_scope": "Component qualification of binary 96d8b1fb on standard-4, adversarial-2, and witness. Independent Python replay and corruption rejection of those preserved histories. ML-DSA verify65 and library KAT as previously recorded, not rerun.",
+      "candidate": "source 95f40ad2 after health and mempool-cap edits; evidence binary remains 96d8b1fb from source b0fc4128",
+      "known_defects": [
+        "AUDIT-02",
+        "AUDIT-03",
+        "AUDIT-04",
+        "AUDIT-05",
+        "AUDIT-10"
+      ],
+      "limitations": [
+        "Ghost transaction incomplete",
+        "Banner protocol string remains native-v1",
+        "Harness token PARTIAL_PQ_NOT_VERIFIED was not rewritten",
+        "ML-DSA tag unsigned",
+        "Formal certification NOT_CLAIMED",
+        "Health fix is not in the qualified binary"
+      ],
+      "next": "Do not rebuild 96d8b1fb in place. A new binary from 95f40ad2 needs its own fingerprint record before any new distributed run."
+    },
+    "B_incremental_sync": {
+      "disposition": "IN_PROGRESS",
+      "supported_scope": "Height-9999 generation only, executable 6b1b0d49. No result.json at 2026-11-27T07:51:10-06:00 (8724 files, PID 3666167).",
+      "known_defects": [],
+      "limitations": [
+        "Receiver sync NOT_RUN",
+        "Generated history is not transferred history",
+        "Legacy worksync has no aggregate budget (AUDIT-07)"
+      ],
+      "next": "On process exit, read evidence/xiii/h9999/result.json before any other heavy job. Exit 1 stops the XIII track."
+    },
+    "C_transactional_persistence": {
+      "disposition": "PARTIAL",
+      "supported_scope": "Schema 1 component results from earlier qualifications, not rerun. Publication fence exists in source. Nested health in source fingerprint 95f40ad2 reports reopen_required.",
+      "known_defects": [
+        "AUDIT-01 corrected in source only",
+        "AUDIT-08",
+        "AUDIT-09"
+      ],
+      "limitations": [
+        "Schema 2 not implemented",
+        "P02 and P03 unresolved",
+        "Power loss NOT_CLAIMED",
+        "Node-level durability of binary 96d8b1fb was not newly tested"
+      ],
+      "next": "Do not migrate stores. Do not claim durability from the health unit test."
+    },
+    "D_research_integrity": {
+      "disposition": "PASS",
+      "supported_scope": "Prior fail-closed qualification, not rerun. This audit read ZKVerifier.VerifyProof (returns ErrPlaceholder) and MockProofVerifier.VerifyProof (returns false). cmd/gochain does not import those packages.",
+      "known_defects": [
+        "AUDIT-12 informational, not on the native path"
+      ],
+      "limitations": [
+        "Runtime isolation NOT_CLAIMED",
+        "Full research tree was not re-read",
+        "cmd/security was not executed"
+      ],
+      "next": "Do not describe research packages as consensus features."
+    },
+    "E_operational_policy": {
+      "disposition": "PARTIAL",
+      "supported_scope": "V1 mempool policy pass on binary 388b8d0f only. Isolated opt/v2mempool tests from the previous assignment, not linked. Source 95f40ad2 restores the sealed pool cap after an oversized recovery and does not wrap a later admission. It does not implement exact fee comparison.",
+      "known_defects": [
+        "AUDIT-02",
+        "AUDIT-03",
+        "AUDIT-04",
+        "AUDIT-06",
+        "AUDIT-10",
+        "AUDIT-15"
+      ],
+      "limitations": [
+        "Sealed pool is not the qualified policy",
+        "Distributed V2 capacity profile PREPARED_NOT_RUN"
+      ],
+      "next": "Integrate policy only in a new tree after the generator exits, then qualify a new binary."
+    },
+    "F_integrated_system": {
+      "disposition": "NOT_RUN",
+      "supported_scope": "None.",
+      "known_defects": [
+        "Cross-component scenarios in CROSS_COMPONENT_REVIEW.md were traced, not executed"
+      ],
+      "limitations": [
+        "No integrated candidate",
+        "No soak"
+      ],
+      "next": "Do not start PATH B until A, B, C, and E have component evidence on one tree and the machine is quiet."
+    },
+    "G_independent_verification": {
+      "disposition": "PARTIAL",
+      "supported_scope": "Python replay, corruption rejection, and property checks as recorded. verify65 for the queued ML-DSA cases in the earlier run.",
+      "known_defects": [],
+      "limitations": [
+        "Checker does not implement ML-DSA",
+        "NetworkDigest is not recomputed",
+        "Subsidy constants are shared with the node",
+        "props.py does not check signatures",
+        "Not a second node"
+      ],
+      "next": "Do not rerun check.py main. It overwrites evidence/v2ref/RESULT.json."
+    },
+    "H_reproducibility_and_redistribution": {
+      "disposition": "NOT_RUN",
+      "supported_scope": "No release bundle was built. Licensing files were not changed.",
+      "known_defects": [],
+      "limitations": [
+        "No vulnerability scan in this audit",
+        "Absence of a scan is not a security claim",
+        "No public distribution"
+      ],
+      "next": "Scan and license review on a quiet machine before any binary leaves the machine."
+    }
+  }
+}

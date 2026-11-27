@@ -1,0 +1,96 @@
+{
+  "audit": "post-implementation-2026-11-27",
+  "corrections": [
+    {
+      "finding": "AUDIT-01",
+      "disposition": "CORRECTED_IN_SOURCE",
+      "consensus_change": false,
+      "identity_change": false,
+      "encoding_change": false,
+      "monetary_change": false,
+      "files": [
+        "candidates/xxii-b/cmd/gochain/control.go",
+        "candidates/xxii-b/cmd/gochain/health_test.go",
+        "candidates/xxii-b/pkg/chain/forkchoice.go",
+        "candidates/xxii-b/pkg/health/blockchain_checks.go"
+      ],
+      "behavior": "When Chain.PublicationError is non-nil, operationalHealth returns liveness degraded, storage_integrity reopen_required, readiness reopen_required, and publication_reopen_required true. ChainHealthChecker returns StatusDegraded with the same flag. Clearing the test fence restores the previous healthy report.",
+      "source_before": "b0fc412848986252e936affc8771568de4851eec9267fa0471d8f120f628e364",
+      "source_after": "95f40ad2e1c137a82d5adff152ff711ec4031cbe314918e42416ba4bd9b47449",
+      "binary_not_updated": "96d8b1fb0fdea72054cec02efd13c8208dcf03e5d78ddee2b4612f47d3a6a9a7",
+      "worktree_binary_not_updated": "5803c108205f4747b86a7f319ffaeedd6a71a46fe353a46f860e65a389617154",
+      "verification": [
+        {
+          "command": "CGO_ENABLED=0 go test -count=1 -timeout 180s -run TestLocalHealthStartupIsolationCapacityAndRecovery$ ./cmd/gochain/",
+          "result": "PASS",
+          "note": "Run after the correction, from candidates/xxii-b, with the project Go cache under /tmp/adreno-go."
+        },
+        {
+          "command": "same test after the publication branch was temporarily removed from control.go and blockchain_checks.go",
+          "result": "FAIL",
+          "observed": "expected liveness degraded, actual live",
+          "log": "docs/hardening/post-implementation-audit/evidence/health-mutation-fail.log"
+        },
+        {
+          "command": "same test after restoring the correction",
+          "result": "PASS"
+        }
+      ],
+      "left_in_tree": "the corrected source only",
+      "not_done": [
+        "The qualified binary was not rebuilt.",
+        "No race test was run.",
+        "No process-kill test was rerun.",
+        "Physical power loss remains NOT_CLAIMED."
+      ]
+    },
+    {
+      "finding": "AUDIT-13",
+      "disposition": "CORRECTED_IN_SOURCE",
+      "consensus_change": false,
+      "identity_change": false,
+      "encoding_change": false,
+      "monetary_change": false,
+      "files": [
+        "candidates/xxii-b/pkg/mempool/mempool.go",
+        "candidates/xxii-b/pkg/mempool/reconcile.go",
+        "candidates/xxii-b/pkg/mempool/cap_test.go"
+      ],
+      "behavior": "install evicts lowest-fee residents until currentSize is within maxSize. AddTransaction computes the eviction need with bytesToFree, which treats a currentSize above maxSize as already over cap instead of wrapping the subtraction.",
+      "source_after": "95f40ad2e1c137a82d5adff152ff711ec4031cbe314918e42416ba4bd9b47449",
+      "binary_not_updated": "96d8b1fb0fdea72054cec02efd13c8208dcf03e5d78ddee2b4612f47d3a6a9a7",
+      "verification": [
+        {
+          "command": "go test -run TestBytesToFreeDoesNotWrap|TestInstallRestoresCapAndLaterAdmitStaysInside ./pkg/mempool/",
+          "result": "PASS"
+        },
+        {
+          "command": "same install test with the eviction removed",
+          "result": "FAIL",
+          "observed": "170 bytes in an 85 byte pool",
+          "log": "docs/hardening/post-implementation-audit/evidence/mempool-cap-mutation-fail.log"
+        },
+        {
+          "command": "same tests after restore",
+          "result": "PASS"
+        }
+      ],
+      "not_done": [
+        "Exact fee comparison was not added.",
+        "The qualified binary was not rebuilt."
+      ]
+    }
+  ],
+  "not_corrected": [
+    "AUDIT-02",
+    "AUDIT-03",
+    "AUDIT-04",
+    "AUDIT-05",
+    "AUDIT-06",
+    "AUDIT-07",
+    "AUDIT-08",
+    "AUDIT-09",
+    "AUDIT-10",
+    "AUDIT-12"
+  ]
+}
