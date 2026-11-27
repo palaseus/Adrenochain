@@ -1,0 +1,5 @@
+--- FAIL: TestInstallRestoresCapAndLaterAdmitStaysInside (0.00s)
+    cap_test.go:41: install left 170 bytes in a 85 byte pool
+FAIL
+FAIL	github.com/palaseus/adrenochain/pkg/mempool	0.076s
+FAIL

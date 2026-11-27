@@ -1,0 +1,17 @@
+--- FAIL: TestLocalHealthStartupIsolationCapacityAndRecovery (0.03s)
+    health_test.go:44: 
+        	Error Trace:	/media/genius/INTERNAL SSD/adreno-post-endurance/candidates/xxii-b/cmd/gochain/health_test.go:44
+        	Error:      	Not equal: 
+        	            	expected: "degraded"
+        	            	actual  : "live"
+        	            	
+        	            	Diff:
+        	            	--- Expected
+        	            	+++ Actual
+        	            	@@ -1 +1 @@
+        	            	-degraded
+        	            	+live
+        	Test:       	TestLocalHealthStartupIsolationCapacityAndRecovery
+FAIL
+FAIL	github.com/palaseus/adrenochain/cmd/gochain	0.080s
+FAIL
