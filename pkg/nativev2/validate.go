@@ -96,45 +96,56 @@ func ValidateSpend(network []byte, tx *block.Transaction, coins func(prev []byte
 // BlockBudget rejects a block before any signature verification when the
 // structural verification count exceeds the block cap.
 func BlockBudget(txs []*block.Transaction) error {
-	var classical, ml int
+	var budget VerificationBudget
 	for _, tx := range txs {
-		if tx == nil {
-			return txv2.ErrMalformed
-		}
-		if len(tx.Inputs) == 0 {
-			continue
-		}
-		ops := Ops{}
-		for _, in := range tx.Inputs {
-			if in == nil || len(in.ScriptSig) < 2 {
-				return txv2.ErrMalformed
-			}
-			wit, err := txv2.ParseWitnessScript(in.ScriptSig)
-			if err != nil {
-				return err
-			}
-			ops.WitnessBytes += len(in.ScriptSig)
-			switch wit.Type {
-			case txv2.WitLegacy:
-				ops.Classical++
-			case txv2.WitMLDSA:
-				ops.MLDSA++
-			case txv2.WitHybrid:
-				ops.Classical++
-				ops.MLDSA++
-			default:
-				return txv2.ErrUnsupported
-			}
-		}
-		if err := txLimit(ops); err != nil {
+		if err := budget.Add(tx); err != nil {
 			return err
 		}
-		classical += ops.Classical
-		ml += ops.MLDSA
-		if classical > MaxClassicalPerBlock || ml > MaxMLDSAPerBlock {
-			return ErrBudget
+	}
+	return nil
+}
+
+// VerificationBudget accumulates the consensus verification cost of one block.
+type VerificationBudget struct {
+	classical int
+	mldsa     int
+}
+
+// Add reserves a transaction's cost. Failure leaves the budget unchanged.
+func (budget *VerificationBudget) Add(tx *block.Transaction) error {
+	if tx == nil {
+		return txv2.ErrMalformed
+	}
+	ops := Ops{}
+	for _, in := range tx.Inputs {
+		if in == nil || len(in.ScriptSig) < 2 {
+			return txv2.ErrMalformed
+		}
+		wit, err := txv2.ParseWitnessScript(in.ScriptSig)
+		if err != nil {
+			return err
+		}
+		ops.WitnessBytes += len(in.ScriptSig)
+		switch wit.Type {
+		case txv2.WitLegacy:
+			ops.Classical++
+		case txv2.WitMLDSA:
+			ops.MLDSA++
+		case txv2.WitHybrid:
+			ops.Classical++
+			ops.MLDSA++
+		default:
+			return txv2.ErrUnsupported
 		}
 	}
+	if err := txLimit(ops); err != nil {
+		return err
+	}
+	if budget.classical+ops.Classical > MaxClassicalPerBlock || budget.mldsa+ops.MLDSA > MaxMLDSAPerBlock {
+		return ErrBudget
+	}
+	budget.classical += ops.Classical
+	budget.mldsa += ops.MLDSA
 	return nil
 }
 

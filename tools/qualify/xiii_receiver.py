@@ -13,6 +13,7 @@ every run that has not been started, stays NOT_RUN.
 import hashlib
 import json
 import os
+import re
 import shutil
 import signal
 import subprocess
@@ -21,7 +22,7 @@ import time
 import urllib.request
 from pathlib import Path
 
-XIII = Path("/tmp/adreno-xiii")
+XIII = Path(os.environ.get("ADRENO_XIII_SOURCE", "/tmp/adreno-xiii"))
 UNIT = "adreno-24h-e70825d326bf.service"
 PROFILES = (130, 9999, 10000, 10001, 10301, 25000, 100000)
 GATE_B_HEIGHT = 10000
@@ -43,6 +44,23 @@ NODE_ARGS = [
 
 class Fail(Exception):
     pass
+
+
+def source_manifest():
+    """Record tracked and untracked build inputs, including dirty Go files."""
+    paths = subprocess.check_output(
+        ["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"],
+        cwd=XIII,
+    ).split(b"\0")
+    files = {}
+    for name in sorted(set(os.fsdecode(path) for path in paths if path)):
+        source = XIII / name
+        if name in {"go.mod", "go.sum"} or name.endswith(".go"):
+            files[name] = hashlib.sha256(source.read_bytes()).hexdigest() if source.is_file() else None
+    return {
+        "head": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=XIII, text=True).strip(),
+        "files": files,
+    }
 
 
 def endurance_active():
@@ -151,7 +169,8 @@ def wait_ready(log_path, proc, timeout=30):
 
 
 def height_of(control):
-    return int(get(control, "/v1/diagnostic")["height"]), get(control, "/v1/diagnostic")
+    view = get(control, "/v1/diagnostic")
+    return int(view["height"]), view
 
 
 def generate(binary, directory, blocks, owned_note):
@@ -232,11 +251,17 @@ def run_profile(blocks, run, allow_large):
     }
     try:
         env = go_env()
+        manifest = source_manifest()
         subprocess.run(["go", "build", "-buildvcs=false", "-o", str(run / "syncqualify"), "./cmd/syncqualify"], cwd=XIII, env=env, check=True)
         subprocess.run(["go", "build", "-buildvcs=false", "-o", str(run / "adrenochain"), "./cmd/gochain"], cwd=XIII, env=env, check=True)
         evidence["syncqualify_sha256"] = hashlib.sha256((run / "syncqualify").read_bytes()).hexdigest()
         evidence["node_sha256"] = hashlib.sha256((run / "adrenochain").read_bytes()).hexdigest()
-        evidence["source_head"] = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=XIII, text=True).strip()
+        if source_manifest() != manifest:
+            raise Fail("XIII source changed during build")
+        manifest_bytes = (json.dumps(manifest, sort_keys=True, indent=2) + "\n").encode()
+        (run / "xiii-source-manifest.json").write_bytes(manifest_bytes)
+        evidence["source_head"] = manifest["head"]
+        evidence["source_manifest_sha256"] = hashlib.sha256(manifest_bytes).hexdigest()
         first = generate(str(run / "syncqualify"), run / "server-a", blocks, [])
         second = generate(str(run / "syncqualify"), run / "server-b", blocks, [])
         evidence["history_generated"] = True
@@ -260,7 +285,13 @@ def run_profile(blocks, run, allow_large):
         if not (0 < evidence["interrupt_height"] < blocks):
             raise Fail("interruption did not land inside the history")
         progress_path = Path(receiver["data"]) / "sync-progress-v2.json"
-        progress = json.loads(progress_path.read_text()) if progress_path.exists() else {}
+        if not progress_path.is_file():
+            raise Fail("interrupted receiver has no validated sync cursor")
+        progress = json.loads(progress_path.read_text())
+        if (progress.get("hash") != interrupted["tip"]
+                or progress.get("height") != evidence["interrupt_height"]
+                or progress.get("network") != receiver["network"]):
+            raise Fail("persisted cursor does not identify the interrupted canonical tip")
         evidence["progress_before_restart"] = progress
         chainstate = json.loads((Path(receiver["data"]) / "chainstate").read_text())
         if int(chainstate["height"]) != evidence["interrupt_height"]:
@@ -281,6 +312,23 @@ def run_profile(blocks, run, allow_large):
             max(120, blocks // 5),
             samples,
         )
+        page_pattern = re.compile(
+            r"XIII_PAGE peer=(\S+) anchor=([0-9a-f]{64}) height=(\d+) "
+            r"progress=([0-9a-f]{64}) progress_height=(\d+) saved_anchor=(true|false)"
+        )
+        resume_log = (run / "receiver-restart.log").read_text()
+        pages = list(page_pattern.finditer(resume_log))
+        if not pages:
+            raise Fail("no applied XIII page recorded after restart")
+        first_page = pages[0]
+        peer_id = server_b["peer"].rsplit("/p2p/", 1)[-1]
+        peer_a = server_a["peer"].rsplit("/p2p/", 1)[-1]
+        if (peer_a == peer_id or first_page[1] != peer_id
+                or first_page[2] != progress["hash"]
+                or int(first_page[3]) != progress["height"]
+                or int(first_page[5]) <= progress["height"] or first_page[6] != "true"):
+            raise Fail("first progressing page did not use the expected anchor and substitute peer")
+        evidence["verified_resume_page"] = first_page.group(0)
         evidence["samples"] = len(samples)
         evidence["distinct_heights"] = sorted(set(samples))[:12]
         if len(set(samples)) < 2:

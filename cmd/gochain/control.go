@@ -181,28 +181,29 @@ func (c *controller) diagnostic(w http.ResponseWriter, r *http.Request) {
 		profile = "native-v2"
 	}
 	writeJSON(w, http.StatusOK, map[string]interface{}{
-		"software":          version.Software,
-		"protocol":          version.Protocol,
-		"consensus_profile": profile,
-		"release":           version.Release,
-		"network":           hex.EncodeToString(state.NetworkID),
-		"tip":               hex.EncodeToString(state.Tip),
-		"tip_scope":         "local",
-		"height":            state.Height,
-		"work":              work,
-		"difficulty":        c.chain.TipDifficulty(),
-		"state_digest":      hex.EncodeToString(digest),
-		"outstanding":       state.Outstanding,
-		"coinbase_paid":     state.CoinbasePaid,
-		"utxo_count":        len(utxos),
-		"peer_id":           peerID,
-		"peer_count":        peerCount,
-		"bootstrap_paused":  bootstrapPaused,
-		"bootstrap_dials":   c.net.BootstrapDials(),
-		"health":            c.operationalHealth(state.Height, peerCount),
-		"goroutines":        runtime.NumGoroutine(),
-		"utxos":             utxos,
-		"mempool":           pending,
+		"software":                    version.Software,
+		"protocol":                    version.Protocol,
+		"consensus_profile":           profile,
+		"release":                     version.Release,
+		"network":                     hex.EncodeToString(state.NetworkID),
+		"tip":                         hex.EncodeToString(state.Tip),
+		"tip_scope":                   "local",
+		"publication_reopen_required": c.chain.PublicationError() != nil,
+		"height":                      state.Height,
+		"work":                        work,
+		"difficulty":                  c.chain.TipDifficulty(),
+		"state_digest":                hex.EncodeToString(digest),
+		"outstanding":                 state.Outstanding,
+		"coinbase_paid":               state.CoinbasePaid,
+		"utxo_count":                  len(utxos),
+		"peer_id":                     peerID,
+		"peer_count":                  peerCount,
+		"bootstrap_paused":            bootstrapPaused,
+		"bootstrap_dials":             c.net.BootstrapDials(),
+		"health":                      c.operationalHealth(state.Height, peerCount),
+		"goroutines":                  runtime.NumGoroutine(),
+		"utxos":                       utxos,
+		"mempool":                     pending,
 	})
 }
 
@@ -305,6 +306,10 @@ func (c *controller) transaction(w http.ResponseWriter, r *http.Request) {
 	}
 	if r.Method != http.MethodPost {
 		http.Error(w, "method", http.StatusMethodNotAllowed)
+		return
+	}
+	if err := c.chain.PublicationError(); err != nil {
+		http.Error(w, err.Error(), http.StatusServiceUnavailable)
 		return
 	}
 	raw, err := io.ReadAll(io.LimitReader(r.Body, 1<<20))
@@ -642,6 +647,7 @@ func blockSummary(node *chain.Chain, b *block.Block) map[string]interface{} {
 		"difficulty":          b.Header.Difficulty,
 		"nonce":               b.Header.Nonce,
 		"canonical":           canonical,
+		"validated_work":      node.ChainWork(hash).Text(10),
 		"tip_scope":           "local",
 		"confirmations":       depth,
 		"finality":            "not_irreversible",
@@ -701,6 +707,8 @@ func txHash(tx *block.Transaction) string {
 func (c *controller) operationalHealth(height uint64, peers int) map[string]interface{} {
 	capacity := "available"
 	readiness := "isolated"
+	liveness := "live"
+	integrity := "startup_replay_verified"
 	if peers > 0 {
 		readiness = "connected_local"
 	}
@@ -708,14 +716,22 @@ func (c *controller) operationalHealth(height uint64, peers int) map[string]inte
 		capacity = err.Error()
 		readiness = "resource_limited"
 	}
+	// An uncertain canonical marker is already visible in memory. Nested health
+	// must not keep reporting a verified startup while mutation is fenced.
+	if err := c.chain.PublicationError(); err != nil {
+		liveness = "degraded"
+		integrity = "reopen_required"
+		readiness = "reopen_required"
+	}
 	syncState := "unknown"
 	if height == 0 {
 		syncState = "genesis_only"
 	}
 	return map[string]interface{}{
-		"liveness": "live", "storage_integrity": "startup_replay_verified", "synchronization": syncState,
+		"liveness": liveness, "storage_integrity": integrity, "synchronization": syncState,
 		"connectivity": map[string]interface{}{"peers": peers, "isolated": peers == 0},
 		"readiness":    readiness, "mining": c.miner != nil && c.miner.IsMining(),
 		"resource_limits": capacity, "scope": "local", "global_readiness": "unknown",
+		"publication_reopen_required": c.chain.PublicationError() != nil,
 	}
 }

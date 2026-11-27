@@ -91,3 +91,21 @@ func appendU32(buf []byte, v uint32) []byte {
 	binary.BigEndian.PutUint32(b[:], v)
 	return append(buf, b[:]...)
 }
+
+func TestVerificationBudgetFailedReservationLeavesHeadroom(t *testing.T) {
+	var budget VerificationBudget
+	for _, n := range []int{4, 3} {
+		if err := budget.Add(mlTx(t, n)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := budget.Add(mlTx(t, 2)); !errors.Is(err, ErrBudget) {
+		t.Fatalf("expected an aggregate budget error, got %v", err)
+	}
+	if err := budget.Add(mlTx(t, 1)); err != nil {
+		t.Fatalf("failed reservation consumed remaining capacity: %v", err)
+	}
+	if err := budget.Add(mlTx(t, 1)); !errors.Is(err, ErrBudget) {
+		t.Fatalf("expected exact exhaustion, got %v", err)
+	}
+}

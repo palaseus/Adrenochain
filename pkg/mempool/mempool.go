@@ -113,9 +113,13 @@ func (mp *Mempool) AddTransaction(tx *block.Transaction) (result error) {
 		}
 	}()
 
-	// Check if transaction already exists
 	if tx == nil {
 		return fmt.Errorf("transaction is nil")
+	}
+	// Identity is checked before the duplicate map. A stale advertised hash
+	// must not be treated as the transaction already stored under that key.
+	if !bytes.Equal(tx.Hash, tx.CalculateHash()) {
+		return fmt.Errorf("transaction hash is not canonical")
 	}
 	txHash := string(tx.Hash)
 	if _, exists := mp.transactions[txHash]; exists {
@@ -133,13 +137,14 @@ func (mp *Mempool) AddTransaction(tx *block.Transaction) (result error) {
 	// Calculate fee rate for mempool management
 	feeRate := mp.calculateFeeRate(tx, size)
 
-	// Check if adding this transaction would exceed mempool size
+	// Check if adding this transaction would exceed mempool size.
+	// currentSize can already be above maxSize after a recovery install that
+	// was larger than the cap. Subtracting from maxSize in that state wraps.
 	if size > mp.maxSize {
 		return fmt.Errorf("transaction exceeds mempool capacity")
 	}
-	if size > mp.maxSize-mp.currentSize {
-		// Try to evict low-fee transactions to make room
-		if !mp.evictLowFeeTransactions(size - (mp.maxSize - mp.currentSize)) {
+	if need, over := bytesToFree(mp.currentSize, size, mp.maxSize); over {
+		if !mp.evictLowFeeTransactions(need) {
 			return fmt.Errorf("mempool full and cannot evict enough transactions")
 		}
 	}
@@ -343,6 +348,20 @@ func (mp *Mempool) Clear() {
 
 	heap.Init(mp.byFee)
 	heap.Init(mp.byTime)
+}
+
+// bytesToFree is the number of bytes that must be evicted before size can be
+// added without passing max. The second result is false when the transaction
+// already fits. Callers reject size > max before using a true result.
+func bytesToFree(current, size, max uint64) (uint64, bool) {
+	if size > max {
+		return 0, false
+	}
+	free := max - size
+	if current > free {
+		return current - free, true
+	}
+	return 0, false
 }
 
 // evictLowFeeTransactions evicts low-fee transactions to make room for new ones

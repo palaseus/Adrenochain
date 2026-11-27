@@ -18,19 +18,20 @@ import (
 
 // Chain represents the blockchain, managing blocks, chain state, and interactions with storage, UTXO set, and consensus.
 type Chain struct {
-	mutationMu    sync.Mutex
-	mu            sync.RWMutex             // mu protects concurrent access to chain fields.
-	blocks        map[string]*block.Block  // blocks is an in-memory cache of hash -> block.
-	blockByHeight map[uint64]*block.Block  // blockByHeight is an in-memory cache of height -> block.
-	bestBlock     *block.Block             // bestBlock is the current tip of the longest chain.
-	genesisBlock  *block.Block             // genesisBlock is the first block in the chain.
-	tipHash       []byte                   // tipHash is the hash of the current best block.
-	height        uint64                   // height is the current height of the chain (number of blocks).
-	config        *ChainConfig             // config holds the chain's configuration parameters.
-	storage       storage.StorageInterface // storage provides persistent storage for blocks and chain state.
-	UTXOSet       *utxo.UTXOSet            // UTXOSet manages the unspent transaction outputs.
-	consensus     *consensus.Consensus     // consensus handles the blockchain's consensus rules.
-	logger        *logger.Logger           // logger provides structured logging.
+	mutationMu     sync.Mutex
+	publicationErr error                    // guarded by mutationMu
+	mu             sync.RWMutex             // mu protects concurrent access to chain fields.
+	blocks         map[string]*block.Block  // blocks is an in-memory cache of hash -> block.
+	blockByHeight  map[uint64]*block.Block  // blockByHeight is an in-memory cache of height -> block.
+	bestBlock      *block.Block             // bestBlock is the current tip of the longest chain.
+	genesisBlock   *block.Block             // genesisBlock is the first block in the chain.
+	tipHash        []byte                   // tipHash is the hash of the current best block.
+	height         uint64                   // height is the current height of the chain (number of blocks).
+	config         *ChainConfig             // config holds the chain's configuration parameters.
+	storage        storage.StorageInterface // storage provides persistent storage for blocks and chain state.
+	UTXOSet        *utxo.UTXOSet            // UTXOSet manages the unspent transaction outputs.
+	consensus      *consensus.Consensus     // consensus handles the blockchain's consensus rules.
+	logger         *logger.Logger           // logger provides structured logging.
 
 	// Fork choice and finality fields.
 	// accumulatedDifficulty is the legacy sum of header difficulty values, kept for the
@@ -428,6 +429,9 @@ func (c *Chain) validateBlock(block *block.Block) error {
 
 	return nil
 }
+
+// MaxBlockBytes returns the configured native block size cap.
+func (c *Chain) MaxBlockBytes() uint64 { return c.config.MaxBlockSize }
 
 // GetBlockSize calculates the approximate size of a block
 // GetBlockSize calculates the approximate size of a block in bytes.

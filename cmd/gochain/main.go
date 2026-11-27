@@ -271,6 +271,9 @@ func runNode(cmd *cobra.Command, args []string) error {
 	networkConfig.BeforeBootstrap = func(h host.Host) {
 		workSync = nodesync.NewWorkSync(h, chain)
 		txRelay = nodesync.NewTxRelay(h, func(raw []byte) error {
+			if err := chain.PublicationError(); err != nil {
+				return err
+			}
 			_, err := acceptNetworkTransaction(txPool, raw)
 			return err
 		})
@@ -575,6 +578,9 @@ func runNode(cmd *cobra.Command, args []string) error {
 				// Handle transaction message content
 				switch content := networkMsg.Content.(type) {
 				case *proto_net.Message_TransactionMessage:
+					if chain.PublicationError() != nil {
+						continue
+					}
 					startTime := time.Now()
 					tx, err := acceptNetworkTransaction(txPool, content.TransactionMessage.TransactionData)
 					if err != nil {

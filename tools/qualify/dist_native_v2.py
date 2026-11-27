@@ -154,6 +154,22 @@ def stamp_binary(evidence, binary):
     evidence["binary_sha256"] = digest
     evidence["binary_label"] = label
     evidence["binary_qualified"] = False
+    if evidence["profile"] in {"standard", "adversarial", "witness"}:
+        identity_path = os.environ.get("ADRENO_QUALIFICATION_IDENTITY")
+        if not identity_path:
+            raise Fail("qualification profile requires a sealed candidate identity record")
+        raw = Path(identity_path).read_bytes()
+        identity = json.loads(raw)
+        if (identity.get("binary_sha256") != digest
+                or identity.get("harness_sha256") != harness_id()
+                or identity.get("consensus_profile") != "native-v2"
+                or not identity.get("source_fingerprint")
+                or not identity.get("dependencies")
+                or not identity.get("network")):
+            raise Fail("candidate attribution record does not match this run")
+        evidence["identity"] = identity
+        evidence["identity_sha256"] = hashlib.sha256(raw).hexdigest()
+        evidence["binary_label"] = "SEALED_REMEDIATION_CANDIDATE"
     return digest, label
 
 
@@ -173,14 +189,37 @@ def mining_settled(node):
 
 
 def observe_incumbents(nodes, snapshots):
-    """After reconnect, tips, heights, and work must stay put for 3 seconds."""
-    deadline = time.time() + 15
-    while time.time() < deadline:
-        if all(diag(node["control"]).get("peer_count", 0) >= 1 for node in nodes):
+    """Require indexed local validation of both competing equal-work tips."""
+    if len(nodes) != 2 or len(snapshots) != 2:
+        raise Fail("equal-work observation requires two branches")
+    deadline = time.monotonic() + 15
+    delivered = {}
+    while time.monotonic() < deadline:
+        for node in nodes:
+            name = node["name"]
+            if name in delivered:
+                continue
+            incumbent, height, work = snapshots[name]
+            other_hash, other_height, other_work = next(
+                row for peer, row in snapshots.items() if peer != name
+            )
+            if other_hash == incumbent or other_work != work or int(work) <= 0:
+                raise Fail("competing tips must have the same positive work")
+            try:
+                other = get(node["control"], "/v1/block?hash=" + other_hash)
+            except urllib.error.HTTPError as exc:
+                if exc.code == 404:
+                    continue
+                raise
+            if (other.get("hash") == other_hash and other.get("height") == other_height
+                    and other.get("validated_work") == other_work and other.get("canonical") is False):
+                delivered[name] = other_hash
+        if len(delivered) == len(nodes):
             break
         time.sleep(0.2)
     else:
-        raise Fail("peer did not reconnect")
+        raise Fail("competing equal-work branch was not positively validated on both nodes")
+
     end = time.time() + 3
     while time.time() < end:
         for node in nodes:
@@ -191,6 +230,7 @@ def observe_incumbents(nodes, snapshots):
             if view.get("peer_count", 0) < 1:
                 raise Fail("peer dropped during equal-work observation")
         time.sleep(0.25)
+    return delivered
 
 
 def classify_rejection(reason, require, forbid):
@@ -209,6 +249,21 @@ def harness_self_check():
     classify_rejection("transaction validation failed: txauth: unauthorized", ("unauthorized", "txv2: authorization"), ("already spent in mempool",))
     classify_rejection("input 0 references UTXO already spent in mempool", ("already spent in mempool",), ("unauthorized",))
     classify_rejection("transaction validation failed: txauth: missing output", ("missing output",), ("unauthorized", "already spent in mempool", "duplicate intent"))
+    classify_rejection(
+        "transaction hash is not canonical",
+        ("transaction hash is not canonical", "unauthorized", "txv2: authorization"),
+        ("already spent in mempool", "transaction already in mempool"),
+    )
+    try:
+        classify_rejection(
+            "transaction already in mempool",
+            ("transaction hash is not canonical", "unauthorized", "txv2: authorization"),
+            ("already spent in mempool", "transaction already in mempool"),
+        )
+    except Fail:
+        pass
+    else:
+        raise Fail("stale advertised hash was treated as a duplicate")
     try:
         classify_rejection("input 0 references UTXO already spent in mempool", ("unauthorized",), ("already spent in mempool",))
     except Fail:
@@ -920,8 +975,9 @@ def standard(binary, run):
             "--change-body", program, "--change-value", "990000", "--control", group[0]["control"],
             "--tx-out", str(run / "anchor.tx.json"),
         ], run / "anchor.json")
-        wait_until("anchor relay", lambda: "ok" if relay_all(group, anchor["envelope"]) else "waiting", 20)
         evidence["transactions"].append(anchor["envelope"])
+        # The mempool does not admit a child of an unconfirmed intent.
+        relay_then_mine(group, group[0], anchor["envelope"])
         change = anchor["intent"]
         value = 990000
         for i in range(8):
@@ -933,8 +989,8 @@ def standard(binary, run):
                 "--out", "legacy:%s:%d" % (program, value),
                 "--tx-out", str(run / ("c%d.tx.json" % i)),
             ], run / ("c%d.json" % i))
-            wait_until("relay %d" % i, lambda env=spent["envelope"]: "ok" if relay_all(group, env) else "waiting", 20)
             evidence["transactions"].append(spent["envelope"])
+            relay_then_mine(group, group[0], spent["envelope"])
             change = spent["intent"]
         if len(evidence["transactions"]) < CRITERIA["standard"]["min_transactions"]:
             # Anchor plus eight classical spends is 9. The split below reaches 12.
@@ -946,8 +1002,8 @@ def standard(binary, run):
             "--out", "legacy:%s:%d" % (program, value - 4000 - 400000),
             "--tx-out", str(run / "split.tx.json"),
         ], run / "split.json")
-        wait_until("split relay", lambda: "ok" if relay_all(group, split["envelope"]) else "waiting", 20)
         evidence["transactions"].append(split["envelope"])
+        relay_then_mine(group, group[0], split["envelope"])
         for name, key, prev_value, lock in (
             ("ml", keys / "ml.json", 200000, mlock),
             ("hybrid", keys / "hybrid.json", 200000, hlock),
@@ -966,8 +1022,8 @@ def standard(binary, run):
         bad = flip_script(json.loads((run / "ml.tx.json").read_text()))
         evidence["invalid_http"] = reject_tx(
             group, bad, "invalid witness",
-            ("unauthorized", "txv2: authorization"),
-            ("already spent in mempool",),
+            ("transaction hash is not canonical", "unauthorized", "txv2: authorization"),
+            ("already spent in mempool", "transaction already in mempool"),
         )
         if not all(mempool_has(item["control"], ml_env) for item in group):
             raise Fail("valid ML-DSA transaction left the mempool")
@@ -1015,6 +1071,8 @@ def standard(binary, run):
             raise Fail("restart diverged")
         evidence["restart"] = "PASS"
         nodes.stop(restarted)
+        if final["network"] != evidence["identity"]["network"]:
+            raise Fail("actual network differs from sealed identity record")
         evidence["result"] = "PASS"
         write_result(run, evidence)
         print("STANDARD_OK tip=%s height=%s txs=%d" % (final["tip"], final["height"], len(evidence["transactions"])))
@@ -1150,7 +1208,7 @@ def adversarial(binary, run):
             n1["name"]: (right, right_view["height"], str(right_view["work"])),
         }
         connect_pair(n1, n0)
-        observe_incumbents((n0, n1), snapshots)
+        evidence["equal_work_validated_blocks"] = observe_incumbents((n0, n1), snapshots)
         evidence["equal_work"] = "PASS"
         equal_height = diag(n0["control"])["height"]
         mine_until(n0, lambda: "ok" if diag(n0["control"])["height"] > equal_height else "waiting", 40)
@@ -1191,6 +1249,8 @@ def adversarial(binary, run):
             replay_history(run, item["name"], script)
         evidence["replay"] = "PARTIAL_PQ_NOT_VERIFIED"
         evidence["final"] = {key: final[key] for key in ("tip", "height", "work", "outstanding", "coinbase_paid", "state_digest", "network")}
+        if final["network"] != evidence["identity"]["network"]:
+            raise Fail("actual network differs from sealed identity record")
         evidence["result"] = "PASS"
         write_result(run, evidence)
         print("ADVERSARIAL_OK tip=%s height=%s" % (final["tip"], final["height"]))
@@ -1290,8 +1350,8 @@ def witness(binary, run):
         )
         evidence["invalid_http"] = reject_tx(
             (n0, n2), flip_script(tx_a), "invalid parent witness",
-            ("unauthorized", "txv2: authorization"),
-            ("already spent in mempool",),
+            ("transaction hash is not canonical", "unauthorized", "txv2: authorization"),
+            ("already spent in mempool", "transaction already in mempool"),
         )
         modified = run_v2dev(binary, [
             "spend", "--network", network, "--key", str(keys / "ml.json"), "--prev", fund["intent"], "--index", "0",
@@ -1337,7 +1397,7 @@ def witness(binary, run):
             n1["name"]: (right, right_view["height"], str(right_view["work"])),
         }
         connect_pair(n1, n0)
-        observe_incumbents((n0, n1), snapshots)
+        evidence["equal_work_validated_blocks"] = observe_incumbents((n0, n1), snapshots)
         evidence["equal_work"] = "PASS"
         mine_until(n1, lambda: "ok" if canonical(n1["control"], child["envelope"]) else "waiting", 50)
         wait_until(
@@ -1358,8 +1418,8 @@ def witness(binary, run):
                 raise Fail("parent output survived on %s" % item["name"])
         mutation = reject_tx(
             group, flip_script(tx_b), "witness bytes after the coin was spent",
-            ("missing output",),
-            ("unauthorized", "already spent in mempool", "duplicate intent"),
+            ("transaction hash is not canonical", "missing output"),
+            ("unauthorized", "already spent in mempool", "duplicate intent", "transaction already in mempool"),
         )
         mutation["signature_not_reached"] = True
         evidence["mutation_http"] = mutation
@@ -1379,6 +1439,8 @@ def witness(binary, run):
             raise Fail("restart diverged")
         evidence["restart"] = "PASS"
         nodes.stop(restarted)
+        if final["network"] != evidence["identity"]["network"]:
+            raise Fail("actual network differs from sealed identity record")
         evidence["result"] = "PASS"
         write_result(run, evidence)
         print("WITNESS_OK tip=%s intent=%s" % (final["tip"], parent_a["intent"]))

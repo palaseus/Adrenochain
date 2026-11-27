@@ -179,6 +179,9 @@ func (mp *Mempool) install(txs []*block.Transaction) {
 		heap.Push(mp.byFee, entry)
 		heap.Push(mp.byTime, entry)
 	}
+	if mp.currentSize > mp.maxSize {
+		mp.evictLowFeeTransactions(mp.currentSize - mp.maxSize)
+	}
 }
 
 func spendsConfirmed(tx *block.Transaction, spent map[string]struct{}) bool {

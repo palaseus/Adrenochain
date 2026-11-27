@@ -22,6 +22,9 @@ import (
 // It is not a consensus rejection. The previous committed file is left in place.
 var ErrOperationalCapacity = errors.New("operational storage capacity")
 
+// ErrReplacementDurabilityUnknown means the replacement is visible but its directory sync failed.
+var ErrReplacementDurabilityUnknown = errors.New("replacement durability unknown")
+
 // Storage implements a file-based storage for blocks and chain state.
 type Storage struct {
 	dataDir string
@@ -457,15 +460,18 @@ func (s *Storage) writeJSONAtomic(name string, value interface{}) error {
 	if err := file.Close(); err != nil {
 		return err
 	}
-	if err := os.Rename(path, filepath.Join(s.dataDir, name)); err != nil {
-		return err
-	}
 	dir, err := os.Open(s.dataDir)
 	if err != nil {
 		return err
 	}
 	defer dir.Close()
-	return dir.Sync()
+	if err := os.Rename(path, filepath.Join(s.dataDir, name)); err != nil {
+		return err
+	}
+	if err := dir.Sync(); err != nil {
+		return fmt.Errorf("%w: %v", ErrReplacementDurabilityUnknown, err)
+	}
+	return nil
 }
 
 // CountBlockRecords includes corrupt records so missing metadata cannot reset history.

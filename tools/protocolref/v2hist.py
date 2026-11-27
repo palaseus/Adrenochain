@@ -282,7 +282,7 @@ def genesis_faults(view, expected_script):
     return faults
 
 
-def replay(directory, expected_script=None):
+def replay(directory, expected_script=None, pq_export=None):
     blocks = load_blocks(directory)
     if not blocks:
         raise SystemExit("no blocks")
@@ -303,6 +303,7 @@ def replay(directory, expected_script=None):
     classical = "NOT_EXERCISED"
     hybrid = "NOT_EXERCISED"
     pq_present = False
+    pq_rows = []
     classical_negatives = False
     notes = []
     previous_view = None
@@ -404,6 +405,26 @@ def replay(directory, expected_script=None):
                         if "HYBRID" in note or "PQ" in note:
                             hybrid = "FAIL" if "HYBRID" in note else hybrid
                         notes.append(f"height {view['height']}: {note}")
+                    if pq_export and note in ("HYBRID_SECP_OK", "PQ_AUTH_UNVERIFIED"):
+                        witness = v2auth.parse_witness(inp["script"])
+                        public = next(pub for alg, pub in witness["keys"] if alg == v2auth.ALG_MLDSA)
+                        signature = next(sig for alg, sig in witness["sigs"] if alg == v2auth.ALG_MLDSA)
+                        if len(public) != 1952 or len(signature) != 3309:
+                            raise ValueError("incorrect ML-DSA-65 material length")
+                        pq_rows.append({
+                            "block_hash": view["hash"],
+                            "envelope": item["envelope"],
+                            "intent": intent.hex(),
+                            "input_index": inp_index,
+                            "prevout": inp["prev"].hex(),
+                            "prevout_index": inp["index"],
+                            "network": network_id.hex(),
+                            "suite": "hybrid-and" if note == "HYBRID_SECP_OK" else "mldsa65",
+                            "public_key_hex": public.hex(),
+                            "signature_hex": signature.hex(),
+                            "message_hex": v2auth.auth_digest(tx, inp_index, prev, network_id).hex(),
+                            "context_hex": b"adrenochain-auth-v1".hex(),
+                        })
                     if note in ("CLASSICAL_AUTH_OK", "HYBRID_SECP_OK") and classical_negatives is False:
                         witness = v2auth.parse_witness(tx["inputs"][inp_index]["script"])
                         public, signature = secp_material(witness)
@@ -445,6 +466,11 @@ def replay(directory, expected_script=None):
         # Fix outstanding from the remaining set. The incremental update above
         # intentionally does not guess a partial subtraction.
         for out_index, out in enumerate(coin_tx["outputs"]):
+            if out["kind"] == 2:
+                if out["value"] != 0:
+                    monetary = False
+                    notes.append("nonzero coinbase data output")
+                continue
             utxos[(coin_intent, out_index)] = {
                 "txid": coin_intent,
                 "index": out_index,
@@ -525,6 +551,7 @@ def replay(directory, expected_script=None):
     print("OUTSTANDING", outstanding)
     print("COINBASE_PAID", paid)
     print("WORK", work)
+    agreed = False
     if diag is not None:
         agreed = (
             diag.get("state_digest") == digest.hex()
@@ -546,16 +573,26 @@ def replay(directory, expected_script=None):
         print("NOTE", note)
     if not (encoding and monetary and pow_ok and identity_ok and difficulty_ok and classical != "FAIL"):
         return 1
+    if diag is not None and not agreed:
+        return 1
+    if pq_export:
+        if not agreed or not pq_rows:
+            raise ValueError("PQ export requires matching diagnostics and at least one committed PQ input")
+        with open(pq_export, "x", encoding="utf-8") as output:
+            json.dump({"format": "adrenochain-mldsa65-inputs-v1",
+                       "status": "PQ_AUTH_NOT_VERIFIED", "tip": tip.hex(),
+                       "inputs": pq_rows}, output, indent=2)
+            output.write("\n")
     return 0
 
 
 def main():
-    if len(sys.argv) not in (2, 3):
-        print("usage: v2hist.py BLOCK_DIR [GENESIS_SCRIPT_HEX]", file=sys.stderr)
+    if len(sys.argv) not in (2, 3, 4):
+        print("usage: v2hist.py BLOCK_DIR [GENESIS_SCRIPT_HEX [PQ_EXPORT_JSON]]", file=sys.stderr)
         return 2
     try:
-        script = bytes.fromhex(sys.argv[2]) if len(sys.argv) == 3 else None
-        return replay(sys.argv[1], script)
+        script = bytes.fromhex(sys.argv[2]) if len(sys.argv) >= 3 else None
+        return replay(sys.argv[1], script, sys.argv[3] if len(sys.argv) == 4 else None)
     except Exception as exc:
         print("ENCODING_FAIL")
         print("BLOCK_HASH_FAIL")

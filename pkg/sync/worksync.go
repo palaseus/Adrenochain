@@ -19,9 +19,10 @@ import (
 	"github.com/palaseus/adrenochain/pkg/chain"
 )
 
-// WorkProtocolID is the native block-sync protocol. A peer sends canonical
-// blocks only when its cumulative work is strictly greater. Receiving blocks
-// still goes through Chain.AddBlock.
+// WorkProtocolID is the native block-sync protocol. A peer sends its canonical
+// chain when its cumulative work is greater than or equal to the requester.
+// Equal work is validated and indexed by AddBlock and does not replace the
+// requester's tip. A lighter peer sends nothing.
 const WorkProtocolID = "/adrenochain/work/1.0.0"
 
 // ErrIncompatibleNetwork means the peer's consensus identity does not match.
@@ -60,8 +61,8 @@ func NewWorkSync(h host.Host, node *chain.Chain) *WorkSync {
 }
 
 // Pull asks a connected peer for its status and applies canonical blocks the
-// peer sends. It does not dial. The server sends blocks only when its work is
-// strictly greater. The client still applies block frames it receives.
+// peer sends. It does not dial. The server sends blocks when its work is
+// greater or equal. The client still applies every block through AddBlock.
 func (w *WorkSync) Pull(ctx context.Context, id peer.ID) error {
 	if w == nil || w.host == nil || w.chain == nil {
 		return fmt.Errorf("work sync is not configured")
@@ -150,7 +151,9 @@ func (w *WorkSync) handle(stream network.Stream) {
 		return
 	}
 	localWork, ok := new(big.Int).SetString(local.Work, 10)
-	if !ok || localWork.Cmp(remoteWork) <= 0 {
+	// A lighter chain is fetched from the heavier peer. Equal work is sent so
+	// the requester can validate the competing branch without a tip change.
+	if !ok || localWork.Cmp(remoteWork) < 0 {
 		return
 	}
 	if local.Height > maxWorkSyncHeight {
