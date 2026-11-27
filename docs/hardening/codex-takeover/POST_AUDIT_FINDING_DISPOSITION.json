@@ -1,0 +1,90 @@
+{
+  "scope": "isolated stage and retained evidence only",
+  "findings": [
+    {
+      "id": "AUDIT-01",
+      "result": "PASS",
+      "notes": "Existing nested health fix preserved and focused cmd/gochain tests passed. Real filesystem fault injection remains open."
+    },
+    {
+      "id": "AUDIT-02",
+      "result": "PARTIAL",
+      "notes": "Strict exact replacement and equal retention tested. Dependent eviction and distributed policy not qualified."
+    },
+    {
+      "id": "AUDIT-03",
+      "result": "PASS",
+      "notes": "Stage uses computed fees and full-width exact comparison for ordering and rate gates at unit scope."
+    },
+    {
+      "id": "AUDIT-04",
+      "result": "BLOCKED",
+      "notes": "Locktime relay semantics require owner decision."
+    },
+    {
+      "id": "AUDIT-05",
+      "result": "BLOCKED",
+      "notes": "Consensus/encoding boundary for locktime requires owner decision."
+    },
+    {
+      "id": "AUDIT-06",
+      "result": "PARTIAL",
+      "notes": "Intent-aware template ordering exists. Full recovery package policy and attribution need verification."
+    },
+    {
+      "id": "AUDIT-07",
+      "result": "PARTIAL",
+      "notes": "Global exact wire send accounting tested. Per-peer and concurrent-stream budgets remain."
+    },
+    {
+      "id": "AUDIT-08",
+      "result": "PASS",
+      "notes": "Pending leftovers charged and replacement/delete accounting checked at component scope. External modification and physical durability remain outside scope."
+    },
+    {
+      "id": "AUDIT-09",
+      "result": "PASS",
+      "notes": "In-process mempool guard preserved and tested. Full admission-versus-publication race semantics still need integrated review."
+    },
+    {
+      "id": "AUDIT-10",
+      "result": "PASS",
+      "notes": "Funded above-dust V1 template size regression passed. Exact signed boundary matrix remains open."
+    },
+    {
+      "id": "AUDIT-11",
+      "result": "PASS",
+      "notes": "Stage manifest and binary identities recorded separately from old evidence."
+    },
+    {
+      "id": "AUDIT-12",
+      "result": "NOT_RUN",
+      "notes": "Security scanner dispositions were not changed in this stage."
+    },
+    {
+      "id": "AUDIT-13",
+      "result": "PASS",
+      "notes": "Bounded recovery and arithmetic regressions retained. Distributed outcome completeness remains open."
+    },
+    {
+      "id": "AUDIT-14",
+      "result": "PASS",
+      "notes": "V1 checks use authoritative byte measure and reserve coinbase. Template efficiency needs follow-up."
+    },
+    {
+      "id": "AUDIT-15",
+      "result": "PARTIAL",
+      "notes": "Intent-based parent order passes package tests. Signed dependent/reorg mining progress remains unqualified."
+    },
+    {
+      "id": "AUDIT-16",
+      "result": "PARTIAL",
+      "notes": "New staged path requires actual independent execution, while historical corrupt.outcome remains unchanged."
+    },
+    {
+      "id": "AUDIT-17",
+      "result": "PARTIAL",
+      "notes": "New replay explicitly rejects multiple coinbases. Full fixture matrix beyond current positive histories remains incomplete."
+    }
+  ]
+}

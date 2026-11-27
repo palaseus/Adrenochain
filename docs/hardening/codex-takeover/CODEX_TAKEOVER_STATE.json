@@ -1,0 +1,56 @@
+{
+  "main": {
+    "head": "5823655c0f135ef042466845e761f7103d4784bd",
+    "tree": "72c0b0fcfaeb788a7fa687a9862ec14a97e734bc",
+    "status": "clean"
+  },
+  "grok_corrective": {
+    "head": "d94fff4cd6d3af1623277ce682ac518e8618a875",
+    "tree": "48d9f444d2cd8e8f0a2f2a5b1d199d340d96a54a",
+    "branch": "continuation-xxii-b-corrections",
+    "tracked_edits": 7,
+    "untracked_sources": 7,
+    "snapshot": [
+      "original-tracked.patch",
+      "original-untracked.tar"
+    ]
+  },
+  "sealed_post_audit_branch": {
+    "head": "d94fff4cd6d3af1623277ce682ac518e8618a875",
+    "branch": "continuation-xxii-b-post-audit"
+  },
+  "xiii": {
+    "result": "FAIL",
+    "profile": 9999,
+    "exit": 1,
+    "phase": "first sender startup readiness",
+    "generation": "PASS",
+    "receiver": "NOT_RUN",
+    "independent_sender_replay": "PASS",
+    "active_processes": "not established, host visibility limited"
+  },
+  "endurance": {
+    "historical": "FAIL",
+    "archive_sha256": "a38fee41915e43dd3e51d1340789064d2a120fefe2784978b0a01e2f782c1d85",
+    "host_supervisor_current": "BLOCKED by session bus",
+    "qualified_v1_policy": "388b8d0f729eee16aa19b8d59d24501a0777ba0997d662e0b7ce02a130f55078"
+  },
+  "v2_historical": {
+    "binary": "96d8b1fb0fdea72054cec02efd13c8208dcf03e5d78ddee2b4612f47d3a6a9a7",
+    "tracked_source_fingerprint": "b0fc412848986252e936affc8771568de4851eec9267fa0471d8f120f628e364",
+    "distinct_post_audit_fingerprint": "95f40ad2e1c137a82d5adff152ff711ec4031cbe314918e42416ba4bd9b47449"
+  },
+  "stage1": {
+    "source_sha256": "318cfd8bd277c37148e139a15b3f03d0346acab2f8817f36f4f9da274961bdf8",
+    "binary_sha256": "65ced0efcc48d5302e9bc2cef269d0ef945b98d8c2bab2b5498300c09f9e93b4",
+    "distributed": "NOT_RUN"
+  },
+  "resources_at_start": {
+    "project_free": "82 GiB",
+    "tmp_free": "51 GiB",
+    "available_memory": "41 GiB",
+    "go": "1.26.11",
+    "cache": "/tmp/adreno-go/cache",
+    "module_cache": "/tmp/adreno-go/pkg/mod"
+  }
+}

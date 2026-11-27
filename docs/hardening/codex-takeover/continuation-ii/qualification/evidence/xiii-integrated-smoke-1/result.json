@@ -1,0 +1,76 @@
+{
+  "result": "HARNESS_SMOKE",
+  "profile_height": 130,
+  "gate_b": "NOT_RUN_PROFILE_BELOW_10000",
+  "nodes_started": true,
+  "history_generated": false,
+  "copies_receiver_database": false,
+  "page_blocks": 64,
+  "interrupt_at": 64,
+  "node_sha256": "b57c3ac6c8354a688f3d73ea090783e70256008070ebe226c16c57b4fb3934dc",
+  "source_fingerprint": "d61cfa06c4e1453ca8c787be7184a0f1a767118c31c3be406800506daf8ad552",
+  "source_head": "9ee1cacd3d42c0e2e2a74690fb82984f4e1231ea",
+  "harness_sha256": "ce31ce7f4b9881ea37de4d14e4178bad145b54746e3e857914643dd7a2b5eb82",
+  "owner_host_record_sha256": "aafa54b8cbd4f976a2563600cd9435d0288f8fdf6613830cbaea7aee740d71be",
+  "reused_verified_senders": "/tmp/adreno-replay.AjKOlD/qualification/smoke-130",
+  "startup_seconds": {
+    "sender_a": 0.2029818129958585,
+    "receiver": 0.20366477710194886,
+    "receiver_restart": 0.2032358170254156,
+    "sender_b": 0.2032289729686454
+  },
+  "interrupt_height": 64,
+  "progress_before_restart": {
+    "version": 1,
+    "network": "a0abaf24a7b2db2ce6f74b398f974c377fdad374f4a221576c5d4a26d4eb4d4b",
+    "hash": "08e8bb8b59d798d5f764fafa84b1ee93157126810848b2636c03efdfce5cd05e",
+    "height": 64
+  },
+  "durable_progress": "PASS",
+  "verified_resume_page": "XIII_PAGE peer=12D3KooWPqRyKFk7dT6JZu1y8KESAD5gLXwurKZuBu3EwfqaAhim anchor=08e8bb8b59d798d5f764fafa84b1ee93157126810848b2636c03efdfce5cd05e height=64 progress=378ea6fa6296d2871c7a9d06efc1e2c9ba5e434d79d3d218b772da77d9d190b0 progress_height=128 saved_anchor=true",
+  "samples": 25,
+  "distinct_heights": [
+    0,
+    12,
+    24,
+    36,
+    47,
+    59,
+    64,
+    73,
+    85,
+    96,
+    107,
+    117
+  ],
+  "owned_process_exits": [
+    {
+      "log": "server-a.log",
+      "exit": 0
+    },
+    {
+      "log": "receiver.log",
+      "exit": 0
+    },
+    {
+      "log": "receiver-restart.log",
+      "exit": 0
+    },
+    {
+      "log": "server-b.log",
+      "exit": 0
+    }
+  ],
+  "applied_page_wire_bytes": 36119,
+  "reconciliation": "PASS",
+  "transfer_and_recovery_seconds": 5.510216783033684,
+  "final": {
+    "tip": "3e64dddc7c198b3e05c7726a9949e981e61a1aa9f70f0b395c971fdf814e12e7",
+    "height": 130,
+    "work": "262",
+    "network": "a0abaf24a7b2db2ce6f74b398f974c377fdad374f4a221576c5d4a26d4eb4d4b",
+    "outstanding": 130000005,
+    "state_digest": "66495e86989c0eb2479cb861909338f38371b0a841e514ba69283e4e7aa6340d"
+  },
+  "disk_bytes": 179706
+}

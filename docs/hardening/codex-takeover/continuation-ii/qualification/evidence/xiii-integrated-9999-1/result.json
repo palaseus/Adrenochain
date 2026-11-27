@@ -1,0 +1,76 @@
+{
+  "result": "HARNESS_SMOKE",
+  "profile_height": 9999,
+  "gate_b": "NOT_RUN_PROFILE_BELOW_10000",
+  "nodes_started": true,
+  "history_generated": false,
+  "copies_receiver_database": false,
+  "page_blocks": 64,
+  "interrupt_at": 64,
+  "node_sha256": "b57c3ac6c8354a688f3d73ea090783e70256008070ebe226c16c57b4fb3934dc",
+  "source_fingerprint": "d61cfa06c4e1453ca8c787be7184a0f1a767118c31c3be406800506daf8ad552",
+  "source_head": "9ee1cacd3d42c0e2e2a74690fb82984f4e1231ea",
+  "harness_sha256": "ce31ce7f4b9881ea37de4d14e4178bad145b54746e3e857914643dd7a2b5eb82",
+  "owner_host_record_sha256": "aafa54b8cbd4f976a2563600cd9435d0288f8fdf6613830cbaea7aee740d71be",
+  "reused_verified_senders": "/media/genius/INTERNAL SSD/adreno-post-endurance/evidence/xiii/h9999",
+  "startup_seconds": {
+    "sender_a": 1.0054549219785258,
+    "receiver": 0.2030737210297957,
+    "receiver_restart": 0.20340861100703478,
+    "sender_b": 1.0048196869902313
+  },
+  "interrupt_height": 64,
+  "progress_before_restart": {
+    "version": 1,
+    "network": "a0abaf24a7b2db2ce6f74b398f974c377fdad374f4a221576c5d4a26d4eb4d4b",
+    "hash": "08e8bb8b59d798d5f764fafa84b1ee93157126810848b2636c03efdfce5cd05e",
+    "height": 64
+  },
+  "durable_progress": "PASS",
+  "verified_resume_page": "XIII_PAGE peer=12D3KooWGjBTH77bz5HpcTP2poqZTztTgMikhWgyt9i8ry634jA7 anchor=08e8bb8b59d798d5f764fafa84b1ee93157126810848b2636c03efdfce5cd05e height=64 progress=378ea6fa6296d2871c7a9d06efc1e2c9ba5e434d79d3d218b772da77d9d190b0 progress_height=128 saved_anchor=true",
+  "samples": 1915,
+  "distinct_heights": [
+    0,
+    12,
+    23,
+    35,
+    47,
+    59,
+    64,
+    73,
+    85,
+    97,
+    109,
+    120
+  ],
+  "owned_process_exits": [
+    {
+      "log": "server-a.log",
+      "exit": 0
+    },
+    {
+      "log": "receiver.log",
+      "exit": 0
+    },
+    {
+      "log": "receiver-restart.log",
+      "exit": 0
+    },
+    {
+      "log": "server-b.log",
+      "exit": 0
+    }
+  ],
+  "applied_page_wire_bytes": 2769036,
+  "reconciliation": "PASS",
+  "transfer_and_recovery_seconds": 644.693891611998,
+  "final": {
+    "tip": "58890b9711755894278eab62718dfca208fb1aae4f4223b049e8dc66cb62f625",
+    "height": 9999,
+    "work": "20000",
+    "network": "a0abaf24a7b2db2ce6f74b398f974c377fdad374f4a221576c5d4a26d4eb4d4b",
+    "outstanding": 9999000005,
+    "state_digest": "de3e3cdac4b3f3758a9eb330a96bd6be3c8887431949a3ff5208269cd2ae52a8"
+  },
+  "disk_bytes": 13218975
+}

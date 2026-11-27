@@ -1,0 +1,35 @@
+[
+  {
+    "files": 100,
+    "iterations": 8,
+    "median_ns": {
+      "scans": 6787266.5,
+      "writes": 294746.0,
+      "file_sync": 64406408.5,
+      "rename": 546510.5,
+      "dir_sync": 57715988.5
+    }
+  },
+  {
+    "files": 1000,
+    "iterations": 8,
+    "median_ns": {
+      "scans": 71964042.5,
+      "writes": 383617.0,
+      "file_sync": 58953721.5,
+      "rename": 776146.5,
+      "dir_sync": 49165530.0
+    }
+  },
+  {
+    "files": 5000,
+    "iterations": 8,
+    "median_ns": {
+      "scans": 377548076.0,
+      "writes": 378618.0,
+      "file_sync": 76350053.0,
+      "rename": 671048.5,
+      "dir_sync": 62618120.5
+    }
+  }
+]

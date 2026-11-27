@@ -1,0 +1,13 @@
+{
+  "result": "FAIL",
+  "profile": "dependent_capacity",
+  "binary_sha256": "1adaae006ad6b2a29e0e0fc4459755e5cf8bf671b653973d1dfec12170f60d5c",
+  "source_fingerprint": "303d97ab43ccc351eda96d8c859a04ec20be9b83cfeee6eb897677324e541df5",
+  "harness_sha256": "13288c3cdc11c19a8ceafa82771c0ed473fc00675055ff81c0d02cbe4e35492c",
+  "driver_sha256": "60d6ef9a238c3202e9d2c750ca93b91a7ddf0d1004208dc3191947a3b31259e5",
+  "nodes_started": true,
+  "network": "cc4fbce6d50a8ffeaefb1966c72d0eda31338dce3acd0b327a14d8c7dc31627c",
+  "displaced_tip": "2bca84074af2529460affa14c0bca033a2503611a8ecc50db60b8a30b8f6a8bf",
+  "heavier_tip": "285e1db2ebcb7ec3d9fea8325292a535114f44d1b91befed5fc6db2c39394f34",
+  "error": "capacity did not evict the recovered pair"
+}

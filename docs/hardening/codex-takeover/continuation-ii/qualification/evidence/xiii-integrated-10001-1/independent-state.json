@@ -1,0 +1,10 @@
+{
+  "result": "PASS",
+  "height": 10001,
+  "tip": "635a9a01a9baf9b88e1e4fa9747c8369e65bf00dc5d33dd7da365e32f964ac8f",
+  "work": "20004",
+  "outstanding": 10001000005,
+  "network": "a0abaf24a7b2db2ce6f74b398f974c377fdad374f4a221576c5d4a26d4eb4d4b",
+  "state_digest": "3fb4a17e56ab221db22bc8d9d95363d15d7d0e91c4960b210a920b27ec9909e9",
+  "utxos": 10002
+}

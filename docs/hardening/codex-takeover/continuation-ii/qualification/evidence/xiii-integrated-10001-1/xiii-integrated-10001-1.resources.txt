@@ -1,0 +1,23 @@
+	Command being timed: "python3 /media/genius/INTERNAL SSD/Adrenochain/docs/hardening/codex-takeover/continuation-ii/qualification/xiii_receiver.py run 10001 /tmp/adreno-replay.AjKOlD/qualification/xiii-integrated-10001-1 --reuse-senders /tmp/adreno-replay.AjKOlD/qualification/boundary-senders/10001"
+	User time (seconds): 676.76
+	System time (seconds): 28.21
+	Percent of CPU this job got: 50%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 23:29.61
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 91944
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 5166558
+	Voluntary context switches: 1359103
+	Involuntary context switches: 32582
+	Swaps: 0
+	File system inputs: 8
+	File system outputs: 325293
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

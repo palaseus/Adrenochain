@@ -1,0 +1,22 @@
+{
+  "server-a": {
+    "height": 9999,
+    "tip": "58890b9711755894278eab62718dfca208fb1aae4f4223b049e8dc66cb62f625",
+    "work": 20000,
+    "issued": 9999000005,
+    "blocks": 10000,
+    "network": "a0abaf24a7b2db2ce6f74b398f974c377fdad374f4a221576c5d4a26d4eb4d4b",
+    "reconstructed_utxos": 10000,
+    "audit_utxo_sha256": "e2c5c9034727a2573aa17b5a1267c3540b47f9fa8a767e5845b3e2622ce6b671"
+  },
+  "server-b": {
+    "height": 9999,
+    "tip": "58890b9711755894278eab62718dfca208fb1aae4f4223b049e8dc66cb62f625",
+    "work": 20000,
+    "issued": 9999000005,
+    "blocks": 10000,
+    "network": "a0abaf24a7b2db2ce6f74b398f974c377fdad374f4a221576c5d4a26d4eb4d4b",
+    "reconstructed_utxos": 10000,
+    "audit_utxo_sha256": "e2c5c9034727a2573aa17b5a1267c3540b47f9fa8a767e5845b3e2622ce6b671"
+  }
+}

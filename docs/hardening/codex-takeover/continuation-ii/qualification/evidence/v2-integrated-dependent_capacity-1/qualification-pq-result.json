@@ -1,0 +1,9 @@
+{
+  "status": "PASS",
+  "exit": 0,
+  "inputs": 18,
+  "cases": 90,
+  "tip": "234dcd4ecb0beb2b3fab423bc61538190ca2bc848c697205c6a49c19aa7f563c",
+  "export_sha256": "23a648059a324cc3377470078547de1c15b215aec6038ef135cc5f9fcb7e6fd5",
+  "verifier_sha256": "74b9208f67d7fa0a7ed5b176750c08152d3edcb350adf5d901989fa460accd29"
+}

@@ -1,0 +1,967 @@
+diff --git a/.gitignore b/.gitignore
+index 2257ace..030b4e2 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -102,6 +102,8 @@ adrenochain
+ TODO.md
+ COMPREHENSIVE_AUDIT_REPORT.md
+ AUDIT_REPORT.md
++# Local engineering constitution. Not part of the published tree.
++AGENTS.md
+ 
+ # Test files and generated content
+ # test.pdf is a committed test fixture for pkg/pdf tests; generated PDFs remain ignored
+diff --git a/cmd/gochain/control.go b/cmd/gochain/control.go
+index ff341b7..1bf1de5 100644
+--- a/cmd/gochain/control.go
++++ b/cmd/gochain/control.go
+@@ -176,27 +176,28 @@ func (c *controller) diagnostic(w http.ResponseWriter, r *http.Request) {
+ 		bootstrapPaused = c.net.BootstrapPaused()
+ 	}
+ 	writeJSON(w, http.StatusOK, map[string]interface{}{
+-		"software":         version.Software,
+-		"protocol":         version.Protocol,
+-		"release":          version.Release,
+-		"network":          hex.EncodeToString(state.NetworkID),
+-		"tip":              hex.EncodeToString(state.Tip),
+-		"tip_scope":        "local",
+-		"height":           state.Height,
+-		"work":             work,
+-		"difficulty":       c.chain.TipDifficulty(),
+-		"state_digest":     hex.EncodeToString(digest),
+-		"outstanding":      state.Outstanding,
+-		"coinbase_paid":    state.CoinbasePaid,
+-		"utxo_count":       len(utxos),
+-		"peer_id":          peerID,
+-		"peer_count":       peerCount,
+-		"bootstrap_paused": bootstrapPaused,
+-		"bootstrap_dials":  c.net.BootstrapDials(),
+-		"health":           c.operationalHealth(state.Height, peerCount),
+-		"goroutines":       runtime.NumGoroutine(),
+-		"utxos":            utxos,
+-		"mempool":          pending,
++		"software":                    version.Software,
++		"protocol":                    version.Protocol,
++		"release":                     version.Release,
++		"network":                     hex.EncodeToString(state.NetworkID),
++		"tip":                         hex.EncodeToString(state.Tip),
++		"tip_scope":                   "local",
++		"height":                      state.Height,
++		"work":                        work,
++		"difficulty":                  c.chain.TipDifficulty(),
++		"state_digest":                hex.EncodeToString(digest),
++		"outstanding":                 state.Outstanding,
++		"coinbase_paid":               state.CoinbasePaid,
++		"utxo_count":                  len(utxos),
++		"peer_id":                     peerID,
++		"peer_count":                  peerCount,
++		"bootstrap_paused":            bootstrapPaused,
++		"bootstrap_dials":             c.net.BootstrapDials(),
++		"publication_reopen_required": c.chain.PublicationError() != nil,
++		"health":                      c.operationalHealth(state.Height, peerCount),
++		"goroutines":                  runtime.NumGoroutine(),
++		"utxos":                       utxos,
++		"mempool":                     pending,
+ 	})
+ }
+ 
+@@ -301,6 +302,10 @@ func (c *controller) transaction(w http.ResponseWriter, r *http.Request) {
+ 		http.Error(w, "method", http.StatusMethodNotAllowed)
+ 		return
+ 	}
++	if err := c.chain.PublicationError(); err != nil {
++		http.Error(w, err.Error(), http.StatusServiceUnavailable)
++		return
++	}
+ 	raw, err := io.ReadAll(io.LimitReader(r.Body, 1<<20))
+ 	if err != nil {
+ 		http.Error(w, err.Error(), http.StatusBadRequest)
+@@ -552,6 +557,9 @@ func (c *controller) operationalHealth(height uint64, peers int) map[string]inte
+ 		capacity = err.Error()
+ 		readiness = "resource_limited"
+ 	}
++	if c.chain.PublicationError() != nil {
++		readiness = "reopen_required"
++	}
+ 	syncState := "unknown"
+ 	if height == 0 {
+ 		syncState = "genesis_only"
+diff --git a/cmd/gochain/main.go b/cmd/gochain/main.go
+index ca354c9..df7bb40 100644
+--- a/cmd/gochain/main.go
++++ b/cmd/gochain/main.go
+@@ -57,6 +57,7 @@ var (
+ 	advertiseAddresses []string
+ 	coinbaseScriptHex  string
+ 	mineInterval       time.Duration
++	mineTracePath      string
+ 	difficultyFactor   float64
+ 	retargetInterval   uint64
+ 	targetBlockTime    time.Duration
+@@ -89,6 +90,7 @@ and wallet functionality.`,
+ 	rootCmd.PersistentFlags().StringSliceVar(&peerAddrs, "peer", nil, "explicit bootstrap multiaddr")
+ 	rootCmd.PersistentFlags().StringVar(&coinbaseScriptHex, "coinbase-script-hex", "", "hex scriptPubKey for mined coinbase outputs")
+ 	rootCmd.PersistentFlags().DurationVar(&mineInterval, "mine-interval", 0, "miner tick interval override")
++	rootCmd.PersistentFlags().StringVar(&mineTracePath, "mine-trace", "", "opt-in JSONL of mining attempts; elapsed time is not a consensus input or a header gap")
+ 	rootCmd.PersistentFlags().Float64Var(&difficultyFactor, "difficulty-factor", 0, "custom-network difficulty adjustment factor")
+ 	rootCmd.PersistentFlags().Uint64Var(&retargetInterval, "retarget-interval", 0, "custom-network retarget interval in blocks")
+ 	rootCmd.PersistentFlags().DurationVar(&targetBlockTime, "target-block-time", 0, "custom-network target block time")
+@@ -179,6 +181,27 @@ func runNode(cmd *cobra.Command, args []string) error {
+ 	}
+ 	fmt.Printf("NetworkDigest: %x\n", chain.NetworkID())
+ 	fmt.Printf("Peer identity file: %s\n", filepath.Join(dataDir, "p2p.key"))
++	if mineTracePath != "" {
++		traceFile, err := os.OpenFile(mineTracePath, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0600)
++		if err != nil {
++			return fmt.Errorf("open mine trace: %w", err)
++		}
++		chain.GetConsensus().SetMineObserver(func(sample consensus.MineSample) {
++			line, err := json.Marshal(map[string]any{
++				"started_wall": sample.Started.Format(time.RFC3339Nano),
++				"elapsed_ns":   sample.Ended.Sub(sample.Started).Nanoseconds(),
++				"attempts":     sample.Attempts,
++				"stopped":      sample.Stopped,
++				"height":       sample.Height,
++				"difficulty":   sample.Difficulty,
++				"nonce":        sample.Nonce,
++				"header_unix":  sample.HeaderUnix,
++			})
++			if err == nil {
++				_, _ = traceFile.Write(append(line, '\n'))
++			}
++		})
++	}
+ 
+ 	mempoolConfig := mempool.DefaultMempoolConfig()
+ 	txPool := mempool.NewMempool(mempoolConfig)
+@@ -248,9 +271,16 @@ func runNode(cmd *cobra.Command, args []string) error {
+ 		networkConfig.BootstrapPeers = append([]string(nil), peerAddrs...)
+ 	}
+ 	var workSync *nodesync.WorkSync
++	var incremental *nodesync.Incremental
++	syncLimiter := nodesync.NewLimiter(nodesync.DefaultLimits())
+ 	networkConfig.BeforeBootstrap = func(h host.Host) {
+ 		workSync = nodesync.NewWorkSync(h, chain)
++		workSync.SetLimiter(syncLimiter)
++		incremental = nodesync.NewIncremental(h, chain, syncLimiter, filepath.Join(dataDir, "sync-progress-v2.json"))
+ 		txRelay = nodesync.NewTxRelay(h, func(raw []byte) error {
++			if err := chain.PublicationError(); err != nil {
++				return err
++			}
+ 			_, err := acceptNetworkTransaction(txPool, raw)
+ 			return err
+ 		})
+@@ -555,6 +585,9 @@ func runNode(cmd *cobra.Command, args []string) error {
+ 				// Handle transaction message content
+ 				switch content := networkMsg.Content.(type) {
+ 				case *proto_net.Message_TransactionMessage:
++					if chain.PublicationError() != nil {
++						continue
++					}
+ 					startTime := time.Now()
+ 					tx, err := acceptNetworkTransaction(txPool, content.TransactionMessage.TransactionData)
+ 					if err != nil {
+@@ -600,15 +633,25 @@ func runNode(cmd *cobra.Command, args []string) error {
+ 			logger.Info("Block mined: Height=%d Hash=%x", minedBlock.Header.Height, minedBlock.CalculateHash())
+ 		})
+ 	}
+-	if workSync != nil {
++	if workSync != nil || incremental != nil {
+ 		var inflight sync.Map
+ 		pullPeer := func(id peer.ID) {
+ 			if _, loaded := inflight.LoadOrStore(id, struct{}{}); loaded {
+ 				return
+ 			}
+ 			defer inflight.Delete(id)
+-			if err := workSync.Pull(context.Background(), id); err != nil && err != nodesync.ErrIncompatibleNetwork {
+-				logger.Warn("work sync from %s: %v", id.String(), err)
++			var err error
++			if incremental != nil {
++				err = incremental.Pull(context.Background(), id)
++			}
++			if incremental == nil || (err != nil && nodesync.Unsupported(err)) {
++				if workSync == nil {
++					return
++				}
++				err = workSync.Pull(context.Background(), id)
++			}
++			if err != nil && err != nodesync.ErrIncompatibleNetwork && err != nodesync.ErrBackoff {
++				logger.Warn("history sync from %s: %v", id.String(), err)
+ 			}
+ 		}
+ 		net.SetOnConnected(func(id peer.ID) {
+diff --git a/docs/hardening/HANDOFF.md b/docs/hardening/HANDOFF.md
+index 943dd1e..495a5c0 100644
+--- a/docs/hardening/HANDOFF.md
++++ b/docs/hardening/HANDOFF.md
+@@ -1,5 +1,60 @@
+ # Current continuation handoff
+ 
+-Start with [Continuation XII](CONTINUATION_XII.md). The authorized 24-hour run is independently supervised. Its live paths, monitoring, cancellation and stopped-store verification are in that report. Preserve the frozen release and reconcile the full window before advancing the release gates.
++**EXPERIMENTAL RELEASE CANDIDATE. Production readiness NOT_ESTABLISHED.**
+ 
+-[Continuation XI](CONTINUATION_XI.md) retains frozen identity, licensing history and simulation evidence. [Continuation X](CONTINUATION_X.md) retains the four-hour result and baseline checkpoint. The new paging prototype passed synthetic above-ceiling joins. Seven-day readiness still requires a separately integrated and qualified native sync implementation. Resolve redistribution notices before external delivery.
++Continuation XIII implemented a version-2 native sync candidate in a detached worktree. It is not merged, not committed, and not a new qualified executable. Start here, then read [Continuation XIII](CONTINUATION_XIII.md). [Continuation XII](CONTINUATION_XII.md) remains the record of the running endurance window and the synthetic paging result.
++
++## Repository
++
++- Qualified source checkpoint: `9ee1cacd3d42c0e2e2a74690fb82984f4e1231ea` on `main`.
++- Frozen native SHA-256: `4c2170c3c8030a565f925feca86ac1335b1997f5f61feb2db249c125bf870ac0`.
++- Candidate worktree: `/tmp/adreno-xiii`, detached at `9ee1cac`, dirty, uncommitted.
++- The main working tree has `.gitignore` ignoring `AGENTS.md`, plus a short handoff pointer. `AGENTS.md` is local and untracked. The sync implementation is not checked out there.
++- Do not treat the candidate as inheriting four-hour, two-hour, or 24-hour qualification.
++
++## Active experiment
++
++`adreno-24h-e70825d326bf.service` was active when this handoff was written. Evidence directory: `/tmp/adreno-tx-endurance.sM9lKh`. Steady window started 2026-11-25 19:24:07 CST and is expected to complete 2026-11-26 19:24:07 CST, plus drain. Do not stop it. Do not edit its harness, binaries, or evidence. Read status only:
++
++```bash
++systemctl --user status adreno-24h-e70825d326bf.service --no-pager
++tail -n 30 /tmp/adreno-tx-endurance.sM9lKh/run.log
++```
++
++Public CI remains blocked by GitHub billing. Do not change CI to work around that. Remote CI is NOT_RUN.
++
++## Sync candidate
++
++Version 2 protocol `/adrenochain/work/2.0.0` exchanges one bounded, hash-anchored page at a time. Specification: `docs/protocol/SYNC_V2.md`. Legacy `/adrenochain/work/1.0.0` still refuses to serve above height 10,000. Version 2 has no height ceiling. Caps are 64 blocks, 16 MiB per page, and 8 MiB per frame, plus per-peer and global byte, request, and stream windows. Remote work is a hint. Local `AddBlock` computes work and adopts only strictly greater work.
++
++Changed paths, all under `/tmp/adreno-xiii`:
++
++- `pkg/sync/incremental.go`, `paging.go`, `budget.go`, `progress.go`, `chainhist.go`, `worksync.go`
++- `pkg/chain/chain.go`, `pkg/chain/syncview.go`
++- `pkg/consensus/consensus.go` and `cmd/gochain/main.go` for opt-in `--mine-trace`
++- tests `pkg/sync/incremental_test.go`, `pkg/sync/native_apply_test.go`, `pkg/chain/syncview_test.go`
++
++`SyncView` replaces diagnostic UTXO collection on the sync path. A cold height lookup now fills the walked index instead of repeating an O(n) walk per height. The height map is derived and rebuilt after a broken link, restart, extension, and reorganization. Disk side-history is still unbounded; memory eviction remains 128 side blocks. No prune was added.
++
++## Verification in this session
++
++PASS, exit 0, on 2026-11-25. `pkg/sync` 0.253s and `pkg/chain` 0.198s. The run was `go test -count=1 -timeout 180s` with `GOMAXPROCS=2` for the new sync tests plus `TestCanonicalIndexFillsAndRepairs`. It included one in-process libp2p page and one native shorter-heavier apply. The independent Python request vector also exited 0. This is not a race run, not `./...`, and not a long history.
++
++A local binary `/tmp/adreno-xiii-bin` was produced with `go build -buildvcs=false` and without `-trimpath`. SHA-256 `a27137dfa40bc8ad716b5f65fbd9952fd89d873e6159af58a2f8e903eb7f2cc8`. It is not a release, not govulncheck-scanned, and not compared with a second build. Full `./...`, race, dist, vulnerability scan, trimpath rebuild, and long histories are **PREPARED_NOT_RUN** in `docs/hardening/LONG_HISTORY_SYNC.md`.
++
++```bash
++bash /tmp/adreno-xiii/scripts/qualify-long-sync.sh
++```
++
++That script prints the plan and exits 2. It does not mine.
++
++## Other decisions
++
++- Difficulty: no parameter change. Window 16 is the measured candidate for a future isolated prototype. `--mine-trace` records monotonic attempt time and does not alter headers. `docs/hardening/DIFFICULTY_COMPARISON.md`.
++- Storage and interoperability limits: `docs/hardening/STORAGE_SYNC.md` and `docs/protocol/SYNC_V2.md`.
++- MIT retained. Missing notice and image-source items: `docs/governance/REDISTRIBUTION_XIII.md`.
++- Seven-day qualification and external deployment stay blocked. Native sync above 10,000 blocks has not been executed.
++
++## Next commands
++
++After the service exits and its node processes are gone, build a distinct candidate binary and run the tests in `docs/hardening/LONG_HISTORY_SYNC.md`. Reconcile the 24-hour evidence before any release-gate change. Do not commit unless the owner asks.
+diff --git a/pkg/chain/chain.go b/pkg/chain/chain.go
+index 457dd2c..8575a75 100644
+--- a/pkg/chain/chain.go
++++ b/pkg/chain/chain.go
+@@ -16,19 +16,20 @@ import (
+ 
+ // Chain represents the blockchain, managing blocks, chain state, and interactions with storage, UTXO set, and consensus.
+ type Chain struct {
+-	mutationMu    sync.Mutex
+-	mu            sync.RWMutex             // mu protects concurrent access to chain fields.
+-	blocks        map[string]*block.Block  // blocks is an in-memory cache of hash -> block.
+-	blockByHeight map[uint64]*block.Block  // blockByHeight is an in-memory cache of height -> block.
+-	bestBlock     *block.Block             // bestBlock is the current tip of the longest chain.
+-	genesisBlock  *block.Block             // genesisBlock is the first block in the chain.
+-	tipHash       []byte                   // tipHash is the hash of the current best block.
+-	height        uint64                   // height is the current height of the chain (number of blocks).
+-	config        *ChainConfig             // config holds the chain's configuration parameters.
+-	storage       storage.StorageInterface // storage provides persistent storage for blocks and chain state.
+-	UTXOSet       *utxo.UTXOSet            // UTXOSet manages the unspent transaction outputs.
+-	consensus     *consensus.Consensus     // consensus handles the blockchain's consensus rules.
+-	logger        *logger.Logger           // logger provides structured logging.
++	mutationMu     sync.Mutex
++	publicationErr error                    // guarded by mutationMu
++	mu             sync.RWMutex             // mu protects concurrent access to chain fields.
++	blocks         map[string]*block.Block  // blocks is an in-memory cache of hash -> block.
++	blockByHeight  map[uint64]*block.Block  // blockByHeight is an in-memory cache of height -> block.
++	bestBlock      *block.Block             // bestBlock is the current tip of the longest chain.
++	genesisBlock   *block.Block             // genesisBlock is the first block in the chain.
++	tipHash        []byte                   // tipHash is the hash of the current best block.
++	height         uint64                   // height is the current height of the chain (number of blocks).
++	config         *ChainConfig             // config holds the chain's configuration parameters.
++	storage        storage.StorageInterface // storage provides persistent storage for blocks and chain state.
++	UTXOSet        *utxo.UTXOSet            // UTXOSet manages the unspent transaction outputs.
++	consensus      *consensus.Consensus     // consensus handles the blockchain's consensus rules.
++	logger         *logger.Logger           // logger provides structured logging.
+ 
+ 	// Fork choice and finality fields.
+ 	// accumulatedDifficulty is the legacy sum of header difficulty values, kept for the
+@@ -250,10 +251,8 @@ func (c *Chain) newUTXOSet() *utxo.UTXOSet {
+ 	return state
+ }
+ 
+-// createGenesisBlock creates the genesis block
+-// createGenesisBlock creates the very first block in the blockchain.
+-// It initializes the genesis block with predefined values and a coinbase transaction.
+-func (c *Chain) createGenesisBlock() {
++// expectedGenesisBlock constructs the configured genesis block.
++func (c *Chain) expectedGenesisBlock() *block.Block {
+ 	genesis := &block.Block{
+ 		Header: &block.Header{
+ 			Version:       1,
+@@ -274,7 +273,11 @@ func (c *Chain) createGenesisBlock() {
+ 	// Calculate Merkle root
+ 	genesis.Header.MerkleRoot = genesis.CalculateMerkleRoot()
+ 
+-	// Calculate hash
++	return genesis
++}
++
++func (c *Chain) createGenesisBlock() {
++	genesis := c.expectedGenesisBlock()
+ 	hash := genesis.CalculateHash()
+ 
+ 	// Store genesis block
+@@ -482,7 +485,8 @@ func (c *Chain) getBlockLocked(hash []byte) *block.Block {
+ }
+ 
+ // GetBlockByHeight returns a block by its height.
+-// It first checks the in-memory cache, then iterates through blocks (less efficient) if not found.
++// A warm canonical index is one map lookup. A miss walks from the tip once and
++// stores every block on that walk, so a later scan does not repeat the walk.
+ func (c *Chain) GetBlockByHeight(height uint64) *block.Block {
+ 	c.mu.Lock()
+ 	defer c.mu.Unlock()
+@@ -490,24 +494,81 @@ func (c *Chain) GetBlockByHeight(height uint64) *block.Block {
+ }
+ 
+ func (c *Chain) getBlockByHeightLocked(height uint64) *block.Block {
+-	// Try to get from in-memory cache first
+-	if block, exists := c.blockByHeight[height]; exists {
+-		return block
++	if b, ok := c.cachedHeightLocked(height); ok {
++		return b
++	}
++	if !c.fillDownLocked(height) {
++		c.rebuildCanonicalIndexLocked()
+ 	}
++	b, _ := c.cachedHeightLocked(height)
++	return b
++}
+ 
+-	if height > c.height {
+-		return nil
++func (c *Chain) cachedHeightLocked(height uint64) (*block.Block, bool) {
++	b, ok := c.blockByHeight[height]
++	if !ok {
++		return nil, false
++	}
++	if b == nil || b.Header == nil || b.Header.Height != height {
++		delete(c.blockByHeight, height)
++		return nil, false
++	}
++	return b, true
++}
++
++// fillDownLocked caches the canonical walk from the tip down through height.
++// One miss therefore makes every height on that walk a direct lookup.
++func (c *Chain) fillDownLocked(height uint64) bool {
++	if c.bestBlock == nil || c.bestBlock.Header == nil || height > c.height {
++		return false
+ 	}
+ 	current := c.bestBlock
+-	for current != nil && current.Header.Height > height {
++	walk := make([]*block.Block, 0, c.bestBlock.Header.Height-height+1)
++	limit := int(c.height) + 2
++	for seen := 0; seen <= limit; seen++ {
++		if current == nil || current.Header == nil {
++			return false
++		}
++		walk = append(walk, current)
++		if current.Header.Height == height {
++			for _, item := range walk {
++				c.blockByHeight[item.Header.Height] = item
++			}
++			return true
++		}
++		if current.Header.Height == 0 || current.Header.Height < height {
++			return false
++		}
+ 		current = c.getBlockLocked(current.Header.PrevBlockHash)
+ 	}
+-	if current != nil && current.Header.Height == height {
+-		c.blockByHeight[height] = current
+-		return current
+-	}
++	return false
++}
+ 
+-	return nil
++// rebuildCanonicalIndexLocked replaces the height map from the current tip.
++// It does not change stored blocks, work, or the UTXO set.
++func (c *Chain) rebuildCanonicalIndexLocked() {
++	next := make(map[uint64]*block.Block, c.height+1)
++	current := c.bestBlock
++	seen := make(map[string]struct{})
++	limit := int(c.height) + 2
++	for steps := 0; current != nil && current.Header != nil && steps <= limit; steps++ {
++		sum := current.CalculateHash()
++		key := string(sum)
++		if _, ok := seen[key]; ok {
++			break
++		}
++		seen[key] = struct{}{}
++		h := current.Header.Height
++		if _, ok := next[h]; ok {
++			break
++		}
++		next[h] = current
++		if h == 0 {
++			break
++		}
++		current = c.getBlockLocked(current.Header.PrevBlockHash)
++	}
++	c.blockByHeight = next
+ }
+ 
+ // GetBestBlock returns the current best block (tip) of the chain.
+diff --git a/pkg/chain/forkchoice.go b/pkg/chain/forkchoice.go
+index bb4c92c..55dd9e0 100644
+--- a/pkg/chain/forkchoice.go
++++ b/pkg/chain/forkchoice.go
+@@ -135,6 +135,9 @@ func (c *Chain) AddBlock(b *block.Block) error {
+ 	err := func() error {
+ 		c.mutationMu.Lock()
+ 		defer c.mutationMu.Unlock()
++		if c.publicationErr != nil {
++			return c.publicationErr
++		}
+ 		c.pendingNotice = nil
+ 		err := c.insertBlockLocked(b)
+ 		if err == nil {
+@@ -154,6 +157,13 @@ func (c *Chain) AddBlock(b *block.Block) error {
+ 	return err
+ }
+ 
++// PublicationError reports when block mutation must wait for a reopen.
++func (c *Chain) PublicationError() error {
++	c.mutationMu.Lock()
++	defer c.mutationMu.Unlock()
++	return c.publicationErr
++}
++
+ // ChainWork returns the cumulative expected proof-of-work of the branch ending at hash.
+ func (c *Chain) ChainWork(hash []byte) *big.Int {
+ 	c.mu.RLock()
+@@ -166,6 +176,9 @@ func (c *Chain) ChainWork(hash []byte) *big.Int {
+ }
+ 
+ func (c *Chain) insertBlockLocked(b *block.Block) error {
++	if c.publicationErr != nil {
++		return c.publicationErr
++	}
+ 	hash := b.CalculateHash()
+ 	key := string(hash)
+ 	c.mu.RLock()
+@@ -286,10 +299,10 @@ func (c *Chain) commitExtension(b *block.Block, hash []byte, totalWork *big.Int,
+ 	if err := c.hitCommitProbe(CommitAfterStore); err != nil {
+ 		return err
+ 	}
+-	if err := c.storage.StoreChainState(&storage.ChainState{BestBlockHash: hash, Height: b.Header.Height}); err != nil {
+-		return fmt.Errorf("failed to store chain state: %w", err)
++	if err := c.storeCanonicalMarker(hash, b.Header.Height); err != nil {
++		return err
+ 	}
+-	if err := c.hitCommitProbe(CommitBeforePublish); err != nil {
++	if err := c.hitCommitProbe(CommitBeforePublish); err != nil && c.publicationErr == nil {
+ 		return err
+ 	}
+ 	c.publishCanonical(b, hash, totalWork, staged)
+@@ -299,6 +312,21 @@ func (c *Chain) commitExtension(b *block.Block, hash []byte, totalWork *big.Int,
+ 	if parent != nil && parent.Header != nil {
+ 		c.consensus.UpdateDifficulty(b.Header.Timestamp.Sub(parent.Header.Timestamp))
+ 	}
++	return c.publicationErr
++}
++
++// storeCanonicalMarker records the visible generation. If its durability is
++// uncertain, the caller still publishes that generation in memory and the
++// chain refuses further block mutations until it is reopened.
++func (c *Chain) storeCanonicalMarker(hash []byte, height uint64) error {
++	err := c.storage.StoreChainState(&storage.ChainState{BestBlockHash: hash, Height: height})
++	if errors.Is(err, storage.ErrReplacementDurabilityUnknown) {
++		c.publicationErr = fmt.Errorf("canonical marker requires reopen: %w", err)
++		return nil
++	}
++	if err != nil {
++		return fmt.Errorf("failed to store chain state: %w", err)
++	}
+ 	return nil
+ }
+ 
+@@ -566,10 +594,10 @@ func (c *Chain) reorganizeTo(b *block.Block, hash []byte, totalWork *big.Int) er
+ 	if err := c.hitCommitProbe(CommitAfterStore); err != nil {
+ 		return err
+ 	}
+-	if err := c.storage.StoreChainState(&storage.ChainState{BestBlockHash: hash, Height: b.Header.Height}); err != nil {
+-		return fmt.Errorf("failed to store chain state: %w", err)
++	if err := c.storeCanonicalMarker(hash, b.Header.Height); err != nil {
++		return err
+ 	}
+-	if err := c.hitCommitProbe(CommitBeforePublish); err != nil {
++	if err := c.hitCommitProbe(CommitBeforePublish); err != nil && c.publicationErr == nil {
+ 		return err
+ 	}
+ 
+@@ -606,7 +634,7 @@ func (c *Chain) reorganizeTo(b *block.Block, hash []byte, totalWork *big.Int) er
+ 	if err := c.hitCommitProbe(CommitAfterPublish); err != nil {
+ 		return err
+ 	}
+-	return nil
++	return c.publicationErr
+ }
+ 
+ func (c *Chain) appendNoticeLocked(connected, disconnected []*block.Block) {
+diff --git a/pkg/chain/recovery.go b/pkg/chain/recovery.go
+index f5e1434..eaf2ce3 100644
+--- a/pkg/chain/recovery.go
++++ b/pkg/chain/recovery.go
+@@ -28,6 +28,9 @@ func (c *Chain) recheckStoredBlock(height uint64, current *block.Block) error {
+ 		return fmt.Errorf("stored block at height %d has a merkle root that does not match its transactions", height)
+ 	}
+ 	if height == 0 {
++		if !bytes.Equal(current.CalculateHash(), c.expectedGenesisBlock().CalculateHash()) {
++			return fmt.Errorf("stored genesis does not match the configured genesis")
++		}
+ 		return nil
+ 	}
+ 	if err := c.consensus.ValidateBlock(current, c.blockByHeight[height-1]); err != nil {
+diff --git a/pkg/chain/regression_test.go b/pkg/chain/regression_test.go
+index c1ba431..3f26c43 100644
+--- a/pkg/chain/regression_test.go
++++ b/pkg/chain/regression_test.go
+@@ -98,3 +98,42 @@ func TestBlockSizeMatchesWireEncoding(t *testing.T) {
+ 	require.NoError(t, err)
+ 	require.EqualValues(t, len(txEncoded), chain.getTransactionSize(b.Transactions[0]))
+ }
++
++type uncertainMarkerStore struct {
++	storage.StorageInterface
++	uncertain bool
++}
++
++func (s *uncertainMarkerStore) StoreChainState(state *storage.ChainState) error {
++	if err := s.StorageInterface.StoreChainState(state); err != nil {
++		return err
++	}
++	if s.uncertain {
++		return storage.ErrReplacementDurabilityUnknown
++	}
++	return nil
++}
++
++func TestVisibleMarkerPublishesAndRequiresReopen(t *testing.T) {
++	store, err := storage.NewStorage(&storage.StorageConfig{DataDir: t.TempDir()})
++	require.NoError(t, err)
++	defer store.Close()
++	s := &uncertainMarkerStore{StorageInterface: store}
++	cfg, cc := DefaultChainConfig(), consensus.DefaultConsensusConfig()
++	node, err := NewChain(cfg, cc, s)
++	require.NoError(t, err)
++	next := createEmptyTestBlock(node.GetBestBlock(), 1, 1)
++	s.uncertain = true
++	require.ErrorIs(t, node.AddBlock(next), storage.ErrReplacementDurabilityUnknown)
++	marker, err := store.GetChainState()
++	require.NoError(t, err)
++	require.Equal(t, marker.BestBlockHash, node.GetTipHash())
++	require.EqualValues(t, 1, node.GetHeight())
++	require.ErrorIs(t, node.AddBlock(createEmptyTestBlock(next, 2, 1)), storage.ErrReplacementDurabilityUnknown)
++	s.uncertain = false
++	reopened, err := NewChain(cfg, cc, s)
++	require.NoError(t, err)
++	require.NoError(t, reopened.PublicationError())
++	require.Equal(t, node.GetTipHash(), reopened.GetTipHash())
++	require.Equal(t, node.UTXOSet.GetStats(), reopened.UTXOSet.GetStats())
++}
+diff --git a/pkg/chain/restore_test.go b/pkg/chain/restore_test.go
+index 67b41c9..d5627de 100644
+--- a/pkg/chain/restore_test.go
++++ b/pkg/chain/restore_test.go
+@@ -171,3 +171,38 @@ func snapshotData(t *testing.T, dir string) map[string][]byte {
+ 	}
+ 	return out
+ }
++
++func TestConfiguredGenesisCommitment(t *testing.T) {
++	cfg, cc := DefaultChainConfig(), testConsensusConfig()
++	store, err := storage.NewStorage(&storage.StorageConfig{DataDir: t.TempDir()})
++	require.NoError(t, err)
++	defer store.Close()
++	node, err := NewChain(cfg, cc, store)
++	require.NoError(t, err)
++	expected := node.expectedGenesisBlock()
++	require.NoError(t, node.recheckStoredBlock(0, expected))
++	reopened, err := NewChain(cfg, cc, store)
++	require.NoError(t, err)
++	require.Equal(t, expected.CalculateHash(), reopened.GetGenesisBlock().CalculateHash())
++
++	cases := []struct {
++		name   string
++		change func(*block.Block)
++	}{
++		{"header", func(b *block.Block) { b.Header.Timestamp = b.Header.Timestamp.Add(time.Second) }},
++		{"difficulty", func(b *block.Block) { b.Header.Difficulty++ }},
++		{"allocation", func(b *block.Block) { b.Transactions[0].Outputs[0].Value++ }},
++		{"recipient", func(b *block.Block) { b.Transactions[0].Outputs[0].ScriptPubKey = []byte("other-lock") }},
++		{"transaction", func(b *block.Block) { b.Transactions[0].LockTime++ }},
++	}
++	for _, tc := range cases {
++		t.Run(tc.name, func(t *testing.T) {
++			b := node.expectedGenesisBlock()
++			tc.change(b)
++			b.Transactions[0].Hash = b.Transactions[0].CalculateHash()
++			b.Header.MerkleRoot = b.CalculateMerkleRoot()
++			require.Equal(t, node.NetworkID(), b.Header.PrevBlockHash)
++			require.ErrorContains(t, node.recheckStoredBlock(0, b), "configured genesis")
++		})
++	}
++}
+diff --git a/pkg/consensus/consensus.go b/pkg/consensus/consensus.go
+index cefc257..e99c8f1 100644
+--- a/pkg/consensus/consensus.go
++++ b/pkg/consensus/consensus.go
+@@ -6,6 +6,7 @@ import (
+ 	"fmt"
+ 	"math/big"
+ 	"sync"
++	"sync/atomic"
+ 	"time"
+ 
+ 	"github.com/palaseus/adrenochain/pkg/block"
+@@ -58,6 +59,37 @@ type Consensus struct {
+ 	// Finality-related fields
+ 	finalityDepth uint64            // finalityDepth is the number of blocks required for finality
+ 	checkpoints   map[uint64][]byte // checkpoints stores known good block hashes at specific heights
++	mineObserver  atomic.Pointer[mineObserverFunc]
++}
++
++// MineSample is opt-in instrumentation. It is not a consensus input.
++// HeaderUnix is the timestamp committed in the header. Elapsed wall time
++// between Started and Ended is not a header gap and is not solve-time proof.
++type MineSample struct {
++	Started    time.Time
++	Ended      time.Time
++	Attempts   uint64
++	Stopped    bool
++	Height     uint64
++	Difficulty uint64
++	Nonce      uint64
++	HeaderUnix int64
++}
++
++type mineObserverFunc func(MineSample)
++
++// SetMineObserver installs a callback invoked after a mining attempt finishes.
++// A nil callback disables it. The callback must not re-enter consensus.
++func (c *Consensus) SetMineObserver(fn func(MineSample)) {
++	if c == nil {
++		return
++	}
++	if fn == nil {
++		c.mineObserver.Store(nil)
++		return
++	}
++	wrapped := mineObserverFunc(fn)
++	c.mineObserver.Store(&wrapped)
+ }
+ 
+ // ConsensusConfig holds configuration parameters for the consensus mechanism.
+@@ -534,15 +566,23 @@ func (c *Consensus) MineBlock(block *block.Block, stopChan <-chan struct{}) erro
+ 		return fmt.Errorf("difficulty is outside the proof-of-work range")
+ 	}
+ 	target := c.calculateTarget(block.Header.Difficulty)
++	started := time.Now()
++	var attempts uint64
++	stopped := false
++	found := false
+ 
+ 	// Try different nonces
+ 	for nonce := uint64(0); nonce < ^uint64(0); nonce++ {
+ 		select {
+ 		case <-stopChan:
+-			return fmt.Errorf("mining stopped")
++			stopped = true
+ 		default:
+ 			// Continue mining
+ 		}
++		if stopped {
++			break
++		}
++		attempts++
+ 
+ 		// Set nonce
+ 		block.Header.Nonce = nonce
+@@ -552,10 +592,28 @@ func (c *Consensus) MineBlock(block *block.Block, stopChan <-chan struct{}) erro
+ 
+ 		// Check if hash meets target
+ 		if c.hashLessThan(hash, target) {
+-			return nil // Block mined successfully
++			found = true
++			break
+ 		}
+ 	}
+-
++	if obs := c.mineObserver.Load(); obs != nil && *obs != nil {
++		(*obs)(MineSample{
++			Started:    started,
++			Ended:      time.Now(),
++			Attempts:   attempts,
++			Stopped:    stopped,
++			Height:     block.Header.Height,
++			Difficulty: block.Header.Difficulty,
++			Nonce:      block.Header.Nonce,
++			HeaderUnix: block.Header.Timestamp.Unix(),
++		})
++	}
++	if stopped {
++		return fmt.Errorf("mining stopped")
++	}
++	if found {
++		return nil
++	}
+ 	return fmt.Errorf("failed to find valid nonce")
+ }
+ 
+diff --git a/pkg/miner/miner.go b/pkg/miner/miner.go
+index 8c1d8c0..07e8151 100644
+--- a/pkg/miner/miner.go
++++ b/pkg/miner/miner.go
+@@ -234,6 +234,9 @@ func (m *Miner) mineNextBlockWithStop(stop <-chan struct{}) error {
+ 		return fmt.Errorf("mining stopped")
+ 	default:
+ 	}
++	if err := m.chain.PublicationError(); err != nil {
++		return err
++	}
+ 	// Get the current best block
+ 	bestBlock := m.chain.GetBestBlock()
+ 	if bestBlock == nil {
+diff --git a/pkg/storage/storage.go b/pkg/storage/storage.go
+index 38f0163..487dbf2 100644
+--- a/pkg/storage/storage.go
++++ b/pkg/storage/storage.go
+@@ -22,6 +22,9 @@ import (
+ // It is not a consensus rejection. The previous committed file is left in place.
+ var ErrOperationalCapacity = errors.New("operational storage capacity")
+ 
++// ErrReplacementDurabilityUnknown means the replacement is visible but its directory sync failed.
++var ErrReplacementDurabilityUnknown = errors.New("replacement durability unknown")
++
+ // Storage implements a file-based storage for blocks and chain state.
+ type Storage struct {
+ 	dataDir string
+@@ -457,15 +460,18 @@ func (s *Storage) writeJSONAtomic(name string, value interface{}) error {
+ 	if err := file.Close(); err != nil {
+ 		return err
+ 	}
+-	if err := os.Rename(path, filepath.Join(s.dataDir, name)); err != nil {
+-		return err
+-	}
+ 	dir, err := os.Open(s.dataDir)
+ 	if err != nil {
+ 		return err
+ 	}
+ 	defer dir.Close()
+-	return dir.Sync()
++	if err := os.Rename(path, filepath.Join(s.dataDir, name)); err != nil {
++		return err
++	}
++	if err := dir.Sync(); err != nil {
++		return fmt.Errorf("%w: %v", ErrReplacementDurabilityUnknown, err)
++	}
++	return nil
+ }
+ 
+ // CountBlockRecords includes corrupt records so missing metadata cannot reset history.
+diff --git a/pkg/sync/worksync.go b/pkg/sync/worksync.go
+index 79dc09e..1b64c85 100644
+--- a/pkg/sync/worksync.go
++++ b/pkg/sync/worksync.go
+@@ -45,9 +45,22 @@ type workFrame struct {
+ }
+ 
+ // WorkSync serves and pulls canonical histories over an authenticated libp2p stream.
++// Above maxWorkSyncHeight the legacy server sends status and then stops. That
++// cap is not a consensus rule. Peers that speak IncrementalProtocolID continue
++// with bounded pages and no height ceiling. A shared Limiter, when set, applies
++// the same byte and stream budgets to this older protocol.
+ type WorkSync struct {
+ 	host  host.Host
+ 	chain *chain.Chain
++	lim   *Limiter
++}
++
++// SetLimiter attaches the process-wide sync budget. A nil limiter preserves
++// the historical per-frame behavior used by existing callers.
++func (w *WorkSync) SetLimiter(lim *Limiter) {
++	if w != nil {
++		w.lim = lim
++	}
+ }
+ 
+ // NewWorkSync registers the stream handler on host.
+@@ -74,22 +87,28 @@ func (w *WorkSync) Pull(ctx context.Context, id peer.ID) error {
+ 	// Pull runs on peers that are already connected. NewStream would dial
+ 	// again, which reconnects a peer an operator just disconnected.
+ 	ctx = network.WithNoDial(ctx, "work sync does not dial")
++	if err := w.acquire(id); err != nil {
++		return err
++	}
++	defer w.release(id)
+ 	stream, err := w.host.NewStream(ctx, id, protocol.ID(WorkProtocolID))
+ 	if err != nil {
+ 		return fmt.Errorf("open work sync stream: %w", err)
+ 	}
+ 	defer stream.Close()
+-	_ = stream.SetDeadline(time.Now().Add(30 * time.Second))
++	_ = stream.SetReadDeadline(time.Now().Add(10 * time.Second))
++	_ = stream.SetWriteDeadline(time.Now().Add(20 * time.Second))
+ 	local, err := w.localStatus()
+ 	if err != nil {
+ 		return err
+ 	}
+-	if err := writeFrame(stream, workFrame{Kind: "status", Status: &local}); err != nil {
++	if err := writeFrame(stream, workFrame{Kind: "status", Status: &local}, w.charger(id)); err != nil {
+ 		return err
+ 	}
+ 	var blocks int
+ 	for {
+-		frame, err := readFrame(stream)
++		_ = stream.SetReadDeadline(time.Now().Add(10 * time.Second))
++		frame, err := readFrame(stream, w.charger(id))
+ 		if err == io.EOF {
+ 			break
+ 		}
+@@ -127,11 +146,16 @@ func (w *WorkSync) Pull(ctx context.Context, id peer.ID) error {
+ 
+ func (w *WorkSync) handle(stream network.Stream) {
+ 	defer stream.Close()
+-	_ = stream.SetDeadline(time.Now().Add(30 * time.Second))
+ 	if w == nil || w.chain == nil {
+ 		return
+ 	}
+-	request, err := readFrame(stream)
++	remote := stream.Conn().RemotePeer()
++	if err := w.acquire(remote); err != nil {
++		return
++	}
++	defer w.release(remote)
++	_ = stream.SetReadDeadline(time.Now().Add(10 * time.Second))
++	request, err := readFrame(stream, w.charger(remote))
+ 	if err != nil || request.Status == nil {
+ 		return
+ 	}
+@@ -139,7 +163,8 @@ func (w *WorkSync) handle(stream network.Stream) {
+ 	if err != nil {
+ 		return
+ 	}
+-	if err := writeFrame(stream, workFrame{Kind: "status", Status: &local}); err != nil {
++	_ = stream.SetWriteDeadline(time.Now().Add(20 * time.Second))
++	if err := writeFrame(stream, workFrame{Kind: "status", Status: &local}, w.charger(remote)); err != nil {
+ 		return
+ 	}
+ 	if request.Status.Network != local.Network {
+@@ -165,12 +190,35 @@ func (w *WorkSync) handle(stream network.Stream) {
+ 		if err != nil {
+ 			return
+ 		}
+-		if err := writeFrame(stream, workFrame{Kind: "block", Block: raw}); err != nil {
++		if err := writeFrame(stream, workFrame{Kind: "block", Block: raw}, w.charger(remote)); err != nil {
+ 			return
+ 		}
+ 	}
+ }
+ 
++func (w *WorkSync) charger(id peer.ID) func(int) error {
++	return func(n int) error {
++		if w == nil || w.lim == nil {
++			return nil
++		}
++		return w.lim.Charge(id.String(), n)
++	}
++}
++
++func (w *WorkSync) acquire(id peer.ID) error {
++	if w == nil || w.lim == nil {
++		return nil
++	}
++	return w.lim.Acquire(id.String())
++}
++
++func (w *WorkSync) release(id peer.ID) {
++	if w == nil || w.lim == nil {
++		return
++	}
++	w.lim.Release(id.String())
++}
++
+ func (w *WorkSync) localStatus() (workStatus, error) {
+ 	view, _, err := w.chain.DiagnosticView()
+ 	if err != nil {
+@@ -196,14 +244,19 @@ func benignSyncAdd(err error) bool {
+ 	return text == "block already exists" || text == "genesis block is created with the chain"
+ }
+ 
+-func writeFrame(w io.Writer, frame workFrame) error {
++func writeFrame(w io.Writer, frame workFrame, charge func(int) error) error {
+ 	payload, err := json.Marshal(frame)
+ 	if err != nil {
+ 		return err
+ 	}
+-	if len(payload) > maxWorkFrame {
++	if len(payload) == 0 || len(payload) > maxWorkFrame {
+ 		return fmt.Errorf("work sync frame is too large")
+ 	}
++	if charge != nil {
++		if err := charge(len(payload) + 4); err != nil {
++			return err
++		}
++	}
+ 	var hdr [4]byte
+ 	binary.BigEndian.PutUint32(hdr[:], uint32(len(payload)))
+ 	if _, err := w.Write(hdr[:]); err != nil {
+@@ -213,15 +266,20 @@ func writeFrame(w io.Writer, frame workFrame) error {
+ 	return err
+ }
+ 
+-func readFrame(r io.Reader) (workFrame, error) {
++func readFrame(r io.Reader, charge func(int) error) (workFrame, error) {
+ 	var hdr [4]byte
+ 	if _, err := io.ReadFull(r, hdr[:]); err != nil {
+ 		return workFrame{}, err
+ 	}
+ 	n := binary.BigEndian.Uint32(hdr[:])
+-	if n > maxWorkFrame {
++	if n == 0 || n > maxWorkFrame {
+ 		return workFrame{}, fmt.Errorf("work sync frame is too large")
+ 	}
++	if charge != nil {
++		if err := charge(int(n) + 4); err != nil {
++			return workFrame{}, err
++		}
++	}
+ 	buf := make([]byte, n)
+ 	if _, err := io.ReadFull(r, buf); err != nil {
+ 		return workFrame{}, err
+diff --git a/research/work-sync/README.md b/research/work-sync/README.md
+index 6abf9fb..faae6e0 100644
+--- a/research/work-sync/README.md
++++ b/research/work-sync/README.md
+@@ -4,6 +4,8 @@ The frozen node uses `/adrenochain/work/1.0.0`. On a connected peer, the server
+ 
+ `paging.py` is a separate transport-independent prototype. It accepts a bounded list of hash-and-height locators, selects an actual common canonical ancestor and returns at most 64 entries with a 16 MiB total payload budget and an 8 MiB individual payload ceiling. Frames are not implemented; include framing and metadata in the real wire budget. The immutable snapshot contract avoids mixed-branch pages, and a page must be structurally contiguous before entries reach the validator. The recommended native path uses a stable canonical index view or a bounded descending walk anchored from an indexed point. Snapshot invalidation requires an explicit retry with fresh locators. Cursor progress includes validated side-history blocks. Persist block and cursor together or derive the cursor from validated storage after reconnect. Bind remote progress to peer and network and bound retained cursors. The prototype fixture walks parents for its locator and reloads an in-memory synthetic store. It does not establish native indexing cost or durable restart behavior.
+ 
++The native successor is `/adrenochain/work/2.0.0` in `pkg/sync/incremental.go`. It is an uncommitted worktree candidate, not this Python fixture and not the frozen executable. Legacy `/adrenochain/work/1.0.0` still stops above 10,000 blocks. See `docs/protocol/SYNC_V2.md`.
++
+ Use a separate negotiated protocol identifier for the successor. Preserve legacy support during migration only if it cannot bypass the new resource policy; expose legacy capability and incomplete results clearly. Work advertised by a peer is a scheduling hint. Derive work from validated ancestor and each native proof and use the existing chain’s strict-greater-work rule for adoption. A dropped page may retain its accepted prefix. Continue only from a locally validated hash. Exhausted budget, insufficient credit and transport size failures are operational outcomes. A snapshot or peer assertion never confers work. Verify that all protocol-valid native block sizes have a supported wire path before choosing fixed limits.
+ 
+ Before native integration, implement a bounded decoder, enforce bytes before allocating, separate read and validation deadlines and share global capacity across inbound and outbound work. Use per-peer and global rolling byte/request limits, limited concurrent streams, bounded pending validation, jittered backoff and metrics for rejected or stalled work. Bound side-history retention without deleting ancestors needed for legitimate candidate validation. Compatibility, reorganization and correctness review must precede changing any native retention behavior.

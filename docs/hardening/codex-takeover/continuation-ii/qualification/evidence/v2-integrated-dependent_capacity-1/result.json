@@ -1,0 +1,39 @@
+{
+  "result": "PASS",
+  "profile": "dependent_capacity",
+  "binary_sha256": "39526d2368c68f5ec503210bf4554ae1ddbfe4d7108a53d6c0a70c64c4b3688b",
+  "source_fingerprint": "ee16c78b19d297af0d99189d1b464bce4a621010c273b287081aeefed41b8b9c",
+  "harness_sha256": "650c16f5cc81eb7c4505824d4c29633e3c4c84b08fac5edb2fa8a000e05dbc28",
+  "driver_sha256": "60d6ef9a238c3202e9d2c750ca93b91a7ddf0d1004208dc3191947a3b31259e5",
+  "nodes_started": true,
+  "network": "cc4fbce6d50a8ffeaefb1966c72d0eda31338dce3acd0b327a14d8c7dc31627c",
+  "displaced_tip": "61c20b9ecee3649d3d85ec565cbc0df456866fc73b4bc47bf3bafc34d8879aff",
+  "heavier_tip": "63921e23c193f600167b3a79d50254eef1bf792c42f961c2191a2fee94c8dd0d",
+  "dependent_evictions": [
+    {
+      "session": "1795806966232446607-283458",
+      "sequence": 50,
+      "at": "2026-11-27T19:16:26.899331489Z",
+      "tx": "74fcf10bae61b8c708e259a359de6770b00001d0cb8b210a1d0ceb5b08b0c265",
+      "state": "capacity_evicted",
+      "intent_id": "598b240579c7e1c277f1b8bc020797c327ad859aaf0a526c3a2f95c1188a5841",
+      "signed_id": "5b4eceea338ab38dec890a11a87561b2e77db91ca376647ef3a1e0fa30b1f569",
+      "reason": "replaced by a strictly higher exact fee rate"
+    },
+    {
+      "session": "1795806966232446607-283458",
+      "sequence": 51,
+      "at": "2026-11-27T19:16:26.899352597Z",
+      "tx": "dd8acf6f9cb2c4bf5545ec269817ac7ce72b39810b3a69bd318ab73ad5c6aa8a",
+      "state": "capacity_evicted",
+      "intent_id": "cbf8eafd24804633b9915a56ae2ee0129a13bbfea1ba7ab4c2c42ee310f5f926",
+      "signed_id": "a57638242a65f6862d353bb39686d6a864b91d6364c8e42ba96c1533add56c40",
+      "reason": "replaced by a strictly higher exact fee rate"
+    }
+  ],
+  "unexplained_accepted": 0,
+  "final_tip": "234dcd4ecb0beb2b3fab423bc61538190ca2bc848c697205c6a49c19aa7f563c",
+  "height": 9,
+  "final_confirmed_payments": 18,
+  "displaced_pair_delivered": false
+}

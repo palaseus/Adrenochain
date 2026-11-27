@@ -1,0 +1,24 @@
+{
+  "argv": [
+    "/media/genius/INTERNAL SSD/adreno-post-endurance/evidence/xiii/h9999/adrenochain",
+    "--data-dir",
+    "/tmp/adreno-codex-takeover.DqTuYj/sender-probe",
+    "--network",
+    "custom",
+    "--retarget-interval",
+    "100000",
+    "--target-block-time",
+    "10s",
+    "--listen-ip",
+    "127.0.0.1",
+    "--port",
+    "0",
+    "--no-discovery",
+    "--control",
+    "127.0.0.1:0",
+    "--mining=false"
+  ],
+  "ready_seconds": null,
+  "exit_before_cleanup": null,
+  "exit_after_cleanup": -2
+}

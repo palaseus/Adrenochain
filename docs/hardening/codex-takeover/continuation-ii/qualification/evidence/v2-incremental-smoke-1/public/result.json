@@ -1,0 +1,28 @@
+{
+  "result": "PASS",
+  "binary_sha256": "43734fc0b4f39d18afb17f0a9969582022dacfe74339b671783cf13e7611188e",
+  "source_fingerprint": "1810a0980eab70c9eec33341e2a4aabaa27f254a45d563e8ca943318bc765b96",
+  "harness_sha256": "509db3f3c82ca5b529d4d1801cf5b068b56ab6b74cfa4c2ad90994c61d7bf331",
+  "driver_sha256": "60d6ef9a238c3202e9d2c750ca93b91a7ddf0d1004208dc3191947a3b31259e5",
+  "receiver_prepopulated": false,
+  "sender_startup_seconds": 0.20355403702706099,
+  "network": "cc4fbce6d50a8ffeaefb1966c72d0eda31338dce3acd0b327a14d8c7dc31627c",
+  "receiver_startup_seconds": 0.2042304219212383,
+  "transfer_seconds": 1.2082001039525494,
+  "incremental_pages": [
+    "2026/11/27 13:08:42 XIII_PAGE peer=12D3KooWF4XEtHunM4J1Bw5kVfgCSUshP21JvQxcjpHKNH5vA7iZ anchor=0fb3ca7a5b513ce038d9fe03ca21d2ad46d68669bdf1ffa7429269d3505949e0 height=0 progress=4e69239dee29a5bc216c8b7285ad16bf2c0df5667fbf97267e285a2a6fdafc53 progress_height=3 saved_anchor=false wire_bytes=12400"
+  ],
+  "final": {
+    "tip": "4e69239dee29a5bc216c8b7285ad16bf2c0df5667fbf97267e285a2a6fdafc53",
+    "height": 3,
+    "work": "8",
+    "outstanding": 3000005,
+    "state_digest": "b27e5279be0b7d5e229158caac8fad51427dc2b3ff069dd8a9555d3d77532ecd"
+  },
+  "owned_process_exits": [
+    0,
+    0
+  ],
+  "independent_replay_exit": 0,
+  "independent_mldsa_exit": 0
+}

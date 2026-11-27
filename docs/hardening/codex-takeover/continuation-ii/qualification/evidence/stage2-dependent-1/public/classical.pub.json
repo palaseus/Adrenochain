@@ -1,0 +1,8 @@
+{
+  "kind": "classical",
+  "lock_kind": "legacy",
+  "lock_body_hex": "0b84f57fcf535a57e4e8226da0ccc51d36b79937",
+  "program_hex": "0b84f57fcf535a57e4e8226da0ccc51d36b79937",
+  "key_file": "/tmp/adreno-replay.AjKOlD/qualification/stage2-dependent-1/classical.key",
+  "note": "private keys remain in the key file; this output has none"
+}

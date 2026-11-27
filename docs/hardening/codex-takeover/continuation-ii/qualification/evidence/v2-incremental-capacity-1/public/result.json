@@ -1,0 +1,29 @@
+{
+  "result": "PASS",
+  "profile": "capacity",
+  "binary_sha256": "43734fc0b4f39d18afb17f0a9969582022dacfe74339b671783cf13e7611188e",
+  "source_fingerprint": "1810a0980eab70c9eec33341e2a4aabaa27f254a45d563e8ca943318bc765b96",
+  "harness_sha256": "e06a3e2ccc3a8fdaafef9b731fd48706ce4114050b883fecb0e25e403ca67b43",
+  "driver_sha256": "60d6ef9a238c3202e9d2c750ca93b91a7ddf0d1004208dc3191947a3b31259e5",
+  "dependency_profile": "Stage 2 module manifest",
+  "nodes_started": true,
+  "cap": 100000,
+  "network": "cc4fbce6d50a8ffeaefb1966c72d0eda31338dce3acd0b327a14d8c7dc31627c",
+  "lifecycle": {
+    "n0": {
+      "accepted": 20,
+      "capacity_evicted": 1,
+      "unexplained": 0
+    },
+    "n1": {
+      "accepted": 20,
+      "capacity_evicted": 1,
+      "unexplained": 0
+    }
+  },
+  "evicted": "00411fd12523c4c8cd523a66c5ed393743061cfaf560005aa3bbb852292a834f",
+  "rejected_admissions": 2,
+  "confirmed_payments": 18,
+  "displaced_payment_delivery": "NOT_DELIVERED",
+  "recovered_parent_child_pressure": "NOT_RUN"
+}

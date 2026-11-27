@@ -1,0 +1,11 @@
+{
+  "source": "owner host terminal, supplied in the qualification request",
+  "unit": "adreno-24h-e70825d326bf.service",
+  "ActiveState": "failed",
+  "SubState": "failed",
+  "ExecMainExitTimestamp": "Thu 2026-11-26 19:24:54 CST",
+  "ExecMainPID": 3737072,
+  "ExecMainStatus": 1,
+  "ControlGroup": "",
+  "matching_processes": []
+}

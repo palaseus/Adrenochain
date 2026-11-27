@@ -1,0 +1,14 @@
+{
+  "result": "FAIL",
+  "profile_height": 9999,
+  "gate_b": "NOT_RUN",
+  "nodes_started": false,
+  "history_generated": true,
+  "copies_receiver_database": false,
+  "page_blocks": 64,
+  "interrupt_at": 64,
+  "syncqualify_sha256": "6b1b0d496bd1843122e01033f19c0dc42fe6fa7797bcc22d896303935eabca88",
+  "node_sha256": "b129abc259fab31bcfc378f69a1a447c38db25c6bd322a8b34f1813431a7a627",
+  "source_head": "9ee1cacd3d42c0e2e2a74690fb82984f4e1231ea",
+  "error": "node did not become ready"
+}

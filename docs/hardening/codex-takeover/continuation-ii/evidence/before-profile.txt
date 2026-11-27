@@ -1,0 +1,27 @@
+File: before
+Build ID: a99e9765872497470772280b6a1574a103c9e833
+Type: cpu
+Time: 2026-11-27 12:41:02 CST
+Duration: 27.83s, Total samples = 27.79s (99.87%)
+Showing nodes accounting for 4.26s, 15.33% of 27.79s total
+Dropped 269 nodes (cum <= 0.14s)
+Showing top 18 nodes out of 91
+      flat  flat%   sum%        cum   cum%
+         0     0%     0%     27.21s 97.91%  github.com/palaseus/adrenochain/pkg/chain.NewChain
+         0     0%     0%     27.21s 97.91%  main.main
+         0     0%     0%     27.21s 97.91%  runtime.main
+         0     0%     0%     26.78s 96.37%  github.com/palaseus/adrenochain/pkg/chain.(*Chain).applyBlock
+     0.16s  0.58%  0.58%     26.68s 96.01%  github.com/palaseus/adrenochain/pkg/utxo.(*UTXOSet).snapshot
+     2.20s  7.92%  8.49%     15.68s 56.42%  github.com/palaseus/adrenochain/pkg/utxo.cloneUTXO (inline)
+     0.01s 0.036%  8.53%     13.40s 48.22%  github.com/palaseus/adrenochain/pkg/utxo.(*UTXOSet).ValidateBlockTransactions
+         0     0%  8.53%     13.36s 48.07%  github.com/palaseus/adrenochain/pkg/utxo.(*UTXOSet).ProcessBlock
+         0     0%  8.53%     13.34s 48.00%  github.com/palaseus/adrenochain/pkg/chain.(*Chain).blockFees
+         0     0%  8.53%     13.34s 48.00%  github.com/palaseus/adrenochain/pkg/chain.(*Chain).checkEconomy
+         0     0%  8.53%     13.34s 48.00%  github.com/palaseus/adrenochain/pkg/utxo.(*UTXOSet).Clone (inline)
+     0.80s  2.88% 11.41%      9.63s 34.65%  runtime.mallocgc
+     0.69s  2.48% 13.89%      9.42s 33.90%  runtime.mapassign_faststr
+         0     0% 13.89%      7.65s 27.53%  runtime.systemstack
+         0     0% 13.89%      6.48s 23.32%  github.com/palaseus/adrenochain/pkg/chain.NewChain.func1
+         0     0% 13.89%      6.44s 23.17%  internal/runtime/maps.(*table).rehash
+     0.30s  1.08% 14.97%      4.91s 17.67%  internal/runtime/maps.(*table).split
+     0.10s  0.36% 15.33%      4.60s 16.55%  runtime.newobject
