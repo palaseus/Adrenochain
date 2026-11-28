@@ -31,3 +31,11 @@ The custom digest is an observation of one configuration, not a second devnet co
 Vectors include accepted and rejected cases. Expected rejection is a category string where the Python tool has one. Disposable fixtures are not production keys.
 
 Transaction version other than 1 is rejected by `Transaction.IsValid`. Header version other than 1 was already rejected. Duplicate inputs in one transaction are rejected before signature checks. `CalculateFee` by itself can count a duplicated input twice; block acceptance still rejects that transaction later. That split is recorded, not treated as an authorization to spend twice.
+
+## Native V2 historical replay
+
+`tools/protocolref/v2hist.py` recomputes the default Native V2 network digest and checks the supplied genesis lock script, the canonical history, cumulative work, and deterministic header rules. It evaluates each 2,016-block difficulty boundary from the preceding 2,015 time gaps. `DIFFICULTY_RETARGET_OK` means the replay checked at least one boundary. The compact RC II fixture ends at height 5 and reports `DIFFICULTY_RETARGET_NOT_EXERCISED`.
+
+Historical replay checks timestamp order. The node's live future-time window depends on its local clock at acceptance. The Python replay checks classical signatures and exports committed ML-DSA inputs for the separate C verifier. [Native V2 specification](NATIVE_V2_SPEC.md) · [Independent ML-DSA verifier](release-candidate-ii/VERIFIER.md)
+
+Run `python3 tools/protocolref/test_v2hist.py` to check synthetic replay across the first retarget and exact arithmetic at the adjustment thresholds.

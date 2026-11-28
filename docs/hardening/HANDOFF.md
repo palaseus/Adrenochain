@@ -1,10 +1,27 @@
 # Current development handoff
 
+## Repository review and corrections
+
+- Reviewed the native entry point, consensus and restart paths, independent replay, release reproducibility, and the developer test workflow on local HEAD `8c4e23a82664ff36f508b63967ac6e40c1ecd948`. Existing documentation and image changes were present at initialization. The historical endurance service was failed and no qualification run was active.
+- `tools/protocolref/v2hist.py` now checks the default Native V2 network digest, deterministic header rules, retarget boundaries, and additional transaction and monetary rules. It sums outstanding value once at the final tip. The original replay returned **FAIL** on a synthetic history at height 2,016. The updated replay and arithmetic tests **PASS**. The fixture reaches height 2,017 and has only coinbase transactions.
+- `tests/dist/distributed_test.go` now writes to a temporary directory by default. `ADRENOCHAIN_DIST_EVIDENCE` and `scripts/verify-release.sh` retain each run in a fresh directory with the node executable digest. The baseline test overwrote the tracked report and wrote ignored node logs under `artifacts/hardening/distributed/`. The tracked report was restored and the generated baseline output was copied into the review evidence directory. The previous contents of any ignored logs overwritten by the baseline run could not be verified.
+- The developer guide now uses the RC II build flags and links the pinned reproduction procedure. CI runs the Python replay and compact evidence regressions. The verification issue template accepts candidate-neutral reports.
+- **PASS** for `go test -p 4 ./... -count=1 -timeout 8m` on the baseline, repository vet, module integrity, the focused native race suite, four replay tests, eight evidence-script tests, and the RC II compact gate using the freshly rebuilt executable and pinned C source archive. Go 1.26.11 on Linux amd64 reproduced RC II SHA-256 `457cf7c742abb7de50bd6efb3ead90536e96a9907a7e2618fd67949234caa8a9`. The compact gate checked two ML-DSA inputs and ten signature cases.
+- **PASS** after the test harness change in both default and retained-output modes. The retained full package run exited 0 after 169.46 seconds and produced ten passing experiments and 21 verified log paths in `distributed/native-dist-3720979123/results.json`. The test's loopback child executable had SHA-256 `bbd0293630052226b5b83972aa580795c72da7f8bba88ca29cb2cd01b7c5947f`. Both runs left the restored tracked report byte-identical to HEAD.
+- Local evidence is in `/tmp/adreno-repo-review.zpKfVg`. Re-run `python3 tools/protocolref/test_v2hist.py`, `python3 scripts/test-verify-rc1-evidence.py` and `ADRENOCHAIN_DIST_EVIDENCE=/absolute/evidence/path go test ./tests/dist -count=1 -timeout 8m` to repeat the review gates. Hosted CI, full race coverage, independent multihost operation, endurance and external audit were **NOT RUN** in this review.
+
 ## RC II experimental development baseline
 
 - Use the [RC II candidate record](release-candidate-ii/README.md), [public verifier](release-candidate-ii/VERIFIER.md) and [integration inventory](release-candidate-ii/INTEGRATION.md). The published RC II candidate is `6b366a9f7ca9ea1438dcd199a9c56f040392d854`, tree `dfc3a5fa33880fe49232a7873569bb7f4e0489d8`. The baseline closeout preserves the candidate history and executable. Native SHA-256 `457cf7c742abb7de50bd6efb3ead90536e96a9907a7e2618fd67949234caa8a9` matched the qualified Focused Correctness I binary.
 - Focused regression, race, module integrity, vet, fresh three-process smoke and both public evidence selections passed. The retained 1,000-block qualification is associated by binary and fixture identities. The public C source build verified all 1,998 retained ML-DSA inputs and negative cases. Exact historical verifier bytes reproduced privately using the retained wrapper.
 - GitHub private vulnerability reporting now reports enabled. Owner triage confirmation, external invitations and independently administered lab deployment remain pending. Both extended campaigns are deferred.
+
+## Portfolio credibility and researcher onboarding
+
+- Local base was `8c4e23a82664ff36f508b63967ac6e40c1ecd948`. Remote main was `e92e88eea56ade00f29a36195a138fd67cd42da4`, two commits ahead with two image changes. Published RC II source and executable identities are unchanged.
+- Added the [researcher guide](../research/ADRENOCHAIN_RESEARCHER_GUIDE.md), README/index links, and the [public portfolio review](../research/portfolio-review/README.md). The review covers 21 projects, one access-blocked fork and the profile. The [proposed edits](../research/portfolio-review/PROPOSED_README_EDITS.md) include three checked README patches for other repositories.
+- RC II compact verifier **PASS** using the existing qualified executable and a fresh pinned C build. Freehold migration-file check **PASS**. Commands, identities and outcomes are in the [run record](../research/portfolio-review/evidence/RUNS.md). Native rebuild, fresh distributed campaigns and Freehold database tests were **NOT RUN**. The historical endurance unit was failed and no qualification run was observed active.
+- GitHub owner metadata was public, while signed-out requests to the sampled repositories returned 404. Next, verify from a reviewer-equivalent session before relying on public clone and evidence links. Owner review is required for any publishing or access changes. No remote changes were made.
 
 ## RC I independent verification
 

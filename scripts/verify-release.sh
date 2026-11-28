@@ -22,6 +22,7 @@ root=$(cd "$(dirname "$0")/.." && pwd)
 cd "$root"
 out=${1:-$(mktemp -u /tmp/adreno-verify.XXXXXX)}
 mkdir "$out" || exit 1
+out=$(cd "$out" && pwd) || exit 1
 log=$out/verify.log
 : >"$log"
 : >"$out/exits.txt"
@@ -70,7 +71,7 @@ run race go test ./... -race -count=1 -timeout 40m
 run fuzz_merkle go test -fuzz=FuzzMerkleRootCalculation ./pkg/block/ -fuzztime=20s
 run fuzz_wire go test -fuzz=FuzzMalformedWireData ./pkg/block/ -fuzztime=20s
 run fuzz_difficulty go test -fuzz=FuzzDifficultyCalculation ./pkg/consensus/ -fuzztime=20s
-run dist env ADRENOCHAIN_RACE_NODES=1 go test ./tests/dist/ -count=1 -timeout 30m
+run dist env ADRENOCHAIN_RACE_NODES=1 ADRENOCHAIN_DIST_EVIDENCE="$out" go test ./tests/dist/ -count=1 -timeout 30m
 run native_build go build -buildvcs=false -trimpath -o "$out/adrenochain" ./cmd/gochain
 if [ -x "$out/adrenochain" ]; then
   sha256sum "$out/adrenochain" | tee "$out/binary.sha256" | tee -a "$log"

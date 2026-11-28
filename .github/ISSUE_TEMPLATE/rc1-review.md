@@ -1,7 +1,7 @@
 ---
-name: RC I verification result
+name: Native verification result
 about: Record a non-sensitive reproduction, discrepancy, or bounded measurement
-title: "[RC I] "
+title: "[Verification] "
 ---
 
 For a suspected vulnerability, follow SECURITY.md and use an approved private route.

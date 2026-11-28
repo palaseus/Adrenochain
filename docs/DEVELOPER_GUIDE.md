@@ -1,23 +1,25 @@
 # Developer guide
 
-Start with the root README, [native rules](protocol/CONSENSUS_RULES.md), and [current evidence](hardening/CONTINUATION_X.md). Adrenochain's supported runtime is native PoW/UTXO. Most other packages are research.
+Start with the root README, [native rules](protocol/CONSENSUS_RULES.md), and [RC II evidence](hardening/release-candidate-ii/README.md). Adrenochain's supported runtime is native PoW/UTXO. Most other packages are research.
 
 ## Prerequisites and portable builds
 
-Verified runtime: Linux amd64. Pin `GOTOOLCHAIN=go1.26.11`; `go.mod` declares Go language 1.26.6. Install Git, Python 3.10+, curl, jq and a C compiler. Docker is optional for isolated deployment rehearsal. No developer-home file is a required source input.
+The verified runtime is Linux amd64. Pin `GOTOOLCHAIN=go1.26.11`. `go.mod` declares Go language 1.26.6. Install Git, Python 3.11 or later, curl, jq and a C compiler for race tests and the independent ML-DSA verifier. Docker is optional for isolated deployment rehearsal.
 
 ```bash
-export GOTOOLCHAIN=go1.26.11 GOTELEMETRY=off
+export GOTOOLCHAIN=go1.26.11 GOTELEMETRY=off GOENV=off GOWORK=off GOFLAGS=
 export GOMODCACHE="${TMPDIR:-/tmp}/adreno-go/mod"
 export GOCACHE="${TMPDIR:-/tmp}/adreno-go/build"
 export GOTMPDIR="${TMPDIR:-/tmp}/adreno-go/tmp"
 mkdir -p "$GOMODCACHE" "$GOCACHE" "$GOTMPDIR" bin
 go mod verify
-CGO_ENABLED=1 go build -trimpath -buildvcs=false -o bin/adrenochain ./cmd/gochain
-CGO_ENABLED=1 go build -trimpath -buildvcs=false -o bin/devnet-txwork ./cmd/devnet-txwork
+env CGO_ENABLED=0 GOOS=linux GOARCH=amd64 GOAMD64=v1 \
+  go build -mod=readonly -trimpath -buildvcs=false -o bin/adrenochain ./cmd/gochain
+env CGO_ENABLED=0 GOOS=linux GOARCH=amd64 GOAMD64=v1 \
+  go build -mod=readonly -trimpath -buildvcs=false -o bin/devnet-txwork ./cmd/devnet-txwork
 ```
 
-The exact qualified host binary uses CGO=1, linux/amd64, GOAMD64=v1 and those build flags. Pure-Go arm64 builds are build evidence only; no ARM runtime is claimed. Different libc/container environments need separate binary identities.
+These commands build the current checkout. To reproduce the exact RC II node, follow the [pinned source and checksum procedure](hardening/release-candidate-ii/README.md#build-and-verify). ARM64 cross-compilation establishes build coverage only. Container builds have separate executable identities.
 
 ## Source map
 
@@ -42,6 +44,8 @@ go test ./cmd/gochain ./cmd/devnet-txwork
 go test ./tests/dist -count=1 -timeout 10m
 python3 tools/protocolref/adreno_ref.py
 ```
+
+Set `ADRENOCHAIN_DIST_EVIDENCE` to an absolute directory path when you need to retain the distributed result and node logs. Each run creates a fresh `native-dist-*` subdirectory there. Without the variable, Go cleans up the temporary results directory after the test.
 
 The reference command deterministically regenerates vectors and simulations; inspect the diff, which should be empty for existing fixtures. Full qualification is `bash scripts/verify-release.sh /tmp/choose-a-new-verification-directory`. It runs build, vet, all tests, all race tests, bounded fuzzing, native subprocess checks, vectors and advisory scans. Allow its declared runtime, disk reserve and CPU budget. Do not repeat it merely to refresh a document when native inputs are unchanged. The full suite includes research packages; passing their own tests does not graduate their capabilities.
 

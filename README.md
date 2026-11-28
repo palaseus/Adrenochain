@@ -4,6 +4,8 @@ Adrenochain is an experimental Layer 1 blockchain written in Go. Development emp
 
 **Status** Experimental development baseline · `0.8.0-dev` · Native V1 and opt-in Native V2 · Linux amd64. Public-testnet and production readiness remain unestablished.
 
+Start with the [researcher guide](docs/research/ADRENOCHAIN_RESEARCHER_GUIDE.md) to reproduce the public evidence, verify both signature algorithms independently, or choose a research project.
+
 ## Run a local node
 
 RC II is the experimental development baseline for controlled private testing. The published candidate is commit `6b366a9f7ca9ea1438dcd199a9c56f040392d854`. Use the [RC II release record](docs/hardening/release-candidate-ii/README.md) for the exact source inventory, build, evidence and operator gates. The [published RC I records](docs/hardening/release-candidate-i/INTEGRATION.md) remain available.

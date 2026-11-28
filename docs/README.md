@@ -1,6 +1,6 @@
 # Documentation
 
-The authoritative current assessment is [Continuation X](hardening/CONTINUATION_X.md): an unreleased experimental native candidate, validated on one host. Production readiness is NOT_ESTABLISHED. Older engineering continuations and research guides describe their own historical scope; they do not override current release claims.
+The [RC II release record](hardening/release-candidate-ii/README.md) describes the current experimental native baseline and its verified scope. The [researcher guide](research/ADRENOCHAIN_RESEARCHER_GUIDE.md) starts with the compact evidence and independent authorization checks. Earlier continuations describe the scope of their own checkpoints.
 
 | Need | Start here |
 | --- | --- |
@@ -11,7 +11,7 @@ The authoritative current assessment is [Continuation X](hardening/CONTINUATION_
 | Build/package/reproduce a candidate | [Release engineering](hardening/RELEASE_ENGINEERING.md) |
 | Prepare an independent node | [Multi-host runbook](hardening/MULTI_HOST_RUNBOOK.md) |
 | Prepare longer qualification | [Extended qualification](hardening/EXTENDED_QUALIFICATION.md) |
-| Challenge the implementation | [Reviewer entry point](hardening/REVIEW_SCOPE.md) |
+| Challenge the implementation | [RC II reviewer assignments](hardening/release-candidate-ii/REVIEW.md) |
 | Understand boundaries and risks | [Capabilities](hardening/CAPABILITY_MATRIX.md), [remaining risks](hardening/REMAINING_RISKS.md), [threat model](hardening/THREAT_MODEL.md) |
 | Fund independent validation responsibly | [Unsubmitted proposal](research/INDEPENDENT_VALIDATION_FUNDING.md) |
 

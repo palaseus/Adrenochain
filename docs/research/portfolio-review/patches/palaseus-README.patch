@@ -1,0 +1,28 @@
+--- a/README.md
++++ b/README.md
+@@ -4,9 +4,15 @@
+ 
+ I am fascinated by the systems upon which other systems depend: the protocols, architectures, mathematics, and mechanisms that allow information, intelligence, and value to be created, exchanged, preserved, and independently verified.
+ 
+-My work explores distributed systems, cryptography, blockchain, artificial intelligence, quantum computing, and financial infrastructure. I chose these because they are reflective of the way I see the world and, in some cases, problems which I am trrying to solve for myself in my own personal life.
++My work explores distributed systems, cryptography, blockchain, artificial intelligence, quantum computing, and financial infrastructure. I chose these because they are reflective of the way I see the world and, in some cases, problems which I am trying to solve for myself in my own personal life.
+ 
+ Much of what you'll find here is experimental. Some projects are considerably further developed than others. I regard them as opportunities to investigate, understand, challenge, and contribute to the technologies that increasingly shape our world.
++
++## Start here
++
++- [Adrenochain](https://github.com/palaseus/Adrenochain) explores proof-of-work verification, hybrid transaction authorization and document commitments. The [RC II evidence instructions](https://github.com/palaseus/Adrenochain/tree/main/docs/hardening/release-candidate-ii) give a reproducible starting point.
++- [Freehold](https://github.com/palaseus/Freehold) is a PostgreSQL-authoritative ledger for local evaluation. Its public source is proprietary.
++- [DubChain](https://github.com/palaseus/dubchain) is a Python UTXO and replication project with a local signed-transfer demo.
+ 
+ ---
+ 
+@@ -28,7 +34,7 @@
+ 
+ I do not presume that the value of something I've created is confined to the purpose for which I originally conceived it. Perhaps you will recognize something within these projects that I have not.
+ 
+-That, to me, is part of the beauty of open-source development.
++That, to me, is part of the beauty of sharing research and software.
+ 
+ > The greatest thing one could build may be something that eventually becomes greater than anything one could have built alone.
+ 

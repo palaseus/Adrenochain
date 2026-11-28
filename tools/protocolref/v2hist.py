@@ -10,6 +10,8 @@ import json
 import pathlib
 import sys
 
+from adreno_ref import network_digest, retarget
+from txv2_ref import DUST, MAX_IN, MAX_OUT, OUT_DATA, OUT_HYBRID, OUT_LEGACY, OUT_ML
 import v2auth
 
 DOMAIN_BLOCK = b"ADRENOCHAIN_BLOCK_V1"
@@ -17,9 +19,16 @@ DOMAIN_TX = b"ADRENOCHAIN_TX_V1"
 DOMAIN_INTENT = b"ADRENOCHAIN_TXID_V2"
 DOMAIN_STATE = b"ADRENOCHAIN_STATE_V1"
 LOCK = b"ADNV2"
+LOCK_LENGTHS = {OUT_LEGACY: 20, OUT_DATA: 32, OUT_ML: 32, OUT_HYBRID: 32}
 GENESIS_ALLOCATION = 5
 INITIAL_SUBSIDY = 1_000_000
 GENESIS_UNIX = 1231006505
+NATIVE_V2_PROFILE = {"target_ns": 12_000_000_000, "interval": 2016, "min": 1, "max": 256, "factor": 2}
+NATIVE_V2_NETWORK = network_digest(
+    {"name": "native-v2", "genesis": GENESIS_ALLOCATION, "subsidy": INITIAL_SUBSIDY,
+     "halving": 0, "max_supply": 0},
+    NATIVE_V2_PROFILE,
+).hex()
 
 
 class Reader:
@@ -97,10 +106,15 @@ def parse_tx(raw):
     if domain != DOMAIN_TX:
         raise ValueError("transaction domain")
     version = r.u32()
+    if version != 1:
+        raise ValueError("unsupported transaction envelope version")
     locktime = r.u64()
     fee = r.u64()
     inputs = []
-    for _ in range(r.u64()):
+    input_count = r.u64()
+    if input_count > MAX_IN:
+        raise ValueError("too many transaction inputs")
+    for _ in range(input_count):
         if r.u8() != 1:
             raise ValueError("nil input")
         prev = r.lp()
@@ -109,7 +123,10 @@ def parse_tx(raw):
         sequence = r.u32()
         inputs.append({"prev": prev, "index": index, "script": script, "sequence": sequence})
     outputs = []
-    for _ in range(r.u64()):
+    output_count = r.u64()
+    if not 1 <= output_count <= MAX_OUT:
+        raise ValueError("transaction output count is out of range")
+    for _ in range(output_count):
         if r.u8() != 1:
             raise ValueError("nil output")
         value = r.u64()
@@ -118,6 +135,12 @@ def parse_tx(raw):
             raise ValueError("output is not an ADNV2 lock")
         kind = int.from_bytes(script[len(LOCK) : len(LOCK) + 2], "big")
         body = script[len(LOCK) + 2 :]
+        if len(body) != LOCK_LENGTHS.get(kind):
+            raise ValueError("unsupported output type or lock length")
+        if kind == OUT_DATA and value != 0:
+            raise ValueError("nonzero data output")
+        if kind != OUT_DATA and inputs and value < DUST:
+            raise ValueError("spendable output below dust threshold")
         outputs.append({"kind": kind, "value": value, "body": body, "script": script})
     r.done()
     return {"version": version, "locktime": locktime, "fee": fee, "inputs": inputs, "outputs": outputs}
@@ -259,7 +282,7 @@ def note_spend(tx, index, prev, network):
         return "WITNESS_FAIL %s" % exc
 
 
-def genesis_faults(view, expected_script):
+def genesis_faults(view):
     faults = []
     if view.get("version") != 1:
         faults.append("version")
@@ -279,7 +302,19 @@ def genesis_faults(view, expected_script):
         return faults
     if previous != network or len(network) != 32:
         faults.append("parent")
+    if network.hex() != NATIVE_V2_NETWORK:
+        faults.append("native-v2 network digest")
     return faults
+
+
+def expected_difficulty(parent, anchor=None):
+    if anchor is None:
+        return parent["difficulty"]
+    profile = NATIVE_V2_PROFILE
+    actual_ns = max(1, parent["unix"] - anchor["unix"]) * 1_000_000_000
+    expected_ns = (profile["interval"] - 1) * profile["target_ns"]
+    return retarget(parent["difficulty"], actual_ns, expected_ns,
+                    profile["min"], profile["max"], profile["factor"])
 
 
 def replay(directory, expected_script=None, pq_export=None):
@@ -289,13 +324,13 @@ def replay(directory, expected_script=None, pq_export=None):
     diag_path = pathlib.Path(directory) / "diagnostic.json"
     diag = json.loads(diag_path.read_text()) if diag_path.exists() else None
     utxos = {}
-    outstanding = 0
     paid = 0
     work = 0
     encoding = True
     block_hash_ok = True
     monetary = True
     pow_ok = True
+    header_rules_ok = True
     genesis_ok = False
     genesis_script_ok = False
     difficulty_ok = True
@@ -307,7 +342,8 @@ def replay(directory, expected_script=None, pq_export=None):
     classical_negatives = False
     notes = []
     previous_view = None
-    for view in blocks:
+    interval = NATIVE_V2_PROFILE["interval"]
+    for block_index, view in enumerate(blocks):
         raw_header = header_bytes(view)
         digest = sha256(raw_header)
         if digest.hex() != view["hash"]:
@@ -319,7 +355,7 @@ def replay(directory, expected_script=None, pq_export=None):
                 pow_ok = False
                 notes.append("history does not start at height 0")
             else:
-                faults = genesis_faults(view, expected_script)
+                faults = genesis_faults(view)
                 if faults:
                     pow_ok = False
                     notes.append("height 0 is not the configured genesis: " + ",".join(faults))
@@ -330,6 +366,9 @@ def replay(directory, expected_script=None, pq_export=None):
                     else:
                         notes.append("configured genesis also meets difficulty 1")
         else:
+            if view["version"] != 1 or view["unix"] < previous_view["unix"]:
+                header_rules_ok = False
+                notes.append(f"height {view['height']}: unsupported header version or decreasing timestamp")
             linked_parent = (
                 view["height"] == previous_view["height"] + 1
                 and view["previous"] == previous_view["hash"]
@@ -341,16 +380,17 @@ def replay(directory, expected_script=None, pq_export=None):
             elif not pow_met(digest, view["difficulty"]):
                 pow_ok = False
                 notes.append(f"height {view['height']}: proof of work failed")
-            if view["height"] > 0 and view["height"] % 2016 == 0:
-                retarget_seen = True
+            at_retarget = block_index % interval == 0
+            retarget_seen |= at_retarget
+            anchor = blocks[block_index - interval] if at_retarget else None
+            expected = expected_difficulty(previous_view, anchor)
+            if view["difficulty"] != expected:
                 difficulty_ok = False
-                notes.append(f"height {view['height']}: retarget was not evaluated")
-            elif previous_view is not None and view["difficulty"] != previous_view["difficulty"]:
-                difficulty_ok = False
-                notes.append(f"height {view['height']}: difficulty changed before a retarget")
+                notes.append(f"height {view['height']}: difficulty {view['difficulty']} does not match expected {expected}")
         details = view.get("transaction_details") or []
         leaves = []
         txs = []
+        intents = set()
         for item in details:
             raw = bytes.fromhex(item["canonical_hex"])
             leaf = sha256(raw)
@@ -360,6 +400,9 @@ def replay(directory, expected_script=None, pq_export=None):
             leaves.append(leaf)
             tx = parse_tx(raw)
             got = intent_id(tx, bytes.fromhex(view["network"]))
+            if got in intents:
+                raise ValueError(f"height {view['height']}: duplicate transaction intent")
+            intents.add(got)
             if "intent" in item and got.hex() != item["intent"]:
                 encoding = False
                 notes.append(f"height {view['height']} index {item['index']}: intent mismatch")
@@ -367,7 +410,8 @@ def replay(directory, expected_script=None, pq_export=None):
         if merkle_root(leaves).hex() != view["merkle"]:
             encoding = False
             notes.append(f"height {view['height']}: merkle mismatch")
-        work += 1 << view["difficulty"]
+        if 1 <= view["difficulty"] <= 256:
+            work += 1 << view["difficulty"]
         if not txs:
             monetary = False
             notes.append(f"height {view['height']}: no transactions")
@@ -379,6 +423,9 @@ def replay(directory, expected_script=None, pq_export=None):
         if coin_tx["inputs"]:
             monetary = False
             notes.append(f"height {view['height']}: coinbase has inputs")
+        if coin_tx["locktime"] != view["height"]:
+            monetary = False
+            notes.append(f"height {view['height']}: coinbase lock time differs from height")
         fees = 0
         for index, (item, tx, intent) in enumerate(txs):
             if index == 0:
@@ -392,7 +439,10 @@ def replay(directory, expected_script=None, pq_export=None):
                     notes.append(f"height {view['height']}: missing input")
                     continue
                 prev = utxos[key]
-                if prev.get("kind") != 2:
+                if prev["value"] < DUST:
+                    monetary = False
+                    notes.append(f"height {view['height']}: input below dust threshold")
+                if prev["kind"] != OUT_DATA:
                     note = note_spend(tx, inp_index, prev, network_id)
                     if note == "CLASSICAL_AUTH_OK":
                         classical = "FAIL" if classical == "FAIL" else "OK"
@@ -438,19 +488,17 @@ def replay(directory, expected_script=None, pq_export=None):
                             classical = "FAIL"
                             notes.append("classical negative vector was accepted")
                 spent += utxos.pop(key)["value"]
-            # outstanding was not reduced above. Do it from the popped values.
-            # Recompute from the spent sum after the loop body below.
             produced = sum(out["value"] for out in tx["outputs"])
             if produced > spent:
                 monetary = False
                 notes.append(f"height {view['height']}: outputs exceed inputs")
+            elif not tx["fee"] <= spent - produced <= spent // 2:
+                monetary = False
+                notes.append(f"height {view['height']}: fee outside allowed range")
             else:
                 fees += spent - produced
             for out_index, out in enumerate(tx["outputs"]):
-                if out["kind"] == 2:
-                    if out["value"] != 0:
-                        monetary = False
-                        notes.append("nonzero data output")
+                if out["kind"] == OUT_DATA:
                     continue
                 if (intent, out_index) in utxos:
                     monetary = False
@@ -465,13 +513,8 @@ def replay(directory, expected_script=None, pq_export=None):
                     "coinbase": False,
                     "height": view["height"],
                 }
-        # Fix outstanding from the remaining set. The incremental update above
-        # intentionally does not guess a partial subtraction.
         for out_index, out in enumerate(coin_tx["outputs"]):
-            if out["kind"] == 2:
-                if out["value"] != 0:
-                    monetary = False
-                    notes.append("nonzero coinbase data output")
+            if out["kind"] == OUT_DATA:
                 continue
             utxos[(coin_intent, out_index)] = {
                 "txid": coin_intent,
@@ -491,6 +534,7 @@ def replay(directory, expected_script=None, pq_export=None):
                 len(coin_tx["outputs"]) == 1
                 and coin_value == GENESIS_ALLOCATION
                 and not coin_tx["inputs"]
+                and coin_tx["fee"] == 0
                 and fees == 0
             )
             if not exact:
@@ -508,10 +552,10 @@ def replay(directory, expected_script=None, pq_export=None):
         elif coin_value > subsidy + fees:
             monetary = False
             notes.append(f"height {view['height']}: coinbase exceeds subsidy plus fees")
-        outstanding = sum(item["value"] for item in utxos.values())
         previous_view = view
     tip = bytes.fromhex(blocks[-1]["hash"])
     network = bytes.fromhex(blocks[-1]["network"])
+    outstanding = sum(item["value"] for item in utxos.values())
     digest = state_digest(network, tip, blocks[-1]["height"], work, list(utxos.values()), outstanding, paid)
     identity_ok = genesis_ok and genesis_script_ok and expected_script is not None
     print("ENCODING_OK" if encoding else "ENCODING_FAIL")
@@ -519,6 +563,7 @@ def replay(directory, expected_script=None, pq_export=None):
     print("BLOCK_HASH_OK" if block_hash_ok else "BLOCK_HASH_FAIL")
     print("INTENT_RECOMPUTED")
     print("POW_OK" if pow_ok else "POW_FAIL")
+    print("HEADER_RULES_OK" if header_rules_ok else "HEADER_RULES_FAIL")
     if identity_ok:
         print("GENESIS_POW_EXEMPT_CONFIGURED")
     else:
@@ -528,6 +573,7 @@ def replay(directory, expected_script=None, pq_export=None):
         print("DIFFICULTY_RETARGET_NOT_EXERCISED")
     elif difficulty_ok:
         print("DIFFICULTY_OK")
+        print("DIFFICULTY_RETARGET_OK")
     else:
         print("DIFFICULTY_FAIL")
     if classical == "OK" and classical_negatives:
@@ -573,7 +619,7 @@ def replay(directory, expected_script=None, pq_export=None):
         print("NODE_AGREEMENT_ABSENT")
     for note in notes:
         print("NOTE", note)
-    if not (encoding and monetary and pow_ok and identity_ok and difficulty_ok and classical != "FAIL"):
+    if not (encoding and monetary and pow_ok and header_rules_ok and identity_ok and difficulty_ok and classical != "FAIL"):
         return 1
     if diag is not None and not agreed:
         return 1

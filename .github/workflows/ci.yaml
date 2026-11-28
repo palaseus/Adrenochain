@@ -18,6 +18,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # The evidence tests resolve the pinned candidate trees.
 
       - name: Set up Go
         uses: actions/setup-go@v5
@@ -46,6 +48,11 @@ jobs:
 
       - name: Run go vet
         run: go vet ./...
+
+      - name: Check independent protocol replay
+        run: |
+          python3 tools/protocolref/test_v2hist.py
+          python3 scripts/test-verify-rc1-evidence.py
 
       - name: Run test suite
         run: |

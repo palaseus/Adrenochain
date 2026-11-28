@@ -3,6 +3,7 @@ package dist_test
 import (
 	"bufio"
 	"bytes"
+	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
@@ -100,6 +101,17 @@ func (n *node) networkID() string {
 
 func TestDistributedNativeNodes(t *testing.T) {
 	root := moduleRoot(t)
+	var evidenceDir string
+	if parent := os.Getenv("ADRENOCHAIN_DIST_EVIDENCE"); parent != "" {
+		require.True(t, filepath.IsAbs(parent), "ADRENOCHAIN_DIST_EVIDENCE must be an absolute path")
+		require.NoError(t, os.MkdirAll(parent, 0700))
+		var err error
+		evidenceDir, err = os.MkdirTemp(parent, "native-dist-")
+		require.NoError(t, err)
+		t.Logf("distributed evidence: %s", evidenceDir)
+	} else {
+		evidenceDir = t.TempDir()
+	}
 	bin := filepath.Join(t.TempDir(), "adrenochain")
 	buildArgs := []string{"build", "-o", bin, "./cmd/gochain"}
 	if parentRace || os.Getenv("ADRENOCHAIN_RACE_NODES") == "1" {
@@ -117,12 +129,20 @@ func TestDistributedNativeNodes(t *testing.T) {
 	require.NoError(t, err)
 	require.Len(t, script, 20)
 
+	binaryFile, err := os.Open(bin)
+	require.NoError(t, err)
+	binaryHash := sha256.New()
+	_, hashErr := io.Copy(binaryHash, binaryFile)
+	require.NoError(t, binaryFile.Close())
+	require.NoError(t, hashErr)
 	report := map[string]interface{}{
-		"binary": bin,
-		"head":   gitHead(root),
+		"binary":        bin,
+		"binary_sha256": hex.EncodeToString(binaryHash.Sum(nil)),
+		"head":          gitHead(root),
 	}
 	var results []map[string]interface{}
-	record := func(name string, result map[string]interface{}) {
+	record := func(t *testing.T, name string, result map[string]interface{}) {
+		t.Helper()
 		if listed, ok := result["nodes"].([]map[string]string); ok {
 			for i, n := range listed {
 				raw, err := os.ReadFile(n["log"])
@@ -131,11 +151,13 @@ func TestDistributedNativeNodes(t *testing.T) {
 				}
 			}
 		}
-		preserveLogs(root, name, result)
+		preserveLogs(t, evidenceDir, name, result)
 		result["experiment"] = name
 		results = append(results, result)
 		report["experiments"] = results
-		writeReport(root, report)
+		raw, err := json.MarshalIndent(report, "", "  ")
+		require.NoError(t, err)
+		require.NoError(t, os.WriteFile(filepath.Join(evidenceDir, "results.json"), raw, 0600))
 	}
 
 	t.Run("A-sync", func(t *testing.T) {
@@ -149,7 +171,7 @@ func TestDistributedNativeNodes(t *testing.T) {
 		require.Equal(t, mined.Tip, final[2].Tip)
 		require.Equal(t, mined.Work, final[0].Work)
 		require.Greater(t, final[0].Height, uint64(0))
-		record("A", passResult(nodes, final, "three processes synchronized to one tip"))
+		record(t, "A", passResult(nodes, final, "three processes synchronized to one tip"))
 	})
 
 	t.Run("B-compete", func(t *testing.T) {
@@ -164,7 +186,7 @@ func TestDistributedNativeNodes(t *testing.T) {
 		require.Equal(t, heavy.Tip, final[0].Tip)
 		require.Equal(t, heavy.StateDigest, final[1].StateDigest)
 		require.Equal(t, heavy.Work, final[0].Work)
-		record("B", passResult(nodes, final, "greater-work history adopted"))
+		record(t, "B", passResult(nodes, final, "greater-work history adopted"))
 	})
 
 	t.Run("C-partition", func(t *testing.T) {
@@ -187,7 +209,7 @@ func TestDistributedNativeNodes(t *testing.T) {
 		require.Equal(t, heavy.Tip, final[1].Tip)
 		require.Equal(t, heavy.StateDigest, final[2].StateDigest)
 		require.Equal(t, final[0].Outstanding, final[1].Outstanding)
-		record("C", passResult(nodes, final, "partition healed onto the greater-work branch"))
+		record(t, "C", passResult(nodes, final, "partition healed onto the greater-work branch"))
 	})
 
 	t.Run("D-conflict", func(t *testing.T) {
@@ -216,7 +238,7 @@ func TestDistributedNativeNodes(t *testing.T) {
 		require.NotContains(t, final[0].Mempool, hex.EncodeToString(lose.Hash))
 		require.NotContains(t, final[1].Mempool, hex.EncodeToString(lose.Hash))
 		require.False(t, hasUTXO(final[0], coin.TxHash, coin.Index))
-		record("D", passResult(nodes, final, "losing conflicting spend stayed out of the mempool"))
+		record(t, "D", passResult(nodes, final, "losing conflicting spend stayed out of the mempool"))
 	})
 
 	t.Run("E-recover", func(t *testing.T) {
@@ -254,7 +276,7 @@ func TestDistributedNativeNodes(t *testing.T) {
 		require.False(t, containsHash(settled[1].Mempool, want))
 		require.True(t, hasUTXO(settled[0], want, 0))
 		require.True(t, hasUTXO(settled[1], want, 0))
-		record("E", passResult(nodes, settled, "recovered spend was relayed, admitted by the peer, and mined"))
+		record(t, "E", passResult(nodes, settled, "recovered spend was relayed, admitted by the peer, and mined"))
 	})
 
 	t.Run("F-restart", func(t *testing.T) {
@@ -271,7 +293,7 @@ func TestDistributedNativeNodes(t *testing.T) {
 		final := snapshot(t, nodes)
 		require.Equal(t, heavy.Tip, final[0].Tip)
 		require.Equal(t, heavy.StateDigest, final[1].StateDigest)
-		record("F", passResult(nodes, final, "restarted heavier branch won after reconnect"))
+		record(t, "F", passResult(nodes, final, "restarted heavier branch won after reconnect"))
 	})
 
 	t.Run("G-invalid", func(t *testing.T) {
@@ -299,7 +321,7 @@ func TestDistributedNativeNodes(t *testing.T) {
 		require.Empty(t, afterReject.Mempool)
 		valid := mineUntil(t, nodes[0], before.Height+1)
 		require.NotEqual(t, before.Tip, valid.Tip)
-		record("G", passResult(nodes, []diag{valid}, "invalid payloads rejected and a later valid block was accepted"))
+		record(t, "G", passResult(nodes, []diag{valid}, "invalid payloads rejected and a later valid block was accepted"))
 	})
 
 	t.Run("H-network", func(t *testing.T) {
@@ -319,7 +341,7 @@ func TestDistributedNativeNodes(t *testing.T) {
 		require.NotEqual(t, mined.Network, other.Network)
 		require.NotEqual(t, mined.StateDigest, other.StateDigest)
 		require.GreaterOrEqual(t, peerCount(t, local[0]), 1)
-		record("H", passResult(append(local, foreign...), []diag{mined, other}, "transport connected and the foreign network was not adopted"))
+		record(t, "H", passResult(append(local, foreign...), []diag{mined, other}, "transport connected and the foreign network was not adopted"))
 	})
 
 	t.Run("I-shorter-heavier", func(t *testing.T) {
@@ -368,7 +390,7 @@ func TestDistributedNativeNodes(t *testing.T) {
 		require.Equal(t, "12", final[0].Work)
 		require.Equal(t, final[0].StateDigest, final[1].StateDigest)
 		require.Equal(t, final[0].Outstanding, final[1].Outstanding)
-		record("I", passResult(nodes, final, "shorter heavier history adopted over the work-sync stream"))
+		record(t, "I", passResult(nodes, final, "shorter heavier history adopted over the work-sync stream"))
 	})
 
 	t.Run("J-equal-work", func(t *testing.T) {
@@ -430,7 +452,7 @@ func TestDistributedNativeNodes(t *testing.T) {
 		followed := getDiag(t, nodes[1])
 		require.Equal(t, "6", followed.Work)
 		require.Equal(t, adopted.StateDigest, followed.StateDigest)
-		record("J", passResult(nodes, []diag{adopted, followed}, "equal work kept the first tip; the heavier sibling child was then adopted by both nodes"))
+		record(t, "J", passResult(nodes, []diag{adopted, followed}, "equal work kept the first tip; the heavier sibling child was then adopted by both nodes"))
 	})
 }
 
@@ -784,39 +806,25 @@ func passResult(nodes []*node, final []diag, detail string) map[string]interface
 	}
 }
 
-func preserveLogs(root, experiment string, result map[string]interface{}) {
+func preserveLogs(t *testing.T, evidenceDir, experiment string, result map[string]interface{}) {
+	t.Helper()
 	nodes, ok := result["nodes"].([]map[string]string)
 	if !ok {
 		return
 	}
-	dir := filepath.Join(root, "artifacts", "hardening", "distributed", "logs", experiment)
-	if err := os.MkdirAll(dir, 0755); err != nil {
-		return
-	}
+	relativeDir := filepath.Join("logs", experiment)
+	dir := filepath.Join(evidenceDir, relativeDir)
+	require.NoError(t, os.MkdirAll(dir, 0700))
 	for i, n := range nodes {
 		if n == nil || n["log"] == "" {
 			continue
 		}
 		raw, err := os.ReadFile(n["log"])
-		if err != nil {
-			continue
-		}
+		require.NoError(t, err)
 		name := fmt.Sprintf("%d.log", i)
-		if err := os.WriteFile(filepath.Join(dir, name), raw, 0644); err != nil {
-			continue
-		}
-		n["log"] = filepath.Join("artifacts", "hardening", "distributed", "logs", experiment, name)
+		require.NoError(t, os.WriteFile(filepath.Join(dir, name), raw, 0600))
+		n["log"] = filepath.Join(relativeDir, name)
 	}
-}
-
-func writeReport(root string, report map[string]interface{}) {
-	dir := filepath.Join(root, "artifacts", "hardening", "distributed")
-	_ = os.MkdirAll(dir, 0755)
-	raw, err := json.MarshalIndent(report, "", "  ")
-	if err != nil {
-		return
-	}
-	_ = os.WriteFile(filepath.Join(dir, "results.json"), raw, 0644)
 }
 
 func bindKeys(t *testing.T, keys *crypto_utils.CryptoTestUtils, n *node) {
