@@ -1,5 +1,12 @@
 # Current development handoff
 
+## Incremental sync discrepancy review
+
+- Reviewed resume hints, locator sampling and page snapshots on base `cafc76a217630a515e9cf96764b2efbf586a35a6` with no qualification run active. Four baseline regressions failed for stale canonical cursors, known side-branch prefixes, locator bounds and anchor changes during page selection.
+- The receiver now offers canonical locators from highest to lowest and can reconstruct a missing or outdated cursor from a validated side-branch prefix. A replay of already known blocks cannot overwrite a cursor another pull updated in the meantime. The server tries the remaining offered locators when a reorganization invalidates its selected anchor before the span is read. Sampling stays within the locator limit and includes genesis across the `uint64` height range. Wire framing, consensus rules and local cumulative-work selection retain their existing definitions.
+- Focused sync tests, race checks for sync, chain and the node CLI, vet, historical RC II compact verification and a fresh three-process Native V2 loopback smoke **PASS**. The development executable built with Go 1.26.11, Linux amd64 and `CGO_ENABLED=0` has SHA-256 `79960181ff7fdbc3e7a48a27e192d72a6d97f01ddf90721c75ec98a1712ac743`. The smoke reached height 5.
+- Evidence is in `/tmp/adreno-sync-review.hy3jaW`. Repeat the package checks with `go test -race ./pkg/sync ./pkg/chain ./cmd/gochain -count=1`. The node persists one branch hint. Catch-up across several unrelated side branches, long-history qualification on this executable, endurance and independent multihost execution were **NOT RUN**.
+
 ## Native startup and diagnostics discrepancy review
 
 - Reviewed canonical startup and reopen, diagnostic snapshots, legacy work-sync status and historical release identity on local base `8404d9135ce51f3a408c1ae8bda8b82e5f109528`. No qualification run was active at initialization. The earlier operator-evidence work was already present in the working tree.

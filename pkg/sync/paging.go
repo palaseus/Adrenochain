@@ -102,28 +102,19 @@ func LocatorHeights(tip uint64, limit int) []uint64 {
 	if limit < 2 {
 		limit = 2
 	}
-	stop := int64(tip) - 10
-	if stop < -1 {
-		stop = -1
-	}
 	heights := make([]uint64, 0, limit)
-	for h := int64(tip); h > stop; h-- {
-		heights = append(heights, uint64(h))
+	for height := tip; height > 0 && len(heights) < 10 && len(heights) < limit-1; height-- {
+		heights = append(heights, height)
 	}
 	distance := uint64(16)
-	for len(heights) < limit-1 && distance < tip && distance <= tip {
+	for len(heights) < limit-1 && distance < tip {
 		heights = append(heights, tip-distance)
 		if distance > tip/2 {
 			break
 		}
 		distance *= 2
 	}
-	if len(heights) == 0 || heights[len(heights)-1] != 0 {
-		if len(heights) < limit {
-			heights = append(heights, 0)
-		}
-	}
-	return heights
+	return append(heights, 0)
 }
 
 // ServePage selects a canonical ancestor and returns one bounded page.
@@ -139,29 +130,6 @@ func ServePage(h History, req Request, limits Limits) (Page, error) {
 	}
 	if len(req.Locators) < 1 || len(req.Locators) > limits.MaxLocators {
 		return Page{}, ErrMalformed
-	}
-	tip, err := h.Tip()
-	if err != nil {
-		return Page{}, err
-	}
-	var anchor BlockPoint
-	found := false
-	for _, point := range req.Locators {
-		if point.Height > tip.Height {
-			continue
-		}
-		got, ok, err := h.HashAt(point.Height)
-		if err != nil {
-			return Page{}, err
-		}
-		if ok && got == point {
-			anchor = point
-			found = true
-			break
-		}
-	}
-	if !found {
-		return Page{}, ErrNoAncestor
 	}
 	maxBlocks := req.MaxBlocks
 	if maxBlocks < 1 || maxBlocks > limits.MaxPageBlocks {
@@ -179,11 +147,32 @@ func ServePage(h History, req Request, limits Limits) (Page, error) {
 	if maxBytes > wireBytes-pageRecordSize {
 		maxBytes = wireBytes - pageRecordSize
 	}
-	snap, blocks, err := h.CanonicalSpan(anchor, maxBlocks, maxBytes)
-	if err != nil {
-		return Page{}, err
+	var page Page
+	found := false
+	for _, point := range req.Locators {
+		got, ok, err := h.HashAt(point.Height)
+		if err != nil {
+			return Page{}, err
+		}
+		if !ok || got != point {
+			continue
+		}
+		snap, blocks, err := h.CanonicalSpan(point, maxBlocks, maxBytes)
+		if errors.Is(err, ErrNoAncestor) {
+			// The anchor can leave the canonical chain before the span is locked.
+			continue
+		}
+		if err != nil {
+			return Page{}, err
+		}
+		page = Page{Network: local, Anchor: point, Snapshot: snap, Blocks: blocks}
+		found = true
+		break
 	}
-	page := Page{Network: local, Anchor: anchor, Snapshot: snap, Blocks: blocks}
+	if !found {
+		return Page{}, ErrNoAncestor
+	}
+	anchor, snap := page.Anchor, page.Snapshot
 	if len(page.Blocks) == 0 {
 		if snap != anchor {
 			return Page{}, fmt.Errorf("%w: no next block fits the negotiated page at height %d", ErrIncomplete, anchor.Height)

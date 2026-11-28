@@ -132,6 +132,36 @@ func TestWrongNetworkAndMissingAncestor(t *testing.T) {
 	require.ErrorIs(t, err, ErrNoAncestor)
 }
 
+func TestServePageFallsBackWhenAnchorMoves(t *testing.T) {
+	before := chainHistoryFixture(2)
+	after := chainHistoryFixture(2)
+	oldTip := before.hashAt[2]
+	newTip := oldTip
+	newTip[0] = 1
+	after.hashAt[2] = newTip
+	server := &movingHistory{memHist: before, next: after}
+	parent := BlockPoint{Height: 1, Hash: before.hashAt[1]}
+	page, err := ServePage(server, Request{Network: before.network, Locators: []BlockPoint{
+		{Height: 2, Hash: oldTip}, parent,
+	}}, DefaultLimits())
+	require.NoError(t, err)
+	require.Equal(t, parent, page.Anchor)
+	require.Equal(t, BlockPoint{Height: 2, Hash: newTip}, page.Snapshot)
+}
+
+type movingHistory struct {
+	*memHist
+	next *memHist
+}
+
+func (m *movingHistory) CanonicalSpan(anchor BlockPoint, maxBlocks, maxBytes int) (BlockPoint, []PageBlock, error) {
+	if m.next != nil {
+		m.memHist, m.next = m.next, nil
+		return BlockPoint{}, nil, ErrNoAncestor
+	}
+	return m.memHist.CanonicalSpan(anchor, maxBlocks, maxBytes)
+}
+
 func TestResumeCursorIsPeerAgnosticAndRejectsCorruption(t *testing.T) {
 	server := chainHistoryFixture(4)
 	dir := t.TempDir()
@@ -143,7 +173,8 @@ func TestResumeCursorIsPeerAgnosticAndRejectsCorruption(t *testing.T) {
 	require.Equal(t, point, *loaded)
 	locators, err := buildLocators(server, loaded, 65)
 	require.NoError(t, err)
-	require.Equal(t, point, locators[0])
+	require.Equal(t, BlockPoint{Height: 4, Hash: server.hashAt[4]}, locators[0])
+	require.Contains(t, locators, point)
 	require.NoError(t, os.WriteFile(path, []byte("{"), 0600))
 	_, err = loadCursor(path)
 	require.Error(t, err)
@@ -166,6 +197,9 @@ func TestLocatorSamplesGenesisAndRecentTip(t *testing.T) {
 	require.Equal(t, uint64(10001), heights[0])
 	require.Equal(t, uint64(0), heights[len(heights)-1])
 	require.LessOrEqual(t, len(heights), 65)
+	require.Equal(t, []uint64{10001, 10000, 9999, 0}, LocatorHeights(10001, 4))
+	const highest = ^uint64(0)
+	require.Equal(t, []uint64{highest, highest - 1, 0}, LocatorHeights(highest, 3))
 }
 
 type timeoutReader struct{}
@@ -448,4 +482,61 @@ func TestKnownPrefixDoesNotPublishCursor(t *testing.T) {
 	_, err := os.Stat(inc.path)
 	require.True(t, os.IsNotExist(err))
 	require.ErrorIs(t, inc.Pull(ctx, serverHost.ID()), ErrBackoff)
+}
+
+func TestIncrementalPrefersNewerCanonicalTipToSavedCursor(t *testing.T) {
+	server := chainHistoryFixture(66)
+	client := server.prefix(65)
+	inc, publisher := connectIncrementalFixtures(t, server, client)
+	require.NoError(t, rememberCursor(client, inc.path, BlockPoint{Height: 1, Hash: client.hashAt[1]}))
+	require.NoError(t, inc.Pull(context.Background(), publisher))
+	require.Equal(t, 1, client.accepted)
+	_, known := client.Has(server.hashAt[66])
+	require.True(t, known)
+}
+
+func TestIncrementalAdvancesPastKnownSidePrefix(t *testing.T) {
+	for _, name := range []string{"missing-cursor", "canonical-cursor", "side-cursor"} {
+		t.Run(name, func(t *testing.T) {
+			server := chainHistoryFixture(65)
+			client := server.prefix(64)
+			client.height = 0 // The validated prefix belongs to an unadopted branch.
+			for height := uint64(1); height <= 64; height++ {
+				delete(client.hashAt, height)
+			}
+			inc, publisher := connectIncrementalFixtures(t, server, client)
+			switch name {
+			case "canonical-cursor":
+				point := BlockPoint{Height: 1, Hash: [32]byte{1}}
+				client.height = point.Height
+				client.hashAt[point.Height] = point.Hash
+				client.have[point.Hash] = point.Height
+				require.NoError(t, rememberCursor(client, inc.path, point))
+			case "side-cursor":
+				inc.lim.limits.MaxPageBlocks = 63
+				require.NoError(t, rememberCursor(client, inc.path, BlockPoint{Height: 1, Hash: server.hashAt[1]}))
+			}
+			require.NoError(t, inc.Pull(context.Background(), publisher))
+			require.Zero(t, client.accepted)
+			cursor, err := cursorFromHistory(client, inc.path)
+			require.NoError(t, err)
+			require.Equal(t, &BlockPoint{Height: 64, Hash: server.hashAt[64]}, cursor)
+			require.NoError(t, inc.Pull(context.Background(), publisher))
+			require.Equal(t, 1, client.accepted)
+		})
+	}
+}
+
+func connectIncrementalFixtures(t *testing.T, server, client *memHist) (*Incremental, peer.ID) {
+	t.Helper()
+	serverHost := createTestHost(t)
+	clientHost := createTestHost(t)
+	t.Cleanup(func() { _ = clientHost.Close() })
+	t.Cleanup(func() { _ = serverHost.Close() })
+	newIncremental(serverHost, server, nil, "")
+	inc := newIncremental(clientHost, client, nil, filepath.Join(t.TempDir(), "cursor.json"))
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	require.NoError(t, clientHost.Connect(ctx, peer.AddrInfo{ID: serverHost.ID(), Addrs: serverHost.Addrs()}))
+	return inc, serverHost.ID()
 }

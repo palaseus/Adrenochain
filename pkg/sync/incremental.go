@@ -31,10 +31,11 @@ type Incremental struct {
 	lim  *Limiter
 	path string
 
-	mu    sync.Mutex
-	next  map[string]time.Time
-	fails map[string]int
-	rng   *rand.Rand
+	cursorMu sync.Mutex
+	mu       sync.Mutex
+	next     map[string]time.Time
+	fails    map[string]int
+	rng      *rand.Rand
 }
 
 // NewIncremental registers the v2 stream handler.
@@ -155,10 +156,8 @@ func (s *Incremental) Pull(ctx context.Context, id peer.ID) error {
 			return decErr
 		}
 		progress, changed, applyErr := applyPage(s.hist, locators, page, s.lim.limits)
-		if changed {
-			if err := rememberCursor(s.hist, s.path, progress); err != nil {
-				applyErr = errors.Join(applyErr, fmt.Errorf("persist validated sync cursor: %w", err))
-			}
+		if err := s.saveProgress(resume, page.Anchor, progress, changed); err != nil {
+			applyErr = errors.Join(applyErr, fmt.Errorf("persist validated sync cursor: %w", err))
 		}
 		if applyErr != nil {
 			s.fail(peerKey)

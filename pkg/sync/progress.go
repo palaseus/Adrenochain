@@ -6,6 +6,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"sort"
 )
 
 type storedCursor struct {
@@ -117,7 +118,7 @@ func cursorFromHistory(h History, path string) (*BlockPoint, error) {
 }
 
 func rememberCursor(h History, path string, point BlockPoint) error {
-	if _, ok := h.Has(point.Hash); !ok {
+	if height, ok := h.Has(point.Hash); !ok || height != point.Height {
 		return nil
 	}
 	network, err := h.Network()
@@ -132,9 +133,38 @@ func rememberCursor(h History, path string, point BlockPoint) error {
 	})
 }
 
-// buildLocators samples the canonical chain and optionally offers a validated
-// resume hash first. The resume hash may be on a side branch. The server
-// ignores any locator that is not on its own canonical chain.
+// saveProgress can recover a cursor from a previously validated side-branch
+// prefix. Canonical locators already cover known canonical progress.
+func (s *Incremental) saveProgress(resume *BlockPoint, anchor, progress BlockPoint, changed bool) error {
+	if s.path == "" || progress.Height <= anchor.Height {
+		return nil
+	}
+	s.cursorMu.Lock()
+	defer s.cursorMu.Unlock()
+	if !changed {
+		if resume != nil && *resume != anchor {
+			// A canonical cursor is redundant. An unrelated side-branch
+			// cursor still tracks a branch that might have more work.
+			canonical, exists, err := s.hist.HashAt(resume.Height)
+			if err != nil || !exists || canonical != *resume {
+				return err
+			}
+		}
+		canonical, exists, err := s.hist.HashAt(progress.Height)
+		if err != nil || (exists && canonical == progress) {
+			return err
+		}
+		current, _ := cursorFromHistory(s.hist, s.path)
+		// A different completed pull may already have recorded useful progress.
+		if (current == nil) != (resume == nil) || (resume != nil && *current != *resume) {
+			return nil
+		}
+	}
+	return rememberCursor(s.hist, s.path, progress)
+}
+
+// buildLocators offers a validated side-branch cursor first, then canonical
+// samples from highest to lowest. A canonical cursor stays in height order.
 func buildLocators(h History, resume *BlockPoint, limit int) ([]BlockPoint, error) {
 	if limit < 2 {
 		limit = 2
@@ -143,10 +173,20 @@ func buildLocators(h History, resume *BlockPoint, limit int) ([]BlockPoint, erro
 	if err != nil {
 		return nil, err
 	}
-	out := make([]BlockPoint, 0, limit)
+	out := make([]BlockPoint, 0, limit+1)
+	canonicalStart := 0
 	if resume != nil {
-		if _, ok := h.Has(resume.Hash); ok {
+		if height, ok := h.Has(resume.Hash); ok && height == resume.Height {
+			canonical, exists, err := h.HashAt(height)
+			if err != nil {
+				return nil, err
+			}
 			out = append(out, *resume)
+			if !exists || canonical != *resume {
+				canonicalStart = 1
+			}
+		} else {
+			resume = nil
 		}
 	}
 	for _, height := range LocatorHeights(tip.Height, limit) {
@@ -157,25 +197,21 @@ func buildLocators(h History, resume *BlockPoint, limit int) ([]BlockPoint, erro
 		if !ok {
 			continue
 		}
-		if len(out) > 0 && out[len(out)-1] == point {
+		if resume != nil && *resume == point {
 			continue
 		}
 		out = append(out, point)
-		if len(out) == limit {
-			if point.Height != 0 {
-				genesis, ok, err := h.HashAt(0)
-				if err != nil {
-					return nil, err
-				}
-				if ok {
-					out[len(out)-1] = genesis
-				}
-			}
-			break
-		}
 	}
 	if len(out) == 0 {
 		return nil, ErrNoAncestor
+	}
+	canonical := out[canonicalStart:]
+	sort.SliceStable(canonical, func(i, j int) bool { return canonical[i].Height > canonical[j].Height })
+	if len(out) > limit {
+		if last := out[len(out)-1]; last.Height == 0 {
+			out[limit-1] = last
+		}
+		out = out[:limit]
 	}
 	return out, nil
 }
