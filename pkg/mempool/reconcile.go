@@ -90,8 +90,9 @@ func (mp *Mempool) CanonicalCommitted(change chain.CanonicalChange) error {
 	if err != nil {
 		return err
 	}
-	for _, tx := range accepted {
+	for i, tx := range accepted {
 		if _, present := mp.transactions[string(tx.Hash)]; !present {
+			accepted[i] = cloneTransaction(tx)
 			mp.event(tx, "recovered", "")
 		}
 	}
@@ -100,7 +101,12 @@ func (mp *Mempool) CanonicalCommitted(change chain.CanonicalChange) error {
 }
 
 func (mp *Mempool) selectEligible(candidates []*block.Transaction) ([]*block.Transaction, error) {
+	if len(candidates) == 0 {
+		return nil, nil
+	}
 	staged := mp.utxoSet.Clone()
+	producers := make(map[string]*TransactionEntry)
+	lookup := func(id []byte) *TransactionEntry { return producers[string(id)] }
 	pending := append([]*block.Transaction(nil), candidates...)
 	var accepted []*block.Transaction
 	for len(pending) > 0 {
@@ -111,11 +117,24 @@ func (mp *Mempool) selectEligible(candidates []*block.Transaction) ([]*block.Tra
 				next = append(next, tx)
 				continue
 			}
+			if _, _, err := pendingAncestors(tx, mp.utxoSet, lookup); err != nil {
+				mp.event(tx, "rejected_following_contextual_revalidation", err.Error())
+				continue
+			}
+			producerID := string(tx.Hash)
+			if intent, ok := mp.intentKey(tx); ok {
+				producerID = intent
+			}
+			if producers[producerID] != nil {
+				mp.event(tx, "rejected_following_contextual_revalidation", "pending output identity already recovered")
+				continue
+			}
 			one := &block.Block{Header: &block.Header{Height: 0}, Transactions: []*block.Transaction{tx}}
 			if err := staged.ApplyBlock(one); err != nil {
 				next = append(next, tx)
 				continue
 			}
+			producers[producerID] = &TransactionEntry{Transaction: tx, Size: mp.calculateTransactionSize(tx)}
 			accepted = append(accepted, tx)
 			progressed = true
 		}
@@ -161,6 +180,7 @@ func (mp *Mempool) admits(state *utxo.UTXOSet, tx *block.Transaction) bool {
 }
 
 func (mp *Mempool) install(txs []*block.Transaction) {
+	prior := mp.transactions
 	mp.transactions = make(map[string]*TransactionEntry, len(txs))
 	mp.byIntent = make(map[string]*TransactionEntry)
 	mp.spentByResidents = make(map[pendingOutpoint]int)
@@ -179,6 +199,9 @@ func (mp *Mempool) install(txs []*block.Transaction) {
 			Size:        mp.calculateTransactionSize(tx),
 			Timestamp:   now,
 			intentKey:   intent,
+		}
+		if resident := prior[string(tx.Hash)]; resident != nil {
+			entry.Timestamp = resident.Timestamp
 		}
 		mp.indexEntry(string(tx.Hash), entry)
 	}

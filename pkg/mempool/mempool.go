@@ -183,7 +183,7 @@ func (mp *Mempool) AddTransaction(tx *block.Transaction) (result error) {
 
 	// Create transaction entry
 	entry := &TransactionEntry{
-		Transaction: tx,
+		Transaction: cloneTransaction(tx),
 		Fee:         fee,
 		FeeRate:     feeRate,
 		Size:        size,
@@ -214,15 +214,8 @@ func (mp *Mempool) RemoveTransaction(txHash []byte) bool {
 		return false
 	}
 
-	// Remove from maps and queues
-	mp.unindexEntry(hash, entry)
-	mp.currentSize -= entry.Size
-
-	// Remove from fee queue
-	mp.byFee.Remove(entry)
-
-	// Remove from time queue
-	mp.byTime.Remove(entry)
+	mp.removeEntry(entry, "removed", "explicit removal")
+	mp.removeUnavailableDescendants(map[string]bool{producerKey(entry): true})
 
 	return true
 }
@@ -238,7 +231,7 @@ func (mp *Mempool) GetTransaction(txHash []byte) *block.Transaction {
 		return nil
 	}
 
-	return entry.Transaction
+	return cloneTransaction(entry.Transaction)
 }
 
 // GetTransactionsForBlock returns a list of transactions suitable for inclusion in a new block.
@@ -291,7 +284,7 @@ func (mp *Mempool) GetTransactionsForBlock(maxSize uint64) []*block.Transaction 
 				blocked = append(blocked, entry)
 				continue
 			}
-			transactions = append(transactions, entry.Transaction)
+			transactions = append(transactions, cloneTransaction(entry.Transaction))
 			currentSize += entry.Size
 			emitted[string(entry.Transaction.Hash)] = struct{}{}
 			progressed = true
@@ -769,19 +762,16 @@ func (mp *Mempool) CleanupExpiredTransactions(maxAge time.Duration) int {
 
 	now := time.Now()
 	removed := 0
-
-	for hash, entry := range mp.transactions {
+	removedProducers := make(map[string]bool)
+	for _, entry := range mp.transactions {
 		if now.Sub(entry.Timestamp) > maxAge {
-			// Remove expired transaction
-			mp.unindexEntry(hash, entry)
-			mp.currentSize -= entry.Size
-			mp.byFee.Remove(entry)
-			mp.byTime.Remove(entry)
+			removedProducers[producerKey(entry)] = true
+			mp.removeEntry(entry, "expired", "maximum age exceeded")
 			removed++
 		}
 	}
+	return removed + mp.removeUnavailableDescendants(removedProducers)
 
-	return removed
 }
 
 // String returns a string representation of the mempool

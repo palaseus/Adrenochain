@@ -14,6 +14,33 @@ const maxAdmissionAncestorBytes = 96 << 10
 // UTXO set is never credited with a pending output.
 func (mp *Mempool) admissionState(tx *block.Transaction) (*utxo.UTXOSet, map[string]bool, error) {
 	canonical := mp.utxoSet
+	order, visited, err := pendingAncestors(tx, canonical, mp.pendingProducer)
+	if err != nil {
+		return nil, nil, err
+	}
+	if len(order) == 0 {
+		return canonical, nil, nil
+	}
+	// The snapshot is taken once for a dependent admission. Previously
+	// accepted ancestors are checked again against that same snapshot.
+	staged, err := canonical.AdmissionView(append(order, tx))
+	if err != nil {
+		return nil, nil, err
+	}
+	for _, parent := range order {
+		if err := staged.ValidateTransaction(parent); err != nil {
+			return nil, nil, fmt.Errorf("pending ancestor invalid: %w", err)
+		}
+		if err := staged.ApplyBlock(&block.Block{Header: &block.Header{}, Transactions: []*block.Transaction{parent}}); err != nil {
+			return nil, nil, fmt.Errorf("pending ancestor cannot be staged: %w", err)
+		}
+	}
+	return staged, visited, nil
+}
+
+// pendingAncestors applies the resident package bounds against canonical
+// inputs and a caller's index of already accepted pending producers.
+func pendingAncestors(tx *block.Transaction, canonical *utxo.UTXOSet, producer func([]byte) *TransactionEntry) ([]*block.Transaction, map[string]bool, error) {
 	visited := make(map[string]bool)
 	active := make(map[string]bool)
 	var order []*block.Transaction
@@ -23,7 +50,7 @@ func (mp *Mempool) admissionState(tx *block.Transaction) (*utxo.UTXOSet, map[str
 		if canonical.GetUTXO(input.PrevTxHash, input.PrevTxIndex) != nil {
 			return nil
 		}
-		entry := mp.pendingProducer(input.PrevTxHash)
+		entry := producer(input.PrevTxHash)
 		if entry == nil || int(input.PrevTxIndex) >= len(entry.Transaction.Outputs) {
 			return fmt.Errorf("missing output")
 		}
@@ -58,22 +85,5 @@ func (mp *Mempool) admissionState(tx *block.Transaction) (*utxo.UTXOSet, map[str
 			return nil, nil, err
 		}
 	}
-	if len(order) == 0 {
-		return canonical, nil, nil
-	}
-	// The snapshot is taken once for a dependent admission. Previously
-	// accepted ancestors are checked again against that same snapshot.
-	staged, err := canonical.AdmissionView(append(order, tx))
-	if err != nil {
-		return nil, nil, err
-	}
-	for _, parent := range order {
-		if err := staged.ValidateTransaction(parent); err != nil {
-			return nil, nil, fmt.Errorf("pending ancestor invalid: %w", err)
-		}
-		if err := staged.ApplyBlock(&block.Block{Header: &block.Header{}, Transactions: []*block.Transaction{parent}}); err != nil {
-			return nil, nil, fmt.Errorf("pending ancestor cannot be staged: %w", err)
-		}
-	}
-	return staged, visited, nil
+	return order, visited, nil
 }

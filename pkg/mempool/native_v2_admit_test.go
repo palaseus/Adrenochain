@@ -80,7 +80,7 @@ func TestNativeV2HedgedWitnessConflictsInMempool(t *testing.T) {
 	mp.SetUTXOSet(node.UTXOSet)
 	require.NoError(t, mp.AddTransaction(first))
 	require.ErrorContains(t, mp.AddTransaction(second), "intent already in mempool")
-	require.Same(t, first, mp.pendingProducer(firstIntent[:]).Transaction)
+	require.Equal(t, first, mp.pendingProducer(firstIntent[:]).Transaction)
 	require.Nil(t, mp.pendingProducer(first.Hash))
 	bad := cloneAdmit(first)
 	bad.Inputs[0].ScriptSig[len(bad.Inputs[0].ScriptSig)-1] ^= 1
