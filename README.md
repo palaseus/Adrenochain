@@ -46,7 +46,7 @@ Document commitments bind supplied bytes to a digest. Transaction inclusion can 
 
 ## Limits
 
-Public-network behavior and transaction-heavy historical sync still require qualification. Advisory scans and reproducible builds provide specific evidence about the examined software and build process. Production security remains unestablished. The historical 24-hour endurance run failed transaction accounting. The earlier bounded four-hour run remains separately documented. [Historical bounded result](docs/hardening/FOUR_HOUR_FINAL.md)
+The proposed RC I source passed a bounded 1,000-block transaction-heavy localhost scenario with independent replay. Transaction-heavy scalability beyond that fixture, independently administered operation, and public-network behavior remain unqualified. See the [RC I verification and operator package](docs/hardening/release-candidate-i/INTEGRATION.md). Advisory scans and reproducible builds provide specific evidence about the examined software and build process. Production security remains unestablished. The historical 24-hour endurance run failed transaction accounting. The earlier bounded four-hour run remains separately documented. [Historical bounded result](docs/hardening/FOUR_HOUR_FINAL.md)
 
 Native storage uses the file-backed implementation. Schema 2 and the P02/P03 transactional publication decisions remain deferred. Smart contracts, bridges, decentralized finance, alternative consensus, and other research packages remain outside the native capability boundary.
 

@@ -1,0 +1,595 @@
+{
+  "designation": "Adrenochain RC I private experimental candidate",
+  "status": "PARTIAL",
+  "baseline": {
+    "published_main": "2e14280f7dac4f59e771111db6028eb3ee1d449f",
+    "authority": "origin refs/heads/main via git ls-remote",
+    "published_contains_cumulative": false,
+    "primary_status": "## main...origin/main [behind 1]",
+    "primary_head": "b751e8971c2c8c2105bee0e25edfdc1428f4daae"
+  },
+  "source": {
+    "inventory_sha256": "0d39978d0ea3a17c6ccfd644962db5e221d058d5a92745a5f8538d6c15403994",
+    "count": 2716,
+    "implementation_patch_sha256": "52b902fd64d25069e00d8937f24a538aa1c59c45bebce27ae62cf74260a448cd",
+    "added_source_sha256": "86b2a74e6afec21636c1bab42514f0fd073b53dddd2fffff9f0034f3eb304079",
+    "paths": {
+      "cmd/gochain/control.go": {
+        "status": "modified",
+        "insertions": 65,
+        "deletions": 5,
+        "parent_sha256": "65c09d482cfbf03bd4cc9e1ee54378818fcfcc519ecabf0568cb3e58946b86d4",
+        "sha256": "97f1cf6a83c69aba56ce58896623d57987a8e74e95fa85e8152ed6567158f33c",
+        "role": "implementation",
+        "transitions": [
+          {
+            "phase": "operational-hardening-i",
+            "sha256": "97f1cf6a83c69aba56ce58896623d57987a8e74e95fa85e8152ed6567158f33c"
+          }
+        ]
+      },
+      "cmd/gochain/main.go": {
+        "status": "modified",
+        "insertions": 6,
+        "deletions": 5,
+        "parent_sha256": "cc3cba86292aa1e80148d9669ecacef6eff710ae6e87472d0910a3b61ebb0b26",
+        "sha256": "16db5ef2d1c7b94e200f0014320e3787434392fcbf272f7d149cf23db671087c",
+        "role": "implementation",
+        "transitions": [
+          {
+            "phase": "operational-hardening-i",
+            "sha256": "16db5ef2d1c7b94e200f0014320e3787434392fcbf272f7d149cf23db671087c"
+          }
+        ]
+      },
+      "pkg/chain/crash_test.go": {
+        "status": "modified",
+        "insertions": 12,
+        "deletions": 3,
+        "parent_sha256": "38d6fcec4a4ae80c599e7b7d34a8dbb5b72d1163bd6ab9622733e24fe82766bd",
+        "sha256": "7f623ed469be60dca77e56c62a6fd6797d02614f4bee9ed6e86b2df9d9fc2ab3",
+        "role": "test",
+        "transitions": [
+          {
+            "phase": "operational-hardening-ii",
+            "sha256": "7f623ed469be60dca77e56c62a6fd6797d02614f4bee9ed6e86b2df9d9fc2ab3"
+          }
+        ]
+      },
+      "pkg/chain/forkchoice.go": {
+        "status": "modified",
+        "insertions": 4,
+        "deletions": 8,
+        "parent_sha256": "c08e4c5ba98a4c4054409a1081ed0e278f8e2810e66639efac86dedcbe49cba5",
+        "sha256": "a5739bf62b8302914c8ef11587125ba2935cb7a045e327bd8bda664d3fadd615",
+        "role": "implementation",
+        "transitions": [
+          {
+            "phase": "targeted-remediation-i",
+            "sha256": "a5739bf62b8302914c8ef11587125ba2935cb7a045e327bd8bda664d3fadd615"
+          }
+        ]
+      },
+      "pkg/mempool/mempool.go": {
+        "status": "modified",
+        "insertions": 71,
+        "deletions": 87,
+        "parent_sha256": "ded6b80e323234bcd605b5550850e21438b6f4bf9a94bc018f1986c8c80baf62",
+        "sha256": "329f3562d66e47bf2b36565db605fd5efd84efada0ecb96b790729791f994037",
+        "role": "implementation",
+        "transitions": [
+          {
+            "phase": "targeted-remediation-i",
+            "sha256": "d5ff8b2c048c6fbef6c147f6b39d1906f3f447a5dc37c27a942051909f8d83e4"
+          },
+          {
+            "phase": "operational-hardening-ii",
+            "sha256": "e0c41627bcc7d18825d37008213b01c48feda492e2a80c724d3a30a3ec597336"
+          },
+          {
+            "phase": "operational-hardening-iii",
+            "sha256": "329f3562d66e47bf2b36565db605fd5efd84efada0ecb96b790729791f994037"
+          }
+        ]
+      },
+      "pkg/mempool/native_v2_admit_test.go": {
+        "status": "modified",
+        "insertions": 65,
+        "deletions": 9,
+        "parent_sha256": "47cc051f4d2265e04608a63531a9c47104328923e7687e1bd1b45764327ccdd3",
+        "sha256": "e47fd0592edd938753cd8719d70576f8ee19b17f17d3789014a1071d1d043594",
+        "role": "test",
+        "transitions": [
+          {
+            "phase": "targeted-remediation-i",
+            "sha256": "690667aa86a82e25d76e3f5bb5bf5b46331bda0edd8e5e525367d2671ec76fd2"
+          },
+          {
+            "phase": "operational-hardening-ii",
+            "sha256": "e47fd0592edd938753cd8719d70576f8ee19b17f17d3789014a1071d1d043594"
+          }
+        ]
+      },
+      "pkg/mempool/policy_exact.go": {
+        "status": "modified",
+        "insertions": 65,
+        "deletions": 40,
+        "parent_sha256": "0a667a23993873d2dffa366543133d1d2be2e7a94cc0d5b539a8c4ab4ead9eca",
+        "sha256": "0d72254a4c9daf92bb16ab0a2fb19b1f158d31dd46c4b043ff108629ebfc82ee",
+        "role": "implementation",
+        "transitions": [
+          {
+            "phase": "targeted-remediation-i",
+            "sha256": "74f9de7f567248d6ef6c4fcee8bd9c99e7f6826c652d8d29ac9edba47bbcc1df"
+          },
+          {
+            "phase": "operational-hardening-ii",
+            "sha256": "c5f4b71fbbfc4847f18d8a0cbe315a8a24daa0027c413e0f4673e6e44b07c506"
+          },
+          {
+            "phase": "operational-hardening-iii",
+            "sha256": "0d72254a4c9daf92bb16ab0a2fb19b1f158d31dd46c4b043ff108629ebfc82ee"
+          }
+        ]
+      },
+      "pkg/mempool/policy_exact_test.go": {
+        "status": "modified",
+        "insertions": 1,
+        "deletions": 1,
+        "parent_sha256": "d5cb67cc05c760c7795cb96e8b309bc0420a72a5eda42206f91c4af138e52c62",
+        "sha256": "2cd63a26543812cfb9fd3b6e972b15adfe2d47e77bbd7a7369aa1f4cf18f3f67",
+        "role": "test",
+        "transitions": [
+          {
+            "phase": "operational-hardening-ii",
+            "sha256": "2cd63a26543812cfb9fd3b6e972b15adfe2d47e77bbd7a7369aa1f4cf18f3f67"
+          }
+        ]
+      },
+      "pkg/mempool/reconcile.go": {
+        "status": "modified",
+        "insertions": 20,
+        "deletions": 12,
+        "parent_sha256": "aa330ff76f6b5311beb5d0b829dda52b1469a9e2bbf1bd670589281af5d94788",
+        "sha256": "c2f8b46c8a7ae02eda701c3ccaa8fa0d823ab3abaf07a9ef0a8b4795a51c780f",
+        "role": "implementation",
+        "transitions": [
+          {
+            "phase": "operational-hardening-ii",
+            "sha256": "f4aa84823df7f4a7059fd28cffc892b79834d0a126b48188f84f65c4a39ba6d7"
+          },
+          {
+            "phase": "operational-hardening-iii",
+            "sha256": "c2f8b46c8a7ae02eda701c3ccaa8fa0d823ab3abaf07a9ef0a8b4795a51c780f"
+          }
+        ]
+      },
+      "pkg/sync/budget.go": {
+        "status": "modified",
+        "insertions": 13,
+        "deletions": 2,
+        "parent_sha256": "cf162926a09f413971a37d1cc0eb2d9e08d3c26bb40ff3ac1731369246947691",
+        "sha256": "cae06298767f0e96daa3ea522870b74c65af6139d562421bfbb553fd1a96970d",
+        "role": "implementation",
+        "transitions": [
+          {
+            "phase": "operational-hardening-i",
+            "sha256": "cae06298767f0e96daa3ea522870b74c65af6139d562421bfbb553fd1a96970d"
+          }
+        ]
+      },
+      "pkg/sync/incremental.go": {
+        "status": "modified",
+        "insertions": 22,
+        "deletions": 3,
+        "parent_sha256": "41e9a3aa9513804f06385f109da5bd3f410298bc04125a8a06f8d6eab2c56127",
+        "sha256": "a6853499b6db49920892eb449225c4edbb8c8b7bde35dc21df4a877f75eaca16",
+        "role": "implementation",
+        "transitions": [
+          {
+            "phase": "targeted-remediation-i",
+            "sha256": "a6853499b6db49920892eb449225c4edbb8c8b7bde35dc21df4a877f75eaca16"
+          }
+        ]
+      },
+      "pkg/sync/incremental_test.go": {
+        "status": "modified",
+        "insertions": 18,
+        "deletions": 0,
+        "parent_sha256": "f9139b2553f18dd8bdf78cf47cbfd7bd950731a86330af1d81834f07b29ea850",
+        "sha256": "e68377505abded436bd2db7f619de5a038d13e42a601aabda1fec66385fe5ac8",
+        "role": "test",
+        "transitions": [
+          {
+            "phase": "targeted-remediation-i",
+            "sha256": "e68377505abded436bd2db7f619de5a038d13e42a601aabda1fec66385fe5ac8"
+          }
+        ]
+      },
+      "pkg/sync/paging.go": {
+        "status": "modified",
+        "insertions": 21,
+        "deletions": 13,
+        "parent_sha256": "490cb7a718cac60cc38200c8c15b98f6261f59aa66fa8429f1e77fcd9726c0ed",
+        "sha256": "46272a13d2693ba6c24a709e07f7227a861c45024ddf9cc3ec002b0ec95b43ab",
+        "role": "implementation",
+        "transitions": [
+          {
+            "phase": "targeted-remediation-i",
+            "sha256": "46272a13d2693ba6c24a709e07f7227a861c45024ddf9cc3ec002b0ec95b43ab"
+          }
+        ]
+      },
+      "pkg/sync/progress.go": {
+        "status": "modified",
+        "insertions": 10,
+        "deletions": 2,
+        "parent_sha256": "43111f2a5e8eb186ebc0d60829046d5b8f370df5157b6e7c82d417cc3550f374",
+        "sha256": "ac1e2f4ce1523cd3f50ad55c218fb83793b0d7670a8ae00012a0ef96cd21f4b2",
+        "role": "implementation",
+        "transitions": [
+          {
+            "phase": "operational-hardening-iii",
+            "sha256": "ac1e2f4ce1523cd3f50ad55c218fb83793b0d7670a8ae00012a0ef96cd21f4b2"
+          }
+        ]
+      },
+      "pkg/sync/txrelay.go": {
+        "status": "modified",
+        "insertions": 36,
+        "deletions": 3,
+        "parent_sha256": "4356dc2e7387fb93a290dfc8ebcb0833501a07179dde678b0c0e4b5f33138e5d",
+        "sha256": "f27da50d1ee71a4401eca251d00d0884f62842f984f5d84a67968b29b3bddb62",
+        "role": "implementation",
+        "transitions": [
+          {
+            "phase": "operational-hardening-i",
+            "sha256": "f27da50d1ee71a4401eca251d00d0884f62842f984f5d84a67968b29b3bddb62"
+          }
+        ]
+      },
+      "pkg/mempool/admission_state.go": {
+        "status": "added",
+        "logical_mode": "100644",
+        "insertions": 79,
+        "deletions": 0,
+        "sha256": "c2def8a5702359cf79920c725c48e168c1a2ebf71420286ae92b55891dd825d1",
+        "role": "implementation",
+        "transitions": [
+          {
+            "phase": "targeted-remediation-i",
+            "sha256": "3d449e808e62c208b2921d183da17c3f30576c3aed89adab3fd14d78e2d1e5ac"
+          },
+          {
+            "phase": "operational-hardening-i",
+            "sha256": "2c58134d84e6024ed2b90ea8b6589e20d376d042b232ceeeb9af15815894a1de"
+          },
+          {
+            "phase": "operational-hardening-ii",
+            "sha256": "c2def8a5702359cf79920c725c48e168c1a2ebf71420286ae92b55891dd825d1"
+          }
+        ]
+      },
+      "pkg/storage/atomic_crash_test.go": {
+        "status": "added",
+        "logical_mode": "100644",
+        "insertions": 72,
+        "deletions": 0,
+        "sha256": "79cb70f0c3a33c7caed5041eb562e4e9ae1d59b1909ca9290f545798438b1db1",
+        "role": "test",
+        "transitions": [
+          {
+            "phase": "operational-hardening-ii",
+            "sha256": "79cb70f0c3a33c7caed5041eb562e4e9ae1d59b1909ca9290f545798438b1db1"
+          }
+        ]
+      },
+      "pkg/sync/progress_crash_test.go": {
+        "status": "added",
+        "logical_mode": "100644",
+        "insertions": 121,
+        "deletions": 0,
+        "sha256": "f6774ab5fd5c6aed394bd592ea02157abc0ab1b088d7d6feae9c531049f475fa",
+        "role": "test",
+        "transitions": [
+          {
+            "phase": "operational-hardening-iii",
+            "sha256": "f6774ab5fd5c6aed394bd592ea02157abc0ab1b088d7d6feae9c531049f475fa"
+          }
+        ]
+      },
+      "pkg/utxo/admission_view.go": {
+        "status": "added",
+        "logical_mode": "100644",
+        "insertions": 49,
+        "deletions": 0,
+        "sha256": "d9657d54e3dec403f883bdebdd1b357db42fee464a62ca249bd95765a6f20f36",
+        "role": "implementation",
+        "transitions": [
+          {
+            "phase": "operational-hardening-i",
+            "sha256": "d9657d54e3dec403f883bdebdd1b357db42fee464a62ca249bd95765a6f20f36"
+          }
+        ]
+      }
+    },
+    "documentation_excluded_from_frozen_inventory": true
+  },
+  "release_documentation": {
+    "tracked_modified": [
+      "README.md"
+    ],
+    "additions": [
+      "docs/hardening/release-candidate-i/ENDURANCE.md",
+      "docs/hardening/release-candidate-i/INTEGRATION.md",
+      "docs/hardening/release-candidate-i/OPERATOR.md",
+      "docs/hardening/release-candidate-i/RELEASE_MANIFEST.json",
+      "docs/hardening/release-candidate-i/check-local-operator.sh",
+      "docs/hardening/release-candidate-i/RELEASE_MANIFEST.json"
+    ]
+  },
+  "binary": {
+    "sha256": "ba764c47a61266fc4805dfb0a70fd9017d27597c6aae289aa690c145a6c37b64",
+    "frozen_sha256": "ba764c47a61266fc4805dfb0a70fd9017d27597c6aae289aa690c145a6c37b64",
+    "byte_equal": true,
+    "build": {
+      "go": "go1.26.11",
+      "GOOS": "linux",
+      "GOARCH": "amd64",
+      "GOAMD64": "v1",
+      "CGO_ENABLED": 0,
+      "GOFLAGS": "",
+      "args": [
+        "-mod=readonly",
+        "-trimpath",
+        "-buildvcs=false"
+      ],
+      "package": "./cmd/gochain"
+    }
+  },
+  "dependencies": {
+    "go_mod_sha256": "7a62242f4ff24ae93bb2ae852a7b3a51691bcecdfa50c3727cf5ddc00461a347",
+    "go_sum_sha256": "c52b8f76f9f47bd437c221979d22dd0c7af9b13e2a7d61e3a7c456fb0b01d335",
+    "full_graph": "dependencies.log",
+    "graph_sha256": "a2aae6b872b1db1697288f92ac49950d4b479ddc976092224d9ed6d8d6c44a70",
+    "binary_metadata_sha256": "49914d7b0b637f02342cb94de204df1557e625b12558498cbe978b34ec540cad",
+    "key_versions": {
+      "github.com/cloudflare/circl": "v1.6.5",
+      "github.com/libp2p/go-libp2p": "v0.52.0",
+      "github.com/btcsuite/btcd/btcec/v2": "v2.3.5"
+    }
+  },
+  "gates": {
+    "integration_identity": "PASS",
+    "isolated_rebuild": "PASS",
+    "operator_commands_loopback": "PASS",
+    "controlled_private_lab": "PASS",
+    "three_operator_execution": "BLOCKED",
+    "four_hour_rc_i": "NOT_RUN",
+    "twenty_four_hour_rc_i": "NOT_RUN",
+    "saturation_fairness": "NOT_RUN",
+    "identity_churn": "PARTIAL",
+    "public_experimental": "BLOCKED",
+    "external_security_review": "NOT_RUN"
+  },
+  "binary_matched_retained_qualification": {
+    "ledger": "../adreno-operational-hardening-iii-evidence/report/VERIFICATION.json",
+    "sha256": "3f8d0cdf47d980b6b6f3136f01a5fe13efba3c9a0fb93d3fac732a0b20725d40",
+    "states": {
+      "cumulative_reconstruction": "PASS",
+      "admission_and_eviction_regression": "PASS",
+      "admission_cost_elimination": "PARTIAL",
+      "scoped_180s_mixed_normal_load": "PASS",
+      "whole_node_isolation_at_saturation": "NOT_RUN",
+      "legitimate_service_at_measured_load": "PASS",
+      "churn_and_resume": "PARTIAL",
+      "cross_protocol_fairness": "NOT_RUN",
+      "cursor_process_boundaries": "PASS",
+      "physical_power_loss": "NOT_RUN",
+      "regression_and_reproducibility": "PASS",
+      "thousand_block_repeat": "PASS",
+      "v1_native_smoke": "PASS",
+      "v2_native_authorization": "PASS",
+      "operator_assisted_recovery": "PASS",
+      "controlled_private_lab_technical_gate": "PASS",
+      "independently_administered_private_gate": "BLOCKED",
+      "unrestricted_public_gate": "BLOCKED"
+    }
+  },
+  "history": {
+    "original_1000": {
+      "record": "../adreno-transaction-heavy-i-evidence/height-1000/result.json",
+      "sha256": "7901cfdf1cc70f39cf66080dcb1abce8d60e837deec91236782a34e02cbbda70",
+      "result": "FAIL",
+      "error": "receiver reaches exact retained tip timeout: None"
+    },
+    "successors_1000": {
+      "targeted-remediation-i": {
+        "record": "../adreno-targeted-remediation-i-evidence/candidate-1000/result.json",
+        "record_sha256": "6683e77d082bfabd6009aadfea9296688719da1c34b992afd34bb46a65110f22",
+        "result": "PASS",
+        "binary_sha256": "4d617197a5780d01c561a677d94434873586cd6a2fc5ef3ded540fbbe5083cdc",
+        "profile_seconds": 412.15522598312236,
+        "source_manifest_sha256": "6a21dbb0ba6d60bcfb7d259f12b7492a270b1807bb14f982b30186876d731a6a",
+        "patch_sha256": "d85c588d9c77d6b87ecb06f959a95e31bffeb650fe73f1733cf20dec6f5ba68d",
+        "added_source_sha256": "b60a7ee1bfcd0c878d4e72b861ded70cbd0e33b2a3eea2e72a4215091d2e7ea9"
+      },
+      "operational-hardening-i": {
+        "record": "../adreno-operational-hardening-i-evidence/repeat-1000/result.json",
+        "record_sha256": "56e04e27e1859b70ee21d2a4d77cb3e9f3d4f1e995ffd0cd45fee6f0ab67024c",
+        "result": "PASS",
+        "binary_sha256": "f434546b41a4fa45d9e2d58f6200b81845df7e6ad83029a82e74dc3c70be6f41",
+        "profile_seconds": 440.17472467711195,
+        "source_manifest_sha256": "96c1b555638bf6d56a4e9de15f6d189fe681a2b6efa0f2f9691c9692eeca537f",
+        "patch_sha256": "12f4b90c102deabe314ce2970666182028671179dabcec52de8e58db16cba6f8",
+        "added_source_sha256": "8e97039d00a1105ac877376c08fb01fe6078d5ff43dcf0b775c297414a2e2745"
+      },
+      "operational-hardening-ii": {
+        "record": "../adreno-operational-hardening-ii-evidence/repeat-1000/result.json",
+        "record_sha256": "f5c1eb3770c52d0c9c7a5161f8e5c3d9b7255f0641ba418ef2b85104ccae940f",
+        "result": "PASS",
+        "binary_sha256": "f71f682155d18474e7b2c241d81ed3e180f5f32d895684d9b5b73efc9b91e69e",
+        "profile_seconds": 383.2162460067775,
+        "source_manifest_sha256": "23295486b7d76cded4780efaf5541158348c42e483c868616e00a87fb8437dd1",
+        "patch_sha256": "2bd2713b1eeb9eca789e3b03e76569fda1dfc7fe2558b8948de250d5fca66966",
+        "added_source_sha256": "1bd64b767ab274de3f602443b92f539baedf6890ad57f6bec61dd15b7e50085a"
+      },
+      "operational-hardening-iii": {
+        "record": "../adreno-operational-hardening-iii-evidence/repeat-1000/result.json",
+        "record_sha256": "5b9b5af05306e4b03690e2174386aa8c9e08c5ae1cf7812fae8ae604c40f7204",
+        "result": "PASS",
+        "binary_sha256": "ba764c47a61266fc4805dfb0a70fd9017d27597c6aae289aa690c145a6c37b64",
+        "profile_seconds": 441.9999241749756,
+        "source_manifest_sha256": "0d39978d0ea3a17c6ccfd644962db5e221d058d5a92745a5f8538d6c15403994",
+        "patch_sha256": "52b902fd64d25069e00d8937f24a538aa1c59c45bebce27ae62cf74260a448cd",
+        "added_source_sha256": "86b2a74e6afec21636c1bab42514f0fd073b53dddd2fffff9f0034f3eb304079"
+      }
+    },
+    "historical_four_hour": {
+      "result": "PASS",
+      "steady_seconds": 14402,
+      "record": "docs/hardening/FOUR_HOUR_FINAL.md"
+    },
+    "historical_24_hour": {
+      "result": "FAIL",
+      "unexplained_accepted": 560,
+      "archive": {
+        "path": "/media/genius/INTERNAL SSD/adreno-evidence/endurance-24h-sM9lKh/original-run.tar",
+        "sha256": "a38fee41915e43dd3e51d1340789064d2a120fefe2784978b0a01e2f782c1d85",
+        "bytes": 391239680,
+        "members": 11223,
+        "member_count_matches_find": true,
+        "recoverability": "21 key members extracted from the tar matched the original files byte for byte. The tar was not unpacked over the original directory."
+      }
+    }
+  },
+  "reproduction": "OPERATOR.md",
+  "endurance_plan": "ENDURANCE.md",
+  "endurance_workload_sha256": "423c2601b14e952a3e84e1cc8ae37d2e0dcc8310b21c3cd8c1bf463e5889e1f9",
+  "qualification_driver_policy": "Historical stage drivers remain external with their phase records. The local operator verifier is proposed in Git.",
+  "commands": {
+    "binary-equivalence": {
+      "command": "cmp /media/genius/INTERNAL\\ SSD/adreno-release-candidate-i-evidence/gochain /media/genius/INTERNAL\\ SSD/adreno-operational-hardening-iii-evidence/gochain",
+      "exit": 0,
+      "elapsed": "0:00.04",
+      "log": "binary-equivalence.log"
+    },
+    "build": {
+      "command": "env CGO_ENABLED=0 GOOS=linux GOARCH=amd64 GOAMD64=v1 GOFLAGS= GOTOOLCHAIN=go1.26.11 bash -c cd\\ \\\"\\$1\\\"\\ \\&\\&\\ go\\ build\\ -mod=readonly\\ -trimpath\\ -buildvcs=false\\ -o\\ \\\"\\$2/gochain\\\"\\ ./cmd/gochain build /tmp/adreno-rc1-rebuild.99qSo1 /media/genius/INTERNAL\\ SSD/adreno-release-candidate-i-evidence",
+      "exit": 0,
+      "elapsed": "0:01.94",
+      "log": "build.log"
+    },
+    "dependencies": {
+      "command": "go list -mod=readonly -m -json all",
+      "exit": 0,
+      "elapsed": "0:00.04",
+      "log": "dependencies.log"
+    },
+    "integration-build-inputs": {
+      "command": "bash -c sed\\ \\\"/\\ \\ README\\\\.md\\\\\\$/d\\\"\\ \\\"\\$1/source-files.sha256\\\"\\ \\|\\ sha256sum\\ -c\\ --quiet\\ \\&\\&\\ git\\ diff\\ --check\\ \\&\\&\\ bash\\ -n\\ docs/hardening/release-candidate-i/check-local-operator.sh identity /media/genius/INTERNAL\\ SSD/adreno-release-candidate-i-evidence",
+      "exit": 0,
+      "elapsed": "0:01.25",
+      "log": "integration-build-inputs.log"
+    },
+    "modules": {
+      "command": "go mod verify",
+      "exit": 0,
+      "elapsed": "0:01.56",
+      "log": "modules.log"
+    },
+    "operator-classical-replay": {
+      "command": "python3 tools/protocolref/v2hist.py /media/genius/INTERNAL\\ SSD/adreno-release-candidate-i-evidence/operator-export/chain 41444e563200015a92c8252f6b7af9666786df491e59d4f458eb1b",
+      "exit": 0,
+      "elapsed": "0:00.14",
+      "log": "operator-classical-replay.log"
+    },
+    "operator-commands": {
+      "command": "timeout --kill-after=10 110 bash docs/hardening/release-candidate-i/check-local-operator.sh /media/genius/INTERNAL\\ SSD/adreno-release-candidate-i-evidence/gochain /media/genius/INTERNAL\\ SSD/adreno-release-candidate-i-evidence/operator-local",
+      "exit": 0,
+      "elapsed": "0:04.26",
+      "log": "operator-commands.log"
+    },
+    "operator-export": {
+      "command": "timeout --kill-after=10 110 bash docs/hardening/release-candidate-i/check-local-operator.sh /media/genius/INTERNAL\\ SSD/adreno-release-candidate-i-evidence/gochain /media/genius/INTERNAL\\ SSD/adreno-release-candidate-i-evidence/operator-export",
+      "exit": 0,
+      "elapsed": "0:04.34",
+      "log": "operator-export.log"
+    },
+    "operator-replay": {
+      "command": "python3 tools/protocolref/v2hist.py /media/genius/INTERNAL\\ SSD/adreno-release-candidate-i-evidence/operator-export/chain 41444e563200015a92c8252f6b7af9666786df491e59d4f458eb1b /media/genius/INTERNAL\\ SSD/adreno-release-candidate-i-evidence/operator-export/pq-inputs.json",
+      "exit": 1,
+      "elapsed": "0:00.14",
+      "log": "operator-replay.log",
+      "detail": "PQ export was requested on the classical-only run. A scope-correct independent replay passed."
+    },
+    "reconstruction": {
+      "command": "bash -c cd\\ \\\"\\$1\\\"\\ \\&\\&\\ sha256sum\\ -c\\ --quiet\\ \\\"\\$2/source-files.sha256\\\" recover /tmp/adreno-rc1-rebuild.99qSo1 /media/genius/INTERNAL\\ SSD/adreno-release-candidate-i-evidence",
+      "exit": 0,
+      "elapsed": "0:00.50",
+      "log": "reconstruction.log"
+    },
+    "source-equivalence": {
+      "command": "bash -c cd\\ \\\"\\$1\\\"\\ \\&\\&\\ sha256sum\\ -c\\ --quiet\\ \\\"\\$2/source-files.sha256\\\"\\ \\&\\&\\ git\\ diff\\ --check source-check /media/genius/INTERNAL\\ SSD/adreno-release-candidate-i /media/genius/INTERNAL\\ SSD/adreno-operational-hardening-iii-evidence",
+      "exit": 0,
+      "elapsed": "0:01.26",
+      "log": "source-equivalence.log"
+    },
+    "source-modes": {
+      "command": "python3 /media/genius/INTERNAL\\ SSD/adreno-release-candidate-i-evidence/verify-source-modes.py /media/genius/INTERNAL\\ SSD/adreno-release-candidate-i /tmp/adreno-rc1-rebuild.99qSo1",
+      "exit": 0,
+      "elapsed": "0:00.14",
+      "log": "source-modes.log"
+    },
+    "tests": {
+      "command": "go test -mod=readonly -count=1 -p 3 -timeout 90s ./cmd/gochain ./pkg/mempool ./pkg/sync ./pkg/storage ./pkg/chain -run NativeV2\\|Reconcile\\|Capacity\\|Authorization\\|Cursor\\|Resume\\|Crash\\|Publication\\|Genesis\\|Network",
+      "exit": 0,
+      "elapsed": "0:07.53",
+      "log": "tests.log"
+    },
+    "vet": {
+      "command": "go vet -mod=readonly ./cmd/gochain ./pkg/chain ./pkg/mempool ./pkg/sync ./pkg/storage ./pkg/utxo",
+      "exit": 0,
+      "elapsed": "0:01.09",
+      "log": "vet.log"
+    },
+    "workload-build": {
+      "command": "env CGO_ENABLED=0 GOOS=linux GOARCH=amd64 GOAMD64=v1 GOFLAGS= GOTOOLCHAIN=go1.26.11 go build -mod=readonly -trimpath -buildvcs=false -o /media/genius/INTERNAL\\ SSD/adreno-release-candidate-i-evidence/devnet-txwork ./cmd/devnet-txwork",
+      "exit": 0,
+      "elapsed": "0:00.70",
+      "log": "workload-build.log"
+    },
+    "workload-help": {
+      "command": "/media/genius/INTERNAL\\ SSD/adreno-release-candidate-i-evidence/devnet-txwork --help",
+      "exit": 2,
+      "elapsed": "0:00.00",
+      "log": "workload-help.log",
+      "detail": "The workload executable uses subcommands and rejects a root --help argument. No campaign was launched."
+    }
+  },
+  "operator_loopback_result": {
+    "network": "cc4fbce6d50a8ffeaefb1966c72d0eda31338dce3acd0b327a14d8c7dc31627c",
+    "tip": "1233e25122c5fd3a9c52671795a41ab07358c4784b523ff69b1f4ba487b790c9",
+    "height": 2,
+    "work": "6",
+    "utxo_count": 3,
+    "state_digest": "7a3337fc7045f358867c54c06bd5f5af8596ab9ea50cb0f151de1135ff4e9cfa",
+    "outstanding": 2000005
+  },
+  "constraints": [
+    "Linux amd64 controlled private approved network",
+    "loopback-only unauthenticated control and optional interfaces disabled",
+    "independent operators verify genesis, binary and configuration; prevent public routing and NAT mappings",
+    "volatile mempool with operator-assisted recovery",
+    "monitor dedicated resources and retain original evidence"
+  ],
+  "limitations": [
+    "aggregate saturation fairness and identity churn",
+    "occupancy-dependent feasible eviction planning",
+    "physical power-loss durability",
+    "independent multihost qualification",
+    "external security review",
+    "public and production readiness unestablished"
+  ],
+  "remaining_qualification_processes": []
+}
