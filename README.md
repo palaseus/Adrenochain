@@ -6,7 +6,7 @@ Adrenochain is an experimental Layer 1 blockchain written in Go. Development emp
 
 ## Run a local node
 
-For the exact qualified Linux amd64 checkout and checksum, use the [RC I build procedure](docs/hardening/release-candidate-i/OPERATOR.md). The [release record](docs/hardening/release-candidate-i/INTEGRATION.md) tracks verification and deployment gates.
+RC II is the prepared successor for controlled private testing. Use the [RC II release record](docs/hardening/release-candidate-ii/README.md) for the exact source inventory, build, evidence and operator gates. The [published RC I records](docs/hardening/release-candidate-i/INTEGRATION.md) remain available.
 
 You need Linux amd64 and Go with toolchain selection enabled. Race tests also require a C compiler. Run these commands from the repository root:
 
@@ -56,7 +56,7 @@ Native storage uses the file-backed implementation. Schema 2 and the P02/P03 tra
 
 - [Protocol specification](docs/protocol/CONSENSUS_RULES.md) and [Python reference](docs/hardening/PROTOCOL_REFERENCE.md)
 - [Developer guide](docs/DEVELOPER_GUIDE.md) and [whitepaper](docs/WHITEPAPER.md)
-- [Independent review tasks](docs/research/INDEPENDENT_REVIEW_XI.md) and [private-network operator guide](docs/hardening/release-candidate-i/OPERATOR.md)
+- [RC II independent review assignments](docs/hardening/release-candidate-ii/REVIEW.md) and [private-network operator guide](docs/hardening/release-candidate-ii/OPERATOR.md)
 - [Contributing](CONTRIBUTING.md), [security reporting](SECURITY.md), and [redistribution status](docs/governance/REDISTRIBUTION_XII.md)
 
 Substantial development and internal review have been AI-assisted. Maintainers and contributors are responsible for verifying changes and claims. The source is available under the [MIT license](LICENSE).
