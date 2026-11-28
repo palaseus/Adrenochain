@@ -20,6 +20,8 @@ type Mempool struct {
 	publication       func() error
 	mu                sync.RWMutex                 // mu protects concurrent access to mempool fields.
 	transactions      map[string]*TransactionEntry // transactions stores all transactions in the mempool, keyed by hash.
+	spentByResidents  map[pendingOutpoint]int      // Number of resident inputs spending each outpoint.
+	byIntent          map[string]*TransactionEntry // Native V2 resident producers keyed by IntentID.
 	byFee             *TransactionHeapMin          // byFee is a min-heap for transactions, ordered by fee rate (lowest first).
 	byTime            *TimeHeap                    // byTime is a max-heap for transactions, ordered by timestamp (oldest first).
 	maxSize           uint64                       // maxSize is the maximum allowed size of the mempool in bytes.
@@ -37,6 +39,7 @@ type TransactionEntry struct {
 	FeeRate     uint64             // FeeRate is Fee divided by Size. Ordering uses the exact Fee and Size.
 	Size        uint64             // Size is the approximate size of the transaction in bytes.
 	Timestamp   time.Time          // Timestamp is when the transaction was added to the mempool.
+	intentKey   string             // Populated only for Native V2 residents.
 	feeIndex    int
 	timeIndex   int
 	index       int // index is used by the heap.Interface implementation.
@@ -78,14 +81,16 @@ func TestMempoolConfig() *MempoolConfig {
 // It initializes the internal data structures and heaps for transaction prioritization.
 func NewMempool(config *MempoolConfig) *Mempool {
 	mp := &Mempool{
-		transactions: make(map[string]*TransactionEntry),
-		byFee:        &TransactionHeapMin{},
-		byTime:       &TimeHeap{},
-		maxSize:      config.MaxSize,
-		minFeeRate:   config.MinFeeRate,
-		maxTxSize:    config.MaxTxSize,
-		utxoSet:      utxo.NewUTXOSet(),
-		testMode:     config.TestMode,
+		transactions:     make(map[string]*TransactionEntry),
+		byIntent:         make(map[string]*TransactionEntry),
+		spentByResidents: make(map[pendingOutpoint]int),
+		byFee:            &TransactionHeapMin{},
+		byTime:           &TimeHeap{},
+		maxSize:          config.MaxSize,
+		minFeeRate:       config.MinFeeRate,
+		maxTxSize:        config.MaxTxSize,
+		utxoSet:          utxo.NewUTXOSet(),
+		testMode:         config.TestMode,
 	}
 
 	heap.Init(mp.byFee)
@@ -107,6 +112,11 @@ func (mp *Mempool) SetUTXOSet(utxoSet *utxo.UTXOSet) {
 	mp.mu.Lock()
 	defer mp.mu.Unlock()
 	mp.utxoSet = utxoSet
+	mp.byIntent = make(map[string]*TransactionEntry)
+	for _, entry := range mp.transactions {
+		entry.intentKey, _ = mp.intentKey(entry.Transaction)
+		mp.indexProducer(entry)
+	}
 }
 
 // AddTransaction adds a transaction to the mempool.
@@ -141,19 +151,22 @@ func (mp *Mempool) AddTransaction(tx *block.Transaction) (result error) {
 		return fmt.Errorf("transaction already in mempool")
 	}
 
-	// Use the dedicated validation method instead of duplicating logic
-	if err := mp.isTransactionValid(tx); err != nil {
+	var intent string
+	if mp.utxoSet != nil && mp.utxoSet.NativeV2() {
+		var ok bool
+		intent, ok = mp.intentKey(tx)
+		if !ok {
+			return fmt.Errorf("invalid Native V2 transaction intent")
+		}
+		if mp.byIntent[intent] != nil {
+			return fmt.Errorf("transaction intent already in mempool")
+		}
+	}
+	fee, protected, err := mp.validateAdmission(tx)
+	if err != nil {
 		return fmt.Errorf("transaction validation failed: %w", err)
 	}
-
-	// Calculate transaction size for mempool management
 	size := mp.calculateTransactionSize(tx)
-
-	// Price from inputs and outputs. The declared fee is not the ordering key.
-	fee, err := mp.policyFee(mp.utxoSet, nil, tx)
-	if err != nil {
-		return err
-	}
 	feeRate := mp.feeRateOf(fee, size)
 
 	// Check if adding this transaction would exceed mempool size.
@@ -163,7 +176,7 @@ func (mp *Mempool) AddTransaction(tx *block.Transaction) (result error) {
 		return fmt.Errorf("transaction exceeds mempool capacity")
 	}
 	if need, over := bytesToFree(mp.currentSize, size, mp.maxSize); over {
-		if !mp.evictForAdmission(fee, size, need) {
+		if !mp.evictForAdmission(fee, size, need, protected) {
 			return fmt.Errorf("mempool full and cannot evict enough transactions")
 		}
 	}
@@ -175,10 +188,11 @@ func (mp *Mempool) AddTransaction(tx *block.Transaction) (result error) {
 		FeeRate:     feeRate,
 		Size:        size,
 		Timestamp:   time.Now(),
+		intentKey:   intent,
 	}
 
 	// Add to mempool
-	mp.transactions[txHash] = entry
+	mp.indexEntry(txHash, entry)
 	mp.currentSize += size
 
 	// Add to priority queues
@@ -201,7 +215,7 @@ func (mp *Mempool) RemoveTransaction(txHash []byte) bool {
 	}
 
 	// Remove from maps and queues
-	delete(mp.transactions, hash)
+	mp.unindexEntry(hash, entry)
 	mp.currentSize -= entry.Size
 
 	// Remove from fee queue
@@ -367,6 +381,8 @@ func (mp *Mempool) Clear() {
 	defer mp.mu.Unlock()
 
 	mp.transactions = make(map[string]*TransactionEntry)
+	mp.spentByResidents = make(map[pendingOutpoint]int)
+	mp.byIntent = make(map[string]*TransactionEntry)
 	mp.byFee = &TransactionHeapMin{}
 	mp.byTime = &TimeHeap{}
 	mp.currentSize = 0
@@ -442,7 +458,7 @@ func (mp *Mempool) calculateTransactionSize(tx *block.Transaction) uint64 {
 // calculateFeeRate calculates the fee rate (fee per byte) of a transaction
 // calculateFeeRate calculates the fee rate (fee per byte) of a transaction.
 func (mp *Mempool) calculateFeeRate(tx *block.Transaction, size uint64) uint64 {
-	fee, err := mp.policyFee(mp.utxoSet, nil, tx)
+	fee, err := mp.policyFee(mp.utxoSet, tx)
 	if err != nil {
 		return 0
 	}
@@ -604,87 +620,55 @@ func (mp *Mempool) IsTransactionValid(tx *block.Transaction) error {
 }
 
 func (mp *Mempool) isTransactionValid(tx *block.Transaction) error {
-	// Basic transaction structure validation
-	if err := tx.IsValid(); err != nil {
-		return fmt.Errorf("invalid transaction structure: %w", err)
-	}
-
-	if tx.IsCoinbase() && !mp.testMode {
-		return fmt.Errorf("coinbase transactions cannot enter the mempool")
-	}
-	// Check transaction size limits
-	size := mp.calculateTransactionSize(tx)
-	if size > mp.maxTxSize {
-		return fmt.Errorf("transaction size %d exceeds maximum allowed size %d", size, mp.maxTxSize)
-	}
-
-	// Additional security checks (do this BEFORE fee validation to catch security issues first)
-	if err := mp.validateTransactionSecurity(tx); err != nil {
-		return fmt.Errorf("security validation failed: %w", err)
-	}
-
-	// Enhanced UTXO validation with signature verification
-	if mp.utxoSet != nil && !mp.testMode {
-		if err := mp.utxoSet.ValidateTransaction(tx); err != nil {
-			return fmt.Errorf("transaction validation failed: %w", err)
-		}
-
-		// Additional security checks for non-coinbase transactions
-		if !tx.IsCoinbase() {
-			// Check for double-spend attempts
-			if mp.utxoSet.IsDoubleSpend(tx) {
-				return fmt.Errorf("transaction attempts double-spend")
-			}
-
-			// Validate that all inputs reference existing UTXOs
-			for i, input := range tx.Inputs {
-				utxo := mp.utxoSet.GetUTXO(input.PrevTxHash, input.PrevTxIndex)
-				if utxo == nil {
-					return fmt.Errorf("input %d references non-existent UTXO", i)
-				}
-
-				// Check if UTXO is already spent in mempool
-				if mp.isUTXOSpentInMempool(input.PrevTxHash, input.PrevTxIndex) {
-					return fmt.Errorf("input %d references UTXO already spent in mempool", i)
-				}
-			}
-		}
-	}
-
-	// Check if UTXO is already spent in mempool (even in test mode)
-	// This check should always run to maintain mempool consistency
-	if !tx.IsCoinbase() {
-		for i, input := range tx.Inputs {
-			if mp.isUTXOSpentInMempool(input.PrevTxHash, input.PrevTxIndex) {
-				return fmt.Errorf("input %d references UTXO already spent in mempool", i)
-			}
-		}
-	}
-
-	// Enhanced fee rate validation (do this AFTER security validation)
-	fee, feeErr := mp.policyFee(mp.utxoSet, nil, tx)
-	if feeErr != nil {
-		return feeErr
-	}
-	if err := mp.validateFeeRate(tx, fee, size); err != nil {
-		return fmt.Errorf("fee rate validation failed: %w", err)
-	}
-
-	return nil
+	_, _, err := mp.validateAdmission(tx)
+	return err
 }
 
-// isUTXOSpentInMempool checks if a UTXO is already spent by another transaction in the mempool
-// Note: This function should only be called from functions that already hold the mempool lock
-func (mp *Mempool) isUTXOSpentInMempool(txHash []byte, txIndex uint32) bool {
-	// No need to acquire lock here - caller should already hold it
-	for _, entry := range mp.transactions {
-		for _, input := range entry.Transaction.Inputs {
-			if bytes.Equal(input.PrevTxHash, txHash) && input.PrevTxIndex == txIndex {
-				return true
-			}
+func (mp *Mempool) validateAdmission(tx *block.Transaction) (uint64, map[string]bool, error) {
+	if err := tx.IsValid(); err != nil {
+		return 0, nil, fmt.Errorf("invalid transaction structure: %w", err)
+	}
+	if tx.IsCoinbase() && !mp.testMode {
+		return 0, nil, fmt.Errorf("coinbase transactions cannot enter the mempool")
+	}
+	size := mp.calculateTransactionSize(tx)
+	if size > mp.maxTxSize {
+		return 0, nil, fmt.Errorf("transaction size %d exceeds maximum allowed size %d", size, mp.maxTxSize)
+	}
+	if err := mp.validateTransactionSecurity(tx); err != nil {
+		return 0, nil, fmt.Errorf("security validation failed: %w", err)
+	}
+	state := mp.utxoSet
+	var protected map[string]bool
+	if state != nil && !mp.testMode {
+		var err error
+		state, protected, err = mp.admissionState(tx)
+		if err != nil {
+			return 0, nil, fmt.Errorf("transaction validation failed: %w", err)
+		}
+		if err = state.ValidateTransaction(tx); err != nil {
+			return 0, nil, fmt.Errorf("transaction validation failed: %w", err)
 		}
 	}
-	return false
+	for i, input := range tx.Inputs {
+		if mp.spentByResidents[pendingOutpoint{string(input.PrevTxHash), input.PrevTxIndex}] != 0 {
+			return 0, nil, fmt.Errorf("input %d references UTXO already spent in mempool", i)
+		}
+	}
+	fee, err := mp.policyFee(state, tx)
+	if err != nil {
+		return 0, nil, err
+	}
+	if err = mp.validateFeeRate(tx, fee, size); err != nil {
+		return 0, nil, fmt.Errorf("fee rate validation failed: %w", err)
+	}
+	return fee, protected, nil
+}
+
+// pendingOutpoint uses the same raw hash and index as transaction inputs.
+type pendingOutpoint struct {
+	hash  string
+	index uint32
 }
 
 // validateTransactionSecurity performs additional security validations
@@ -789,7 +773,7 @@ func (mp *Mempool) CleanupExpiredTransactions(maxAge time.Duration) int {
 	for hash, entry := range mp.transactions {
 		if now.Sub(entry.Timestamp) > maxAge {
 			// Remove expired transaction
-			delete(mp.transactions, hash)
+			mp.unindexEntry(hash, entry)
 			mp.currentSize -= entry.Size
 			mp.byFee.Remove(entry)
 			mp.byTime.Remove(entry)

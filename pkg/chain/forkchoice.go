@@ -195,7 +195,7 @@ func (c *Chain) insertBlockLocked(b *block.Block) error {
 	c.mu.RLock()
 	_, indexed := c.blocks[key]
 	_, worked := c.chainWork[key]
-	canonical := c.canonicalLocked(hash)
+	canonical := indexed && worked && c.canonicalLocked(b.Header.Height, hash)
 	c.mu.RUnlock()
 	if indexed && worked && canonical {
 		return fmt.Errorf("block already exists")
@@ -248,13 +248,9 @@ func (c *Chain) insertBlockLocked(b *block.Block) error {
 	return c.storeSideBranch(b, hash, totalWork, parent)
 }
 
-func (c *Chain) canonicalLocked(hash []byte) bool {
-	for _, current := range c.blockByHeight {
-		if current != nil && constantTimeEqual(current.CalculateHash(), hash) {
-			return true
-		}
-	}
-	return false
+func (c *Chain) canonicalLocked(height uint64, hash []byte) bool {
+	current := c.blockByHeight[height]
+	return current != nil && constantTimeEqual(current.CalculateHash(), hash)
 }
 
 func (c *Chain) holdOrphan(b *block.Block) error {

@@ -54,6 +54,14 @@ func storeCursor(path string, cursor storedCursor) error {
 	if err != nil {
 		return err
 	}
+	return replaceCursor(path, func(file *os.File) error {
+		_, err := file.Write(raw)
+		return err
+	}, os.Rename)
+}
+
+// replaceCursor owns the temporary-file and directory sync sequence.
+func replaceCursor(path string, write func(*os.File) error, rename func(string, string) error) error {
 	if err := os.MkdirAll(filepath.Dir(path), 0700); err != nil {
 		return err
 	}
@@ -63,7 +71,7 @@ func storeCursor(path string, cursor storedCursor) error {
 	}
 	defer os.Remove(file.Name())
 	defer file.Close()
-	if _, err := file.Write(raw); err != nil {
+	if err := write(file); err != nil {
 		return err
 	}
 	if err := file.Sync(); err != nil {
@@ -77,7 +85,7 @@ func storeCursor(path string, cursor storedCursor) error {
 		return err
 	}
 	defer dir.Close()
-	if err := os.Rename(file.Name(), path); err != nil {
+	if err := rename(file.Name(), path); err != nil {
 		return err
 	}
 	return dir.Sync()

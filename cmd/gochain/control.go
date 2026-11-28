@@ -3,6 +3,7 @@
 package main
 
 import (
+	"context"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
@@ -16,6 +17,7 @@ import (
 	"time"
 
 	"github.com/libp2p/go-libp2p/core/host"
+	"github.com/libp2p/go-libp2p/core/peer"
 	"github.com/palaseus/adrenochain/pkg/block"
 	"github.com/palaseus/adrenochain/pkg/chain"
 	"github.com/palaseus/adrenochain/pkg/mempool"
@@ -23,6 +25,7 @@ import (
 	"github.com/palaseus/adrenochain/pkg/nativev2"
 	netpkg "github.com/palaseus/adrenochain/pkg/net"
 	"github.com/palaseus/adrenochain/pkg/storage"
+	nodesync "github.com/palaseus/adrenochain/pkg/sync"
 	"github.com/palaseus/adrenochain/pkg/version"
 )
 
@@ -67,11 +70,12 @@ func (r *relayPool) CanonicalCommitted(change chain.CanonicalChange) error {
 }
 
 type controller struct {
-	chain    *chain.Chain
-	pool     *mempool.Mempool
-	miner    *miner.Miner
-	net      *netpkg.Network
-	announce func([]byte)
+	chain      *chain.Chain
+	pool       *mempool.Mempool
+	miner      *miner.Miner
+	net        *netpkg.Network
+	announce   func([]byte)
+	retransmit func(context.Context, peer.ID, []byte) error
 }
 
 func (c *controller) handler() http.Handler {
@@ -83,6 +87,7 @@ func (c *controller) handler() http.Handler {
 	mux.HandleFunc("/v1/disconnect", c.disconnect)
 	mux.HandleFunc("/v1/bootstrap", c.bootstrap)
 	mux.HandleFunc("/v1/transaction", c.transaction)
+	mux.HandleFunc("/v1/transaction/retransmit", c.retransmitTransaction)
 	mux.HandleFunc("/v1/block", c.block)
 	return mux
 }
@@ -297,6 +302,61 @@ func (c *controller) disconnect(w http.ResponseWriter, r *http.Request) {
 	}
 	c.net.DisconnectAll()
 	writeJSON(w, http.StatusOK, map[string]interface{}{"disconnected": true})
+}
+
+// retransmitTransaction is a loopback operator action for one resident
+// envelope and one connected peer. It never admits or broadcasts a duplicate.
+func (c *controller) retransmitTransaction(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		http.Error(w, "method", http.StatusMethodNotAllowed)
+		return
+	}
+	if c.retransmit == nil {
+		http.Error(w, "relay unavailable", http.StatusServiceUnavailable)
+		return
+	}
+	var req struct {
+		Peer     string `json:"peer"`
+		Envelope string `json:"envelope"`
+	}
+	dec := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1024))
+	if err := dec.Decode(&req); err != nil {
+		http.Error(w, "malformed relay request", 400)
+		return
+	}
+	if err := dec.Decode(new(any)); err != io.EOF {
+		http.Error(w, "trailing request data", 400)
+		return
+	}
+	id, peerErr := peer.Decode(req.Peer)
+	hash, hashErr := hex.DecodeString(req.Envelope)
+	if peerErr != nil || hashErr != nil || len(hash) != 32 {
+		http.Error(w, "invalid peer or envelope", 400)
+		return
+	}
+	if err := c.chain.PublicationError(); err != nil {
+		http.Error(w, err.Error(), 503)
+		return
+	}
+	tx := c.pool.GetTransaction(hash)
+	if tx == nil {
+		http.Error(w, "envelope is not resident", 404)
+		return
+	}
+	raw, err := json.Marshal(tx)
+	if err != nil {
+		http.Error(w, "encode resident transaction", 500)
+		return
+	}
+	if err = c.retransmit(r.Context(), id, raw); err != nil {
+		if errors.Is(err, nodesync.ErrBudget) {
+			http.Error(w, "relay budget exhausted", 429)
+			return
+		}
+		http.Error(w, err.Error(), 502)
+		return
+	}
+	writeJSON(w, 200, map[string]bool{"sent": true})
 }
 
 func (c *controller) transaction(w http.ResponseWriter, r *http.Request) {

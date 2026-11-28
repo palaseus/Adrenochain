@@ -50,7 +50,7 @@ func TestProcessCrashAtPersistenceBoundaries(t *testing.T) {
 				"ADRENOCHAIN_CRASH_AT="+tc.stage,
 			)
 			out, err := cmd.CombinedOutput()
-			require.Error(t, err, "child output:\n%s", out)
+			requireSIGKILL(t, err, out)
 			restartedStore, err := storage.NewStorage(&storage.StorageConfig{DataDir: dir})
 			require.NoError(t, err)
 			t.Cleanup(func() { restartedStore.Close() })
@@ -78,6 +78,15 @@ func TestProcessCrashAtPersistenceBoundaries(t *testing.T) {
 			}
 		})
 	}
+}
+
+func requireSIGKILL(t *testing.T, err error, out []byte) {
+	t.Helper()
+	var exit *exec.ExitError
+	require.ErrorAs(t, err, &exit, "child output:\n%s", out)
+	status, ok := exit.Sys().(syscall.WaitStatus)
+	require.True(t, ok)
+	require.Equal(t, syscall.SIGKILL, status.Signal(), "child output:\n%s", out)
 }
 
 func killSelf() error {
@@ -136,7 +145,7 @@ func TestProcessCrashDuringStartupReplay(t *testing.T) {
 				"ADRENOCHAIN_CRASH_AT="+stage,
 			)
 			out, err := cmd.CombinedOutput()
-			require.Error(t, err, "child output:\n%s", out)
+			requireSIGKILL(t, err, out)
 			restartedStore, err := storage.NewStorage(&storage.StorageConfig{DataDir: dir})
 			require.NoError(t, err)
 			t.Cleanup(func() { restartedStore.Close() })
@@ -206,7 +215,7 @@ func TestProcessCrashDuringReorganization(t *testing.T) {
 				"ADRENOCHAIN_CRASH_AT="+tc.stage,
 			)
 			out, err := cmd.CombinedOutput()
-			require.Error(t, err, "child output:\n%s", out)
+			requireSIGKILL(t, err, out)
 			restartedStore, err := storage.NewStorage(&storage.StorageConfig{DataDir: dir})
 			require.NoError(t, err)
 			t.Cleanup(func() { restartedStore.Close() })

@@ -668,11 +668,12 @@ func runNode(cmd *cobra.Command, args []string) error {
 	}
 	if controlAddr != "" {
 		bound, err := startControl(controlAddr, &controller{
-			chain:    chain,
-			pool:     txPool,
-			miner:    miner,
-			net:      net,
-			announce: announceTx,
+			chain:      chain,
+			pool:       txPool,
+			miner:      miner,
+			net:        net,
+			announce:   announceTx,
+			retransmit: txRelay.Retransmit,
 		})
 		if err != nil {
 			return err

@@ -79,7 +79,9 @@ func TestNativeV2HedgedWitnessConflictsInMempool(t *testing.T) {
 	mp := NewMempool(&MempoolConfig{MaxSize: 1 << 20, MinFeeRate: 1, MaxTxSize: 1 << 20, TestMode: false})
 	mp.SetUTXOSet(node.UTXOSet)
 	require.NoError(t, mp.AddTransaction(first))
-	require.Error(t, mp.AddTransaction(second))
+	require.ErrorContains(t, mp.AddTransaction(second), "intent already in mempool")
+	require.Same(t, first, mp.pendingProducer(firstIntent[:]).Transaction)
+	require.Nil(t, mp.pendingProducer(first.Hash))
 	bad := cloneAdmit(first)
 	bad.Inputs[0].ScriptSig[len(bad.Inputs[0].ScriptSig)-1] ^= 1
 	bad.Hash = bad.CalculateHash()
@@ -87,9 +89,9 @@ func TestNativeV2HedgedWitnessConflictsInMempool(t *testing.T) {
 	require.NotNil(t, node.UTXOSet.GetUTXO(createdID[:], 0))
 }
 
-// A child that names an IntentID is not admitted while that output exists
-// only as an unconfirmed envelope. Mempool keys stay envelope hashes.
-func TestNativeV2ChildWaitsForConfirmedParent(t *testing.T) {
+// A child may spend a validated pending IntentID. Envelope hashes still
+// address resident entries and cannot be used as Native V2 outpoints.
+func TestNativeV2ChildUsesValidatedPendingParent(t *testing.T) {
 	priv, pub := newSecp(t)
 	program := hash160(pub)
 	mlPub, mlPriv := newML(t)
@@ -146,10 +148,63 @@ func TestNativeV2ChildWaitsForConfirmedParent(t *testing.T) {
 	err = mp.AddTransaction(child)
 	require.Error(t, err)
 	require.Contains(t, err.Error(), "missing output")
+	bad := *parent
+	badInput := *parent.Inputs[0]
+	badInput.ScriptSig = append([]byte(nil), badInput.ScriptSig...)
+	badInput.ScriptSig[len(badInput.ScriptSig)-1] ^= 1
+	bad.Inputs = []*block.TxInput{&badInput}
+	bad.Hash = bad.CalculateHash()
+	require.Error(t, mp.AddTransaction(&bad))
+	require.ErrorContains(t, mp.AddTransaction(child), "missing output")
 	require.NoError(t, mp.AddTransaction(parent))
-	err = mp.AddTransaction(child)
-	require.Error(t, err)
-	require.Contains(t, err.Error(), "missing output")
+	wrongOutpoint := signNative(t, node.NetworkID(), []admitInput{{
+		prev: parent.Hash, prevOut: txv2.Output{Type: txv2.OutLegacy, Value: 500_000, Body: program},
+		sec: txauth.Secrets{Secp: priv},
+	}}, 2_000, txv2.Output{Type: txv2.OutLegacy, Value: 498_000, Body: program})
+	require.ErrorContains(t, mp.AddTransaction(wrongOutpoint), "missing output")
+	require.NoError(t, mp.AddTransaction(child))
+	require.ErrorContains(t, mp.AddTransaction(child), "already in mempool")
+	require.Nil(t, node.UTXOSet.GetUTXO(parentIntent[:], 0))
+	require.Equal(t, []*block.Transaction{parent, child}, mp.GetTransactionsForBlock(1<<20))
+	conflict := signNative(t, node.NetworkID(), []admitInput{{
+		prev: parentIntent[:], prevOut: txv2.Output{Type: txv2.OutLegacy, Value: 500000, Body: program},
+		sec: txauth.Secrets{Secp: priv},
+	}}, 3000, txv2.Output{Type: txv2.OutLegacy, Value: 497000, Body: program})
+	require.ErrorContains(t, mp.AddTransaction(conflict), "already spent in mempool")
+	limited := NewMempool(&MempoolConfig{MaxSize: mp.calculateTransactionSize(parent), MinFeeRate: 1, MaxTxSize: 1 << 20})
+	limited.SetUTXOSet(node.UTXOSet)
+	require.NoError(t, limited.AddTransaction(parent))
+	require.Error(t, limited.AddTransaction(child))
+	require.NotNil(t, limited.GetTransaction(parent.Hash))
+	require.Nil(t, limited.GetTransaction(child.Hash))
+	deep := NewMempool(&MempoolConfig{MaxSize: 1 << 20, MinFeeRate: 1, MaxTxSize: 1 << 20})
+	deep.SetUTXOSet(node.UTXOSet)
+	require.NoError(t, deep.AddTransaction(parent))
+	prev, value := parentIntent, uint64(500000)
+	for depth := 1; depth <= maxAdmissionAncestors+1; depth++ {
+		spend := signNative(t, node.NetworkID(), []admitInput{{prev: prev[:],
+			prevOut: txv2.Output{Type: txv2.OutLegacy, Value: value, Body: program},
+			sec:     txauth.Secrets{Secp: priv},
+		}}, 2000, txv2.Output{Type: txv2.OutLegacy, Value: value - 2000, Body: program})
+		if depth > maxAdmissionAncestors {
+			require.ErrorContains(t, deep.AddTransaction(spend), "ancestor limit")
+			break
+		}
+		require.NoError(t, deep.AddTransaction(spend))
+		prev, err = nativev2.IntentOf(node.NetworkID(), spend)
+		require.NoError(t, err)
+		value -= 2000
+	}
+	require.True(t, mp.RemoveTransaction(child.Hash))
+	require.True(t, mp.RemoveTransaction(parent.Hash))
+	require.Nil(t, mp.pendingProducer(parentIntent[:]))
+	require.ErrorContains(t, mp.AddTransaction(child), "missing output")
+	require.NoError(t, mp.AddTransaction(parent))
+	require.Equal(t, 1, mp.CleanupExpiredTransactions(-time.Second))
+	require.Empty(t, mp.byIntent)
+	require.NoError(t, mp.AddTransaction(parent))
+	mp.Clear()
+	require.Empty(t, mp.byIntent)
 
 	next, err := node.BlockSubsidy(3)
 	require.NoError(t, err)
@@ -220,11 +275,12 @@ func TestRecoveredNativeChildFollowsParent(t *testing.T) {
 	mp.SetLifecycleObserver(func(event LifecycleEvent) { events = append(events, event) })
 	parentEntry := mp.transactions[string(parent.Hash)]
 	childEntry := mp.transactions[string(child.Hash)]
-	require.False(t, mp.evictForAdmission(parentEntry.Fee+parentEntry.Size, parentEntry.Size, parentEntry.Size))
+	require.False(t, mp.evictForAdmission(parentEntry.Fee+parentEntry.Size, parentEntry.Size, parentEntry.Size, nil))
 	require.Len(t, mp.transactions, 2)
 	require.Empty(t, events)
-	require.True(t, mp.evictForAdmission(childEntry.Fee+childEntry.Size, childEntry.Size, parentEntry.Size+childEntry.Size))
+	require.True(t, mp.evictForAdmission(childEntry.Fee+childEntry.Size, childEntry.Size, parentEntry.Size+childEntry.Size, nil))
 	require.Empty(t, mp.transactions)
+	require.Empty(t, mp.byIntent)
 	require.Len(t, events, 2)
 	require.Equal(t, hex.EncodeToString(child.Hash), events[0].Tx)
 	require.Equal(t, hex.EncodeToString(parent.Hash), events[1].Tx)

@@ -27,14 +27,19 @@ type TxAdmit func(raw []byte) error
 
 // TxRelay delivers eligible transactions over a libp2p stream.
 type TxRelay struct {
-	host  host.Host
-	admit TxAdmit
+	host                host.Host
+	admit               TxAdmit
+	inbound, retransmit *Limiter
 }
 
 // NewTxRelay registers the stream handler. A nil host builds a relay that
 // refuses to announce.
 func NewTxRelay(h host.Host, admit TxAdmit) *TxRelay {
-	relay := &TxRelay{host: h, admit: admit}
+	limits := DefaultLimits()
+	limits.PeerRequestsPerWindow = 32
+	limits.PeerBytesPerWindow = 8 << 20
+	limits.GlobalBytesPerWindow = 32 << 20
+	relay := &TxRelay{host: h, admit: admit, inbound: NewLimiter(limits), retransmit: NewLimiter(limits)}
 	if h != nil {
 		h.SetStreamHandler(protocol.ID(TxProtocolID), relay.handle)
 	}
@@ -71,10 +76,35 @@ func (t *TxRelay) Announce(ctx context.Context, id peer.ID, raw []byte) error {
 	return err
 }
 
+// Retransmit sends one resident envelope without using the broadcast queue.
+// Write success does not acknowledge receiver admission.
+func (t *TxRelay) Retransmit(ctx context.Context, id peer.ID, raw []byte) error {
+	if t == nil || len(raw) == 0 || len(raw) > maxTxFrame {
+		return ErrMalformed
+	}
+	if err := t.retransmit.Acquire(id.String()); err != nil {
+		return err
+	}
+	defer t.retransmit.Release(id.String())
+	if err := t.retransmit.Charge(id.String(), len(raw)+4); err != nil {
+		return err
+	}
+	return t.Announce(ctx, id, raw)
+}
+
 func (t *TxRelay) handle(stream network.Stream) {
 	defer stream.Close()
 	_ = stream.SetDeadline(time.Now().Add(5 * time.Second))
 	if t == nil || t.admit == nil {
+		return
+	}
+	key := stream.Conn().RemotePeer().String()
+	if err := t.inbound.Acquire(key); err != nil {
+		return
+	}
+	defer t.inbound.Release(key)
+	// Count header attempts, including malformed and stalled requests.
+	if err := t.inbound.Charge(key, 4); err != nil {
 		return
 	}
 	var hdr [4]byte
@@ -83,6 +113,9 @@ func (t *TxRelay) handle(stream network.Stream) {
 	}
 	n := binary.BigEndian.Uint32(hdr[:])
 	if n == 0 || n > maxTxFrame {
+		return
+	}
+	if err := t.inbound.ChargeBytes(key, int(n)); err != nil {
 		return
 	}
 	buf := make([]byte, n)

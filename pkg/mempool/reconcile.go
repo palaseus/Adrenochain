@@ -153,7 +153,7 @@ func (mp *Mempool) admits(state *utxo.UTXOSet, tx *block.Transaction) bool {
 			return false
 		}
 	}
-	fee, err := mp.policyFee(state, nil, tx)
+	fee, err := mp.policyFee(state, tx)
 	if err != nil || mp.validateFeeRate(tx, fee, size) != nil {
 		return false
 	}
@@ -162,26 +162,34 @@ func (mp *Mempool) admits(state *utxo.UTXOSet, tx *block.Transaction) bool {
 
 func (mp *Mempool) install(txs []*block.Transaction) {
 	mp.transactions = make(map[string]*TransactionEntry, len(txs))
+	mp.byIntent = make(map[string]*TransactionEntry)
+	mp.spentByResidents = make(map[pendingOutpoint]int)
 	mp.byFee = &TransactionHeapMin{}
 	mp.byTime = &TimeHeap{}
 	mp.currentSize = 0
 	heap.Init(mp.byFee)
 	heap.Init(mp.byTime)
+	// Index the complete, previously validated replacement before pricing it.
+	// Recovery pricing may need a parent later in this slice.
+	now := time.Now()
 	for _, tx := range txs {
-		size := mp.calculateTransactionSize(tx)
-		fee, err := mp.policyFee(mp.utxoSet, txs, tx)
-		if err != nil {
-			fee = 0
-		}
+		intent, _ := mp.intentKey(tx)
 		entry := &TransactionEntry{
 			Transaction: tx,
-			Fee:         fee,
-			FeeRate:     mp.feeRateOf(fee, size),
-			Size:        size,
-			Timestamp:   time.Now(),
+			Size:        mp.calculateTransactionSize(tx),
+			Timestamp:   now,
+			intentKey:   intent,
 		}
-		mp.transactions[string(tx.Hash)] = entry
-		mp.currentSize += size
+		mp.indexEntry(string(tx.Hash), entry)
+	}
+	for _, tx := range txs {
+		entry := mp.transactions[string(tx.Hash)]
+		fee, err := mp.policyFee(mp.utxoSet, tx)
+		if err == nil {
+			entry.Fee = fee
+			entry.FeeRate = mp.feeRateOf(fee, entry.Size)
+		}
+		mp.currentSize += entry.Size
 		heap.Push(mp.byFee, entry)
 		heap.Push(mp.byTime, entry)
 	}

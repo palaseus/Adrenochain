@@ -108,6 +108,15 @@ func (l *Limiter) Release(peer string) {
 // Charge counts one request and n bytes against the peer and the process.
 // The caller must invoke it before allocating for those bytes.
 func (l *Limiter) Charge(peer string, n int) error {
+	return l.charge(peer, n, true)
+}
+
+// ChargeBytes extends an existing request reservation without counting a second request.
+func (l *Limiter) ChargeBytes(peer string, n int) error {
+	return l.charge(peer, n, false)
+}
+
+func (l *Limiter) charge(peer string, n int, request bool) error {
 	if l == nil {
 		return nil
 	}
@@ -117,13 +126,15 @@ func (l *Limiter) Charge(peer string, n int) error {
 	l.mu.Lock()
 	defer l.mu.Unlock()
 	l.roll()
-	if l.peerN[peer] >= l.limits.PeerRequestsPerWindow {
+	if request && l.peerN[peer] >= l.limits.PeerRequestsPerWindow {
 		return ErrBudget
 	}
 	if l.peerB[peer] > l.limits.PeerBytesPerWindow-n || l.global > l.limits.GlobalBytesPerWindow-n {
 		return ErrBudget
 	}
-	l.peerN[peer]++
+	if request {
+		l.peerN[peer]++
+	}
 	l.peerB[peer] += n
 	l.global += n
 	return nil

@@ -217,12 +217,17 @@ func ServePage(h History, req Request, limits Limits) (Page, error) {
 // A later invalid block leaves the earlier accepted blocks in place.
 // page.AdvertisedWork is ignored.
 func ApplyPage(h History, offered []BlockPoint, page Page, limits Limits) (BlockPoint, error) {
+	progress, _, err := applyPage(h, offered, page, limits)
+	return progress, err
+}
+
+func applyPage(h History, offered []BlockPoint, page Page, limits Limits) (BlockPoint, bool, error) {
 	local, err := h.Network()
 	if err != nil {
-		return BlockPoint{}, err
+		return BlockPoint{}, false, err
 	}
 	if local != page.Network {
-		return BlockPoint{}, ErrIncompatibleNetwork
+		return BlockPoint{}, false, ErrIncompatibleNetwork
 	}
 	offeredOK := false
 	for _, point := range offered {
@@ -232,44 +237,47 @@ func ApplyPage(h History, offered []BlockPoint, page Page, limits Limits) (Block
 		}
 	}
 	if !offeredOK {
-		return BlockPoint{}, ErrMalformed
+		return BlockPoint{}, false, ErrMalformed
 	}
 	if height, ok := h.Has(page.Anchor.Hash); !ok || height != page.Anchor.Height {
-		return BlockPoint{}, ErrNoAncestor
+		return BlockPoint{}, false, ErrNoAncestor
 	}
 	if len(page.Blocks) > limits.MaxPageBlocks {
-		return BlockPoint{}, ErrMalformed
+		return BlockPoint{}, false, ErrMalformed
 	}
 	if len(page.Blocks) == 0 {
 		if page.TipReached && page.Snapshot == page.Anchor {
-			return page.Anchor, nil
+			return page.Anchor, false, nil
 		}
-		return BlockPoint{}, ErrIncomplete
+		return BlockPoint{}, false, ErrIncomplete
 	}
 	previous := page.Anchor
 	used := 0
 	for _, block := range page.Blocks {
 		size := len(block.Raw)
 		if size < 1 || size > limits.MaxFrameBytes || used > limits.MaxPageBytes-size {
-			return BlockPoint{}, ErrMalformed
+			return BlockPoint{}, false, ErrMalformed
 		}
 		used += size
 		if block.Parent != previous.Hash || block.Point.Height != previous.Height+1 || block.Point.Height > page.Snapshot.Height {
-			return BlockPoint{}, ErrMalformed
+			return BlockPoint{}, false, ErrMalformed
 		}
 		previous = block.Point
 	}
 	if page.TipReached != (previous == page.Snapshot) || (previous.Height == page.Snapshot.Height && previous != page.Snapshot) {
-		return BlockPoint{}, ErrMalformed
+		return BlockPoint{}, false, ErrMalformed
 	}
 	progress := page.Anchor
+	changed := false
 	for _, block := range page.Blocks {
-		if _, err := h.Accept(block.Raw, block.Point.Hash); err != nil {
-			return progress, fmt.Errorf("%w: %v", ErrInvalidBlock, err)
+		known, err := h.Accept(block.Raw, block.Point.Hash)
+		if err != nil {
+			return progress, changed, fmt.Errorf("%w: %v", ErrInvalidBlock, err)
 		}
 		progress = block.Point
+		changed = changed || !known
 	}
-	return progress, nil
+	return progress, changed, nil
 }
 
 func readPayload(r io.Reader, max int) ([]byte, error) {

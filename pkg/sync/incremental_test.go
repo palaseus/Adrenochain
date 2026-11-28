@@ -431,3 +431,21 @@ func TestPageRejectsInconsistentTipMetadata(t *testing.T) {
 	require.ErrorIs(t, err, ErrMalformed)
 	require.Zero(t, client.accepted)
 }
+
+func TestKnownPrefixDoesNotPublishCursor(t *testing.T) {
+	serverHost := createTestHost(t)
+	clientHost := createTestHost(t)
+	defer serverHost.Close()
+	defer clientHost.Close()
+	client := chainHistoryFixture(4)
+	server := client.prefix(2)
+	_ = newIncremental(serverHost, server, NewLimiter(DefaultLimits()), "")
+	inc := newIncremental(clientHost, client, NewLimiter(DefaultLimits()), filepath.Join(t.TempDir(), "cursor.json"))
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	require.NoError(t, clientHost.Connect(ctx, peer.AddrInfo{ID: serverHost.ID(), Addrs: serverHost.Addrs()}))
+	require.NoError(t, inc.Pull(ctx, serverHost.ID()))
+	_, err := os.Stat(inc.path)
+	require.True(t, os.IsNotExist(err))
+	require.ErrorIs(t, inc.Pull(ctx, serverHost.ID()), ErrBackoff)
+}

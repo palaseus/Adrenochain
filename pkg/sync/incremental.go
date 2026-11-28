@@ -154,8 +154,8 @@ func (s *Incremental) Pull(ctx context.Context, id peer.ID) error {
 			s.fail(peerKey)
 			return decErr
 		}
-		progress, applyErr := ApplyPage(s.hist, locators, page, s.lim.limits)
-		if progress.Hash != ([32]byte{}) {
+		progress, changed, applyErr := applyPage(s.hist, locators, page, s.lim.limits)
+		if changed {
 			if err := rememberCursor(s.hist, s.path, progress); err != nil {
 				applyErr = errors.Join(applyErr, fmt.Errorf("persist validated sync cursor: %w", err))
 			}
@@ -164,11 +164,22 @@ func (s *Incremental) Pull(ctx context.Context, id peer.ID) error {
 			s.fail(peerKey)
 			return applyErr
 		}
-		if len(page.Blocks) != 0 && progress.Hash != page.Anchor.Hash {
+		if changed {
 			resumed := resume != nil && *resume == page.Anchor
 			log.Printf("XIII_PAGE peer=%s anchor=%x height=%d progress=%x progress_height=%d saved_anchor=%t wire_bytes=%d", peerKey, page.Anchor.Hash, page.Anchor.Height, progress.Hash, progress.Height, resumed, len(body)+4)
 		}
 		s.success(peerKey)
+		if !changed {
+			// A matching local canonical hash proves this tip is already covered.
+			// Poll again soon because the peer can extend or switch histories.
+			point, known, lookupErr := s.hist.HashAt(page.Snapshot.Height)
+			if lookupErr == nil && known && point == page.Snapshot {
+				local, tipErr := s.hist.Tip()
+				if tipErr == nil && local.Height > point.Height {
+					s.deferCoveredPeer(peerKey)
+				}
+			}
+		}
 		return nil
 	default:
 		s.fail(peerKey)
@@ -281,6 +292,14 @@ func (s *Incremental) success(peerKey string) {
 	defer s.mu.Unlock()
 	delete(s.next, peerKey)
 	delete(s.fails, peerKey)
+}
+
+func (s *Incremental) deferCoveredPeer(peerKey string) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if len(s.next) < 1024 {
+		s.next[peerKey] = time.Now().Add(15 * time.Second)
+	}
 }
 
 func (s *Incremental) fail(peerKey string) {

@@ -94,7 +94,7 @@ func TestPolicyFeeUsesInputsNotDeclaredFee(t *testing.T) {
 		Outputs: []*block.TxOutput{{Value: 100, ScriptPubKey: []byte{2}}},
 	}
 	tx.Hash = tx.CalculateHash()
-	fee, err := mp.policyFee(state, nil, tx)
+	fee, err := mp.policyFee(state, tx)
 	if err != nil {
 		t.Fatal(err)
 	}

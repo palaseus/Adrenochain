@@ -25,7 +25,7 @@ func strictlyBetterFee(feeA, sizeA, feeB, sizeB uint64) bool {
 // Test fixtures have no UTXO set, so they keep the declared fee.
 // A production call that cannot price every input returns an error
 // instead of trusting the declared fee.
-func (mp *Mempool) policyFee(state *utxo.UTXOSet, batch []*block.Transaction, tx *block.Transaction) (uint64, error) {
+func (mp *Mempool) policyFee(state *utxo.UTXOSet, tx *block.Transaction) (uint64, error) {
 	if tx == nil {
 		return 0, fmt.Errorf("transaction is nil")
 	}
@@ -37,7 +37,7 @@ func (mp *Mempool) policyFee(state *utxo.UTXOSet, batch []*block.Transaction, tx
 		if input == nil {
 			return 0, fmt.Errorf("input %d is nil", i)
 		}
-		value, ok := mp.inputValue(state, batch, input)
+		value, ok := mp.inputValue(state, input)
 		if !ok {
 			return 0, fmt.Errorf("input %d value is unknown", i)
 		}
@@ -62,13 +62,14 @@ func (mp *Mempool) policyFee(state *utxo.UTXOSet, batch []*block.Transaction, tx
 	return inputSum - outputSum, nil
 }
 
-func (mp *Mempool) inputValue(state *utxo.UTXOSet, batch []*block.Transaction, input *block.TxInput) (uint64, bool) {
+func (mp *Mempool) inputValue(state *utxo.UTXOSet, input *block.TxInput) (uint64, bool) {
 	if state != nil {
 		if found := state.GetUTXO(input.PrevTxHash, input.PrevTxIndex); found != nil {
 			return found.Value, true
 		}
 	}
-	if parent := mp.parentTx(batch, input.PrevTxHash); parent != nil {
+	if entry := mp.pendingProducer(input.PrevTxHash); entry != nil {
+		parent := entry.Transaction
 		if int(input.PrevTxIndex) < len(parent.Outputs) && parent.Outputs[input.PrevTxIndex] != nil {
 			return parent.Outputs[input.PrevTxIndex].Value, true
 		}
@@ -76,30 +77,48 @@ func (mp *Mempool) inputValue(state *utxo.UTXOSet, batch []*block.Transaction, i
 	return 0, false
 }
 
-func (mp *Mempool) parentTx(batch []*block.Transaction, prev []byte) *block.Transaction {
-	key := string(prev)
-	for _, tx := range batch {
-		if tx != nil && string(tx.Hash) == key {
-			return tx
+// pendingProducer resolves an outpoint in the active profile. The caller
+// holds the pool lock. Native V2 outpoints never resolve by envelope hash.
+func (mp *Mempool) pendingProducer(prev []byte) *TransactionEntry {
+	if mp.utxoSet != nil && mp.utxoSet.NativeV2() {
+		return mp.byIntent[string(prev)]
+	}
+	return mp.transactions[string(prev)]
+}
+
+func (mp *Mempool) indexProducer(entry *TransactionEntry) {
+	if entry.intentKey != "" {
+		mp.byIntent[entry.intentKey] = entry
+	}
+}
+
+// indexEntry publishes the resident and the derived indexes under the pool lock.
+func (mp *Mempool) indexEntry(hash string, entry *TransactionEntry) {
+	mp.transactions[hash] = entry
+	mp.indexProducer(entry)
+	for _, input := range entry.Transaction.Inputs {
+		if input != nil {
+			mp.spentByResidents[pendingOutpoint{string(input.PrevTxHash), input.PrevTxIndex}]++
 		}
 	}
-	for _, tx := range batch {
-		if id, ok := mp.intentKey(tx); ok && id == key {
-			return tx
-		}
-	}
-	if entry := mp.transactions[key]; entry != nil {
-		return entry.Transaction
-	}
-	for _, entry := range mp.transactions {
-		if entry == nil || entry.Transaction == nil {
+}
+
+func (mp *Mempool) unindexEntry(hash string, entry *TransactionEntry) {
+	delete(mp.transactions, hash)
+	for _, input := range entry.Transaction.Inputs {
+		if input == nil {
 			continue
 		}
-		if id, ok := mp.intentKey(entry.Transaction); ok && id == key {
-			return entry.Transaction
+		key := pendingOutpoint{string(input.PrevTxHash), input.PrevTxIndex}
+		if mp.spentByResidents[key] <= 1 {
+			delete(mp.spentByResidents, key)
+		} else {
+			mp.spentByResidents[key]--
 		}
 	}
-	return nil
+	if entry.intentKey != "" && mp.byIntent[entry.intentKey] == entry {
+		delete(mp.byIntent, entry.intentKey)
+	}
 }
 
 func (mp *Mempool) intentKey(tx *block.Transaction) (string, bool) {
@@ -127,9 +146,9 @@ func (mp *Mempool) feeRateOf(fee, size uint64) uint64 {
 // evictForAdmission removes the worst residents only when the incoming
 // transaction is strictly better and the freed bytes cover need.
 // Equal fee is retained. A shortfall leaves the pool unchanged.
-func (mp *Mempool) evictForAdmission(incomingFee, incomingSize, need uint64) bool {
+func (mp *Mempool) evictForAdmission(incomingFee, incomingSize, need uint64, protected map[string]bool) bool {
 	drop, enough := mp.capacityPlan(need, func(entry *TransactionEntry) bool {
-		return strictlyBetterFee(incomingFee, incomingSize, entry.Fee, entry.Size)
+		return !protected[string(entry.Transaction.Hash)] && strictlyBetterFee(incomingFee, incomingSize, entry.Fee, entry.Size)
 	})
 	if !enough {
 		return false
@@ -146,20 +165,25 @@ func (mp *Mempool) capacityPlan(need uint64, eligible func(*TransactionEntry) bo
 	if need == 0 {
 		return nil, true
 	}
-	entries := make([]*TransactionEntry, 0, len(mp.transactions))
-	producers := make(map[string]string, len(mp.transactions))
-	v2 := mp.utxoSet != nil && mp.utxoSet.NativeV2()
-	for envelope, entry := range mp.transactions {
-		if entry == nil || entry.Transaction == nil {
-			continue
-		}
-		entries = append(entries, entry)
-		if v2 {
-			if intent, ok := mp.intentKey(entry.Transaction); ok {
-				producers[intent] = envelope
+	// Even ignoring dependencies, ineligible bytes cannot fund admission.
+	// Avoid building a graph and sorting for a provable shortfall.
+	shortfall := need
+	for _, entry := range mp.transactions {
+		if entry != nil && entry.Transaction != nil && eligible(entry) {
+			if entry.Size >= shortfall {
+				shortfall = 0
+				break
 			}
-		} else {
-			producers[envelope] = envelope
+			shortfall -= entry.Size
+		}
+	}
+	if shortfall != 0 {
+		return nil, false
+	}
+	entries := make([]*TransactionEntry, 0, len(mp.transactions))
+	for _, entry := range mp.transactions {
+		if entry != nil && entry.Transaction != nil {
+			entries = append(entries, entry)
 		}
 	}
 	sort.Slice(entries, func(i, j int) bool {
@@ -178,9 +202,10 @@ func (mp *Mempool) capacityPlan(need uint64, eligible func(*TransactionEntry) bo
 		child := string(entry.Transaction.Hash)
 		for _, input := range entry.Transaction.Inputs {
 			if input != nil {
-				if parent := producers[string(input.PrevTxHash)]; parent != "" {
-					parents[child] = append(parents[child], parent)
-					dependents[parent]++
+				if parent := mp.pendingProducer(input.PrevTxHash); parent != nil {
+					id := string(parent.Transaction.Hash)
+					parents[child] = append(parents[child], id)
+					dependents[id]++
 				}
 			}
 		}
@@ -240,7 +265,7 @@ func (mp *Mempool) removeEntry(entry *TransactionEntry, state, reason string) {
 	if entry == nil || entry.Transaction == nil {
 		return
 	}
-	delete(mp.transactions, string(entry.Transaction.Hash))
+	mp.unindexEntry(string(entry.Transaction.Hash), entry)
 	if mp.currentSize >= entry.Size {
 		mp.currentSize -= entry.Size
 	} else {
