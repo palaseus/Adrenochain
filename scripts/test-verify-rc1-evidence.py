@@ -10,15 +10,17 @@ import tempfile
 import unittest
 
 SCRIPT = Path(__file__).resolve().with_name('verify-rc1-evidence.py')
-PACKAGE = SCRIPT.parents[1] / 'docs/hardening/release-candidate-i/evidence'
+DOCS = SCRIPT.parents[1] / 'docs/hardening'
+PACKAGE = DOCS / 'release-candidate-i/evidence'
+RC2_PACKAGE = DOCS / 'release-candidate-ii/evidence'
 
 
 class EvidenceVerificationTest(unittest.TestCase):
-    def verify(self, change=None, refresh_checksum=False):
+    def verify(self, change=None, refresh_checksum=False, candidate='rc1', package=PACKAGE, arguments=()):
         with tempfile.TemporaryDirectory() as temp:
             directory = Path(temp)
             evidence = directory / 'evidence'
-            shutil.copytree(PACKAGE, evidence)
+            shutil.copytree(package, evidence)
             if change:
                 change(evidence)
             if refresh_checksum:
@@ -28,7 +30,7 @@ class EvidenceVerificationTest(unittest.TestCase):
                     for p in files
                 ))
             completed = subprocess.run(
-                [sys.executable, str(SCRIPT), '--evidence-dir', str(evidence)],
+                [sys.executable, str(SCRIPT), '--candidate', candidate, '--evidence-dir', str(evidence), *arguments],
                 cwd=directory, capture_output=True, text=True, check=False,
             )
             return completed.returncode, json.loads(completed.stdout)
@@ -60,6 +62,35 @@ class EvidenceVerificationTest(unittest.TestCase):
         status, result = self.verify(change, True)
         self.assertEqual(status, 1, result)
         self.assertIn('UTXO count mismatch', result['reason'])
+
+
+    def test_rc2_rejects_rc1_package(self):
+        status, result = self.verify(candidate='rc2')
+        self.assertEqual(status, 1, result)
+        self.assertIn('inventory identity mismatch', result['reason'])
+
+    def test_rc2_rejects_wrong_binary(self):
+        status, result = self.verify(candidate='rc2', package=RC2_PACKAGE,
+                                     arguments=('--binary', sys.executable))
+        self.assertEqual(status, 1, result)
+        self.assertIn('candidate binary mismatch', result['reason'])
+
+    def test_rc2_rejects_incomplete_fixture_after_rehash(self):
+        status, result = self.verify(lambda path: (path / 'mixed/block-00000000.json').unlink(),
+                                     True, candidate='rc2', package=RC2_PACKAGE)
+        self.assertEqual(status, 1, result)
+        self.assertIn('inventory identity mismatch', result['reason'])
+
+    def test_rc2_rejects_rehashed_qualification(self):
+        def change(path):
+            manifest = path / 'qualification.json'
+            data = json.loads(manifest.read_text())
+            data['substitute_peer']['independent_mldsa']['inputs'] -= 1
+            manifest.write_text(json.dumps(data))
+
+        status, result = self.verify(change, True, candidate='rc2', package=RC2_PACKAGE)
+        self.assertEqual(status, 1, result)
+        self.assertIn('inventory identity mismatch', result['reason'])
 
 
 if __name__ == '__main__':

@@ -1,0 +1,15 @@
+goos: linux
+goarch: amd64
+pkg: github.com/palaseus/adrenochain/pkg/mempool
+cpu: Intel(R) Core(TM) i7-6820HK CPU @ 2.70GHz
+BenchmarkIndependentEmptyReconcile/100-2         	       8	     49232 ns/op	   21904 B/op	     320 allocs/op
+BenchmarkIndependentEmptyReconcile/100-2         	       8	     57704 ns/op	   21904 B/op	     320 allocs/op
+BenchmarkIndependentEmptyReconcile/100-2         	       8	     42661 ns/op	   21904 B/op	     320 allocs/op
+BenchmarkIndependentEmptyReconcile/10000-2       	       8	   6811034 ns/op	 2314080 B/op	   30090 allocs/op
+BenchmarkIndependentEmptyReconcile/10000-2       	       8	   6726770 ns/op	 2314080 B/op	   30090 allocs/op
+BenchmarkIndependentEmptyReconcile/10000-2       	       8	   7429336 ns/op	 2314094 B/op	   30090 allocs/op
+BenchmarkIndependentEmptyReconcile/100000-2      	       8	  87926319 ns/op	21390304 B/op	  300541 allocs/op
+BenchmarkIndependentEmptyReconcile/100000-2      	       8	  95755959 ns/op	21390304 B/op	  300541 allocs/op
+BenchmarkIndependentEmptyReconcile/100000-2      	       8	  88496546 ns/op	21390304 B/op	  300541 allocs/op
+PASS
+ok  	github.com/palaseus/adrenochain/pkg/mempool	3.463s

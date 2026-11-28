@@ -1,0 +1,106 @@
+{
+  "binary_sha256": "457cf7c742abb7de50bd6efb3ead90536e96a9907a7e2618fd67949234caa8a9",
+  "endurance": {
+    "four_hour": "NOT_RUN",
+    "twenty_four_hour": "NOT_RUN"
+  },
+  "fresh_smoke": {
+    "final": {
+      "coinbase_paid": 5054005,
+      "consensus_profile": "native-v2",
+      "height": 5,
+      "network": "cc4fbce6d50a8ffeaefb1966c72d0eda31338dce3acd0b327a14d8c7dc31627c",
+      "outstanding": 5000005,
+      "state_digest": "0b4eed49a3ce3a4f8c708daf2393bca8e0435bedd0eb46b6a4253432d37d9e30",
+      "tip": "02897117560b4e7f372769704665ccd9512ce382f00bef8ced86b90a8ac5fadd",
+      "utxo_count": 8,
+      "work": "12"
+    },
+    "harness_sha256": "2d69cc727a485fea68a2e2e57c5baefe102edbf60c9b171293dc2468022a4643",
+    "result": "SMOKE_OK"
+  },
+  "native_dependency_recovery": {
+    "final": {
+      "height": 7,
+      "network": "cc4fbce6d50a8ffeaefb1966c72d0eda31338dce3acd0b327a14d8c7dc31627c",
+      "outstanding": 7000005,
+      "state_digest": "a6662e6401ac26f6914bc0497065e90087d83b1fee893601f390b4c713c26a68",
+      "tip": "0202c5c008d53fc2fa5bc95c1029d55b4da2487ccf9a99022bf9e86805db379c",
+      "utxo_count": 29,
+      "work": "16"
+    },
+    "independent_mldsa": {
+      "cases": 5,
+      "exit": 0,
+      "export_sha256": "ac1a59d0b42b427048207b9b50008b104f77650fbb92dbaa52888ccf678fec06",
+      "inputs": 1,
+      "status": "PASS",
+      "tip": "0202c5c008d53fc2fa5bc95c1029d55b4da2487ccf9a99022bf9e86805db379c",
+      "verifier_sha256": "74b9208f67d7fa0a7ed5b176750c08152d3edcb350adf5d901989fa460accd29"
+    },
+    "preflight_exit": 1,
+    "process_exits": [
+      0,
+      0,
+      -9,
+      0
+    ],
+    "record_sha256": "689f80089f0800a931e9d7f1f27cf52c7e4ec00e092c3ebf7ca7d3541e44d9e2",
+    "result": "PASS"
+  },
+  "prior_control_and_regression_exits": {
+    "baseline-reproduction": 1,
+    "final-invariants": 0,
+    "final-race": 0,
+    "race": 0,
+    "rc1-removal-control": 1,
+    "regression": 0
+  },
+  "prior_expanded_patch_sha256": "0b1ccd65f55ecdee206e88d6763a854fb4a63962b11c1503a38f8ab58d93f383",
+  "prior_source_fingerprint_sha256": "ede132606288abb80395b7d77d1ca8fb454385d5ae31ab936f61240da4fc0aec",
+  "substitute_peer": {
+    "applied_pages": 16,
+    "composition": {
+      "canonical_ordinary_transaction_bytes": 12770510,
+      "classical_inputs": 5995,
+      "document_transactions": 999,
+      "hybrid_inputs": 999,
+      "mldsa_inputs": 999,
+      "multi_input": 999,
+      "multi_output": 1998,
+      "ordinary": 5995,
+      "spendable_outputs_created": 8992
+    },
+    "driver_sha256": "edddcc9dc8ad63e4fee6292be311d2917a548d4c2feb8598cf3a0b14d30dd298",
+    "elapsed_seconds": 103.98461699998006,
+    "final": {
+      "height": 1000,
+      "network": "cc4fbce6d50a8ffeaefb1966c72d0eda31338dce3acd0b327a14d8c7dc31627c",
+      "outstanding": 994005005,
+      "state_digest": "fe9e231e5b269d91d70718838728cbe209347b31a83ada31950379675c160aff",
+      "tip": "07e32f28f9784ebb383908424265a792fc2f44aebe18fd2b21088cb8bcd457d6",
+      "utxo_count": 2000,
+      "work": "2002"
+    },
+    "fixture_history_inventory_sha256": "9ca346fcd847b1bba985befbc04ddd675128f1d6034d252bc27220aadb64d88c",
+    "fixture_sha256": "42414fec1983d98d974f5ca2d807f11003524992d9451d8cfd950f8e97286e61",
+    "independent_mldsa": {
+      "cases": 9990,
+      "exit": 0,
+      "export_sha256": "93bcb992c34e3617e8fbdf58d1e5171ceeb4ca022d84f2d88d34ce903dd4cd81",
+      "inputs": 1998,
+      "status": "PASS",
+      "tip": "07e32f28f9784ebb383908424265a792fc2f44aebe18fd2b21088cb8bcd457d6",
+      "verifier_sha256": "74b9208f67d7fa0a7ed5b176750c08152d3edcb350adf5d901989fa460accd29"
+    },
+    "interrupted_height": 64,
+    "process_exits": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "record_sha256": "db987af1444372e90a0136860bc26cb4a77a22097aacffd0c7f4db2504d680b3",
+    "result": "PASS"
+  }
+}

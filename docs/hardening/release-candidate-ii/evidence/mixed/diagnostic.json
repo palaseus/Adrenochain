@@ -1,0 +1,12 @@
+{
+  "coinbase_paid": 5054005,
+  "consensus_profile": "native-v2",
+  "height": 5,
+  "network": "cc4fbce6d50a8ffeaefb1966c72d0eda31338dce3acd0b327a14d8c7dc31627c",
+  "outstanding": 5000005,
+  "publication_reopen_required": false,
+  "state_digest": "0b4eed49a3ce3a4f8c708daf2393bca8e0435bedd0eb46b6a4253432d37d9e30",
+  "tip": "02897117560b4e7f372769704665ccd9512ce382f00bef8ced86b90a8ac5fadd",
+  "utxo_count": 8,
+  "work": "12"
+}

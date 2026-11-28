@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Verify the RC I evidence fixtures and report each independently checked scope."""
+"""Verify an explicitly selected Adrenochain candidate and its evidence fixtures."""
 import argparse
 import hashlib
 import json
 from pathlib import Path
 import re
+import runpy
 import subprocess
 import sys
 import tempfile
@@ -15,6 +16,12 @@ COMMIT = '207b9d92260ba77eb228539a83e70e5a9c22fe21'
 TREE = '0995ac3712a447d6c56bd879aca82b10f1d2b426'
 BINARY = 'ba764c47a61266fc4805dfb0a70fd9017d27597c6aae289aa690c145a6c37b64'
 SOURCE_INVENTORY = '0d39978d0ea3a17c6ccfd644962db5e221d058d5a92745a5f8538d6c15403994'
+RC2_BASE = '8622fe2696cf580bb8243cbb89b094a261359307'
+RC2_TREE = '6a5b90d21d88b04819be9f38e59c4a57863419b4'
+RC2_BINARY = '457cf7c742abb7de50bd6efb3ead90536e96a9907a7e2618fd67949234caa8a9'
+RC2_INVENTORY = '751875b9f324713de05be754848cfac8daf4da1f5c4b857ddeaea9e02259d810'
+RC2_PACKAGE = ROOT / 'docs/hardening/release-candidate-ii/evidence'
+PUBLIC_VERIFIER = ROOT / 'tools/protocolref/independent-mldsa'
 VERIFIER = '74b9208f67d7fa0a7ed5b176750c08152d3edcb350adf5d901989fa460accd29'
 
 
@@ -107,9 +114,9 @@ def check_fixture(package, name, configuration, extra=()):
     return lines
 
 
-def check_operators(package, configuration, names):
+def check_operators(package, configuration, names, binary=BINARY):
     strict = python('scripts/operator-evidence.py', 'qualify', '--count', len(names),
-                    '--binary-sha256', BINARY, '--network', configuration['network'],
+                    '--binary-sha256', binary, '--network', configuration['network'],
                     '--genesis', configuration['genesis'], '--consensus-profile', 'native-v2',
                     '--release', 'unreleased', *(package / name for name in names))
     agreement = json.loads(strict)
@@ -122,74 +129,133 @@ def check_operators(package, configuration, names):
             raise ValueError('operator state does not match fixture')
 
 
+def check_rc2_identity(package, manifest):
+    if manifest['candidate'] != {
+        'base_commit': RC2_BASE, 'base_tree': RC2_TREE, 'binary_sha256': RC2_BINARY,
+    }:
+        raise ValueError('RC II candidate manifest mismatch')
+    if run('git', 'rev-parse', f'{RC2_BASE}^{{tree}}') != RC2_TREE:
+        raise ValueError('RC II base tree mismatch')
+    for line in (package / 'native-source.sha256').read_text().splitlines():
+        digest, name = line.split('  ', 1)
+        source = (ROOT / name).resolve()
+        if not source.is_relative_to(ROOT) or sha256(source) != digest:
+            raise ValueError(f'RC II source mismatch: {name}')
+    qualification = record(package / 'qualification.json')
+    transfer = qualification['substitute_peer']
+    pq = transfer['independent_mldsa']
+    if (qualification['binary_sha256'] != RC2_BINARY or transfer['result'] != 'PASS'
+            or transfer['final']['height'] != 1000 or pq['status'] != 'PASS'
+            or pq['inputs'] != 1998 or pq['cases'] != 9990 or pq['verifier_sha256'] != VERIFIER
+            or pq['tip'] != transfer['final']['tip']):
+        raise ValueError('inconsistent retained RC II qualification')
+
+
+def check_mixed_fixture(package, mixed, export, result, binary):
+    lines = check_fixture(package, 'mixed', mixed, (export,))
+    result['mixed_replay'] = lines
+    exported = record(export)
+    if len(exported['inputs']) != mixed['pq_inputs']:
+        raise ValueError('unexpected number of committed PQ inputs')
+    suites = sorted({row['suite'] for row in exported['inputs']})
+    if suites != ['hybrid-and', 'mldsa65'] or suites != mixed['pq_suites']:
+        raise ValueError('missing or unexpected PQ suite')
+    if 'HYBRID_SECP_OK' not in lines:
+        raise ValueError('hybrid classical verification missing')
+    if 'pq_export_sha256' in mixed and sha256(export) != mixed['pq_export_sha256']:
+        raise ValueError('committed PQ export mismatch')
+    checks = result['checks']
+    checks['mixed_ledger_replay'] = 'PASS'
+    check_operators(package, mixed, tuple(f'mixed-operator-{i}.json' for i in range(1, 4)), binary)
+    checks['mixed_loopback_comparison'] = 'PASS'
+    proof = python('tools/protocolref/v2proof.py', package / 'mixed', package / 'document.txt',
+                   mixed['document_salt'], mixed['document_envelope'])
+    if not {'DOC_COMMIT_OK', 'MERKLE_INCLUSION_OK', 'CANONICAL_MEMBER_OK',
+            'NEG_DOCUMENT_REJECTED'}.issubset(proof.splitlines()):
+        raise ValueError('document commitment proof checks missing')
+    checks['document_inclusion'] = 'PASS'
+
+
+def check_mldsa(args, temporary, export, result):
+    checks = result['checks']
+    checks['independent_mldsa'] = 'BLOCKED'
+    if args.verify65:
+        if sha256(args.verify65) != VERIFIER:
+            raise ValueError('independent verifier identity mismatch')
+        output = python('tools/protocolref/verify_exported_mldsa.py', args.verify65,
+                        export, temporary / 'verified')
+        verification = json.loads(output)
+        mode = 'historical-pinned-executable'
+    elif args.upstream_archive:
+        binary = temporary / 'public-verify65'
+        run('bash', str(PUBLIC_VERIFIER / 'build.sh'), str(args.upstream_archive.resolve()), str(binary))
+        verify = runpy.run_path(str(PUBLIC_VERIFIER / 'check.py'))['check']
+        verification = verify(binary, export)
+        mode = 'public-source-build'
+    else:
+        return
+    if verification['status'] != 'PASS':
+        raise ValueError('independent verifier failed')
+    checks['independent_mldsa'] = 'PASS'
+    result['mldsa_verification'] = dict(verification, mode=mode)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--evidence-dir', type=Path, default=PACKAGE)
+    parser.add_argument('--candidate', choices=['rc1', 'rc2'], default='rc1')
+    parser.add_argument('--evidence-dir', type=Path)
     parser.add_argument('--binary', type=Path)
-    parser.add_argument('--verify65', type=Path, help='separately acquired, pinned verifier')
+    verifier = parser.add_mutually_exclusive_group()
+    verifier.add_argument('--verify65', type=Path, help='historical pinned verifier')
+    verifier.add_argument('--upstream-archive', type=Path, help='build and use the public independent verifier')
     args = parser.parse_args()
-    package = args.evidence_dir.resolve()
-    result = {'status': 'FAIL', 'checks': {}, 'candidate': COMMIT}
+    rc2 = args.candidate == 'rc2'
+    package = (args.evidence_dir or (RC2_PACKAGE if rc2 else PACKAGE)).resolve()
+    expected_binary = RC2_BINARY if rc2 else BINARY
+    result = {'status': 'FAIL', 'checks': {}, 'candidate': args.candidate if rc2 else COMMIT}
     checks = result['checks']
     try:
         verify_inventory(package)
         checks['inventory'] = 'PASS'
         manifest = record(package / 'manifest.json')
-        if manifest['candidate'] != {'commit': COMMIT, 'tree': TREE, 'binary_sha256': BINARY}:
-            raise ValueError('candidate manifest mismatch')
-        if run('git', 'rev-parse', f'{COMMIT}^{{tree}}') != TREE:
-            raise ValueError('candidate Git tree mismatch')
-        if sha256(package / 'implementation-files.sha256') != SOURCE_INVENTORY:
-            raise ValueError('frozen implementation inventory mismatch')
-        checks['source_identity'] = 'PASS'
-        for filename in ('go.mod', 'go.sum'):
-            frozen = subprocess.check_output(['git', 'show', f'{COMMIT}:{filename}'], cwd=ROOT, timeout=30)
-            expected = manifest['dependency_files'][filename]
-            if hashlib.sha256(frozen).hexdigest() != expected:
-                raise ValueError(f'dependency checksum mismatch for {filename}')
-        checks['dependency_manifest'] = 'PASS'
-        if args.binary and sha256(args.binary) != BINARY:
+        if rc2:
+            if sha256(package / 'SHA256SUMS') != RC2_INVENTORY:
+                raise ValueError('RC II evidence inventory identity mismatch')
+            check_rc2_identity(package, manifest)
+            checks['source_identity'] = 'PASS'
+            checks['retained_qualification_association'] = 'PASS'
+        else:
+            if manifest['candidate'] != {'commit': COMMIT, 'tree': TREE, 'binary_sha256': BINARY}:
+                raise ValueError('candidate manifest mismatch')
+            if run('git', 'rev-parse', f'{COMMIT}^{{tree}}') != TREE:
+                raise ValueError('candidate Git tree mismatch')
+            if sha256(package / 'implementation-files.sha256') != SOURCE_INVENTORY:
+                raise ValueError('frozen implementation inventory mismatch')
+            checks['source_identity'] = 'PASS'
+            for filename in ('go.mod', 'go.sum'):
+                frozen = subprocess.check_output(['git', 'show', f'{COMMIT}:{filename}'], cwd=ROOT, timeout=30)
+                expected = manifest['dependency_files'][filename]
+                if hashlib.sha256(frozen).hexdigest() != expected:
+                    raise ValueError(f'dependency checksum mismatch for {filename}')
+            checks['dependency_manifest'] = 'PASS'
+        if args.binary and sha256(args.binary) != expected_binary:
             raise ValueError('candidate binary mismatch')
         checks['binary'] = 'PASS' if args.binary else 'BLOCKED'
         checklist = set(python('tools/protocolref/auth_message.py').splitlines())
         if not {'MESSAGE_EXTRACTION_OK', 'DOC_COMMIT_FIXTURE_OK'}.issubset(checklist):
             raise ValueError('authorization or document digest vector missing')
         checks['digest_vectors'] = 'PASS'
-        local = manifest['fixtures']['classical']
-        result['classical_replay'] = check_fixture(package, 'classical', local)
-        checks['classical_replay'] = 'PASS'
-        check_operators(package, local, ('operator-a.json', 'operator-b.json'))
-        checks['local_operator_comparison'] = 'PASS'
-        with tempfile.TemporaryDirectory(prefix='adreno-rc1-check-') as temporary:
-            export = Path(temporary) / 'inputs.json'
-            mixed = manifest['fixtures']['mixed']
-            result['mixed_replay'] = check_fixture(package, 'mixed', mixed, (export,))
-            exported = record(export)
-            if len(exported['inputs']) != mixed['pq_inputs']:
-                raise ValueError('unexpected number of committed PQ inputs')
-            suites = sorted({row['suite'] for row in exported['inputs']})
-            if suites != ['hybrid-and', 'mldsa65'] or suites != mixed['pq_suites']:
-                raise ValueError('missing or unexpected PQ suite')
-            if 'HYBRID_SECP_OK' not in result['mixed_replay']:
-                raise ValueError('hybrid classical verification missing')
-            checks['mixed_ledger_replay'] = 'PASS'
-            check_operators(package, mixed, tuple(f'mixed-operator-{i}.json' for i in range(1, 4)))
-            checks['mixed_loopback_comparison'] = 'PASS'
-            proof = python('tools/protocolref/v2proof.py', package / 'mixed', package / 'document.txt',
-                           mixed['document_salt'], mixed['document_envelope'])
-            if not {'DOC_COMMIT_OK', 'MERKLE_INCLUSION_OK', 'CANONICAL_MEMBER_OK',
-                    'NEG_DOCUMENT_REJECTED'}.issubset(proof.splitlines()):
-                raise ValueError('document commitment proof checks missing')
-            checks['document_inclusion'] = 'PASS'
-            checks['independent_mldsa'] = 'BLOCKED'
-            if args.verify65:
-                if sha256(args.verify65) != VERIFIER:
-                    raise ValueError('independent verifier identity mismatch')
-                proof = python('tools/protocolref/verify_exported_mldsa.py', args.verify65,
-                               export, Path(temporary) / 'verified')
-                if json.loads(proof)['status'] != 'PASS':
-                    raise ValueError('independent verifier failed')
-                checks['independent_mldsa'] = 'PASS'
+        if not rc2:
+            local = manifest['fixtures']['classical']
+            result['classical_replay'] = check_fixture(package, 'classical', local)
+            checks['classical_replay'] = 'PASS'
+            check_operators(package, local, ('operator-a.json', 'operator-b.json'))
+            checks['local_operator_comparison'] = 'PASS'
+        with tempfile.TemporaryDirectory(prefix='adreno-release-check-') as directory:
+            temporary = Path(directory)
+            export = temporary / 'inputs.json'
+            check_mixed_fixture(package, manifest['fixtures']['mixed'], export, result, expected_binary)
+            check_mldsa(args, temporary, export, result)
         result['status'] = 'PASS' if all(status == 'PASS' for status in checks.values()) else 'BLOCKED'
     except (OSError, ValueError, TypeError, KeyError, subprocess.SubprocessError) as error:
         result['reason'] = str(error)

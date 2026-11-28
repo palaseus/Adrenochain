@@ -1,0 +1,31 @@
+{
+  "candidate": {
+    "base_commit": "8622fe2696cf580bb8243cbb89b094a261359307",
+    "base_tree": "6a5b90d21d88b04819be9f38e59c4a57863419b4",
+    "binary_sha256": "457cf7c742abb7de50bd6efb3ead90536e96a9907a7e2618fd67949234caa8a9"
+  },
+  "fixtures": {
+    "mixed": {
+      "coinbase_paid": 5054005,
+      "consensus_profile": "native-v2",
+      "document_envelope": "f0173c622909fc74f26e9108ccfecd015f8c67dba4ce8de36c2ed31b3f140d34",
+      "document_salt": "4242424242424242424242424242424242424242424242424242424242424242",
+      "genesis": "9d6e0f53e20ccab3b8d0dd4b0fd5d8a368599ec7a084fb4d74e3186c45e6ca2b",
+      "genesis_script": "41444e56320001d81a69fce0bdb19d760028d9ab4ce6e4566a0146",
+      "height": 5,
+      "network": "cc4fbce6d50a8ffeaefb1966c72d0eda31338dce3acd0b327a14d8c7dc31627c",
+      "outstanding": 5000005,
+      "pq_export_sha256": "5859ca9f3f69bf1dac7baa78bcf356e4b4922f822be0739b36cbdac5cb11e05a",
+      "pq_inputs": 2,
+      "pq_suites": [
+        "hybrid-and",
+        "mldsa65"
+      ],
+      "publication_reopen_required": false,
+      "state_digest": "0b4eed49a3ce3a4f8c708daf2393bca8e0435bedd0eb46b6a4253432d37d9e30",
+      "tip": "02897117560b4e7f372769704665ccd9512ce382f00bef8ced86b90a8ac5fadd",
+      "utxo_count": 8,
+      "work": "12"
+    }
+  }
+}
