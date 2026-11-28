@@ -1,6 +1,6 @@
 # Remaining risks and release boundaries
 
-Scope covers the published RC I experimental candidate and its bounded local qualification. Production readiness remains unestablished. See the [current identity and gate record](release-candidate-i/INTEGRATION.md).
+Scope covers the current published **RC II** experimental development baseline (RC I remains a separate historical candidate) and its bounded local qualification. Production readiness remains unestablished. See `docs/hardening/HANDOFF.md` and the current identity/gate record `docs/hardening/release-candidate-ii/README.md`. RC I records under `release-candidate-i/` are historical.
 
 ## Native and operational limitations
 
@@ -20,7 +20,7 @@ Original four-hour final live diagnostic was saved only for node0. Independent n
 
 Separate-host private deployment is BLOCKED. Independent operator reproduction and external technical/security review are outstanding. Local processes/containers, internal model review and independent arithmetic implementation are not external audits. Advisory scans are time/database scoped and not exhaustive. Container base digests are pinned in the prepared recipe; apk package repositories remain build supply-chain inputs, so full OCI layer reproducibility is not claimed.
 
-No new commit/tag, pushed code, published package/image/site, external host, public testnet, grant submission or solicitation is authorized here. The security reporting channel needs owner approval/configuration before public outreach. GitHub private vulnerability reporting was confirmed disabled.
+No new commit/tag, pushed code, published package/image/site, external host, public testnet, grant submission or solicitation is authorized here. The security reporting channel needs owner triage confirmation before public outreach. GitHub private vulnerability reporting was re-checked on 2026-11-28 via authenticated `gh api repos/palaseus/Adrenochain/private-vulnerability-reporting` returning `{"enabled":true}`, matching `SECURITY.md`; it is not proof of triage/notification monitoring, and no external security review is claimed.
 
 ## Economic and research boundaries
 

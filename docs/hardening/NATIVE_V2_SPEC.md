@@ -74,7 +74,7 @@ A connection that never sees a magic still fails closed. A V2 node opening a fro
 
 V1 signatures authorize V1 transactions. V2 signatures authorize the `ADRENOCHAIN_AUTH_V2` digest, which includes the V2 network digest. A signature over one network does not authorize the other. `TestNativeV2RejectsTheOtherProfile` covers both directions and both store openings.
 
-`cmd/gochain` is unchanged. The frozen executable is unchanged. Starting the frozen binary still builds the development network.
+`cmd/gochain` adds no Native V2 consensus rule; Native V1 defaults are unchanged. **Default profile is Native V1 devnet.** The pinned frozen **RC I** executable (`207b9d92260ba77eb228539a83e70e5a9c22fe21`, SHA-256 `ba764c47a61266fc4805dfb0a70fd9017d27597c6aae289aa690c145a6c37b64`) builds the **Native V1** development network when started with no `--network`, **and** supports **opt-in** `--network native-v2` (separate experimental Native V2 network, digest `cc4fbce6d50a8ffeaefb1966c72d0eda31338dce3acd0b327a14d8c7dc31627c`; `pkg/nativev2` is present in that pinned tree). `cmd/gochain` `Protocol` line prints `adrenochain-native-v2` for native-v2 and `native-v1` otherwise; persisted `network-profile.txt` records `protocol=adrenochain-native-v2`. Native V2 qualification evidence is in `release-candidate-i/REVIEW.md` + `release-candidate-i/OPERATOR.md` + `evidence/`, not `release-candidate-i/INTEGRATION.md`. No network identifier, transaction format, genesis, or encoding is changed.
 
 ## 3. Typed outputs
 

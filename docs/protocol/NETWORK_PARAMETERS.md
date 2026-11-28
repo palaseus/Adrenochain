@@ -1,6 +1,6 @@
 # Network parameters
 
-Source of the defaults: `pkg/config/init.go` `DefaultSystemConfig`, copied by `consensus.DefaultConsensusConfig` and `chain.DefaultChainConfig`.
+Source of these native defaults: `consensus.DefaultConsensusConfig` (`pkg/consensus`) and `chain.DefaultChainConfig` (`pkg/chain`). **Not every key in `pkg/config.DefaultSystemConfig` (`pkg/config/init.go`) is read by the native node.** Non-consensus operational keys (`RPCListenAddr`, `api.*`, `PruningEnabled`, `FinalityDepth`, `CheckpointInterval`, `MaxReorgDepth`, `MiningEnabled`, `ChainID`, `MaxBlockSize` placeholder, DeFi/`defi.*`, monitoring, storage, `GasPriceOracleURL`, etc.) either are non-consensus or are **unused by `cmd/gochain` native execution** and have no effect; `defi.*` in particular is unread/unsupported. `MaxBlockSize` (1 MiB) is `pkg/block.MaxBlockSize`, enforced by `AddBlock`. Only the parameters below plus monetary policy feed `NetworkDigest`; `FinalityDepth`/`CheckpointInterval`/`MaxReorgDepth` are not consensus.
 
 | Name | Default | Consensus effect |
 | --- | --- | --- |
@@ -13,10 +13,10 @@ Source of the defaults: `pkg/config/init.go` `DefaultSystemConfig`, copied by `c
 | CheckpointInterval | 262974 | Not automatically enforced. Not in `NetworkDigest` |
 | GenesisBlockReward | 5 | Must match the policy allocation when non-zero. It is not the post-genesis subsidy |
 | DevNetInitialSubsidy | 1000000 | Post-genesis subsidy of `adrenochain-devnet-monetary-v1`. Not production policy |
-| MaxBlockSize | 1048576 | `AddBlock` rejects larger blocks |
-| MaxReorgDepth | 10 | `CleanupMemory` only |
+| MaxBlockSize | 1048576 | `AddBlock` rejects larger blocks. Source `pkg/block.MaxBlockSize`, not `pkg/config` |
+| MaxReorgDepth | 10 | `CleanupMemory` only; `CleanupMemory` is disabled/no-op; not fork choice |
 
-There is no committed network magic or port in the header. CLI `--network` does not select a different genesis. The genesis previous hash is `NetworkDigest` (monetary canonical bytes plus target time, interval, min difficulty, max difficulty, and the factor rational). Reusing a data directory from an older rule fails `NewChain` and does not delete the files. A development chain and any future network with different parameters must use separate data directories.
+There is no committed network magic or port in the header. CLI `--network` for Native V1 profiles does not by itself select a different monetary policy; `--network native-v2` selects a **separate experimental Native V2 profile** with `nativev2.Policy()`, `nativev2.ProtocolID`, its own `NetworkDigest`, and rejects consensus overrides. Native V1 and Native V2 use separate data directories. The genesis previous hash is `NetworkDigest` (monetary canonical bytes plus target time, interval, min difficulty, max difficulty, and the factor rational). Reusing a data directory from an older rule fails `NewChain` and does not delete the files. A development chain and any future network with different parameters must use separate data directories.
 
 P2P defaults in the same config: listen port -1 (the node flag overrides this), mDNS on, relay off, 50 peers, 30s connection timeout. Authenticated libp2p transport does not validate blocks. `cmd/gochain` still passes received blocks to `Chain.AddBlock`.
 

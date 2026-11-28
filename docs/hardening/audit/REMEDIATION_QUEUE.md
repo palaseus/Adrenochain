@@ -1,8 +1,8 @@
 # Remediation queue
 
-No item in this queue was applied. The endurance unit was still running. Consensus rules, monetary policy, Native V2 encoding, the frozen executable, and the live store stay as they are.
+Original snapshot (unmodified history): at pinned audit base `e852f5a` no item in this queue was applied and the 24h endurance unit was still running. **Superseded for current disposition by the dated remediation record `docs/hardening/REMEDIATION_DISPOSITION_I.md`.** Consensus rules, monetary policy, Native V2 encoding, the frozen executable, and the live store are not changed. Native V2 is a separate experimental published profile, not a consensus change to Native V1.
 
-Do not start XXIII. Do not merge `continuation-xxii-b`, XIII, or XIV. Do not replace a simulator with a new cryptographic design during cleanup.
+Do not start XXIII. Do not merge `continuation-xxii-b`, XIII, or XIV. Do not replace a simulator with a new cryptographic design during cleanup. Research remediations below are fail-closed cleanups in unwired packages; they are not native consensus changes and do not wire research packages into `cmd/gochain`.
 
 ## Now, without a protocol change
 
