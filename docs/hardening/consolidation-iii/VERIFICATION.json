@@ -1,0 +1,75 @@
+{
+  "phase": "pre_commit",
+  "result": "PASS",
+  "qualified_source_sha256": "fff1e20612ad0f649a5c1b0f7a621a799bb78a26767736e06bf1d4f93c3e9a3d",
+  "qualified_native_binary_sha256": "f52e32803661c56fc138fb3783ed18343aadbdd96ec7aa88650b56d448871f12",
+  "toolchain": "go1.26.11 linux/amd64",
+  "checks": {
+    "inherited-evidence": {
+      "command": "python3 /media/genius/INTERNAL\\ SSD/adreno-consolidation-iii-evidence/evidence-review.py /media/genius/INTERNAL\\ SSD/adreno-consolidation-iii-evidence",
+      "exit": 0,
+      "result": "PASS",
+      "log": "../adreno-consolidation-iii-evidence/inherited-evidence.log"
+    },
+    "staged-whitespace": {
+      "command": "git diff --cached --check",
+      "exit": 0,
+      "result": "PASS",
+      "log": "../adreno-consolidation-iii-evidence/staged-whitespace.log"
+    },
+    "formatting": {
+      "command": "bash -o pipefail -c git\\ diff\\ --cached\\ --name-only\\ --diff-filter=AM\\ -z\\ --\\ \\\"\\*.go\\\"\\ \\|\\ xargs\\ -0\\ -r\\ gofmt\\ -l",
+      "exit": 0,
+      "result": "PASS",
+      "log": "../adreno-consolidation-iii-evidence/formatting.log"
+    },
+    "module-verification": {
+      "command": "go mod verify",
+      "exit": 0,
+      "result": "PASS",
+      "log": "../adreno-consolidation-iii-evidence/module-verification.log"
+    },
+    "dependencies": {
+      "command": "go list -mod=readonly -m all",
+      "exit": 0,
+      "result": "PASS",
+      "log": "../adreno-consolidation-iii-evidence/dependencies.log"
+    },
+    "native-build": {
+      "command": "env CGO_ENABLED=0 go build -mod=readonly -buildvcs=false -trimpath -o /media/genius/INTERNAL\\ SSD/adreno-consolidation-iii-evidence/precommit-gochain ./cmd/gochain",
+      "exit": 0,
+      "result": "PASS",
+      "log": "../adreno-consolidation-iii-evidence/native-build.log"
+    },
+    "native-identity": {
+      "command": "cmp /media/genius/INTERNAL\\ SSD/adreno-consolidation-iii-evidence/precommit-gochain ../adreno-consolidation-i-evidence/gochain",
+      "exit": 0,
+      "result": "PASS",
+      "log": "../adreno-consolidation-iii-evidence/native-identity.log"
+    },
+    "test-normal": {
+      "command": "go test -mod=readonly -p 4 ./... -count=1 -timeout 30m",
+      "exit": 0,
+      "result": "PASS",
+      "log": "../adreno-consolidation-iii-evidence/test-normal.log"
+    },
+    "test-race": {
+      "command": "env CGO_ENABLED=1 go test -mod=readonly -p 4 -race ./... -count=1 -timeout 40m",
+      "exit": 0,
+      "result": "PASS",
+      "log": "../adreno-consolidation-iii-evidence/test-race.log"
+    },
+    "final-doc-links": {
+      "command": "python3 /media/genius/INTERNAL\\ SSD/adreno-consolidation-iii-evidence/check-links.py",
+      "exit": 0,
+      "result": "PASS",
+      "log": "../adreno-consolidation-iii-evidence/final-doc-links.log"
+    }
+  },
+  "historical_9999": {
+    "driver_exit": 2,
+    "driver_result": "HARNESS_SMOKE",
+    "independent_reconciliation_exit": 0
+  },
+  "post_commit_record": "../adreno-consolidation-iii-evidence/CLOSEOUT.json"
+}

@@ -13,6 +13,7 @@ import (
 
 	"github.com/btcsuite/btcd/btcec/v2"
 	"github.com/palaseus/adrenochain/pkg/block"
+	"github.com/palaseus/adrenochain/pkg/nativev2"
 )
 
 // UTXOSet represents the set of unspent transaction outputs
@@ -28,7 +29,12 @@ type UTXOSet struct {
 	// sealed is set on the chain's live set. ApplyBlock refuses a sealed set.
 	// ProcessBlock remains the checked mutation path. Clones are not sealed.
 	sealed bool
+	// profile selects Native V2 validation. Zero is the frozen V1 profile.
+	// Clones and Restore copies keep it. V1 chains never set it.
+	profile uint8
 }
+
+const profileNativeV2 uint8 = 1
 
 // UTXO represents an unspent transaction output
 type UTXO struct {
@@ -85,6 +91,28 @@ func (us *UTXOSet) SetBlockGuard(guard func(*block.Block) error) {
 	us.mu.Lock()
 	us.blockGuard = guard
 	us.mu.Unlock()
+}
+
+// EnableNativeV2 selects the Native V2 validation profile.
+// The frozen V1 profile is the zero value. Chain sets this only when the
+// monetary policy name is the V2 profile.
+func (us *UTXOSet) EnableNativeV2() {
+	if us == nil {
+		return
+	}
+	us.mu.Lock()
+	us.profile = profileNativeV2
+	us.mu.Unlock()
+}
+
+// NativeV2 reports whether this set uses the Native V2 profile.
+func (us *UTXOSet) NativeV2() bool {
+	if us == nil {
+		return false
+	}
+	us.mu.RLock()
+	defer us.mu.RUnlock()
+	return us.profile == profileNativeV2
 }
 
 // NetworkID returns a copy of the bound identity, or nil when unset.
@@ -268,18 +296,18 @@ func (us *UTXOSet) ApplyBlock(block *block.Block) error {
 	return us.mutateBlock(block)
 }
 
-func (us *UTXOSet) mutateBlock(block *block.Block) error {
-	if block == nil {
+func (us *UTXOSet) mutateBlock(applied *block.Block) error {
+	if applied == nil {
 		return fmt.Errorf("block is nil")
 	}
-	if block.Header == nil {
+	if applied.Header == nil {
 		return fmt.Errorf("block header is nil")
 	}
 
 	us.mu.Lock()
 	defer us.mu.Unlock()
 
-	for _, tx := range block.Transactions {
+	for _, tx := range applied.Transactions {
 		if err := validateAmounts(tx); err != nil {
 			return err
 		}
@@ -311,15 +339,36 @@ func (us *UTXOSet) mutateBlock(block *block.Block) error {
 			}
 		}
 	}
-	for _, tx := range block.Transactions {
+	for _, tx := range applied.Transactions {
+		id, err := us.outputIdentity(tx)
+		if err != nil {
+			for key, old := range undoUTXOs {
+				if old == nil {
+					delete(us.utxos, key)
+				} else {
+					us.utxos[key] = old
+				}
+			}
+			for address, old := range undoBalances {
+				if old.exists {
+					us.balances[address] = old.value
+				} else {
+					delete(us.balances, address)
+				}
+			}
+			return err
+		}
 		for _, input := range tx.Inputs {
 			rememberUTXO(input.PrevTxHash, input.PrevTxIndex)
 		}
 		for i, output := range tx.Outputs {
-			rememberUTXO(tx.Hash, uint32(i))
+			if us.profile == profileNativeV2 && block.IsNativeV2DataScript(output.ScriptPubKey) {
+				continue
+			}
+			rememberUTXO(id, uint32(i))
 			rememberBalance(us.extractAddress(output.ScriptPubKey))
 		}
-		if err := us.processTransaction(tx, block.Header.Height); err != nil {
+		if err := us.processTransaction(tx, applied.Header.Height); err != nil {
 			for key, old := range undoUTXOs {
 				if old == nil {
 					delete(us.utxos, key)
@@ -343,6 +392,10 @@ func (us *UTXOSet) mutateBlock(block *block.Block) error {
 
 // processTransaction processes a single transaction
 func (us *UTXOSet) processTransaction(tx *block.Transaction, height uint64) error {
+	outpoint, err := us.outputIdentity(tx)
+	if err != nil {
+		return err
+	}
 	// Remove spent inputs
 	for _, input := range tx.Inputs {
 		// Skip coinbase transactions (they have no inputs)
@@ -354,8 +407,16 @@ func (us *UTXOSet) processTransaction(tx *block.Transaction, height uint64) erro
 		us.removeUTXO(input.PrevTxHash, input.PrevTxIndex)
 	}
 
-	// Add new outputs
+	// Add new outputs. Native V2 data carriers are not spendable.
 	for i, output := range tx.Outputs {
+		if us.profile == profileNativeV2 && block.IsNativeV2DataScript(output.ScriptPubKey) {
+			continue
+		}
+		if us.profile == profileNativeV2 {
+			if _, err := nativev2.DecodeLock(output.ScriptPubKey, output.Value); err != nil {
+				return err
+			}
+		}
 		// Determine if this is a coinbase transaction
 		isCoinbase := len(tx.Inputs) == 0
 
@@ -363,7 +424,7 @@ func (us *UTXOSet) processTransaction(tx *block.Transaction, height uint64) erro
 		address := us.extractAddress(output.ScriptPubKey)
 
 		utxo := &UTXO{
-			TxHash:       tx.Hash,
+			TxHash:       append([]byte(nil), outpoint...),
 			TxIndex:      uint32(i),
 			Value:        output.Value,
 			ScriptPubKey: output.ScriptPubKey,
@@ -372,8 +433,11 @@ func (us *UTXOSet) processTransaction(tx *block.Transaction, height uint64) erro
 			Height:       height,
 		}
 
+		if us.profile == profileNativeV2 && us.utxos[us.makeKey(outpoint, uint32(i))] != nil {
+			return fmt.Errorf("output identity already exists")
+		}
 		balance := us.balances[address]
-		if old := us.utxos[us.makeKey(tx.Hash, uint32(i))]; old != nil && old.Address == address {
+		if old := us.utxos[us.makeKey(outpoint, uint32(i))]; old != nil && old.Address == address {
 			balance -= old.Value
 		}
 		if output.Value > math.MaxUint64-balance {
@@ -391,6 +455,9 @@ func (us *UTXOSet) processTransaction(tx *block.Transaction, height uint64) erro
 // Note: This method treats transactions with no inputs as potentially valid (coinbase-like),
 // but for strict validation in block context, use ValidateTransactionInBlock.
 func (us *UTXOSet) ValidateTransaction(tx *block.Transaction) error {
+	if us.NativeV2() {
+		return us.validateNativeV2(tx, tx != nil && len(tx.Inputs) == 0)
+	}
 	if err := validateAmounts(tx); err != nil {
 		return err
 	}
@@ -613,6 +680,10 @@ func (us *UTXOSet) ValidateTransactionInBlock(tx *block.Transaction, block *bloc
 	}
 	if txIndex < 0 || txIndex >= len(block.Transactions) {
 		return fmt.Errorf("transaction index %d out of bounds for block with %d transactions", txIndex, len(block.Transactions))
+	}
+	if us.NativeV2() {
+		isCoinbase := txIndex == 0 && tx == block.Transactions[0]
+		return us.validateNativeV2(tx, isCoinbase)
 	}
 
 	// Check if this is a coinbase transaction (first transaction in block)
@@ -977,7 +1048,7 @@ func validateAmounts(tx *block.Transaction) error {
 		if output == nil {
 			return fmt.Errorf("output %d is nil", i)
 		}
-		if output.Value == 0 && len(tx.Inputs) != 0 {
+		if output.Value == 0 && len(tx.Inputs) != 0 && !block.IsNativeV2DataScript(output.ScriptPubKey) {
 			return fmt.Errorf("output %d has zero value", i)
 		}
 		if len(output.ScriptPubKey) == 0 {
@@ -991,14 +1062,44 @@ func validateAmounts(tx *block.Transaction) error {
 	return nil
 }
 
+// RejectDuplicateIntents rejects two native-v2 transactions in one block that
+// share an IntentID. It does not spend outputs. Callers run it before fee
+// accounting so a repeated intent is not reported as a missing input.
+func (us *UTXOSet) RejectDuplicateIntents(txs []*block.Transaction) error {
+	if us == nil || !us.NativeV2() {
+		return nil
+	}
+	seen := make(map[string]struct{}, len(txs))
+	for i, tx := range txs {
+		id, err := us.outputIdentity(tx)
+		if err != nil {
+			return fmt.Errorf("transaction %d: %w", i, err)
+		}
+		if _, ok := seen[string(id)]; ok {
+			return fmt.Errorf("transaction %d: duplicate intent identifier", i)
+		}
+		seen[string(id)] = struct{}{}
+	}
+	return nil
+}
+
 // ValidateBlockTransactions checks transactions against a temporary state in block order.
 // This permits spending an earlier output and rejects spending it twice in one block.
 func (us *UTXOSet) ValidateBlockTransactions(b *block.Block) error {
 	if b == nil || b.Header == nil {
 		return fmt.Errorf("block or header is nil")
 	}
-	staged := us.snapshot()
+	return us.validationSnapshot(b).validateTransactions(b)
+}
+
+func (staged *UTXOSet) validateTransactions(b *block.Block) error {
+	if staged.profile == profileNativeV2 {
+		if err := nativev2.BlockBudget(b.Transactions); err != nil {
+			return err
+		}
+	}
 	seen := make(map[string]bool)
+	intents := make(map[string]bool)
 	for i, tx := range b.Transactions {
 		if err := tx.IsValid(); err != nil {
 			return fmt.Errorf("transaction %d: %w", i, err)
@@ -1008,11 +1109,28 @@ func (us *UTXOSet) ValidateBlockTransactions(b *block.Block) error {
 			return fmt.Errorf("duplicate transaction %x", tx.Hash)
 		}
 		seen[key] = true
+		if staged.profile == profileNativeV2 {
+			id, idErr := staged.outputIdentity(tx)
+			if idErr != nil {
+				return fmt.Errorf("transaction %d: %w", i, idErr)
+			}
+			if intents[string(id)] {
+				return fmt.Errorf("transaction %d: duplicate intent identifier", i)
+			}
+			intents[string(id)] = true
+		}
 		if err := staged.ValidateTransactionInBlock(tx, b, i); err != nil {
 			return fmt.Errorf("transaction %d: %w", i, err)
 		}
-		for j := range tx.Outputs {
-			if staged.GetUTXO(tx.Hash, uint32(j)) != nil {
+		id, err := staged.outputIdentity(tx)
+		if err != nil {
+			return err
+		}
+		for j, output := range tx.Outputs {
+			if staged.profile == profileNativeV2 && block.IsNativeV2DataScript(output.ScriptPubKey) {
+				continue
+			}
+			if staged.GetUTXO(id, uint32(j)) != nil {
 				return fmt.Errorf("transaction overwrites unspent output")
 			}
 		}
@@ -1021,6 +1139,35 @@ func (us *UTXOSet) ValidateBlockTransactions(b *block.Block) error {
 		}
 	}
 	return nil
+}
+
+// validationSnapshot projects the Native V1 state read by coinbase-only validation.
+// Other blocks retain a full snapshot for ordered spends and authorization.
+func (us *UTXOSet) validationSnapshot(b *block.Block) *UTXOSet {
+	if len(b.Transactions) != 1 || b.Transactions[0] == nil || len(b.Transactions[0].Inputs) != 0 {
+		return us.snapshot()
+	}
+	tx := b.Transactions[0]
+	staged := NewUTXOSet()
+	us.mu.RLock()
+	if us.profile != 0 {
+		us.mu.RUnlock()
+		return us.snapshot()
+	}
+	defer us.mu.RUnlock()
+	staged.networkID = append([]byte(nil), us.networkID...)
+	for i, output := range tx.Outputs {
+		if output == nil {
+			continue // The common validator rejects malformed output before use.
+		}
+		key := us.makeKey(tx.Hash, uint32(i))
+		if existing := us.utxos[key]; existing != nil {
+			staged.utxos[key] = cloneUTXO(existing)
+		}
+		address := us.extractAddress(output.ScriptPubKey)
+		staged.balances[address] = us.balances[address]
+	}
+	return staged
 }
 
 // Clone returns a deep copy of the set. Callers can replay or discard it
@@ -1047,6 +1194,7 @@ func (us *UTXOSet) Restore(src *UTXOSet) {
 		us.balances[key] = value
 	}
 	us.networkID = append([]byte(nil), src.networkID...)
+	us.profile = src.profile
 }
 
 func (us *UTXOSet) snapshot() *UTXOSet {
@@ -1060,7 +1208,54 @@ func (us *UTXOSet) snapshot() *UTXOSet {
 		copy.balances[key] = value
 	}
 	copy.networkID = append([]byte(nil), us.networkID...)
+	copy.profile = us.profile
 	return copy
+}
+
+func (us *UTXOSet) outputIdentity(tx *block.Transaction) ([]byte, error) {
+	if tx == nil {
+		return nil, fmt.Errorf("transaction is nil")
+	}
+	if us.profile != profileNativeV2 {
+		if len(tx.Hash) == 0 {
+			return nil, fmt.Errorf("transaction hash is empty")
+		}
+		return tx.Hash, nil
+	}
+	id, err := nativev2.IntentOf(us.networkID, tx)
+	if err != nil {
+		return nil, err
+	}
+	return id[:], nil
+}
+
+func (us *UTXOSet) validateNativeV2(tx *block.Transaction, coinbase bool) error {
+	if tx == nil {
+		return fmt.Errorf("transaction is nil")
+	}
+	if err := tx.IsValid(); err != nil {
+		return err
+	}
+	if !bytes.Equal(tx.Hash, tx.CalculateHash()) {
+		return fmt.Errorf("transaction hash is not canonical")
+	}
+	network := us.NetworkID()
+	if coinbase {
+		if len(tx.Inputs) != 0 {
+			return fmt.Errorf("coinbase transaction should have no inputs")
+		}
+		return nativev2.ValidateCoinbase(network, tx)
+	}
+	if len(tx.Inputs) == 0 || len(tx.Outputs) == 0 {
+		return fmt.Errorf("regular transaction must have inputs and outputs")
+	}
+	return nativev2.ValidateSpend(network, tx, func(prev []byte, index uint32) (nativev2.Coin, bool) {
+		coin := us.GetUTXO(prev, index)
+		if coin == nil {
+			return nativev2.Coin{}, false
+		}
+		return nativev2.Coin{Value: coin.Value, Script: append([]byte(nil), coin.ScriptPubKey...)}, true
+	})
 }
 
 // TransactionSignatureHash is the per-input signing digest.

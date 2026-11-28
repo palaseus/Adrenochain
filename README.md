@@ -1,18 +1,18 @@
 # Adrenochain
 
-Adrenochain is an experimental blockchain written in Go. Each native node verifies proof of work, validates signed transactions against its own unspent transaction outputs (UTXOs), and maintains its own copy of the ledger. Among valid histories, the node follows the one with the most accumulated work. Equal work leaves the current tip in place. Confirmations can be reversed by a reorganization.
+Adrenochain is an experimental Layer 1 blockchain written in Go. Development emphasizes independent verification, security, post-quantum and hybrid authorization, document integrity, and resilient distributed systems. Each native node verifies proof of work, validates signed transactions against its own unspent transaction outputs (UTXOs), and maintains its own copy of the ledger. Among valid histories, the node follows the one with the most accumulated work. Equal work leaves the current tip in place. Confirmations can be reversed by a reorganization.
 
-**Status:** Experimental release candidate · `0.8.0-dev` · protocol `native-v1` · unreleased. Linux amd64 is the verified runtime. Linux arm64 has been cross-compiled and still needs runtime qualification. Production readiness has not been established.
+**Status** Experimental development baseline · `0.8.0-dev` · Native V1 and opt-in Native V2 · Linux amd64. Public-testnet and production readiness remain unestablished.
 
 ## Run a local node
 
-You need Linux amd64, a C compiler, and Go with toolchain selection enabled. Run these commands from the repository root:
+You need Linux amd64 and Go with toolchain selection enabled. Race tests also require a C compiler. Run these commands from the repository root:
 
 ```bash
 export GOTOOLCHAIN=go1.26.11
 go mod verify
 mkdir -p bin
-CGO_ENABLED=1 go build -trimpath -buildvcs=false -o bin/adrenochain ./cmd/gochain
+CGO_ENABLED=0 go build -mod=readonly -trimpath -buildvcs=false -o bin/adrenochain ./cmd/gochain
 
 state_dir=$(mktemp -d "${TMPDIR:-/tmp}/adreno-node.XXXXXX")
 printf 'api:\n  enabled: false\n' > "$state_dir/local.yaml"
@@ -32,21 +32,23 @@ This starts an isolated node with mining off. The diagnostic shows its local tip
 
 For signed test transactions, build `./cmd/devnet-txwork` and follow the [wallet and transaction guide](docs/hardening/TESTNET_TOOLING.md). Keys stay local, signatures are bound to the selected network, and the faucet spends existing test funds. Development coins have no monetary value. For a three-node run with competing histories and recovery, use the [local demonstration](docs/hardening/DEMONSTRATION.md).
 
-## What has been verified
+## Native profiles and qualification
 
-| Evidence | Result |
-| --- | --- |
-| [Four-hour transactional run](docs/hardening/FOUR_HOUR_FINAL.md) | Three nodes on one host, separate stores and identities, 14,402 steady seconds, 6,001 accepted workload transactions, and 5,998 canonical after drain. Three had transaction-specific contextual rejections. Every accepted workload transaction was accounted for. |
-| [Independent monetary reconstruction](docs/hardening/FOUR_HOUR_FINAL.md#independent-monetary-and-protocol-replay) | Python independently replayed 539 canonical blocks from each stopped store and matched the reconstructed UTXOs. Final supply was 538,000,005 test units across 6,538 UTXOs. The reference uses separate code and was developed within the same engineering program. |
-| [Build and test record](docs/hardening/RELEASE_ENGINEERING.md) | The frozen native and workload binaries matched across two local source reconstructions. Recorded checks include Go tests and race tests, protocol vectors, bounded fuzzing, and advisory scans. |
+- **Native V1** remains the default `devnet` profile. The `custom` profile is for controlled experiments with explicitly configured parameters. See the [Native V1 consensus rules](docs/protocol/CONSENSUS_RULES.md).
+- **Native V2** is a separate experimental network selected with `--network native-v2`. It supports classical, ML-DSA-65, and hybrid AND authorization, stable intent-based outpoints, and document commitment carriers. It uses its own configured genesis and authorization rules. See the [Native V2 specification](docs/hardening/NATIVE_V2_SPEC.md).
+- **Incremental synchronization** uses bounded pages and persistent hash-anchored progress. The retained-history qualification exercised native late join and restart through height 10,301 with independently reconstructed state. Those histories contain only coinbase transactions.
 
-The endurance result covers one machine and one custom network profile. It establishes neither public-network throughput nor independent operation. See the [extended qualification record](docs/hardening/CONTINUATION_XII.md#b-endurance) for the 24-hour run. External review and independently operated multi-host qualification remain outstanding.
+Separate-process localhost profiles verified relay, confirmation, reorganization, restart, and capacity accounting. Displaced or evicted transactions may remain undelivered. Independent replay checked classical signatures and a separate ML-DSA implementation verified canonical and alternative-witness inputs. The hybrid checks apply to transaction authorization. Network-wide quantum resistance remains unestablished.
 
-## Where the native node stops
+Document commitments bind supplied bytes to a digest. Transaction inclusion can link a commitment to a validated chain. Authorship, truth, identity, legal authenticity, and trusted time require separate evidence.
 
-The native scope covers proof of work, network-bound authorization, monetary rules, reorganizations, mempool reconciliation, file-store recovery, explicit peers, and local inspection. The frozen history-sync server stops serving history above height 10,000. The [paging research](research/work-sync/README.md) passed synthetic tests beyond that boundary. Native late-join and restart recovery at those heights are still unqualified. The [difficulty research](research/consensus-performance/REPORT.md) records long block gaps in the four-hour profile and compares alternatives outside the native protocol.
+[Qualification and reproducibility record](docs/hardening/consolidation-iii/INTEGRATION.md) · [Capability matrix](docs/hardening/CAPABILITY_MATRIX.md)
 
-Smart contracts, alternative consensus, bridges, decentralized finance, and other experimental packages sit outside the native release scope. See the [capability matrix](docs/hardening/CAPABILITY_MATRIX.md) for the full boundary.
+## Limits
+
+Public-network behavior and transaction-heavy historical sync still require qualification. Advisory scans and reproducible builds provide specific evidence about the examined software and build process. Production security remains unestablished. The historical 24-hour endurance run failed transaction accounting. The earlier bounded four-hour run remains separately documented. [Historical bounded result](docs/hardening/FOUR_HOUR_FINAL.md)
+
+Native storage uses the file-backed implementation. Schema 2 and the P02/P03 transactional publication decisions remain deferred. Smart contracts, bridges, decentralized finance, alternative consensus, and other research packages remain outside the native capability boundary.
 
 ## Source and review
 

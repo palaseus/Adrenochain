@@ -1,6 +1,6 @@
 # Document commitment version 1
 
-This construction is not a consensus rule. It does not change transaction identifiers, block hashes, or proof of work. `pkg/pdf` version 1 is a different commitment and is unchanged. Its frozen digest remains `1852cf8a9eea66618da9f9f9c0a6aa4d32cd45afd8230c4dd8909f138d115121`.
+This document specifies the byte commitment. Native V2 can carry the resulting digest as a [document anchor](../hardening/NATIVE_V2_SPEC.md). Native V1 has no consensus document carrier. It does not change transaction identifiers, block hashes, or proof of work. `pkg/pdf` version 1 is a different commitment and is unchanged. Its frozen digest remains `1852cf8a9eea66618da9f9f9c0a6aa4d32cd45afd8230c4dd8909f138d115121`.
 
 ## Commitment
 

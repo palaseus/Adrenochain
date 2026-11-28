@@ -6,6 +6,7 @@ toolchain go1.26.11
 
 require (
 	github.com/btcsuite/btcd/btcec/v2 v2.3.5
+	github.com/cloudflare/circl v1.6.5
 	github.com/decred/dcrd/dcrec/secp256k1/v4 v4.4.1
 	github.com/google/uuid v1.6.0
 	github.com/gorilla/mux v1.8.1

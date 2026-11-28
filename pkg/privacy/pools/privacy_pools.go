@@ -468,15 +468,6 @@ func (pp *PrivacyPools) JoinPool(
 	// Generate input commitment
 	inputCommitment := generateCommitment(amount.Bytes(), address)
 
-	// Generate ZK proof
-	zkProver := security.NewZKProver(pp.Config.ZKProofType)
-	statement := []byte(fmt.Sprintf("%s:%s:%s", poolID, address, amount.String()))
-	witness := []byte(fmt.Sprintf("%s", address))
-	zkProof, err := zkProver.GenerateProof(statement, witness)
-	if err != nil {
-		return nil, fmt.Errorf("failed to generate ZK proof: %v", err)
-	}
-
 	participant := &Participant{
 		ID:               generateParticipantID(),
 		PoolID:           poolID,
@@ -487,7 +478,7 @@ func (pp *PrivacyPools) JoinPool(
 		OutputCommitment: inputCommitment, // Initially same as input
 		JoinedAt:         time.Now(),
 		Status:           ParticipantStatusActive,
-		ZKProof:          zkProof,
+		ZKProof:          nil,
 		Metadata:         metadata,
 	}
 
@@ -539,15 +530,6 @@ func (pp *PrivacyPools) StartMixingRound(poolID string) (*MixingRound, error) {
 		return nil, fmt.Errorf("insufficient participants: %d < %d", len(participants), pool.MinParticipants)
 	}
 
-	// Generate ZK proof for the mixing round
-	zkProver := security.NewZKProver(pp.Config.ZKProofType)
-	statement := []byte(fmt.Sprintf("%s:%s", poolID, totalAmount.String()))
-	witness := []byte(fmt.Sprintf("%d", len(participants)))
-	zkProof, err := zkProver.GenerateProof(statement, witness)
-	if err != nil {
-		return nil, fmt.Errorf("failed to generate ZK proof: %v", err)
-	}
-
 	mixingRound := &MixingRound{
 		RoundID:       generateMixingRoundID(),
 		PoolID:        poolID,
@@ -556,7 +538,7 @@ func (pp *PrivacyPools) StartMixingRound(poolID string) (*MixingRound, error) {
 		OutputAmounts: make(map[string]*big.Int),
 		StartTime:     time.Now(),
 		Status:        MixingRoundStatusCollecting,
-		ZKProof:       zkProof,
+		ZKProof:       nil,
 		Metadata:      make(map[string]interface{}),
 	}
 
@@ -659,22 +641,13 @@ func (pp *PrivacyPools) CreateSelectiveDisclosure(
 		return nil, fmt.Errorf("participant does not belong to pool: %s", poolID)
 	}
 
-	// Generate ZK proof for the disclosure
-	zkProver := security.NewZKProver(pp.Config.ZKProofType)
-	statement := []byte(fmt.Sprintf("%s:%s:%s", poolID, participantID, disclosureType.String()))
-	witness := data
-	zkProof, err := zkProver.GenerateProof(statement, witness)
-	if err != nil {
-		return nil, fmt.Errorf("failed to generate ZK proof: %v", err)
-	}
-
 	disclosure := &SelectiveDisclosure{
 		ID:             generateDisclosureID(),
 		PoolID:         poolID,
 		ParticipantID:  participantID,
 		DisclosureType: disclosureType,
 		DisclosedData:  data,
-		Proof:          zkProof,
+		Proof:          nil,
 		CreatedAt:      time.Now(),
 		ExpiresAt:      expiresAt,
 		Status:         DisclosureStatusPending,
@@ -705,22 +678,8 @@ func (pp *PrivacyPools) ValidateDisclosure(disclosureID string) error {
 		return fmt.Errorf("disclosure has expired")
 	}
 
-	// Verify ZK proof
-	zkVerifier := security.NewZKVerifier(pp.Config.ZKProofType)
-	statement := []byte(fmt.Sprintf("%s:%s:%s", disclosure.PoolID, disclosure.ParticipantID, disclosure.DisclosureType.String()))
-	valid, err := zkVerifier.VerifyProof(disclosure.Proof, statement)
-	if err != nil {
-		disclosure.Status = DisclosureStatusExpired
-		return fmt.Errorf("ZK proof verification failed: %v", err)
-	}
-
-	if !valid {
-		disclosure.Status = DisclosureStatusExpired
-		return fmt.Errorf("invalid ZK proof")
-	}
-
-	disclosure.Status = DisclosureStatusValidated
-	return nil
+	disclosure.Status = DisclosureStatusExpired
+	return fmt.Errorf("disclosure proof rejected: %w", security.ErrPlaceholder)
 }
 
 // GetPool retrieves a pool by ID

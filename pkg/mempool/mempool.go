@@ -17,6 +17,7 @@ import (
 type Mempool struct {
 	lifecycle         func(LifecycleEvent)
 	lifecycleSequence uint64
+	publication       func() error
 	mu                sync.RWMutex                 // mu protects concurrent access to mempool fields.
 	transactions      map[string]*TransactionEntry // transactions stores all transactions in the mempool, keyed by hash.
 	byFee             *TransactionHeapMin          // byFee is a min-heap for transactions, ordered by fee rate (lowest first).
@@ -32,7 +33,8 @@ type Mempool struct {
 // TransactionEntry wraps a transaction with metadata used for mempool management.
 type TransactionEntry struct {
 	Transaction *block.Transaction // Transaction is the actual blockchain transaction.
-	FeeRate     uint64             // FeeRate is the transaction fee per byte.
+	Fee         uint64             // Fee is the authoritative input-minus-output value, or the declared fee in test mode.
+	FeeRate     uint64             // FeeRate is Fee divided by Size. Ordering uses the exact Fee and Size.
 	Size        uint64             // Size is the approximate size of the transaction in bytes.
 	Timestamp   time.Time          // Timestamp is when the transaction was added to the mempool.
 	feeIndex    int
@@ -92,6 +94,14 @@ func NewMempool(config *MempoolConfig) *Mempool {
 	return mp
 }
 
+// SetPublicationGuard refuses admission when canonical publication is uncertain.
+// The function must not call back into the mempool.
+func (mp *Mempool) SetPublicationGuard(guard func() error) {
+	mp.mu.Lock()
+	defer mp.mu.Unlock()
+	mp.publication = guard
+}
+
 // SetUTXOSet sets the UTXO set for transaction validation
 func (mp *Mempool) SetUTXOSet(utxoSet *utxo.UTXOSet) {
 	mp.mu.Lock()
@@ -113,9 +123,18 @@ func (mp *Mempool) AddTransaction(tx *block.Transaction) (result error) {
 		}
 	}()
 
-	// Check if transaction already exists
 	if tx == nil {
 		return fmt.Errorf("transaction is nil")
+	}
+	if mp.publication != nil {
+		if err := mp.publication(); err != nil {
+			return err
+		}
+	}
+	// Identity is checked before the duplicate map. A stale advertised hash
+	// must not be treated as the transaction already stored under that key.
+	if !bytes.Equal(tx.Hash, tx.CalculateHash()) {
+		return fmt.Errorf("transaction hash is not canonical")
 	}
 	txHash := string(tx.Hash)
 	if _, exists := mp.transactions[txHash]; exists {
@@ -130,16 +149,21 @@ func (mp *Mempool) AddTransaction(tx *block.Transaction) (result error) {
 	// Calculate transaction size for mempool management
 	size := mp.calculateTransactionSize(tx)
 
-	// Calculate fee rate for mempool management
-	feeRate := mp.calculateFeeRate(tx, size)
+	// Price from inputs and outputs. The declared fee is not the ordering key.
+	fee, err := mp.policyFee(mp.utxoSet, nil, tx)
+	if err != nil {
+		return err
+	}
+	feeRate := mp.feeRateOf(fee, size)
 
-	// Check if adding this transaction would exceed mempool size
+	// Check if adding this transaction would exceed mempool size.
+	// currentSize can already be above maxSize after a recovery install that
+	// was larger than the cap. Subtracting from maxSize in that state wraps.
 	if size > mp.maxSize {
 		return fmt.Errorf("transaction exceeds mempool capacity")
 	}
-	if size > mp.maxSize-mp.currentSize {
-		// Try to evict low-fee transactions to make room
-		if !mp.evictLowFeeTransactions(size - (mp.maxSize - mp.currentSize)) {
+	if need, over := bytesToFree(mp.currentSize, size, mp.maxSize); over {
+		if !mp.evictForAdmission(fee, size, need) {
 			return fmt.Errorf("mempool full and cannot evict enough transactions")
 		}
 	}
@@ -147,6 +171,7 @@ func (mp *Mempool) AddTransaction(tx *block.Transaction) (result error) {
 	// Create transaction entry
 	entry := &TransactionEntry{
 		Transaction: tx,
+		Fee:         fee,
 		FeeRate:     feeRate,
 		Size:        size,
 		Timestamp:   time.Now(),
@@ -217,19 +242,26 @@ func (mp *Mempool) GetTransactionsForBlock(maxSize uint64) []*block.Transaction 
 		entries = append(entries, entry)
 	}
 	sort.Slice(entries, func(i, j int) bool {
-		if entries[i].FeeRate == entries[j].FeeRate {
-			return string(entries[i].Transaction.Hash) < string(entries[j].Transaction.Hash)
+		if strictlyBetterFee(entries[i].Fee, entries[i].Size, entries[j].Fee, entries[j].Size) {
+			return true
 		}
-		return entries[i].FeeRate > entries[j].FeeRate
+		if strictlyBetterFee(entries[j].Fee, entries[j].Size, entries[i].Fee, entries[i].Size) {
+			return false
+		}
+		return string(entries[i].Transaction.Hash) < string(entries[j].Transaction.Hash)
 	})
 	// Parents that are also pending are emitted before their children so a mined
-	// block can apply the dependency in order. Independent transactions keep
-	// fee-rate order. A transaction that never becomes ready is appended after
-	// the ready set so it is not silently dropped from the candidate list.
+	// block can apply the dependency in order. Native V2 parents are IntentIDs,
+	// not envelope hashes. A transaction whose parent is still in the pool is
+	// left out of the template instead of being appended ahead of that parent.
 	inMempool := make(map[string]struct{}, len(entries))
+	byIntent := make(map[string]string, len(entries))
 	for _, entry := range entries {
 		if entry.Transaction != nil {
 			inMempool[string(entry.Transaction.Hash)] = struct{}{}
+			if id, ok := mp.intentKey(entry.Transaction); ok {
+				byIntent[id] = string(entry.Transaction.Hash)
+			}
 		}
 	}
 	emitted := make(map[string]struct{}, len(entries))
@@ -241,7 +273,7 @@ func (mp *Mempool) GetTransactionsForBlock(maxSize uint64) []*block.Transaction 
 			if entry.Size > maxSize-currentSize {
 				continue
 			}
-			if !parentsEmitted(entry.Transaction, inMempool, emitted) {
+			if !parentsEmitted(entry.Transaction, inMempool, byIntent, emitted) {
 				blocked = append(blocked, entry)
 				continue
 			}
@@ -251,13 +283,6 @@ func (mp *Mempool) GetTransactionsForBlock(maxSize uint64) []*block.Transaction 
 			progressed = true
 		}
 		if !progressed {
-			for _, entry := range blocked {
-				if entry.Size > maxSize-currentSize {
-					continue
-				}
-				transactions = append(transactions, entry.Transaction)
-				currentSize += entry.Size
-			}
 			break
 		}
 		remaining = blocked
@@ -266,7 +291,7 @@ func (mp *Mempool) GetTransactionsForBlock(maxSize uint64) []*block.Transaction 
 	return transactions
 }
 
-func parentsEmitted(tx *block.Transaction, inMempool, emitted map[string]struct{}) bool {
+func parentsEmitted(tx *block.Transaction, inMempool map[string]struct{}, byIntent map[string]string, emitted map[string]struct{}) bool {
 	if tx == nil {
 		return false
 	}
@@ -275,7 +300,7 @@ func parentsEmitted(tx *block.Transaction, inMempool, emitted map[string]struct{
 			continue
 		}
 		// Confirmed outpoints have no mempool parent and are already ready.
-		if producer := producerInMempool(input, inMempool); producer != "" {
+		if producer := producerInMempool(input, inMempool, byIntent); producer != "" {
 			if _, ok := emitted[producer]; !ok {
 				return false
 			}
@@ -284,13 +309,18 @@ func parentsEmitted(tx *block.Transaction, inMempool, emitted map[string]struct{
 	return true
 }
 
-func producerInMempool(input *block.TxInput, inMempool map[string]struct{}) string {
+func producerInMempool(input *block.TxInput, inMempool map[string]struct{}, byIntent map[string]string) string {
 	if input == nil {
 		return ""
 	}
 	key := string(input.PrevTxHash)
 	if _, ok := inMempool[key]; ok {
 		return key
+	}
+	if signed, ok := byIntent[key]; ok {
+		if _, still := inMempool[signed]; still {
+			return signed
+		}
 	}
 	return ""
 }
@@ -345,26 +375,44 @@ func (mp *Mempool) Clear() {
 	heap.Init(mp.byTime)
 }
 
-// evictLowFeeTransactions evicts low-fee transactions to make room for new ones
-// evictLowFeeTransactions evicts transactions with the lowest fee rates to free up space in the mempool.
-// It continues to evict until the requiredSize is met or no more transactions can be evicted.
-func (mp *Mempool) evictLowFeeTransactions(requiredSize uint64) bool {
-	evictedSize := uint64(0)
-
-	// Evict transactions by lowest fee rate first
-	for mp.byFee.Len() > 0 && evictedSize < requiredSize {
-		entry := heap.Pop(mp.byFee).(*TransactionEntry)
-
-		// Remove from mempool
-		delete(mp.transactions, string(entry.Transaction.Hash))
-		mp.currentSize -= entry.Size
-		evictedSize += entry.Size
-
-		// Remove from time queue
-		mp.byTime.Remove(entry)
+// bytesToFree is the number of bytes that must be evicted before size can be
+// added without passing max. The second result is false when the transaction
+// already fits. Callers reject size > max before using a true result.
+func bytesToFree(current, size, max uint64) (uint64, bool) {
+	if size > max {
+		return 0, false
 	}
+	free := max - size
+	if current > free {
+		return current - free, true
+	}
+	return 0, false
+}
 
-	return evictedSize >= requiredSize
+// evictLowFeeTransactions frees requiredSize by dropping the lowest exact fee.
+// Callers that are admitting a new transaction use evictForAdmission instead,
+// because this helper does not compare the incoming fee.
+func (mp *Mempool) evictLowFeeTransactions(requiredSize uint64) bool {
+	freed := uint64(0)
+	for freed < requiredSize && len(mp.transactions) > 0 {
+		var worst *TransactionEntry
+		for _, entry := range mp.transactions {
+			if entry == nil || entry.Transaction == nil {
+				continue
+			}
+			if worst == nil || strictlyBetterFee(worst.Fee, worst.Size, entry.Fee, entry.Size) ||
+				(!strictlyBetterFee(entry.Fee, entry.Size, worst.Fee, worst.Size) &&
+					string(entry.Transaction.Hash) < string(worst.Transaction.Hash)) {
+				worst = entry
+			}
+		}
+		if worst == nil {
+			break
+		}
+		freed += worst.Size
+		mp.removeEntry(worst, "capacity_evicted", "lowest exact fee removed to free capacity")
+	}
+	return freed >= requiredSize
 }
 
 // calculateTransactionSize calculates the size of a transaction
@@ -394,107 +442,36 @@ func (mp *Mempool) calculateTransactionSize(tx *block.Transaction) uint64 {
 // calculateFeeRate calculates the fee rate (fee per byte) of a transaction
 // calculateFeeRate calculates the fee rate (fee per byte) of a transaction.
 func (mp *Mempool) calculateFeeRate(tx *block.Transaction, size uint64) uint64 {
-	if size == 0 {
+	fee, err := mp.policyFee(mp.utxoSet, nil, tx)
+	if err != nil {
 		return 0
 	}
-	return tx.Fee / size
+	return mp.feeRateOf(fee, size)
 }
 
 // validateFeeRate performs comprehensive fee rate validation with enhanced security features
-func (mp *Mempool) validateFeeRate(tx *block.Transaction, feeRate uint64) error {
-	// Check for dust transactions (very low value outputs)
+func (mp *Mempool) validateFeeRate(tx *block.Transaction, fee, size uint64) error {
+	// Check for dust transactions (very low value outputs).
+	// A Native V2 data carrier is zero by consensus and is not dust policy.
 	for i, output := range tx.Outputs {
 		if output.Value < 546 { // Standard dust threshold (546 satoshis)
+			if mp.utxoSet != nil && mp.utxoSet.NativeV2() && block.IsNativeV2DataScript(output.ScriptPubKey) {
+				continue
+			}
 			return fmt.Errorf("output %d value %d below dust threshold", i, output.Value)
 		}
 	}
 
-	// Enhanced fee rate validation with dynamic thresholds
-	if mp.minFeeRate > 0 {
-		// Check minimum fee rate
-		if feeRate < mp.minFeeRate {
-			return fmt.Errorf("fee rate %d below minimum %d", feeRate, mp.minFeeRate)
-		}
-
-		// Add absolute maximum fee rate limit regardless of utilization
-		// This prevents excessive fees that could be used for DoS attacks
-		absoluteMaxFeeRate := mp.minFeeRate * 40 // 40x the minimum fee rate as absolute cap
-		if feeRate > absoluteMaxFeeRate {
-			return fmt.Errorf("fee rate %d exceeds maximum allowed rate %d (absolute limit)",
-				feeRate, absoluteMaxFeeRate)
-		}
-
-		// Dynamic maximum fee rate based on mempool utilization (more restrictive)
-		utilization := float64(mp.currentSize) / float64(mp.maxSize)
-		var maxAllowedFeeRate uint64
-
-		if utilization > 0.8 {
-			// High utilization: allow higher fees to prioritize important transactions
-			maxAllowedFeeRate = mp.minFeeRate * 200 // 200x the minimum fee rate
-		} else if utilization > 0.5 {
-			// Medium utilization: moderate fee cap
-			maxAllowedFeeRate = mp.minFeeRate * 100 // 100x the minimum fee rate
-		} else {
-			// Low utilization: very strict fee cap
-			maxAllowedFeeRate = mp.minFeeRate * 50 // 50x the minimum fee rate
-		}
-
-		if feeRate > maxAllowedFeeRate {
-			return fmt.Errorf("fee rate %d exceeds maximum allowed rate %d (utilization: %.2f)",
-				feeRate, maxAllowedFeeRate, utilization)
-		}
+	minimum := max(mp.minFeeRate, 1)
+	if strictlyBetterFee(minimum, 1, fee, size) {
+		return fmt.Errorf("fee %d is too low for transaction size %d", fee, size)
 	}
-
-	// Enhanced transaction size vs fee validation
-	txSize := mp.calculateTransactionSize(tx)
-
-	// Check for transactions with very high fees relative to size (potential DoS)
-	if tx.Fee > txSize*1000 { // Fee should not exceed 1000x the size
-		return fmt.Errorf("fee %d is excessively high relative to transaction size %d", tx.Fee, txSize)
+	maximum := uint64(1000)
+	if mp.minFeeRate > 0 && mp.minFeeRate <= maximum/40 {
+		maximum = mp.minFeeRate * 40
 	}
-
-	// Check for transactions with very low fees relative to size (potential spam)
-	minFeePerByte := mp.minFeeRate
-	if minFeePerByte == 0 {
-		minFeePerByte = 1 // Default minimum fee per byte
-	}
-
-	if tx.Fee < txSize*minFeePerByte {
-		return fmt.Errorf("fee %d is too low for transaction size %d (minimum: %d)",
-			tx.Fee, txSize, txSize*minFeePerByte)
-	}
-
-	// Check for suspicious fee patterns
-	if len(tx.Inputs) > 0 && len(tx.Outputs) > 0 {
-		// Calculate total input value from UTXO set if available
-		if mp.utxoSet != nil && !mp.testMode {
-			totalInput := uint64(0)
-			for _, input := range tx.Inputs {
-				utxo := mp.utxoSet.GetUTXO(input.PrevTxHash, input.PrevTxIndex)
-				if utxo != nil {
-					totalInput += utxo.Value
-				}
-			}
-
-			totalOutput := uint64(0)
-			for _, output := range tx.Outputs {
-				totalOutput += output.Value
-			}
-
-			// Fee should not exceed 90% of input value (prevent fee sniping)
-			if totalInput > 0 && tx.Fee > totalInput*9/10 {
-				return fmt.Errorf("fee %d exceeds 90%% of input value %d", tx.Fee, totalInput)
-			}
-
-			// Check for change output manipulation
-			if totalInput > totalOutput && totalInput-totalOutput != tx.Fee {
-				// There should be a change output or the fee should match the difference
-				changeAmount := totalInput - totalOutput - tx.Fee
-				if changeAmount > 0 && changeAmount < 546 {
-					return fmt.Errorf("change amount %d is below dust threshold", changeAmount)
-				}
-			}
-		}
+	if strictlyBetterFee(fee, size, maximum, 1) {
+		return fmt.Errorf("fee %d exceeds maximum allowed rate %d for size %d", fee, maximum, size)
 	}
 
 	return nil
@@ -685,12 +662,11 @@ func (mp *Mempool) isTransactionValid(tx *block.Transaction) error {
 	}
 
 	// Enhanced fee rate validation (do this AFTER security validation)
-	feeRate := mp.calculateFeeRate(tx, size)
-	if feeRate < mp.minFeeRate {
-		return fmt.Errorf("fee rate %d below minimum %d", feeRate, mp.minFeeRate)
+	fee, feeErr := mp.policyFee(mp.utxoSet, nil, tx)
+	if feeErr != nil {
+		return feeErr
 	}
-
-	if err := mp.validateFeeRate(tx, feeRate); err != nil {
+	if err := mp.validateFeeRate(tx, fee, size); err != nil {
 		return fmt.Errorf("fee rate validation failed: %w", err)
 	}
 

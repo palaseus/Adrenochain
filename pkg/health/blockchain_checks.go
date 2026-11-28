@@ -47,6 +47,20 @@ func (c *ChainHealthChecker) Check() (*Component, error) {
 			},
 		}, nil
 	}
+	if err := c.chain.PublicationError(); err != nil {
+		return &Component{
+			Name:      c.Name(),
+			Status:    StatusDegraded,
+			Message:   "Canonical publication requires reopen",
+			LastCheck: time.Now(),
+			CheckTime: time.Since(start),
+			Details: map[string]interface{}{
+				"height":                      height,
+				"publication_reopen_required": true,
+				"error":                       err.Error(),
+			},
+		}, nil
+	}
 
 	// Check if the best block hash matches the expected hash
 	expectedHash := bestBlock.CalculateHash()

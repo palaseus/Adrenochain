@@ -44,7 +44,7 @@ func TestNetworkProfile(t *testing.T) {
 	foreign := exec.Command(bin, "--network", "custom", "--difficulty-factor", "4", "--data-dir", dir, "--port", "0", "--no-discovery")
 	foreignOut, err := foreign.CombinedOutput()
 	require.Error(t, err)
-	require.Contains(t, string(foreignOut), "does not commit network")
+	require.Contains(t, string(foreignOut), "refusing to open it as custom")
 	entries, err := os.ReadDir(dir)
 	require.NoError(t, err)
 	require.NotEmpty(t, entries)

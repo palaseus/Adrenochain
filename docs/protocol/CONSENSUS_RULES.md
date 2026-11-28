@@ -1,5 +1,7 @@
 # Native consensus rules
 
+This document specifies Native V1. The separate experimental Native V2 profile is described in the [Native V2 specification](../hardening/NATIVE_V2_SPEC.md).
+
 This document describes the rules enforced by `pkg/consensus` and `pkg/chain` after the hardening changes on top of commit `e21d8b8716d5f3cd25a3be5569d96affd87ff2bd`. It is the normative description of the native proof-of-work chain. Experimental engines are not part of these rules.
 
 ## Proof of work

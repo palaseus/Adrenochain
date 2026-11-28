@@ -20,6 +20,7 @@ import (
 	"github.com/palaseus/adrenochain/pkg/chain"
 	"github.com/palaseus/adrenochain/pkg/mempool"
 	"github.com/palaseus/adrenochain/pkg/miner"
+	"github.com/palaseus/adrenochain/pkg/nativev2"
 	netpkg "github.com/palaseus/adrenochain/pkg/net"
 	"github.com/palaseus/adrenochain/pkg/storage"
 	"github.com/palaseus/adrenochain/pkg/version"
@@ -175,28 +176,34 @@ func (c *controller) diagnostic(w http.ResponseWriter, r *http.Request) {
 		peerCount = len(c.net.ConnectedPeers())
 		bootstrapPaused = c.net.BootstrapPaused()
 	}
+	profile := "native-v1"
+	if c.chain.NativeV2() {
+		profile = "native-v2"
+	}
 	writeJSON(w, http.StatusOK, map[string]interface{}{
-		"software":         version.Software,
-		"protocol":         version.Protocol,
-		"release":          version.Release,
-		"network":          hex.EncodeToString(state.NetworkID),
-		"tip":              hex.EncodeToString(state.Tip),
-		"tip_scope":        "local",
-		"height":           state.Height,
-		"work":             work,
-		"difficulty":       c.chain.TipDifficulty(),
-		"state_digest":     hex.EncodeToString(digest),
-		"outstanding":      state.Outstanding,
-		"coinbase_paid":    state.CoinbasePaid,
-		"utxo_count":       len(utxos),
-		"peer_id":          peerID,
-		"peer_count":       peerCount,
-		"bootstrap_paused": bootstrapPaused,
-		"bootstrap_dials":  c.net.BootstrapDials(),
-		"health":           c.operationalHealth(state.Height, peerCount),
-		"goroutines":       runtime.NumGoroutine(),
-		"utxos":            utxos,
-		"mempool":          pending,
+		"software":                    version.Software,
+		"protocol":                    version.Protocol,
+		"consensus_profile":           profile,
+		"release":                     version.Release,
+		"network":                     hex.EncodeToString(state.NetworkID),
+		"tip":                         hex.EncodeToString(state.Tip),
+		"tip_scope":                   "local",
+		"publication_reopen_required": c.chain.PublicationError() != nil,
+		"height":                      state.Height,
+		"work":                        work,
+		"difficulty":                  c.chain.TipDifficulty(),
+		"state_digest":                hex.EncodeToString(digest),
+		"outstanding":                 state.Outstanding,
+		"coinbase_paid":               state.CoinbasePaid,
+		"utxo_count":                  len(utxos),
+		"peer_id":                     peerID,
+		"peer_count":                  peerCount,
+		"bootstrap_paused":            bootstrapPaused,
+		"bootstrap_dials":             c.net.BootstrapDials(),
+		"health":                      c.operationalHealth(state.Height, peerCount),
+		"goroutines":                  runtime.NumGoroutine(),
+		"utxos":                       utxos,
+		"mempool":                     pending,
 	})
 }
 
@@ -301,6 +308,10 @@ func (c *controller) transaction(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "method", http.StatusMethodNotAllowed)
 		return
 	}
+	if err := c.chain.PublicationError(); err != nil {
+		http.Error(w, err.Error(), http.StatusServiceUnavailable)
+		return
+	}
 	raw, err := io.ReadAll(io.LimitReader(r.Body, 1<<20))
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusBadRequest)
@@ -313,11 +324,18 @@ func (c *controller) transaction(w http.ResponseWriter, r *http.Request) {
 	} else if c.announce != nil {
 		c.announce(raw)
 	}
-	writeJSON(w, status, map[string]interface{}{
+	body := map[string]interface{}{
 		"accepted": err == nil,
 		"error":    errorText(err),
 		"tx":       txHash(tx),
-	})
+	}
+	if tx != nil {
+		body["envelope"] = hex.EncodeToString(tx.CalculateHash())
+		if id, ok := c.nativeIntent(tx); ok {
+			body["intent"] = hex.EncodeToString(id)
+		}
+	}
+	writeJSON(w, status, body)
 }
 
 func (c *controller) block(w http.ResponseWriter, r *http.Request) {
@@ -403,11 +421,49 @@ func (c *controller) readTransaction(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	hashText := r.URL.Query().Get("hash")
-	raw, err := hex.DecodeString(hashText)
-	if err != nil || len(raw) != 32 {
-		http.Error(w, "hash must be 32 bytes", http.StatusBadRequest)
+	intentText := r.URL.Query().Get("intent")
+	if hashText == "" && intentText == "" {
+		http.Error(w, "hash or intent is required", http.StatusBadRequest)
 		return
 	}
+	var wantEnv, wantIntent []byte
+	if hashText != "" {
+		raw, err := hex.DecodeString(hashText)
+		if err != nil || len(raw) != 32 {
+			http.Error(w, "hash must be 32 bytes", http.StatusBadRequest)
+			return
+		}
+		wantEnv = raw
+	}
+	if intentText != "" {
+		if !c.chain.NativeV2() {
+			http.Error(w, "intent lookup requires the native-v2 profile", http.StatusBadRequest)
+			return
+		}
+		raw, err := hex.DecodeString(intentText)
+		if err != nil || len(raw) != 32 {
+			http.Error(w, "intent must be 32 bytes", http.StatusBadRequest)
+			return
+		}
+		wantIntent = raw
+	}
+	found, status, msg := c.locateTransaction(wantEnv, wantIntent)
+	if status == http.StatusOK {
+		writeJSON(w, http.StatusOK, found)
+		return
+	}
+	http.Error(w, msg, status)
+}
+
+type txHit struct {
+	height  uint64
+	index   int
+	tx      *block.Transaction
+	mempool bool
+}
+
+func (c *controller) locateTransaction(wantEnv, wantIntent []byte) (map[string]interface{}, int, string) {
+	var envHits, intentHits, aliasHits []txHit
 	tip := c.chain.GetHeight()
 	for height := uint64(0); height <= tip; height++ {
 		current := c.chain.GetBlockByHeight(height)
@@ -415,49 +471,140 @@ func (c *controller) readTransaction(w http.ResponseWriter, r *http.Request) {
 			continue
 		}
 		for index, tx := range current.Transactions {
-			if tx == nil || !bytesEqual(tx.CalculateHash(), raw) {
+			if tx == nil {
 				continue
 			}
-			depth := tip - height
-			writeJSON(w, http.StatusOK, map[string]interface{}{
-				"found":         true,
-				"canonical":     true,
-				"tip_scope":     "local",
-				"height":        height,
-				"index":         index,
-				"confirmations": depth,
-				"finality":      "not_irreversible",
-				"tx":            hex.EncodeToString(tx.CalculateHash()),
-				"version":       tx.Version,
-				"lock_time":     tx.LockTime,
-				"declared_fee":  tx.Fee,
-				"inputs":        len(tx.Inputs),
-				"outputs":       outputSummaries(tx),
-			})
-			return
+			c.classifyHit(tx, height, index, false, wantEnv, wantIntent, &envHits, &intentHits, &aliasHits)
 		}
 	}
-	pending := false
 	if c.pool != nil {
 		for _, hash := range c.pool.TransactionHashes() {
-			if bytesEqual(hash, raw) {
-				pending = true
-				break
+			tx := c.pool.GetTransaction(hash)
+			if tx == nil {
+				continue
 			}
+			c.classifyHit(tx, 0, 0, true, wantEnv, wantIntent, &envHits, &intentHits, &aliasHits)
 		}
 	}
-	if pending {
-		writeJSON(w, http.StatusOK, map[string]interface{}{
-			"found":         true,
-			"canonical":     false,
-			"in_mempool":    true,
-			"confirmations": 0,
-			"finality":      "unconfirmed",
-			"tx":            hashText,
-		})
-		return
+	envHits = preferCanonical(envHits)
+	intentHits = preferCanonical(intentHits)
+	if len(aliasHits) > 0 && (len(envHits) > 0 || len(intentHits) > 0) {
+		return nil, http.StatusConflict, "identifier matches an envelope and a different intent"
 	}
-	http.Error(w, "transaction not in the local canonical chain or mempool", http.StatusNotFound)
+	if wantEnv != nil && wantIntent != nil {
+		if len(envHits) == 1 && len(intentHits) == 1 && sameHit(envHits[0], intentHits[0]) {
+			return c.txView(envHits[0], tip, "envelope+intent"), http.StatusOK, ""
+		}
+		if len(envHits) == 0 && len(intentHits) == 0 {
+			return nil, http.StatusNotFound, "transaction not in the local canonical chain or mempool"
+		}
+		return nil, http.StatusConflict, "hash and intent do not name the same transaction"
+	}
+	if wantEnv != nil {
+		if len(envHits) > 1 {
+			return nil, http.StatusConflict, "envelope identifier is ambiguous"
+		}
+		if len(envHits) == 1 {
+			return c.txView(envHits[0], tip, "envelope"), http.StatusOK, ""
+		}
+	}
+	if wantIntent != nil {
+		if len(intentHits) > 1 {
+			return nil, http.StatusConflict, "intent identifier is ambiguous"
+		}
+		if len(intentHits) == 1 {
+			return c.txView(intentHits[0], tip, "intent"), http.StatusOK, ""
+		}
+	}
+	return nil, http.StatusNotFound, "transaction not in the local canonical chain or mempool"
+}
+
+func (c *controller) classifyHit(tx *block.Transaction, height uint64, index int, mempool bool, wantEnv, wantIntent []byte, envHits, intentHits, aliasHits *[]txHit) {
+	envelope := tx.CalculateHash()
+	hit := txHit{height: height, index: index, tx: tx, mempool: mempool}
+	envMatch := wantEnv != nil && bytesEqual(envelope, wantEnv)
+	var intent []byte
+	var intentOK bool
+	if c.chain.NativeV2() {
+		if id, ok := c.nativeIntent(tx); ok {
+			intent = id
+			intentOK = true
+		}
+	}
+	intentMatch := wantIntent != nil && intentOK && bytesEqual(intent, wantIntent)
+	if envMatch {
+		*envHits = append(*envHits, hit)
+	}
+	if intentMatch {
+		*intentHits = append(*intentHits, hit)
+	}
+	if intentOK && wantEnv != nil && bytesEqual(intent, wantEnv) && !bytesEqual(envelope, wantEnv) {
+		*aliasHits = append(*aliasHits, hit)
+	}
+	if intentOK && wantIntent != nil && bytesEqual(envelope, wantIntent) && !bytesEqual(intent, wantIntent) {
+		*aliasHits = append(*aliasHits, hit)
+	}
+}
+
+func preferCanonical(hits []txHit) []txHit {
+	canonical := hits[:0]
+	for _, hit := range hits {
+		if !hit.mempool {
+			canonical = append(canonical, hit)
+		}
+	}
+	if len(canonical) > 0 {
+		return canonical
+	}
+	return hits
+}
+
+func sameHit(a, b txHit) bool {
+	return a.mempool == b.mempool && a.height == b.height && a.index == b.index && bytesEqual(a.tx.CalculateHash(), b.tx.CalculateHash())
+}
+
+func (c *controller) txView(hit txHit, tip uint64, matchedBy string) map[string]interface{} {
+	tx := hit.tx
+	envelope := hex.EncodeToString(tx.CalculateHash())
+	body := map[string]interface{}{
+		"found":         true,
+		"canonical":     !hit.mempool,
+		"tip_scope":     "local",
+		"confirmations": 0,
+		"finality":      "unconfirmed",
+		"tx":            envelope,
+		"envelope":      envelope,
+		"matched_by":    matchedBy,
+		"canonical_hex": hex.EncodeToString(tx.CanonicalBytes()),
+	}
+	if id, ok := c.nativeIntent(tx); ok {
+		body["intent"] = hex.EncodeToString(id)
+	}
+	if hit.mempool {
+		body["in_mempool"] = true
+		return body
+	}
+	body["height"] = hit.height
+	body["index"] = hit.index
+	body["confirmations"] = tip - hit.height
+	body["finality"] = "not_irreversible"
+	body["version"] = tx.Version
+	body["lock_time"] = tx.LockTime
+	body["declared_fee"] = tx.Fee
+	body["inputs"] = len(tx.Inputs)
+	body["outputs"] = outputSummaries(tx)
+	return body
+}
+
+func (c *controller) nativeIntent(tx *block.Transaction) ([]byte, bool) {
+	if c == nil || c.chain == nil || !c.chain.NativeV2() || tx == nil {
+		return nil, false
+	}
+	id, err := nativev2.IntentOf(c.chain.NetworkID(), tx)
+	if err != nil {
+		return nil, false
+	}
+	return append([]byte(nil), id[:]...), true
 }
 
 func blockSummary(node *chain.Chain, b *block.Block) map[string]interface{} {
@@ -471,27 +618,42 @@ func blockSummary(node *chain.Chain, b *block.Block) map[string]interface{} {
 		depth = node.GetHeight() - b.Header.Height
 	}
 	txs := make([]string, 0, len(b.Transactions))
-	for _, tx := range b.Transactions {
+	details := make([]map[string]interface{}, 0, len(b.Transactions))
+	for i, tx := range b.Transactions {
 		if tx == nil {
 			continue
 		}
-		txs = append(txs, hex.EncodeToString(tx.CalculateHash()))
+		envelope := hex.EncodeToString(tx.CalculateHash())
+		txs = append(txs, envelope)
+		item := map[string]interface{}{
+			"index":         i,
+			"envelope":      envelope,
+			"canonical_hex": hex.EncodeToString(tx.CanonicalBytes()),
+		}
+		if node.NativeV2() {
+			if id, err := nativev2.IntentOf(node.NetworkID(), tx); err == nil {
+				item["intent"] = hex.EncodeToString(id[:])
+			}
+		}
+		details = append(details, item)
 	}
 	return map[string]interface{}{
-		"hash":          hex.EncodeToString(hash),
-		"height":        b.Header.Height,
-		"version":       b.Header.Version,
-		"previous":      hex.EncodeToString(b.Header.PrevBlockHash),
-		"merkle":        hex.EncodeToString(b.Header.MerkleRoot),
-		"unix":          b.Header.Timestamp.Unix(),
-		"difficulty":    b.Header.Difficulty,
-		"nonce":         b.Header.Nonce,
-		"canonical":     canonical,
-		"tip_scope":     "local",
-		"confirmations": depth,
-		"finality":      "not_irreversible",
-		"transactions":  txs,
-		"network":       hex.EncodeToString(node.NetworkID()),
+		"hash":                hex.EncodeToString(hash),
+		"height":              b.Header.Height,
+		"version":             b.Header.Version,
+		"previous":            hex.EncodeToString(b.Header.PrevBlockHash),
+		"merkle":              hex.EncodeToString(b.Header.MerkleRoot),
+		"unix":                b.Header.Timestamp.Unix(),
+		"difficulty":          b.Header.Difficulty,
+		"nonce":               b.Header.Nonce,
+		"canonical":           canonical,
+		"validated_work":      node.ChainWork(hash).Text(10),
+		"tip_scope":           "local",
+		"confirmations":       depth,
+		"finality":            "not_irreversible",
+		"transactions":        txs,
+		"transaction_details": details,
+		"network":             hex.EncodeToString(node.NetworkID()),
 	}
 }
 
@@ -545,6 +707,8 @@ func txHash(tx *block.Transaction) string {
 func (c *controller) operationalHealth(height uint64, peers int) map[string]interface{} {
 	capacity := "available"
 	readiness := "isolated"
+	liveness := "live"
+	integrity := "startup_replay_verified"
 	if peers > 0 {
 		readiness = "connected_local"
 	}
@@ -552,14 +716,22 @@ func (c *controller) operationalHealth(height uint64, peers int) map[string]inte
 		capacity = err.Error()
 		readiness = "resource_limited"
 	}
+	// An uncertain canonical marker is already visible in memory. Nested health
+	// must not keep reporting a verified startup while mutation is fenced.
+	if err := c.chain.PublicationError(); err != nil {
+		liveness = "degraded"
+		integrity = "reopen_required"
+		readiness = "reopen_required"
+	}
 	syncState := "unknown"
 	if height == 0 {
 		syncState = "genesis_only"
 	}
 	return map[string]interface{}{
-		"liveness": "live", "storage_integrity": "startup_replay_verified", "synchronization": syncState,
+		"liveness": liveness, "storage_integrity": integrity, "synchronization": syncState,
 		"connectivity": map[string]interface{}{"peers": peers, "isolated": peers == 0},
 		"readiness":    readiness, "mining": c.miner != nil && c.miner.IsMining(),
 		"resource_limits": capacity, "scope": "local", "global_readiness": "unknown",
+		"publication_reopen_required": c.chain.PublicationError() != nil,
 	}
 }

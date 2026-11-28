@@ -1,6 +1,7 @@
 package zk
 
 import (
+	"bytes"
 	"math/big"
 	"testing"
 
@@ -28,12 +29,16 @@ func TestRangeProof(t *testing.T) {
 	commitment := NewCommitment(value, blinding)
 	proof := NewRangeProof(value, blinding)
 	assert.NotEqual(t, RangeProof{}, proof)
-	assert.True(t, proof.Verify(commitment))
-
-	// Wrong commitment -> proof fails.
-	assert.False(t, proof.Verify(NewCommitment(big.NewInt(200), blinding)))
-	// Empty proof -> invalid.
-	assert.False(t, RangeProof{}.Verify(commitment))
+	assert.False(t, proof.Verify(commitment))
+	// The retired predicate accepted this proof, and also an out-of-range value,
+	// because it compared only the embedded commitment prefix.
+	wide := big.NewInt(0).Lsh(big.NewInt(1), 80)
+	wideProof := NewRangeProof(wide, blinding)
+	wideCommitment := NewCommitment(wide, blinding)
+	if !bytes.Equal(wideProof[:CommitmentSize], wideCommitment[:]) {
+		t.Fatal("historical prefix binding changed")
+	}
+	assert.False(t, wideProof.Verify(wideCommitment))
 }
 
 func TestCiphertext(t *testing.T) {
@@ -53,9 +58,7 @@ func TestConfidentialBalance(t *testing.T) {
 	viewKey := []byte("view-key-1")
 	cb := NewConfidentialBalance(amount, blinding, viewKey)
 	assert.NotNil(t, cb.ViewKey)
-	assert.True(t, cb.Verify())
-
-	// Nil balance -> invalid.
+	assert.False(t, cb.Verify())
 	assert.False(t, (&ConfidentialBalance{}).Verify())
 }
 
@@ -73,10 +76,8 @@ func TestConfidentialTransfer(t *testing.T) {
 	assert.NotEqual(t, []byte{}, ct.Nonce)
 	assert.NotEqual(t, []byte{}, ct.Signature)
 
-	// Placeholder Verify: non-empty commitments/proofs -> valid.
-	assert.True(t, ct.Verify())
+	assert.False(t, ct.Verify())
 
-	// Missing sender -> invalid.
 	bad := &ConfidentialTransfer{
 		Recipient:           recipient,
 		EncryptedAmount:     ct.EncryptedAmount,

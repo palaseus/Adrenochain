@@ -465,15 +465,7 @@ func (dg *DelegatedGovernance) CreateDelegation(
 		return nil, fmt.Errorf("insufficient power: %s < %s", availablePower.String(), power.String())
 	}
 
-	// Generate ZK proof for the delegation
-	zkProver := security.NewZKProver(dg.Config.ZKProofType)
-	statement := []byte(fmt.Sprintf("%s:%s:%s:%s", delegatorAddress, delegateAddress, delegationType.String(), power.String()))
-	witness := []byte(fmt.Sprintf("%s", delegatorAddress))
-	zkProof, err := zkProver.GenerateProof(statement, witness)
-	if err != nil {
-		return nil, fmt.Errorf("failed to generate ZK proof: %v", err)
-	}
-
+	// No placeholder proof is attached.
 	delegation := &Delegation{
 		ID:          generateDelegationID(),
 		DelegatorID: delegator.ID,
@@ -485,7 +477,7 @@ func (dg *DelegatedGovernance) CreateDelegation(
 		CreatedAt:   time.Now(),
 		ExpiresAt:   expiresAt,
 		LastUsed:    time.Now(),
-		ZKProof:     zkProof,
+		ZKProof:     nil,
 		Metadata:    metadata,
 	}
 
@@ -555,15 +547,6 @@ func (dg *DelegatedGovernance) CastProxyVote(
 		return nil, fmt.Errorf("delegation conditions not met")
 	}
 
-	// Generate ZK proof for the proxy vote
-	zkProver := security.NewZKProver(dg.Config.ZKProofType)
-	statement := []byte(fmt.Sprintf("%s:%s:%s:%s", delegationID, proposalID, voteType, votePower.String()))
-	witness := []byte(fmt.Sprintf("%s", delegationID))
-	zkProof, err := zkProver.GenerateProof(statement, witness)
-	if err != nil {
-		return nil, fmt.Errorf("failed to generate ZK proof: %v", err)
-	}
-
 	proxyVote := &ProxyVote{
 		ID:             generateProxyVoteID(),
 		DelegationID:   delegationID,
@@ -572,7 +555,7 @@ func (dg *DelegatedGovernance) CastProxyVote(
 		VotePower:      votePower,
 		DelegatorCount: 1, // For now, assume single delegator
 		Timestamp:      time.Now(),
-		ZKProof:        zkProof,
+		ZKProof:        nil,
 		Metadata:       metadata,
 	}
 

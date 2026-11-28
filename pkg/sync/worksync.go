@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"io"
 	"math/big"
+	"sync"
 	"time"
 
 	"github.com/libp2p/go-libp2p/core/host"
@@ -19,9 +20,10 @@ import (
 	"github.com/palaseus/adrenochain/pkg/chain"
 )
 
-// WorkProtocolID is the native block-sync protocol. A peer sends canonical
-// blocks only when its cumulative work is strictly greater. Receiving blocks
-// still goes through Chain.AddBlock.
+// WorkProtocolID is the native block-sync protocol. A peer sends its canonical
+// chain when its cumulative work is greater than or equal to the requester.
+// Equal work is validated and indexed by AddBlock and does not replace the
+// requester's tip. A lighter peer sends nothing.
 const WorkProtocolID = "/adrenochain/work/1.0.0"
 
 // ErrIncompatibleNetwork means the peer's consensus identity does not match.
@@ -30,6 +32,10 @@ var ErrIncompatibleNetwork = errors.New("peer network digest does not match")
 
 const maxWorkFrame = 8 << 20
 const maxWorkSyncHeight = 10000
+
+// maxAggregateWorkBytes bounds historical bytes this process will send
+// across repeated pulls. It does not change fork choice.
+const maxAggregateWorkBytes = 32 << 20
 
 type workStatus struct {
 	Network string `json:"network"`
@@ -48,11 +54,15 @@ type workFrame struct {
 type WorkSync struct {
 	host  host.Host
 	chain *chain.Chain
+
+	budgetMu   sync.Mutex
+	sentBytes  uint64
+	byteBudget uint64
 }
 
 // NewWorkSync registers the stream handler on host.
 func NewWorkSync(h host.Host, node *chain.Chain) *WorkSync {
-	ws := &WorkSync{host: h, chain: node}
+	ws := &WorkSync{host: h, chain: node, byteBudget: maxAggregateWorkBytes}
 	if h != nil {
 		h.SetStreamHandler(protocol.ID(WorkProtocolID), ws.handle)
 	}
@@ -60,8 +70,8 @@ func NewWorkSync(h host.Host, node *chain.Chain) *WorkSync {
 }
 
 // Pull asks a connected peer for its status and applies canonical blocks the
-// peer sends. It does not dial. The server sends blocks only when its work is
-// strictly greater. The client still applies block frames it receives.
+// peer sends. It does not dial. The server sends blocks when its work is
+// greater or equal. The client still applies every block through AddBlock.
 func (w *WorkSync) Pull(ctx context.Context, id peer.ID) error {
 	if w == nil || w.host == nil || w.chain == nil {
 		return fmt.Errorf("work sync is not configured")
@@ -139,7 +149,7 @@ func (w *WorkSync) handle(stream network.Stream) {
 	if err != nil {
 		return
 	}
-	if err := writeFrame(stream, workFrame{Kind: "status", Status: &local}); err != nil {
+	if err := writeAccountedFrame(stream, workFrame{Kind: "status", Status: &local}, w.charge); err != nil {
 		return
 	}
 	if request.Status.Network != local.Network {
@@ -150,7 +160,9 @@ func (w *WorkSync) handle(stream network.Stream) {
 		return
 	}
 	localWork, ok := new(big.Int).SetString(local.Work, 10)
-	if !ok || localWork.Cmp(remoteWork) <= 0 {
+	// A lighter chain is fetched from the heavier peer. Equal work is sent so
+	// the requester can validate the competing branch without a tip change.
+	if !ok || localWork.Cmp(remoteWork) < 0 {
 		return
 	}
 	if local.Height > maxWorkSyncHeight {
@@ -165,10 +177,42 @@ func (w *WorkSync) handle(stream network.Stream) {
 		if err != nil {
 			return
 		}
-		if err := writeFrame(stream, workFrame{Kind: "block", Block: raw}); err != nil {
+		if err := writeAccountedFrame(stream, workFrame{Kind: "block", Block: raw}, w.charge); err != nil {
 			return
 		}
 	}
+}
+
+// SetWorkBudgetForTest sets the process send ceiling. Zero uses the default.
+func (w *WorkSync) SetWorkBudgetForTest(maxBytes uint64) {
+	if w == nil {
+		return
+	}
+	w.budgetMu.Lock()
+	defer w.budgetMu.Unlock()
+	if maxBytes == 0 {
+		maxBytes = maxAggregateWorkBytes
+	}
+	w.byteBudget = maxBytes
+	w.sentBytes = 0
+}
+
+// charge reserves n more historical bytes. A refusal leaves the counter unchanged.
+func (w *WorkSync) charge(n int) bool {
+	if w == nil || n < 0 {
+		return false
+	}
+	w.budgetMu.Lock()
+	defer w.budgetMu.Unlock()
+	if w.byteBudget == 0 {
+		w.byteBudget = maxAggregateWorkBytes
+	}
+	next := w.sentBytes + uint64(n)
+	if next < w.sentBytes || next > w.byteBudget {
+		return false
+	}
+	w.sentBytes = next
+	return true
 }
 
 func (w *WorkSync) localStatus() (workStatus, error) {
@@ -197,12 +241,19 @@ func benignSyncAdd(err error) bool {
 }
 
 func writeFrame(w io.Writer, frame workFrame) error {
+	return writeAccountedFrame(w, frame, nil)
+}
+
+func writeAccountedFrame(w io.Writer, frame workFrame, charge func(int) bool) error {
 	payload, err := json.Marshal(frame)
 	if err != nil {
 		return err
 	}
 	if len(payload) > maxWorkFrame {
 		return fmt.Errorf("work sync frame is too large")
+	}
+	if charge != nil && !charge(len(payload)+4) {
+		return fmt.Errorf("work sync send budget exhausted")
 	}
 	var hdr [4]byte
 	binary.BigEndian.PutUint32(hdr[:], uint32(len(payload)))

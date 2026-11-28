@@ -1,6 +1,6 @@
 # Security reporting
 
-Adrenochain is experimental and unreleased. The proposed `0.8.0-experimental-rc.1` package is a review candidate; runtime software still identifies as `0.8.0-dev`, `native-v1`, `unreleased`. No production version is supported or recommended. Older development snapshots have no promised security maintenance.
+Adrenochain is experimental and unreleased. The integrated development baseline identifies as `0.8.0-dev` and supports the experimental Native V1 and Native V2 profiles. No production version is supported or recommended. Older development snapshots have no promised security maintenance.
 
 ## Reporting
 

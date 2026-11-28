@@ -1,24 +1,16 @@
-// Package zk implements zero-knowledge proof primitives and confidential
-// transfers, inspired by Solana's Token-2022 Confidential Transfer extension
-// (Twisted ElGamal encryption + zero-knowledge proofs: Schnorr proofs,
-// compact sigma proofs, Bulletproofs range proofs) and privacy-preserving
-// systems such as Aztec, Railgun and Aleo.
+// Package zk contains retired research placeholders.
 //
-// Confidential transfers hide transfer amounts and balances from the public
-// ledger while remaining verifiable via ZKPs. Issuers and auditors retain
-// selective-disclosure (view keys) for compliance.
+// NewCommitment is SHA-256(value || blinding || "ped"). It is not a Pedersen
+// commitment. EncryptAmount is a hash, not ElGamal. RangeProof, balance, and
+// transfer verification fail closed: the previous range check accepted any
+// blob whose first 32 bytes equaled the commitment, including values outside
+// the advertised range. Experimental proofs live in pkg/zkopen.
 //
-// NOTE: The elliptic-curve / pairing math here is a structural placeholder
-// implemented with the Go standard library. Production use must replace these
-// with audited libraries (e.g. arkworks BN254, circl) and undergo formal
-// cryptographic review before handling real funds.
-//
-// See pkg/zk/README.md for design, standards alignment, and usage.
+// See pkg/zk/README.md.
 
 package zk
 
 import (
-	"bytes"
 	"crypto/hmac"
 	"crypto/rand"
 	"crypto/sha256"
@@ -45,17 +37,13 @@ const (
 )
 
 // ---------------------------------------------------------------------------
-// Pedersen commitment
+// Hash labeled as a commitment
 // ---------------------------------------------------------------------------
 
-// Commitment is a Pedersen commitment to a value with a blinding factor:
-//
-//	C = value * G + blinding * H
-//
-// It is computationally hiding and binding.
+// Commitment is a 32-byte SHA-256 digest. It is not a Pedersen commitment.
 type Commitment [CommitmentSize]byte
 
-// NewCommitment computes a Pedersen commitment (placeholder implementation).
+// NewCommitment hashes value, blinding, and the label "ped".
 func NewCommitment(value, blinding *big.Int) Commitment {
 	var c Commitment
 	h := sha256.New()
@@ -92,11 +80,10 @@ func EncryptAmount(amount *big.Int, pubKey []byte) Ciphertext {
 }
 
 // ---------------------------------------------------------------------------
-// Range proof (Bulletproofs-style placeholder)
+// Range-proof placeholder
 // ---------------------------------------------------------------------------
 
-// RangeProof proves that a committed value lies in [0, 2^RangeBits) without
-// revealing the value (Bulletproofs-style compact sigma proof placeholder).
+// RangeProof is a 64-byte hash blob. It is not a Bulletproof.
 type RangeProof [ProofSize]byte
 
 // NewRangeProof creates a range proof for a committed value (placeholder).
@@ -115,21 +102,10 @@ func NewRangeProof(value, blinding *big.Int) RangeProof {
 	return p
 }
 
-// Verify verifies a range proof against a commitment (placeholder).
-// In a real Bulletproofs implementation this would verify the proof against
-// the commitment using elliptic-curve arithmetic. Here we cryptographically
-// bind the proof to the commitment by checking the embedded commitment bytes.
+// Verify rejects the proof. The previous implementation returned true when
+// the proof's first 32 bytes matched the commitment and did not read the value.
 func (p RangeProof) Verify(commitment Commitment) bool {
-	zeroProof := [ProofSize]byte{}
-	zeroCommitment := [CommitmentSize]byte{}
-	if bytes.Equal(p[:], zeroProof[:]) {
-		return false
-	}
-	if bytes.Equal(commitment[:], zeroCommitment[:]) {
-		return false
-	}
-	// The proof embeds the first CommitmentSize bytes of its commitment.
-	return bytes.Equal(p[:CommitmentSize], commitment[:CommitmentSize])
+	return false
 }
 
 // ---------------------------------------------------------------------------
@@ -139,7 +115,7 @@ func (p RangeProof) Verify(commitment Commitment) bool {
 // ConfidentialBalance is an encrypted account balance with a view key for
 // selective disclosure (auditor/regulator can decrypt).
 type ConfidentialBalance struct {
-	// Commitment is a Pedersen commitment to the balance.
+	// Commitment is the SHA-256 label from NewCommitment.
 	Commitment Commitment
 	// Encrypted is the balance encrypted under the account's encryption key.
 	Encrypted Ciphertext
@@ -162,13 +138,9 @@ func NewConfidentialBalance(amount, blinding *big.Int, viewKey []byte) Confident
 	}
 }
 
-// Verify checks that the commitment, encrypted amount, and range proof are
-// mutually consistent (placeholder).
+// Verify rejects the balance. A matching range-proof prefix is not a proof.
 func (cb *ConfidentialBalance) Verify() bool {
-	if cb == nil {
-		return false
-	}
-	return cb.RangeProof.Verify(cb.Commitment) && cb.ViewKey != nil
+	return false
 }
 
 // ---------------------------------------------------------------------------
@@ -218,26 +190,10 @@ func NewConfidentialTransfer(sender, recipient []byte, amount, senderBlinding, r
 	}
 }
 
-// Verify checks all proofs and signatures (placeholder: recomputes and
-// compares; real implementation uses elliptic-curve verification).
+// Verify rejects the transfer. A non-empty signature is not authorization,
+// and the embedded range-proof prefix is not a range proof.
 func (ct *ConfidentialTransfer) Verify() bool {
-	if ct == nil {
-		return false
-	}
-	if len(ct.Sender) == 0 || len(ct.Recipient) == 0 {
-		return false
-	}
-	if len(ct.Nonce) == 0 || len(ct.Signature) == 0 {
-		return false
-	}
-	// Both range proofs must verify against their commitments.
-	if !ct.SenderRangeProof.Verify(ct.SenderCommitment) {
-		return false
-	}
-	if !ct.RecipientRangeProof.Verify(ct.RecipientCommitment) {
-		return false
-	}
-	return true
+	return false
 }
 
 // ---------------------------------------------------------------------------

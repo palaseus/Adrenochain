@@ -63,6 +63,8 @@ func TestReadOnlyLookupStaysLocalAndNonFinal(t *testing.T) {
 	require.Equal(t, "local", diag["tip_scope"])
 	require.Equal(t, "0.8.0-dev", diag["software"])
 	require.Equal(t, "unreleased", diag["release"])
+	require.Equal(t, "native-v1", diag["protocol"])
+	require.Equal(t, "native-v1", diag["consensus_profile"])
 	require.NotContains(t, mustJSON(t, diag), "private")
 
 	tip := getJSON(t, server.URL+"/v1/block")

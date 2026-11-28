@@ -10,25 +10,28 @@ import (
 	"github.com/palaseus/adrenochain/pkg/config"
 	"github.com/palaseus/adrenochain/pkg/consensus"
 	"github.com/palaseus/adrenochain/pkg/logger"
+	"github.com/palaseus/adrenochain/pkg/nativev2"
 	"github.com/palaseus/adrenochain/pkg/storage"
+	"github.com/palaseus/adrenochain/pkg/txv2"
 	"github.com/palaseus/adrenochain/pkg/utxo"
 )
 
 // Chain represents the blockchain, managing blocks, chain state, and interactions with storage, UTXO set, and consensus.
 type Chain struct {
-	mutationMu    sync.Mutex
-	mu            sync.RWMutex             // mu protects concurrent access to chain fields.
-	blocks        map[string]*block.Block  // blocks is an in-memory cache of hash -> block.
-	blockByHeight map[uint64]*block.Block  // blockByHeight is an in-memory cache of height -> block.
-	bestBlock     *block.Block             // bestBlock is the current tip of the longest chain.
-	genesisBlock  *block.Block             // genesisBlock is the first block in the chain.
-	tipHash       []byte                   // tipHash is the hash of the current best block.
-	height        uint64                   // height is the current height of the chain (number of blocks).
-	config        *ChainConfig             // config holds the chain's configuration parameters.
-	storage       storage.StorageInterface // storage provides persistent storage for blocks and chain state.
-	UTXOSet       *utxo.UTXOSet            // UTXOSet manages the unspent transaction outputs.
-	consensus     *consensus.Consensus     // consensus handles the blockchain's consensus rules.
-	logger        *logger.Logger           // logger provides structured logging.
+	mutationMu     sync.Mutex
+	publicationErr error                    // guarded by mutationMu
+	mu             sync.RWMutex             // mu protects concurrent access to chain fields.
+	blocks         map[string]*block.Block  // blocks is an in-memory cache of hash -> block.
+	blockByHeight  map[uint64]*block.Block  // blockByHeight is an in-memory cache of height -> block.
+	bestBlock      *block.Block             // bestBlock is the current tip of the longest chain.
+	genesisBlock   *block.Block             // genesisBlock is the first block in the chain.
+	tipHash        []byte                   // tipHash is the hash of the current best block.
+	height         uint64                   // height is the current height of the chain (number of blocks).
+	config         *ChainConfig             // config holds the chain's configuration parameters.
+	storage        storage.StorageInterface // storage provides persistent storage for blocks and chain state.
+	UTXOSet        *utxo.UTXOSet            // UTXOSet manages the unspent transaction outputs.
+	consensus      *consensus.Consensus     // consensus handles the blockchain's consensus rules.
+	logger         *logger.Logger           // logger provides structured logging.
 
 	// Fork choice and finality fields.
 	// accumulatedDifficulty is the legacy sum of header difficulty values, kept for the
@@ -45,6 +48,9 @@ type Chain struct {
 	pendingNotice         *CanonicalChange
 	commitProbeStage      string
 	commitProbe           func() error
+	// v2CoinbaseProgram is set only for the native-v2 policy. V1 coinbase
+	// scripts stay COINBASE_%d.
+	v2CoinbaseProgram []byte
 }
 
 // ChainConfig holds configuration parameters for the blockchain.
@@ -56,6 +62,10 @@ type ChainConfig struct {
 	MaxBlockSize       uint64 // MaxBlockSize is the maximum allowed size for a block in bytes.
 	MaxReorgDepth      uint64 // MaxReorgDepth is the maximum depth for chain reorganizations
 	MonetaryPolicy     consensus.MonetaryPolicy
+	// V2CoinbaseProgram is the 20-byte classical lock paid by coinbase on the
+	// native-v2 profile. The V1 profile ignores it. An empty program pays
+	// the all-zero lock, which has no known key.
+	V2CoinbaseProgram []byte
 }
 
 // DefaultChainConfig returns the default configuration for the blockchain.
@@ -112,6 +122,17 @@ func NewChain(config *ChainConfig, consensusConfig *consensus.ConsensusConfig, s
 	chain.networkID = networkID
 	if err := chain.UTXOSet.BindNetwork(networkID); err != nil {
 		return nil, err
+	}
+	if policy.Name == nativev2.PolicyName {
+		prog := config.V2CoinbaseProgram
+		if len(prog) == 0 {
+			prog = make([]byte, txv2.LegacyScriptLen)
+		}
+		if len(prog) != txv2.LegacyScriptLen {
+			return nil, fmt.Errorf("native v2 coinbase program must be %d bytes", txv2.LegacyScriptLen)
+		}
+		chain.v2CoinbaseProgram = append([]byte(nil), prog...)
+		chain.UTXOSet.EnableNativeV2()
 	}
 	// Direct ProcessBlock on the live set still has to pass issuance. The guard
 	// sees canonical state, so it does not validate a side-branch parent. AddBlock
@@ -244,37 +265,56 @@ func (c *Chain) NetworkID() []byte {
 	return append([]byte(nil), c.networkID...)
 }
 
+// NativeV2 reports whether this chain uses the experimental native-v2 profile.
+func (c *Chain) NativeV2() bool {
+	return c != nil && c.UTXOSet != nil && c.UTXOSet.NativeV2()
+}
+
+// V2CoinbaseProgram returns the 20-byte classical program paid by native-v2 coinbase.
+// The V1 profile returns nil. The bytes are a copy.
+func (c *Chain) V2CoinbaseProgram() []byte {
+	if c == nil || len(c.v2CoinbaseProgram) == 0 {
+		return nil
+	}
+	return append([]byte(nil), c.v2CoinbaseProgram...)
+}
+
 func (c *Chain) newUTXOSet() *utxo.UTXOSet {
 	state := utxo.NewUTXOSet()
 	_ = state.BindNetwork(c.networkID)
+	if c.policy.Name == nativev2.PolicyName {
+		state.EnableNativeV2()
+	}
 	return state
 }
 
-// createGenesisBlock creates the genesis block
-// createGenesisBlock creates the very first block in the blockchain.
-// It initializes the genesis block with predefined values and a coinbase transaction.
-func (c *Chain) createGenesisBlock() {
+// expectedGenesisBlock is the only block that may skip proof of work.
+// Its previous hash is this chain's network digest. Nonce 0 is stored as
+// constructed. Callers compare CalculateHash with a stored header before
+// applying the exemption. A header that merely says height 0 is not enough.
+func (c *Chain) expectedGenesisBlock() *block.Block {
 	genesis := &block.Block{
 		Header: &block.Header{
 			Version:       1,
 			PrevBlockHash: append([]byte(nil), c.networkID...),
-			MerkleRoot:    make([]byte, 32),         // Will be calculated
-			Timestamp:     time.Unix(1231006505, 0), // Bitcoin genesis timestamp
+			MerkleRoot:    make([]byte, 32),
+			Timestamp:     time.Unix(1231006505, 0),
 			Difficulty:    1,
 			Nonce:         0,
 			Height:        0,
 		},
 		Transactions: make([]*block.Transaction, 0),
 	}
-
-	// Create coinbase transaction
-	coinbaseTx := c.createCoinbaseTransaction(genesis.Header.Height, c.policy.GenesisAllocation)
-	genesis.AddTransaction(coinbaseTx)
-
-	// Calculate Merkle root
+	genesis.AddTransaction(c.createCoinbaseTransaction(0, c.policy.GenesisAllocation))
 	genesis.Header.MerkleRoot = genesis.CalculateMerkleRoot()
+	return genesis
+}
 
-	// Calculate hash
+// createGenesisBlock creates the genesis block
+// createGenesisBlock creates the very first block in the blockchain.
+// It initializes the genesis block with predefined values and a coinbase transaction.
+func (c *Chain) createGenesisBlock() {
+	genesis := c.expectedGenesisBlock()
 	hash := genesis.CalculateHash()
 
 	// Store genesis block
@@ -294,10 +334,17 @@ func (c *Chain) createGenesisBlock() {
 // createCoinbaseTransaction creates a special transaction that rewards the miner for creating a new block.
 // Coinbase transactions have no inputs and are the first transaction in a block.
 func (c *Chain) createCoinbaseTransaction(height uint64, reward uint64) *block.Transaction {
+	script := []byte(fmt.Sprintf("COINBASE_%d", height))
+	if len(c.v2CoinbaseProgram) == txv2.LegacyScriptLen {
+		locked, err := nativev2.LockScript(txv2.OutLegacy, c.v2CoinbaseProgram)
+		if err == nil {
+			script = locked
+		}
+	}
 	// Create a simple coinbase transaction
 	output := &block.TxOutput{
 		Value:        reward,
-		ScriptPubKey: []byte(fmt.Sprintf("COINBASE_%d", height)),
+		ScriptPubKey: script,
 	}
 
 	tx := &block.Transaction{
@@ -382,6 +429,9 @@ func (c *Chain) validateBlock(block *block.Block) error {
 
 	return nil
 }
+
+// MaxBlockBytes returns the configured native block size cap.
+func (c *Chain) MaxBlockBytes() uint64 { return c.config.MaxBlockSize }
 
 // GetBlockSize calculates the approximate size of a block
 // GetBlockSize calculates the approximate size of a block in bytes.
@@ -481,8 +531,7 @@ func (c *Chain) getBlockLocked(hash []byte) *block.Block {
 	return block
 }
 
-// GetBlockByHeight returns a block by its height.
-// It first checks the in-memory cache, then iterates through blocks (less efficient) if not found.
+// GetBlockByHeight returns the canonical block at height.
 func (c *Chain) GetBlockByHeight(height uint64) *block.Block {
 	c.mu.Lock()
 	defer c.mu.Unlock()
@@ -490,24 +539,16 @@ func (c *Chain) GetBlockByHeight(height uint64) *block.Block {
 }
 
 func (c *Chain) getBlockByHeightLocked(height uint64) *block.Block {
-	// Try to get from in-memory cache first
-	if block, exists := c.blockByHeight[height]; exists {
-		return block
-	}
-
 	if height > c.height {
 		return nil
 	}
-	current := c.bestBlock
-	for current != nil && current.Header.Height > height {
-		current = c.getBlockLocked(current.Header.PrevBlockHash)
+	if b := c.blockByHeight[height]; b != nil && b.Header != nil && b.Header.Height == height {
+		return b
 	}
-	if current != nil && current.Header.Height == height {
-		c.blockByHeight[height] = current
-		return current
-	}
-
-	return nil
+	// Reuse the canonical walk used by page repair. In addition to filling the
+	// requested height it populates its neighbors for subsequent lookups.
+	c.rebuildCanonicalIndexLocked()
+	return c.blockByHeight[height]
 }
 
 // GetBestBlock returns the current best block (tip) of the chain.
@@ -606,30 +647,16 @@ func (c *Chain) rebuildAccumulatedDifficulty() error {
 	// Initialize genesis
 	c.accumulatedDifficulty[0] = big.NewInt(0)
 
-	// Only rebuild for heights that actually have blocks
-	if c.height > 0 {
-		for h := uint64(1); h <= c.height; h++ {
-			// Check if we actually have a block at this height before calculating difficulty
-			block := c.getBlockByHeightLocked(h)
-			if block == nil {
-				// Skip this height if no block exists
-				// This can happen if the chain state is inconsistent
-				continue
-			}
-
-			// Calculate accumulated difficulty up to this height
-			accumulated := big.NewInt(0)
-			for height := uint64(1); height <= h; height++ {
-				blockAtHeight := c.getBlockByHeightLocked(height)
-				if blockAtHeight == nil {
-					// Skip this height if no block exists
-					continue
-				}
-				blockDiff := big.NewInt(int64(blockAtHeight.Header.Difficulty))
-				accumulated.Add(accumulated, blockDiff)
-			}
-			c.accumulatedDifficulty[h] = accumulated
+	// Retain the running legacy difficulty sum even if a cache miss rebuilds
+	// the height index and removes an earlier height from the current view.
+	accumulated := new(big.Int)
+	for h := uint64(1); h <= c.height; h++ {
+		current := c.getBlockByHeightLocked(h)
+		if current == nil {
+			continue
 		}
+		accumulated.Add(accumulated, new(big.Int).SetUint64(current.Header.Difficulty))
+		c.accumulatedDifficulty[h] = new(big.Int).Set(accumulated)
 	}
 
 	return nil

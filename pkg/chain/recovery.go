@@ -17,8 +17,9 @@ type blockInventory interface {
 }
 
 // recheckStoredBlock rejects a committed record whose transactions do not
-// match its Merkle root. Height 0 is not mined. Every later block must also
-// pass the stateless consensus checks, including proof of work and difficulty.
+// match its Merkle root. Proof of work is skipped only for the exact
+// configured genesis. Every later block must pass the stateless consensus
+// checks, including proof of work and difficulty.
 func (c *Chain) recheckStoredBlock(height uint64, current *block.Block) error {
 	if current == nil || current.Header == nil {
 		return fmt.Errorf("stored block at height %d is missing", height)
@@ -28,10 +29,25 @@ func (c *Chain) recheckStoredBlock(height uint64, current *block.Block) error {
 		return fmt.Errorf("stored block at height %d has a merkle root that does not match its transactions", height)
 	}
 	if height == 0 {
+		if err := c.requireConfiguredGenesis(current); err != nil {
+			return err
+		}
 		return nil
 	}
 	if err := c.consensus.ValidateBlock(current, c.blockByHeight[height-1]); err != nil {
 		return fmt.Errorf("stored block at height %d failed stateless validation: %w", height, err)
+	}
+	return nil
+}
+
+// requireConfiguredGenesis rejects a height-0 record that is not the block
+// this process would create for its network and monetary configuration.
+// The comparison is the header hash, which covers the network parent, the
+// timestamp, the difficulty, the nonce, and the coinbase commitment.
+func (c *Chain) requireConfiguredGenesis(current *block.Block) error {
+	expected := c.expectedGenesisBlock()
+	if current == nil || !bytes.Equal(current.CalculateHash(), expected.CalculateHash()) {
+		return fmt.Errorf("stored genesis is not the configured genesis for %s", c.policy.Name)
 	}
 	return nil
 }

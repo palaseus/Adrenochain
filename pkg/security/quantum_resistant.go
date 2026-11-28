@@ -4,6 +4,7 @@ import (
 	"crypto/rand"
 	"crypto/sha256"
 	"crypto/sha512"
+	"errors"
 	"fmt"
 )
 
@@ -28,63 +29,38 @@ type AlgorithmInfo struct {
 	Recommended   bool // Whether it's recommended for production
 }
 
-// GetAlgorithmInfo returns information about a specific algorithm
+// ErrPlaceholder means the named algorithm or proof system is not implemented here.
+// zk_proofs.go returns the same sentinel. Its previous text was
+// "security: placeholder proof system is not a verifier".
+var ErrPlaceholder = errors.New("security: named algorithm is not implemented")
+
+// GetAlgorithmInfo returns a catalog entry. Recommended, post-quantum, and
+// security level stay false. A name and a published size are not an implementation.
 func GetAlgorithmInfo(algorithm QuantumResistantAlgorithm) *AlgorithmInfo {
 	switch algorithm {
 	case AlgorithmLatticeBased:
-		return &AlgorithmInfo{
-			Name:          "Lattice-Based (CRYSTALS-Kyber)",
-			SecurityLevel: 256,
-			KeySize:       1184,
-			SignatureSize: 2400,
-			IsPostQuantum: true,
-			Recommended:   true,
-		}
+		return catalog("Lattice-Based (CRYSTALS-Kyber)", 1184, 2400)
 	case AlgorithmHashBased:
-		return &AlgorithmInfo{
-			Name:          "Hash-Based (SPHINCS+)",
-			SecurityLevel: 256,
-			KeySize:       64,
-			SignatureSize: 8080,
-			IsPostQuantum: true,
-			Recommended:   true,
-		}
+		return catalog("Hash-Based (SPHINCS+)", 64, 8080)
 	case AlgorithmCodeBased:
-		return &AlgorithmInfo{
-			Name:          "Code-Based (Classic McEliece)",
-			SecurityLevel: 256,
-			KeySize:       1357824,
-			SignatureSize: 240,
-			IsPostQuantum: true,
-			Recommended:   false, // Large key size
-		}
+		return catalog("Code-Based (Classic McEliece)", 1357824, 240)
 	case AlgorithmMultivariate:
-		return &AlgorithmInfo{
-			Name:          "Multivariate (Rainbow)",
-			SecurityLevel: 128,
-			KeySize:       103648,
-			SignatureSize: 66,
-			IsPostQuantum: true,
-			Recommended:   false, // Lower security level
-		}
+		return catalog("Multivariate (Rainbow)", 103648, 66)
 	case AlgorithmIsogenyBased:
-		return &AlgorithmInfo{
-			Name:          "Isogeny-Based (SIKE)",
-			SecurityLevel: 128,
-			KeySize:       751,
-			SignatureSize: 751,
-			IsPostQuantum: true,
-			Recommended:   false, // Lower security level
-		}
+		return catalog("Isogeny-Based (SIKE)", 751, 751)
 	default:
-		return &AlgorithmInfo{
-			Name:          "Unknown",
-			SecurityLevel: 0,
-			KeySize:       0,
-			SignatureSize: 0,
-			IsPostQuantum: false,
-			Recommended:   false,
-		}
+		return catalog("Unknown", 0, 0)
+	}
+}
+
+func catalog(name string, keySize, sigSize int) *AlgorithmInfo {
+	return &AlgorithmInfo{
+		Name:          name,
+		SecurityLevel: 0,
+		KeySize:       keySize,
+		SignatureSize: sigSize,
+		IsPostQuantum: false,
+		Recommended:   false,
 	}
 }
 
@@ -120,58 +96,19 @@ func NewQuantumResistantCrypto(algorithm QuantumResistantAlgorithm) *QuantumResi
 	}
 }
 
-// GenerateKeyPair generates a new quantum-resistant key pair
+// GenerateKeyPair refuses. The unexported generators below are not a cryptosystem.
 func (qrc *QuantumResistantCrypto) GenerateKeyPair() (*QuantumResistantKeyPair, error) {
-	switch qrc.algorithm {
-	case AlgorithmLatticeBased:
-		return qrc.generateLatticeKeyPair()
-	case AlgorithmHashBased:
-		return qrc.generateHashBasedKeyPair()
-	case AlgorithmCodeBased:
-		return qrc.generateCodeBasedKeyPair()
-	case AlgorithmMultivariate:
-		return qrc.generateMultivariateKeyPair()
-	case AlgorithmIsogenyBased:
-		return qrc.generateIsogenyKeyPair()
-	default:
-		return nil, fmt.Errorf("unsupported algorithm: %d", qrc.algorithm)
-	}
+	return nil, ErrPlaceholder
 }
 
-// Sign signs a message using quantum-resistant cryptography
+// Sign refuses.
 func (qrc *QuantumResistantCrypto) Sign(privateKey []byte, message []byte) (*QuantumResistantSignature, error) {
-	switch qrc.algorithm {
-	case AlgorithmLatticeBased:
-		return qrc.signLattice(privateKey, message)
-	case AlgorithmHashBased:
-		return qrc.signHashBased(privateKey, message)
-	case AlgorithmCodeBased:
-		return qrc.signCodeBased(privateKey, message)
-	case AlgorithmMultivariate:
-		return qrc.signMultivariate(privateKey, message)
-	case AlgorithmIsogenyBased:
-		return qrc.signIsogeny(privateKey, message)
-	default:
-		return nil, fmt.Errorf("unsupported algorithm: %d", qrc.algorithm)
-	}
+	return nil, ErrPlaceholder
 }
 
-// Verify verifies a quantum-resistant signature
+// Verify refuses. A matching hash is not a signature check.
 func (qrc *QuantumResistantCrypto) Verify(signature *QuantumResistantSignature, message []byte) (bool, error) {
-	switch qrc.algorithm {
-	case AlgorithmLatticeBased:
-		return qrc.verifyLattice(signature, message)
-	case AlgorithmHashBased:
-		return qrc.verifyHashBased(signature, message)
-	case AlgorithmCodeBased:
-		return qrc.verifyCodeBased(signature, message)
-	case AlgorithmMultivariate:
-		return qrc.verifyMultivariate(signature, message)
-	case AlgorithmIsogenyBased:
-		return qrc.verifyIsogeny(signature, message)
-	default:
-		return false, fmt.Errorf("unsupported algorithm: %d", qrc.algorithm)
-	}
+	return false, ErrPlaceholder
 }
 
 // generateLatticeKeyPair generates a lattice-based key pair
@@ -593,7 +530,7 @@ func bytesEqual(a, b []byte) bool {
 
 // GetRecommendedAlgorithms returns a list of recommended quantum-resistant algorithms
 func GetRecommendedAlgorithms() []QuantumResistantAlgorithm {
-	var recommended []QuantumResistantAlgorithm
+	recommended := []QuantumResistantAlgorithm{}
 	for i := 0; i < 5; i++ {
 		algorithm := QuantumResistantAlgorithm(i)
 		info := GetAlgorithmInfo(algorithm)

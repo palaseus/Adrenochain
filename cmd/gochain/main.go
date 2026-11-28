@@ -27,10 +27,12 @@ import (
 	"github.com/palaseus/adrenochain/pkg/mempool"
 	"github.com/palaseus/adrenochain/pkg/miner"
 	"github.com/palaseus/adrenochain/pkg/monitoring"
+	"github.com/palaseus/adrenochain/pkg/nativev2"
 	netpkg "github.com/palaseus/adrenochain/pkg/net"
 	proto_net "github.com/palaseus/adrenochain/pkg/proto/net"
 	"github.com/palaseus/adrenochain/pkg/storage"
 	nodesync "github.com/palaseus/adrenochain/pkg/sync"
+	"github.com/palaseus/adrenochain/pkg/txv2"
 	"github.com/palaseus/adrenochain/pkg/utxo"
 	"github.com/palaseus/adrenochain/pkg/version"
 	"github.com/palaseus/adrenochain/pkg/wallet"
@@ -76,7 +78,7 @@ and wallet functionality.`,
 	rootCmd.PersistentFlags().IntVar(&port, "port", 0, "network port (0 for random)")
 	rootCmd.PersistentFlags().StringVar(&listenIP, "listen-ip", "127.0.0.1", "P2P IPv4 bind address; 0.0.0.0 is an explicit public bind")
 	rootCmd.PersistentFlags().BoolVar(&mining, "mining", false, "enable mining")
-	rootCmd.PersistentFlags().StringVar(&network, "network", "devnet", "network profile: devnet or custom")
+	rootCmd.PersistentFlags().StringVar(&network, "network", "devnet", "network profile: devnet, custom, or native-v2")
 	rootCmd.PersistentFlags().StringVar(&walletFile, "wallet-file", "wallet.dat", "path to wallet file")
 	rootCmd.PersistentFlags().StringVar(&passphrase, "passphrase", "", "passphrase for wallet encryption")
 	rootCmd.PersistentFlags().StringVar(&dataDirFlag, "data-dir", "", "blockchain data directory")
@@ -94,6 +96,7 @@ and wallet functionality.`,
 	rootCmd.PersistentFlags().DurationVar(&targetBlockTime, "target-block-time", 0, "custom-network target block time")
 
 	// Add subcommands
+	rootCmd.AddCommand(createV2DevCmd())
 	rootCmd.AddCommand(createWalletCmd())
 	rootCmd.AddCommand(createTransactionCmd())
 	rootCmd.AddCommand(getBalanceCmd())
@@ -170,12 +173,29 @@ func runNode(cmd *cobra.Command, args []string) error {
 			return fmt.Errorf("custom network: %w", err)
 		}
 		fmt.Println("Custom network: consensus overrides change NetworkDigest and are not the devnet profile")
+	case "native-v2":
+		if difficultyFactor != 0 || retargetInterval != 0 || targetBlockTime != 0 {
+			return fmt.Errorf("native-v2 rejects consensus overrides")
+		}
+		program, err := hex.DecodeString(coinbaseScriptHex)
+		if err != nil || len(program) != txv2.LegacyScriptLen {
+			return fmt.Errorf("native-v2 requires --coinbase-script-hex of 20 bytes")
+		}
+		chainConfig.MonetaryPolicy = nativev2.Policy()
+		chainConfig.V2CoinbaseProgram = program
+		fmt.Println("Native V2: experimental profile. It is not the frozen devnet and it is not a release.")
 	default:
-		return fmt.Errorf("network profile %q is not configured; use devnet or custom", network)
+		return fmt.Errorf("network profile %q is not configured; use devnet, custom, or native-v2", network)
+	}
+	if err := refuseForeignStore(dataDir, network, chainConfig, consensusConfig); err != nil {
+		return err
 	}
 	chain, err := chain.NewChain(chainConfig, consensusConfig, nodeStorage)
 	if err != nil {
 		return fmt.Errorf("failed to create chain: %w", err)
+	}
+	if err := writeStoreProfile(dataDir, network, chain.NetworkID()); err != nil {
+		return err
 	}
 	fmt.Printf("NetworkDigest: %x\n", chain.NetworkID())
 	fmt.Printf("Peer identity file: %s\n", filepath.Join(dataDir, "p2p.key"))
@@ -202,6 +222,7 @@ func runNode(cmd *cobra.Command, args []string) error {
 
 	// Admission uses the chain UTXO set, including its network identity.
 	txPool.SetUTXOSet(chain.UTXOSet)
+	txPool.SetPublicationGuard(chain.PublicationError)
 	var net *netpkg.Network
 	var txRelay *nodesync.TxRelay
 	announcements := make(chan []byte, 128)
@@ -248,9 +269,14 @@ func runNode(cmd *cobra.Command, args []string) error {
 		networkConfig.BootstrapPeers = append([]string(nil), peerAddrs...)
 	}
 	var workSync *nodesync.WorkSync
+	var incremental *nodesync.Incremental
 	networkConfig.BeforeBootstrap = func(h host.Host) {
 		workSync = nodesync.NewWorkSync(h, chain)
+		incremental = nodesync.NewIncremental(h, chain, nil, filepath.Join(dataDir, "sync-progress-v2.json"))
 		txRelay = nodesync.NewTxRelay(h, func(raw []byte) error {
+			if err := chain.PublicationError(); err != nil {
+				return err
+			}
 			_, err := acceptNetworkTransaction(txPool, raw)
 			return err
 		})
@@ -555,6 +581,9 @@ func runNode(cmd *cobra.Command, args []string) error {
 				// Handle transaction message content
 				switch content := networkMsg.Content.(type) {
 				case *proto_net.Message_TransactionMessage:
+					if chain.PublicationError() != nil {
+						continue
+					}
 					startTime := time.Now()
 					tx, err := acceptNetworkTransaction(txPool, content.TransactionMessage.TransactionData)
 					if err != nil {
@@ -607,7 +636,11 @@ func runNode(cmd *cobra.Command, args []string) error {
 				return
 			}
 			defer inflight.Delete(id)
-			if err := workSync.Pull(context.Background(), id); err != nil && err != nodesync.ErrIncompatibleNetwork {
+			err := incremental.Pull(ctx, id)
+			if nodesync.Unsupported(err) {
+				err = workSync.Pull(ctx, id)
+			}
+			if err != nil && err != nodesync.ErrIncompatibleNetwork && err != nodesync.ErrBackoff {
 				logger.Warn("work sync from %s: %v", id.String(), err)
 			}
 		}
@@ -617,7 +650,9 @@ func runNode(cmd *cobra.Command, args []string) error {
 		// Gossip can miss a block. One pull per peer runs at a time. A slow
 		// peer must not block the others.
 		go func() {
-			ticker := time.NewTicker(time.Second)
+			// Each bidirectional idle poll consumes four frame charges.
+			// Five seconds leaves headroom under the 64-charge peer window.
+			ticker := time.NewTicker(5 * time.Second)
 			defer ticker.Stop()
 			for {
 				select {

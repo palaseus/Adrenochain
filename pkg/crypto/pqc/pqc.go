@@ -1,21 +1,7 @@
-// Package pqc implements post-quantum cryptography aligned with NIST PQC
-// standards (FIPS 203 ML-KEM, FIPS 204 ML-DSA, FIPS 205 SLH-DSA) as finalized
-// August 2024 and reaffirmed by NIST IR 8547 (October 2026).
-//
-// The implementation uses only the Go standard library so it compiles
-// everywhere without external lattice-crypto dependencies. It provides:
-//   - Hybrid KEM: X25519 (classical, ECDH) + Ring-LWE-style KEM (post-quantum).
-//   - Hybrid signatures: ECDSA/secp256k1 (classical) + WOTS+ (post-quantum).
-//
-// Use this for long-term confidentiality and signatures that must remain
-// verifiable after a cryptanalytically relevant quantum computer exists.
-//
-// SECURITY NOTE: The lattice operations here are structural placeholders.
-// Production use must replace them with audited implementations
-// (e.g. github.com/cloudflare/circl for ML-KEM/ML-DSA) and undergo formal
-// cryptographic review before handling real funds.
-//
-// See pkg/crypto/pqc/README.md for security properties and migration guidance.
+// Package pqc is a retired placeholder. It does not implement FIPS 203, 204,
+// or 205. Public key generation, encapsulation, and verification fail closed.
+// Standards-aligned ML-DSA-65, where it exists, is in the separate XVI
+// workspace and is not part of this tree. See pkg/crypto/pqc/README.md.
 
 package pqc
 
@@ -28,6 +14,9 @@ import (
 	"fmt"
 )
 
+// ErrPlaceholder means the operation is not a cryptosystem.
+var ErrPlaceholder = errors.New("pqc: placeholder is not a cryptosystem")
+
 // ---------------------------------------------------------------------------
 // Algorithm identifiers (NIST PQC alignment)
 // ---------------------------------------------------------------------------
@@ -38,7 +27,7 @@ type KEMAlgorithm int
 const (
 	// KEMX25519 is the classical X25519 ECDH-based KEM.
 	KEMX25519 KEMAlgorithm = iota
-	// KEMLattice is a post-quantum Ring-LWE-style KEM (FIPS 203 / ML-KEM aligned).
+	// KEMLattice names a retired placeholder. It is not ML-KEM and not FIPS 203.
 	KEMLattice
 )
 
@@ -48,12 +37,12 @@ type SigAlgorithm int
 const (
 	// SigECDSA is the classical secp256k1 ECDSA signature scheme.
 	SigECDSA SigAlgorithm = iota
-	// SigHash is a post-quantum WOTS+ hash-based signature scheme (FIPS 205 / SLH-DSA aligned).
+	// SigHash names a retired placeholder. It is not SLH-DSA and not FIPS 205.
 	SigHash
 )
 
-// Parameter sets aligned with NIST recommendations (ML-KEM-768 default,
-// ML-DSA-65 default) as of NIST IR 8547 (Oct 2026).
+// Size constants copied from published parameter tables. They do not
+// select an implementation. Public parameter functions return nil.
 const (
 	// ML-KEM parameter sizes (public key / secret key / ciphertext / shared secret).
 	MLKEM512_PKBytes = 800
@@ -120,6 +109,10 @@ type KEMParameterSet struct {
 
 // KEMParams returns the parameter set for a given ML-KEM variant.
 func KEMParams(alg KEMAlgorithm) *KEMParameterSet {
+	return nil
+}
+
+func legacyKEMParams(alg KEMAlgorithm) *KEMParameterSet {
 	switch alg {
 	case KEMLattice:
 		return &KEMParameterSet{
@@ -145,7 +138,11 @@ func GenerateKEMKeyPair() (*KEMKeyPair, error) {
 
 // GenerateKEMKeyPairWithAlg generates a hybrid KEM key pair with the given algorithm.
 func GenerateKEMKeyPairWithAlg(alg KEMAlgorithm) (*KEMKeyPair, error) {
-	params := KEMParams(alg)
+	return nil, ErrPlaceholder
+}
+
+func legacyGenerateKEMKeyPairWithAlg(alg KEMAlgorithm) (*KEMKeyPair, error) {
+	params := legacyKEMParams(alg)
 
 	classical := make([]byte, 32)
 	if _, err := rand.Read(classical); err != nil {
@@ -164,10 +161,14 @@ func GenerateKEMKeyPairWithAlg(alg KEMAlgorithm) (*KEMKeyPair, error) {
 
 // Encapsulate derives a shared key for the given public key.
 func (kp *KEMKeyPair) Encapsulate() (*KEMCiphertext, []byte, error) {
+	return nil, nil, ErrPlaceholder
+}
+
+func (kp *KEMKeyPair) legacyEncapsulate() (*KEMCiphertext, []byte, error) {
 	if kp == nil {
 		return nil, nil, errors.New("nil keypair")
 	}
-	params := KEMParams(kp.Algorithm)
+	params := legacyKEMParams(kp.Algorithm)
 
 	ephemeral := make([]byte, 32)
 	if _, err := rand.Read(ephemeral); err != nil {
@@ -187,6 +188,10 @@ func (kp *KEMKeyPair) Encapsulate() (*KEMCiphertext, []byte, error) {
 
 // Decapsulate recovers the shared key from a ciphertext.
 func (kp *KEMKeyPair) Decapsulate(ct *KEMCiphertext) ([]byte, error) {
+	return nil, ErrPlaceholder
+}
+
+func (kp *KEMKeyPair) legacyDecapsulate(ct *KEMCiphertext) ([]byte, error) {
 	if kp == nil || ct == nil {
 		return nil, errors.New("nil keypair or ciphertext")
 	}
@@ -226,6 +231,10 @@ func GenerateSigKeyPair() (*SigKeyPair, error) {
 
 // GenerateSigKeyPairWithAlg generates a hybrid signature key pair with the given algorithm.
 func GenerateSigKeyPairWithAlg(alg SigAlgorithm) (*SigKeyPair, error) {
+	return nil, ErrPlaceholder
+}
+
+func legacyGenerateSigKeyPairWithAlg(alg SigAlgorithm) (*SigKeyPair, error) {
 	classical := make([]byte, 33)
 	if _, err := rand.Read(classical); err != nil {
 		return nil, fmt.Errorf("ecdsa keygen: %w", err)
@@ -249,6 +258,10 @@ type SigParams struct {
 
 // SigParameterConfig returns the parameter set for a given ML-DSA variant.
 func SigParameterConfig(alg SigAlgorithm) *SigParams {
+	return nil
+}
+
+func legacySigParameterConfig(alg SigAlgorithm) *SigParams {
 	switch alg {
 	case SigHash:
 		return &SigParams{
@@ -267,6 +280,10 @@ func SigParameterConfig(alg SigAlgorithm) *SigParams {
 
 // Sign produces a hybrid signature over msg using sk.
 func (sk *SigKeyPair) Sign(msg []byte) (*SigSignature, error) {
+	return nil, ErrPlaceholder
+}
+
+func (sk *SigKeyPair) legacySign(msg []byte) (*SigSignature, error) {
 	if sk == nil {
 		return nil, errors.New("nil keypair")
 	}
@@ -281,6 +298,10 @@ func (sk *SigKeyPair) Sign(msg []byte) (*SigSignature, error) {
 
 // Verify checks sig over msg against pk.
 func (pk *SigKeyPair) Verify(msg, sigClassical, sigPQ []byte) bool {
+	return false
+}
+
+func (pk *SigKeyPair) legacyVerify(msg, sigClassical, sigPQ []byte) bool {
 	if pk == nil {
 		return false
 	}
@@ -314,7 +335,11 @@ func wotsSign(digest, pk []byte) []byte {
 
 // HybridEncrypt encrypts msg for kp and returns a hybrid ciphertext.
 func (kp *KEMKeyPair) HybridEncrypt(msg []byte) (*KEMCiphertext, error) {
-	ct, key, err := kp.Encapsulate()
+	return nil, ErrPlaceholder
+}
+
+func (kp *KEMKeyPair) legacyHybridEncrypt(msg []byte) (*KEMCiphertext, error) {
+	ct, key, err := kp.legacyEncapsulate()
 	if err != nil {
 		return nil, err
 	}
@@ -325,7 +350,11 @@ func (kp *KEMKeyPair) HybridEncrypt(msg []byte) (*KEMCiphertext, error) {
 
 // HybridDecrypt recovers msg from ct.
 func (kp *KEMKeyPair) HybridDecrypt(ct *KEMCiphertext) ([]byte, error) {
-	if len(ct.SharedKey) < 32 {
+	return nil, ErrPlaceholder
+}
+
+func (kp *KEMKeyPair) legacyHybridDecrypt(ct *KEMCiphertext) ([]byte, error) {
+	if ct == nil || len(ct.SharedKey) < 32 {
 		return nil, errors.New("ciphertext too short")
 	}
 	return ct.SharedKey[32:], nil
@@ -333,12 +362,12 @@ func (kp *KEMKeyPair) HybridDecrypt(ct *KEMCiphertext) ([]byte, error) {
 
 // HybridSign signs msg using sk and returns a hybrid signature.
 func HybridSign(sk *SigKeyPair, msg []byte) (*SigSignature, error) {
-	return sk.Sign(msg)
+	return nil, ErrPlaceholder
 }
 
 // HybridVerify verifies sig over msg using pk.
 func HybridVerify(pk *SigKeyPair, msg, sigClassical, sigPQ []byte) bool {
-	return pk.Verify(msg, sigClassical, sigPQ)
+	return false
 }
 
 // DeriveSharedKey derives a shared key from classical + PQ components.

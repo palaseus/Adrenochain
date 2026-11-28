@@ -6,6 +6,9 @@ import (
 	"fmt"
 )
 
+// Public generation and verification fail closed through ErrPlaceholder.
+// The unexported legacy functions remain only so tests can show the old hash check.
+
 // ProofType represents different types of zero-knowledge proofs
 type ProofType int
 
@@ -27,8 +30,20 @@ type ProofInfo struct {
 	Recommended        bool  // Whether it's recommended for production
 }
 
-// GetProofInfo returns information about a specific proof type
+// GetProofInfo describes a proof type. Recommended, quantum resistance,
+// bit security, and sizes are cleared: this package does not implement
+// the named systems, and the historical table advertised them anyway.
 func GetProofInfo(proofType ProofType) *ProofInfo {
+	info := legacyProofInfo(proofType)
+	info.SecurityLevel = 0
+	info.ProofSize = 0
+	info.VerificationTime = 0
+	info.IsQuantumResistant = false
+	info.Recommended = false
+	return info
+}
+
+func legacyProofInfo(proofType ProofType) *ProofInfo {
 	switch proofType {
 	case ProofTypeSchnorr:
 		return &ProofInfo{
@@ -110,7 +125,7 @@ type ZKVerifier struct {
 
 // NewZKProver creates a new ZK proof prover
 func NewZKProver(proofType ProofType) *ZKProver {
-	info := GetProofInfo(proofType)
+	info := legacyProofInfo(proofType)
 	return &ZKProver{
 		proofType: proofType,
 		info:      info,
@@ -119,15 +134,19 @@ func NewZKProver(proofType ProofType) *ZKProver {
 
 // NewZKVerifier creates a new ZK proof verifier
 func NewZKVerifier(proofType ProofType) *ZKVerifier {
-	info := GetProofInfo(proofType)
+	info := legacyProofInfo(proofType)
 	return &ZKVerifier{
 		proofType: proofType,
 		info:      info,
 	}
 }
 
-// GenerateProof generates a zero-knowledge proof
+// GenerateProof rejects every proof type. It does not return a proof object.
 func (zp *ZKProver) GenerateProof(statement []byte, witness []byte) (*ZKProof, error) {
+	return nil, ErrPlaceholder
+}
+
+func (zp *ZKProver) legacyGenerate(statement []byte, witness []byte) (*ZKProof, error) {
 	switch zp.proofType {
 	case ProofTypeSchnorr:
 		return zp.generateSchnorrProof(statement, witness)
@@ -144,8 +163,12 @@ func (zp *ZKProver) GenerateProof(statement []byte, witness []byte) (*ZKProof, e
 	}
 }
 
-// VerifyProof verifies a zero-knowledge proof
+// VerifyProof rejects every proof. A matching local hash is not verification.
 func (zv *ZKVerifier) VerifyProof(proof *ZKProof, statement []byte) (bool, error) {
+	return false, ErrPlaceholder
+}
+
+func (zv *ZKVerifier) legacyVerify(proof *ZKProof, statement []byte) (bool, error) {
 	switch zv.proofType {
 	case ProofTypeSchnorr:
 		return zv.verifySchnorrProof(proof, statement)

@@ -12,6 +12,7 @@ import (
 	"github.com/palaseus/adrenochain/pkg/block"
 	"github.com/palaseus/adrenochain/pkg/utxo"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 // Helper function to create a dummy UTXO
@@ -70,15 +71,7 @@ func createValidTransaction(hash string, fee uint64, inputs, outputs int) *block
 		})
 	}
 
-	// Set the hash to the hash string (padded to 32 bytes)
-	copy(tx.Hash, []byte(hash))
-	if len(hash) < 32 {
-		// Pad with zeros if hash is shorter than 32 bytes
-		for i := len(hash); i < 32; i++ {
-			tx.Hash[i] = 0
-		}
-	}
-
+	tx.Hash = tx.CalculateHash()
 	return tx
 }
 
@@ -185,14 +178,7 @@ func createBasicValidTransaction(hash string, fee uint64) *block.Transaction {
 		},
 	}
 
-	// Set the hash
-	copy(tx.Hash, []byte(hash))
-	if len(hash) < 32 {
-		for i := len(hash); i < 32; i++ {
-			tx.Hash[i] = 0
-		}
-	}
-
+	tx.Hash = tx.CalculateHash()
 	return tx
 }
 
@@ -222,27 +208,19 @@ func TestMempool(t *testing.T) {
 
 func TestMempoolEviction(t *testing.T) {
 	config := TestMempoolConfig()
-	config.MaxSize = 1000
+	resident := createBasicValidTransaction("resident", 1000)
+	config.MaxSize = NewMempool(config).calculateTransactionSize(resident)
 	mp := NewMempool(config)
 
-	// Add transactions until mempool is full
-	for i := 0; i < 20; i++ {
-		tx := createBasicValidTransaction(fmt.Sprintf("tx_%d", i), 1000) // Increased fee to pass validation
-		err := mp.AddTransaction(tx)
-		assert.NoError(t, err)
-	}
-
-	// Verify mempool has transactions (may be less than 20 due to eviction)
-	assert.True(t, mp.GetTransactionCount() > 0)
-	assert.True(t, mp.currentSize > 0)
-
-	// Add one more transaction to trigger eviction
-	tx := createBasicValidTransaction("eviction_tx", 1000) // Increased fee to pass validation
-	err := mp.AddTransaction(tx)
-	assert.NoError(t, err)
-
-	// Verify that transactions were processed (may have evicted some)
-	assert.True(t, mp.GetTransactionCount() > 0)
+	require.NoError(t, mp.AddTransaction(resident))
+	equal := createBasicValidTransaction("equal", 1000)
+	require.Error(t, mp.AddTransaction(equal))
+	require.NotNil(t, mp.GetTransaction(resident.Hash))
+	superior := createBasicValidTransaction("superior", 2000)
+	require.NoError(t, mp.AddTransaction(superior))
+	require.Nil(t, mp.GetTransaction(resident.Hash))
+	require.NotNil(t, mp.GetTransaction(superior.Hash))
+	require.Equal(t, 1, mp.GetTransactionCount())
 }
 
 // TestTransactionValidation tests the new comprehensive transaction validation
@@ -258,6 +236,7 @@ func TestTransactionValidation(t *testing.T) {
 	// Test invalid transaction (no outputs)
 	invalidTx := createBasicValidTransaction("invalid", 1000)
 	invalidTx.Outputs = nil
+	invalidTx.Hash = invalidTx.CalculateHash()
 	err = mp.AddTransaction(invalidTx)
 	assert.Error(t, err)
 	assert.Contains(t, err.Error(), "invalid transaction structure")
@@ -316,6 +295,7 @@ func TestTransactionSizeLimits(t *testing.T) {
 			ScriptPubKey: []byte("very_long_script_pubkey_for_testing"),
 		})
 	}
+	largeTx.Hash = largeTx.CalculateHash()
 	err = mp.AddTransaction(largeTx)
 	assert.Error(t, err)
 	assert.Contains(t, err.Error(), "exceeds maximum allowed size")
@@ -336,6 +316,7 @@ func TestUTXOValidation(t *testing.T) {
 	validUTXOTx := createBasicValidTransaction("valid_utxo", 100)
 	validUTXOTx.Inputs[0].PrevTxHash = []byte("prev_tx")
 	validUTXOTx.Inputs[0].PrevTxIndex = 0
+	validUTXOTx.Hash = validUTXOTx.CalculateHash()
 	err := mp.AddTransaction(validUTXOTx)
 	// Note: This will fail signature validation since we don't have real signatures
 	// but it should pass UTXO existence checks
@@ -569,6 +550,7 @@ func TestTransactionSecurityValidation(t *testing.T) {
 			Sequence:    0xffffffff,
 		})
 	}
+	excessiveInputsTx.Hash = excessiveInputsTx.CalculateHash()
 	err := mp.AddTransaction(excessiveInputsTx)
 	assert.Error(t, err)
 	assert.Contains(t, err.Error(), "too many inputs")
@@ -581,6 +563,7 @@ func TestTransactionSecurityValidation(t *testing.T) {
 			ScriptPubKey: []byte("pubkey"),
 		})
 	}
+	excessiveOutputsTx.Hash = excessiveOutputsTx.CalculateHash()
 	err = mp.AddTransaction(excessiveOutputsTx)
 	assert.Error(t, err)
 	assert.Contains(t, err.Error(), "too many outputs")
@@ -589,6 +572,7 @@ func TestTransactionSecurityValidation(t *testing.T) {
 	emptyTx := createBasicValidTransaction("empty_tx", 1000) // High fee to pass validation
 	emptyTx.Inputs = nil
 	emptyTx.Outputs = nil
+	emptyTx.Hash = emptyTx.CalculateHash()
 	err = mp.AddTransaction(emptyTx)
 	assert.Error(t, err)
 	assert.Contains(t, err.Error(), "coinbase transaction must have at least one output")
@@ -596,6 +580,7 @@ func TestTransactionSecurityValidation(t *testing.T) {
 	// Test transaction with future locktime
 	futureLocktimeTx := createBasicValidTransaction("future_locktime", 1000) // High fee to pass validation
 	futureLocktimeTx.LockTime = uint64(time.Now().Unix()) + 3600             // 1 hour in the future
+	futureLocktimeTx.Hash = futureLocktimeTx.CalculateHash()
 	err = mp.AddTransaction(futureLocktimeTx)
 	assert.Error(t, err)
 	assert.Contains(t, err.Error(), "locktime") // The actual error message contains "locktime"
@@ -618,6 +603,7 @@ func TestUTXOSpentInMempool(t *testing.T) {
 	copy(prevTxHash, []byte("utxo_hash_12345678901234567890123456789012"))
 	tx1.Inputs[0].PrevTxHash = prevTxHash
 	tx1.Inputs[0].PrevTxIndex = 0
+	tx1.Hash = tx1.CalculateHash()
 
 	// Add first transaction
 	err := mp.AddTransaction(tx1)
@@ -627,6 +613,9 @@ func TestUTXOSpentInMempool(t *testing.T) {
 	tx2 := createBasicValidTransaction("tx2", 1000) // High fee to pass validation
 	tx2.Inputs[0].PrevTxHash = prevTxHash
 	tx2.Inputs[0].PrevTxIndex = 0
+	tx2.Fee = 1001
+	tx2.Outputs[0].Value = 999
+	tx2.Hash = tx2.CalculateHash()
 
 	// Second transaction should fail due to UTXO already spent in mempool
 	// Even in test mode, the mempool should track spent UTXOs
@@ -636,6 +625,37 @@ func TestUTXOSpentInMempool(t *testing.T) {
 
 	// Verify only one transaction is in mempool
 	assert.Equal(t, 1, mp.GetTransactionCount(), "Should only have one transaction in mempool")
+}
+
+// A changed witness that keeps the stored hash is a different transaction.
+// The duplicate map must not hide it from validation.
+func TestStaleAdvertisedHashDoesNotMaskWitness(t *testing.T) {
+	mp := NewMempool(TestMempoolConfig())
+	kept := createBasicValidTransaction("kept", 1000)
+	assert.NoError(t, mp.AddTransaction(kept))
+
+	stale := createBasicValidTransaction("kept", 1000)
+	stale.Inputs[0].ScriptSig[len(stale.Inputs[0].ScriptSig)-1] ^= 1
+	stale.Hash = append([]byte(nil), kept.Hash...)
+	err := mp.AddTransaction(stale)
+	assert.Error(t, err)
+	assert.Contains(t, err.Error(), "transaction hash is not canonical")
+	assert.NotContains(t, err.Error(), "already in mempool")
+	got := mp.GetTransaction(kept.Hash)
+	if assert.NotNil(t, got) {
+		assert.Equal(t, kept.Inputs[0].ScriptSig, got.Inputs[0].ScriptSig)
+	}
+
+	absent := createBasicValidTransaction("absent", 1000)
+	absent.Inputs[0].ScriptSig[0] ^= 1
+	err = mp.AddTransaction(absent)
+	assert.Error(t, err)
+	assert.Contains(t, err.Error(), "transaction hash is not canonical")
+	assert.Equal(t, 1, mp.GetTransactionCount())
+
+	err = mp.AddTransaction(kept)
+	assert.Error(t, err)
+	assert.Contains(t, err.Error(), "transaction already in mempool")
 }
 
 // TestDynamicFeeRateValidation tests the dynamic fee rate validation based on mempool utilization

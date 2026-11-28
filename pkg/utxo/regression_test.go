@@ -97,3 +97,34 @@ func TestBlockApplicationRollsBackOnBalanceOverflow(t *testing.T) {
 	require.Nil(t, us.GetUTXO(first.Hash, 0))
 	require.EqualValues(t, uint64(math.MaxUint64), us.GetBalance("01"))
 }
+
+func TestCoinbaseProjectionMatchesFullValidation(t *testing.T) {
+	for _, name := range []string{"valid", "duplicate", "balance overflow", "nil output"} {
+		t.Run(name, func(t *testing.T) {
+			state := NewUTXOSet()
+			script := []byte("recipient")
+			tx := &block.Transaction{Version: 1, Outputs: []*block.TxOutput{{Value: 2, ScriptPubKey: script}}}
+			tx.Hash = tx.CalculateHash()
+			switch name {
+			case "duplicate":
+				state.AddUTXO(NewUTXO(tx.Hash, 0, 2, script, state.extractAddress(script), true, 1))
+			case "balance overflow":
+				state.AddUTXO(NewUTXO([]byte("other"), 0, math.MaxUint64-1, script, state.extractAddress(script), true, 1))
+			case "nil output":
+				tx.Outputs[0] = nil
+			}
+			b := &block.Block{Header: &block.Header{Height: 2}, Transactions: []*block.Transaction{tx}}
+			before := state.GetUTXOCount()
+			ordinary := state.snapshot().validateTransactions(b)
+			optimized := state.ValidateBlockTransactions(b)
+			if name == "valid" {
+				require.NoError(t, ordinary)
+				require.NoError(t, optimized)
+			} else {
+				require.Error(t, ordinary)
+				require.EqualError(t, optimized, ordinary.Error())
+			}
+			require.Equal(t, before, state.GetUTXOCount())
+		})
+	}
+}

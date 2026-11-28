@@ -1,3 +1,7 @@
+# Current development handoff
+
+The [Consolidation III handoff](consolidation-iii/HANDOFF.md) identifies the integrated experimental baseline and its verified build. The previous continuation entries below are retained for historical navigation. Their workspace, experiment status and qualification instructions apply to their original checkpoints.
+
 # Current continuation handoff
 
 **EXPERIMENTAL RELEASE CANDIDATE. Production readiness NOT_ESTABLISHED.**

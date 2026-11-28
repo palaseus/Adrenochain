@@ -415,14 +415,12 @@ func TestPrivacyPools_ValidateDisclosure(t *testing.T) {
 	)
 	require.NoError(t, err)
 
-	// Validate the disclosure
 	err = pp.ValidateDisclosure(disclosure.ID)
-	require.NoError(t, err)
+	require.Error(t, err)
 
-	// Verify disclosure status changed
 	updatedDisclosure, err := pp.GetDisclosure(disclosure.ID)
 	require.NoError(t, err)
-	assert.Equal(t, DisclosureStatusValidated, updatedDisclosure.Status)
+	assert.Equal(t, DisclosureStatusExpired, updatedDisclosure.Status)
 }
 
 func TestPrivacyPools_StartStop(t *testing.T) {

@@ -3,6 +3,8 @@ package mempool
 import (
 	"encoding/hex"
 	"github.com/palaseus/adrenochain/pkg/block"
+	"github.com/palaseus/adrenochain/pkg/nativev2"
+	"github.com/palaseus/adrenochain/pkg/txv2"
 	"time"
 )
 
@@ -12,6 +14,8 @@ type LifecycleEvent struct {
 	At       time.Time `json:"at"`
 	Tx       string    `json:"tx"`
 	State    string    `json:"state"`
+	IntentID string    `json:"intent_id,omitempty"`
+	SignedID string    `json:"signed_id,omitempty"`
 	Reason   string    `json:"reason,omitempty"`
 }
 
@@ -27,5 +31,16 @@ func (mp *Mempool) event(tx *block.Transaction, state, reason string) {
 		return
 	}
 	mp.lifecycleSequence++
-	mp.lifecycle(LifecycleEvent{mp.lifecycleSequence, time.Now().UTC(), hex.EncodeToString(tx.CalculateHash()), state, reason})
+	event := LifecycleEvent{Sequence: mp.lifecycleSequence, At: time.Now().UTC(), Tx: hex.EncodeToString(tx.CalculateHash()), State: state, Reason: reason}
+	if mp.utxoSet != nil && mp.utxoSet.NativeV2() {
+		if logical, err := nativev2.Logical(mp.utxoSet.NetworkID(), tx); err == nil {
+			if id, err := txv2.IntentID(logical); err == nil {
+				event.IntentID = hex.EncodeToString(id[:])
+			}
+			if id, err := txv2.ID(logical); err == nil {
+				event.SignedID = hex.EncodeToString(id[:])
+			}
+		}
+	}
+	mp.lifecycle(event)
 }

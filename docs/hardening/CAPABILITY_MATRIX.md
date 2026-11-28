@@ -1,6 +1,6 @@
-# Frozen experimental release capability matrix
+# Experimental development capability matrix
 
-The release boundary is native `cmd/gochain`, ordinary `devnet-txwork` workflows and bounded file storage. Evidence applies to the identified native/workload binaries; current harness/docs have distinct fingerprints. No native capability was added by Continuation X.
+The native boundary is `cmd/gochain`, disposable development workflows and bounded file storage. This matrix covers the [integrated baseline](consolidation-iii/INTEGRATION.md). Historical evidence retains its original source and executable identity.
 
 | Capability | Release scope | Evidence / limit |
 | --- | --- | --- |
@@ -17,7 +17,10 @@ The release boundary is native `cmd/gochain`, ordinary `devnet-txwork` workflows
 | Linux arm64 | Build-only if recorded PASS | No ARM runtime infrastructure executed; no Raspberry Pi claim. |
 | LevelDB | Isolated experimental backend | Recovery tests exist; capacity limits unsupported, so excluded operationally. |
 | Hybrid/PoS | Research; disabled authoritative modes | Native node has no alternate consensus enablement. Hybrid research retarget defect remains. |
-| EVM/WASM, DeFi, bridges, MEV, AI, PQ, privacy/L2 | Research / unverified native integration | No supported native state execution, compatibility, economic-security or quantum-security claim. |
-| Document commitments/inclusion | Research | Commitment recomputation tests do not prove inclusion/signature/time validity. |
+| EVM/WASM, DeFi, bridges, MEV, AI, other PQ research, privacy/L2 | Research / unverified native integration | No supported native state execution, compatibility, economic-security or quantum-security claim. |
+| Native V2 authorization | Experimental opt-in | Independent checks covered classical, ML-DSA-65 and hybrid AND authorization on actual canonical inputs. Network-wide quantum resistance remains unestablished. |
+| Native V2 document anchors | Experimental opt-in | Carriers commit a document digest and remain nonspendable. Authorship, truth, identity, legal authenticity and trusted time require separate evidence. |
+| Incremental native synchronization | Experimental | Retained coinbase-only histories through height 10,301 passed local restart and substitute-peer recovery. Transaction-heavy scalability remains unqualified. |
+| Transactional storage schema 2 | Deferred | P02/P03 and activation remain owner decisions. |
 
 Research graduation requires a reviewed rule/specification, portable vectors, authoritative chain-level regressions, threat/compatibility analysis and owner-approved release scope. A module's own tests or linking into a Go package do not supply that authorization.

@@ -12,7 +12,9 @@ import (
 	"github.com/palaseus/adrenochain/pkg/chain"
 	"github.com/palaseus/adrenochain/pkg/consensus"
 	"github.com/palaseus/adrenochain/pkg/mempool"
+	"github.com/palaseus/adrenochain/pkg/nativev2"
 	"github.com/palaseus/adrenochain/pkg/storage"
+	"github.com/palaseus/adrenochain/pkg/txv2"
 )
 
 // Miner represents a blockchain miner
@@ -234,6 +236,9 @@ func (m *Miner) mineNextBlockWithStop(stop <-chan struct{}) error {
 		return fmt.Errorf("mining stopped")
 	default:
 	}
+	if err := m.chain.PublicationError(); err != nil {
+		return err
+	}
 	// Get the current best block
 	bestBlock := m.chain.GetBestBlock()
 	if bestBlock == nil {
@@ -307,7 +312,7 @@ func (m *Miner) createNewBlock(prevBlock *block.Block) *block.Block {
 		Header: &block.Header{
 			Version:       1,
 			PrevBlockHash: prevBlock.CalculateHash(),
-			MerkleRoot:    nil, // Will be calculated after adding transactions
+			MerkleRoot:    make([]byte, 32), // Reserve the final commitment size.
 			// The header commits Unix seconds. Drop nanoseconds and the monotonic
 			// clock so two miners in the same second produce the same timestamp.
 			Timestamp:  time.Unix(time.Now().Unix(), 0),
@@ -318,10 +323,34 @@ func (m *Miner) createNewBlock(prevBlock *block.Block) *block.Block {
 		Transactions: make([]*block.Transaction, 0),
 	}
 
-	// Protect currentBlock access with mutex
-	m.mu.Lock()
-	m.currentBlock = newBlock
-	m.mu.Unlock()
+	if m.chain.NativeV2() {
+		baseCoinbase, err := m.coinbaseFor(newBlock.Header.Height, nil)
+		if err != nil {
+			return nil
+		}
+		newBlock.Transactions = append(newBlock.Transactions, baseCoinbase)
+		headerBytes := m.chain.GetBlockSize(&block.Block{Header: newBlock.Header})
+		baseBytes := m.chain.GetBlockSize(newBlock)
+		limits := min(m.config.MaxBlockSize, m.chain.MaxBlockBytes())
+		if baseBytes > limits {
+			return nil
+		}
+		var budget nativev2.VerificationBudget
+		var selected int
+		for _, tx := range transactions {
+			newBlock.Transactions[0] = tx
+			txBytes := m.chain.GetBlockSize(newBlock) - headerBytes
+			if txBytes > limits-baseBytes || budget.Add(tx) != nil {
+				break
+			}
+			baseBytes += txBytes
+			selected++
+		}
+		transactions = transactions[:selected]
+		newBlock.Transactions = newBlock.Transactions[:0]
+	} else {
+		transactions = m.fitChainBytes(newBlock.Header, transactions)
+	}
 
 	coinbaseTx, err := m.coinbaseFor(prevBlock.Header.Height+1, transactions)
 	if err != nil {
@@ -335,11 +364,56 @@ func (m *Miner) createNewBlock(prevBlock *block.Block) *block.Block {
 	for _, tx := range transactions {
 		newBlock.AddTransaction(tx)
 	}
+	if !m.chain.NativeV2() {
+		if limit := m.templateLimit(); limit > 0 && m.chain.GetBlockSize(newBlock) > limit {
+			return nil
+		}
+	}
 
 	// Calculate Merkle root
 	newBlock.Header.MerkleRoot = newBlock.CalculateMerkleRoot()
 
+	// Publish the finished template under the miner lock.
+	m.mu.Lock()
+	m.currentBlock = newBlock
+	m.mu.Unlock()
 	return newBlock
+}
+
+func (m *Miner) templateLimit() uint64 {
+	limit := m.config.MaxBlockSize
+	if m.chain == nil {
+		return limit
+	}
+	if capBytes := m.chain.MaxBlockBytes(); capBytes > 0 && (limit == 0 || capBytes < limit) {
+		limit = capBytes
+	}
+	return limit
+}
+
+// fitChainBytes keeps a V1 template inside the chain's byte measurement.
+// Mempool sizes omit the length prefix the chain counts, and they do not
+// reserve the coinbase. A transaction that does not fit, or whose fee cannot
+// be priced, is skipped. The validator is not relaxed.
+func (m *Miner) fitChainBytes(header *block.Header, candidates []*block.Transaction) []*block.Transaction {
+	limit := m.templateLimit()
+	selected := make([]*block.Transaction, 0, len(candidates))
+	for _, tx := range candidates {
+		if tx == nil || len(tx.Inputs) == 0 {
+			continue
+		}
+		trial := append(append([]*block.Transaction{}, selected...), tx)
+		coinbase, err := m.coinbaseFor(header.Height, trial)
+		if err != nil {
+			continue
+		}
+		blk := &block.Block{Header: header, Transactions: append([]*block.Transaction{coinbase}, trial...)}
+		if limit > 0 && m.chain.GetBlockSize(blk) > limit {
+			continue
+		}
+		selected = trial
+	}
+	return selected
 }
 
 // createCoinbaseTransaction creates a coinbase transaction
@@ -389,16 +463,25 @@ func (m *Miner) coinbaseFor(height uint64, txs []*block.Transaction) (*block.Tra
 	if err != nil {
 		return nil, err
 	}
-	scriptPubKey := m.config.CoinbaseAddress
-	if scriptPubKey == "" {
-		scriptPubKey = "coinbase"
+	var scriptPubKey []byte
+	if m.chain.NativeV2() {
+		locked, lockErr := nativev2.LockScript(txv2.OutLegacy, m.chain.V2CoinbaseProgram())
+		if lockErr != nil {
+			return nil, lockErr
+		}
+		scriptPubKey = locked
+	} else {
+		scriptPubKey = []byte(m.config.CoinbaseAddress)
+		if len(scriptPubKey) == 0 {
+			scriptPubKey = []byte("coinbase")
+		}
 	}
 	tx := &block.Transaction{
 		Version: 1,
 		Inputs:  make([]*block.TxInput, 0),
 		Outputs: []*block.TxOutput{{
 			Value:        value,
-			ScriptPubKey: []byte(scriptPubKey),
+			ScriptPubKey: scriptPubKey,
 		}},
 		LockTime: height,
 		Fee:      0,

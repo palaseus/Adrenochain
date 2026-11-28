@@ -170,33 +170,11 @@ func TestProcessBatch(t *testing.T) {
 	}
 
 	result, err := rollup.ProcessBatch()
-	if err != nil {
-		t.Errorf("failed to process batch: %v", err)
+	if err == nil || result != nil {
+		t.Fatalf("default verifier accepted a batch: result=%v err=%v", result, err)
 	}
-
-	if result == nil {
-		t.Fatal("batch result should not be nil")
-	}
-
-	if !result.Success {
-		t.Error("batch should be successful")
-	}
-
-	if result.Transactions != 2 {
-		t.Errorf("expected 2 transactions, got %d", result.Transactions)
-	}
-
-	// Verify rollup state updated
-	if rollup.BatchNumber != 1 {
-		t.Errorf("expected batch number 1, got %d", rollup.BatchNumber)
-	}
-
-	if len(rollup.Transactions) != 0 {
-		t.Errorf("expected empty transactions after processing, got %d", len(rollup.Transactions))
-	}
-
-	if len(rollup.Proofs) != 1 {
-		t.Errorf("expected 1 proof, got %d", len(rollup.Proofs))
+	if rollup.BatchNumber != 0 || len(rollup.Proofs) != 0 {
+		t.Fatalf("rejected proof changed rollup state: batch=%d proofs=%d", rollup.BatchNumber, len(rollup.Proofs))
 	}
 }
 
@@ -267,8 +245,8 @@ func TestProcessBatchStateUpdateFailure(t *testing.T) {
 		t.Error("expected error when state update fails")
 	}
 
-	if !contains(err.Error(), "state update failed") {
-		t.Errorf("expected state update error, got: %s", err.Error())
+	if !contains(err.Error(), "proof verification failed") {
+		t.Errorf("expected proof rejection before state update, got: %s", err.Error())
 	}
 }
 
@@ -412,22 +390,11 @@ func TestGetProof(t *testing.T) {
 	if err := rollup.AddTransaction(tx); err != nil {
 		t.Fatalf("failed to add transaction: %v", err)
 	}
-	if _, err := rollup.ProcessBatch(); err != nil {
-		t.Fatalf("failed to process batch: %v", err)
+	if _, err := rollup.ProcessBatch(); err == nil {
+		t.Fatal("default verifier accepted a batch")
 	}
-
-	// Test getting proof for existing batch
-	proof, err := rollup.GetProof(0)
-	if err != nil {
-		t.Errorf("failed to get proof: %v", err)
-	}
-
-	if proof == nil {
-		t.Fatal("proof should not be nil")
-	}
-
-	if proof.BatchNumber != 0 {
-		t.Errorf("expected batch number 0, got %d", proof.BatchNumber)
+	if _, err := rollup.GetProof(0); err == nil {
+		t.Fatal("rejected batch stored a proof")
 	}
 }
 
@@ -642,11 +609,8 @@ func TestMockImplementations(t *testing.T) {
 	}
 
 	verified, err := verifier.VerifyProof(proof)
-	if err != nil {
-		t.Errorf("mock verifier VerifyProof failed: %v", err)
-	}
-	if !verified {
-		t.Error("mock verifier should always return true")
+	if err == nil || verified {
+		t.Fatalf("mock verifier accepted a proof: verified=%v err=%v", verified, err)
 	}
 
 	key2, err := verifier.GenerateVerificationKey()
