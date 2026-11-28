@@ -1,0 +1,20 @@
+{
+  "historical_24_hour": {
+    "archive": {
+      "bytes": 391239680,
+      "member_count_matches_find": true,
+      "members": 11223,
+      "recoverability": "21 key members extracted from the tar matched the original files byte for byte. The tar was not unpacked over the original directory.",
+      "sha256": "a38fee41915e43dd3e51d1340789064d2a120fefe2784978b0a01e2f782c1d85"
+    },
+    "result": "FAIL",
+    "unexplained_accepted": 560
+  },
+  "historical_four_hour": {
+    "record": "docs/hardening/FOUR_HOUR_FINAL.md",
+    "result": "PASS",
+    "steady_seconds": 14402
+  },
+  "rc1_24_hour": "NOT_RUN",
+  "rc1_four_hour": "NOT_RUN"
+}

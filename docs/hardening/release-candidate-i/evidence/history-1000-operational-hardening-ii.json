@@ -1,0 +1,27 @@
+{
+  "applied_framed_bytes": 12999535,
+  "applied_pages": 16,
+  "binary_sha256": "f71f682155d18474e7b2c241d81ed3e180f5f32d895684d9b5b73efc9b91e69e",
+  "driver_sha256": "edddcc9dc8ad63e4fee6292be311d2917a548d4c2feb8598cf3a0b14d30dd298",
+  "final": {
+    "height": 1000,
+    "network": "cc4fbce6d50a8ffeaefb1966c72d0eda31338dce3acd0b327a14d8c7dc31627c",
+    "outstanding": 994005005,
+    "state_digest": "fe9e231e5b269d91d70718838728cbe209347b31a83ada31950379675c160aff",
+    "tip": "07e32f28f9784ebb383908424265a792fc2f44aebe18fd2b21088cb8bcd457d6",
+    "utxo_count": 2000,
+    "work": "2002"
+  },
+  "interrupted_at": {
+    "hash": "2ff0d1a9647988faa9d75497defbb6370938f43295e312b6e9486568b6379455",
+    "height": 64,
+    "network": "cc4fbce6d50a8ffeaefb1966c72d0eda31338dce3acd0b327a14d8c7dc31627c",
+    "version": 1
+  },
+  "network": "cc4fbce6d50a8ffeaefb1966c72d0eda31338dce3acd0b327a14d8c7dc31627c",
+  "original_record_sha256": "f5c1eb3770c52d0c9c7a5161f8e5c3d9b7255f0641ba418ef2b85104ccae940f",
+  "profile_seconds": 383.2162460067775,
+  "receiver_store_file_bytes": 18083526,
+  "result": "PASS",
+  "target_height": 1000
+}

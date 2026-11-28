@@ -1,0 +1,66 @@
+#!/usr/bin/env python3
+"""Reject changed, missing and inconsistent evidence from a clean directory."""
+import hashlib
+import json
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+
+SCRIPT = Path(__file__).resolve().with_name('verify-rc1-evidence.py')
+PACKAGE = SCRIPT.parents[1] / 'docs/hardening/release-candidate-i/evidence'
+
+
+class EvidenceVerificationTest(unittest.TestCase):
+    def verify(self, change=None, refresh_checksum=False):
+        with tempfile.TemporaryDirectory() as temp:
+            directory = Path(temp)
+            evidence = directory / 'evidence'
+            shutil.copytree(PACKAGE, evidence)
+            if change:
+                change(evidence)
+            if refresh_checksum:
+                files = sorted(p for p in evidence.rglob('*') if p.is_file() and p.name != 'SHA256SUMS')
+                (evidence / 'SHA256SUMS').write_text(''.join(
+                    f'{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.relative_to(evidence).as_posix()}\n'
+                    for p in files
+                ))
+            completed = subprocess.run(
+                [sys.executable, str(SCRIPT), '--evidence-dir', str(evidence)],
+                cwd=directory, capture_output=True, text=True, check=False,
+            )
+            return completed.returncode, json.loads(completed.stdout)
+
+    def test_missing_tools_leave_gate_blocked(self):
+        status, result = self.verify()
+        self.assertEqual(status, 2, result)
+        self.assertEqual(result['checks']['mixed_ledger_replay'], 'PASS')
+        self.assertEqual(result['checks']['independent_mldsa'], 'BLOCKED')
+        self.assertEqual(result['checks']['binary'], 'BLOCKED')
+
+    def test_changed_bytes_rejected(self):
+        status, result = self.verify(lambda path: (path / 'classical/block-00000000.json').write_text('{}'))
+        self.assertEqual(status, 1, result)
+        self.assertIn('checksum mismatch', result['reason'])
+
+    def test_incomplete_history_rejected_after_rehash(self):
+        status, result = self.verify(lambda path: (path / 'mixed/block-00000000.json').unlink(), True)
+        self.assertEqual(status, 1, result)
+        self.assertIn('incomplete', result['reason'])
+
+    def test_inconsistent_operator_rejected_after_rehash(self):
+        def change(path):
+            record = path / 'operator-b.json'
+            data = json.loads(record.read_text())
+            data['utxo_count'] += 1
+            record.write_text(json.dumps(data))
+
+        status, result = self.verify(change, True)
+        self.assertEqual(status, 1, result)
+        self.assertIn('UTXO count mismatch', result['reason'])
+
+
+if __name__ == '__main__':
+    unittest.main()

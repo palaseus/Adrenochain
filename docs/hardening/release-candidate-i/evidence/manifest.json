@@ -1,0 +1,48 @@
+{
+  "candidate": {
+    "binary_sha256": "ba764c47a61266fc4805dfb0a70fd9017d27597c6aae289aa690c145a6c37b64",
+    "commit": "207b9d92260ba77eb228539a83e70e5a9c22fe21",
+    "tree": "0995ac3712a447d6c56bd879aca82b10f1d2b426"
+  },
+  "dependency_files": {
+    "go.mod": "7a62242f4ff24ae93bb2ae852a7b3a51691bcecdfa50c3727cf5ddc00461a347",
+    "go.sum": "c52b8f76f9f47bd437c221979d22dd0c7af9b13e2a7d61e3a7c456fb0b01d335"
+  },
+  "fixtures": {
+    "classical": {
+      "coinbase_paid": 2001005,
+      "consensus_profile": "native-v2",
+      "genesis": "86ff9da2529dadc55032caa1bb147d6e3490c27e7636555e13ac12237bb5daa7",
+      "genesis_script": "41444e56320001356169963e342138f2fd741afcf3a60f0008b6da",
+      "height": 2,
+      "network": "cc4fbce6d50a8ffeaefb1966c72d0eda31338dce3acd0b327a14d8c7dc31627c",
+      "outstanding": 2000005,
+      "publication_reopen_required": false,
+      "state_digest": "6c4346931b5bf3c4e9348ca680b919278273b962f9759fd2b659e20e62ebffe2",
+      "tip": "772f1bc6db95583e7e2f1953d8c04dbfce9a1130fae12747dc4b830fe31c7220",
+      "utxo_count": 3,
+      "work": "6"
+    },
+    "mixed": {
+      "coinbase_paid": 5054005,
+      "consensus_profile": "native-v2",
+      "document_envelope": "d617e30727446c855c67ab429e0a84f6dab6cefe20d2a09aa9fd2a42ddfbc941",
+      "document_salt": "4242424242424242424242424242424242424242424242424242424242424242",
+      "genesis": "d89ed26bc107368f3a033d0bab935974dbcb613d0227fac666fb9a670d691b16",
+      "genesis_script": "41444e563200012d648fce21887adf0aa5ae811aab38586fe3b93b",
+      "height": 5,
+      "network": "cc4fbce6d50a8ffeaefb1966c72d0eda31338dce3acd0b327a14d8c7dc31627c",
+      "outstanding": 5000005,
+      "pq_inputs": 2,
+      "pq_suites": [
+        "hybrid-and",
+        "mldsa65"
+      ],
+      "publication_reopen_required": false,
+      "state_digest": "72843d7d8078b539d2733eb5c4269edc8f876b8104974ebeba474540af925579",
+      "tip": "4fc68c97ccd3ed395cbc1e69646eb560316634182ea82797544f2385fc26f5dd",
+      "utxo_count": 8,
+      "work": "12"
+    }
+  }
+}

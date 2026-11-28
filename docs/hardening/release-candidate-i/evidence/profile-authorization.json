@@ -1,0 +1,22 @@
+{
+  "binary_sha256": "ba764c47a61266fc4805dfb0a70fd9017d27597c6aae289aa690c145a6c37b64",
+  "driver_sha256": "60d6ef9a238c3202e9d2c750ca93b91a7ddf0d1004208dc3191947a3b31259e5",
+  "final": {
+    "height": 3,
+    "outstanding": 3000005,
+    "state_digest": "6a197702188488e2086580b9d14d520e8fefced99e4c1bf5c0b969a840902165",
+    "tip": "2c57b5f70c2f9406c8bcbb3285f516f9583eae7bd7ed6d924d8124a91c4f4599",
+    "work": "8"
+  },
+  "harness_sha256": "f4591bd07ad4735c55b712e7862d27a82effdab9406724cb7a9e622e9062d65e",
+  "independent_mldsa_exit": 0,
+  "independent_replay_exit": 0,
+  "network": "cc4fbce6d50a8ffeaefb1966c72d0eda31338dce3acd0b327a14d8c7dc31627c",
+  "original_record_sha256": "42f6953a2abf8303922d0348faf9f6b84ca336642d35623489150ba8214b4999",
+  "owned_process_exits": [
+    0,
+    0
+  ],
+  "result": "PASS",
+  "source_fingerprint": "0d39978d0ea3a17c6ccfd644962db5e221d058d5a92745a5f8538d6c15403994"
+}

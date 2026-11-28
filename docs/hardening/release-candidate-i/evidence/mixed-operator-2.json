@@ -1,0 +1,28 @@
+{
+  "binary_sha256": "ba764c47a61266fc4805dfb0a70fd9017d27597c6aae289aa690c145a6c37b64",
+  "coinbase_paid": 5054005,
+  "consensus_profile": "native-v2",
+  "difficulty": 1,
+  "genesis": "d89ed26bc107368f3a033d0bab935974dbcb613d0227fac666fb9a670d691b16",
+  "height": 5,
+  "network": "cc4fbce6d50a8ffeaefb1966c72d0eda31338dce3acd0b327a14d8c7dc31627c",
+  "operator_node_id": "loopback-mixed-2",
+  "outstanding": 5000005,
+  "peer_count": 1,
+  "peer_id": "loopback-mixed-peer-2",
+  "protocol": "native-v1",
+  "publication_reopen_required": false,
+  "release": "unreleased",
+  "resource_observations": {
+    "health": {
+      "publication_reopen_required": false,
+      "storage_integrity": "startup_replay_verified"
+    }
+  },
+  "schema": "adrenochain-operator-evidence-v1",
+  "software": "0.8.0-dev",
+  "state_digest": "72843d7d8078b539d2733eb5c4269edc8f876b8104974ebeba474540af925579",
+  "tip": "4fc68c97ccd3ed395cbc1e69646eb560316634182ea82797544f2385fc26f5dd",
+  "utxo_count": 8,
+  "work": "12"
+}

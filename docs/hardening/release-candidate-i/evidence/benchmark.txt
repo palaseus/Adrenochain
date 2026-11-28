@@ -1,0 +1,48 @@
+goos: linux
+goarch: amd64
+pkg: github.com/palaseus/adrenochain/pkg/chain
+cpu: Intel(R) Core(TM) i7-6820HK CPU @ 2.70GHz
+BenchmarkIndependentExtension/100-2         	       8	  19480156 ns/op	   55020 B/op	     849 allocs/op
+BenchmarkIndependentExtension/100-2         	       8	  19348569 ns/op	   55026 B/op	     849 allocs/op
+BenchmarkIndependentExtension/100-2         	       8	  18767129 ns/op	   55022 B/op	     849 allocs/op
+BenchmarkIndependentExtension/10000-2       	       8	  28346264 ns/op	 4207689 B/op	   60361 allocs/op
+BenchmarkIndependentExtension/10000-2       	       8	  28299646 ns/op	 4207830 B/op	   60361 allocs/op
+BenchmarkIndependentExtension/10000-2       	       8	  27910828 ns/op	 4208466 B/op	   60362 allocs/op
+BenchmarkIndependentExtension/100000-2      	       8	 163638114 ns/op	39302423 B/op	  601038 allocs/op
+BenchmarkIndependentExtension/100000-2      	       8	 161689729 ns/op	39302725 B/op	  601041 allocs/op
+BenchmarkIndependentExtension/100000-2      	       8	 166256272 ns/op	39302175 B/op	  601036 allocs/op
+PASS
+ok  	github.com/palaseus/adrenochain/pkg/chain	6.829s
+goos: linux
+goarch: amd64
+pkg: github.com/palaseus/adrenochain/pkg/mempool
+cpu: Intel(R) Core(TM) i7-6820HK CPU @ 2.70GHz
+BenchmarkIndependentEmptyReconcile/100-2  	       8	     54845 ns/op	   21904 B/op	     320 allocs/op
+BenchmarkIndependentEmptyReconcile/100-2  	       8	     46690 ns/op	   21904 B/op	     320 allocs/op
+BenchmarkIndependentEmptyReconcile/100-2  	       8	     44859 ns/op	   21904 B/op	     320 allocs/op
+BenchmarkIndependentEmptyReconcile/10000-2         	       8	   6089903 ns/op	 2314080 B/op	   30090 allocs/op
+BenchmarkIndependentEmptyReconcile/10000-2         	       8	   5558324 ns/op	 2314080 B/op	   30090 allocs/op
+BenchmarkIndependentEmptyReconcile/10000-2         	       8	   5040642 ns/op	 2314080 B/op	   30090 allocs/op
+BenchmarkIndependentEmptyReconcile/100000-2        	       8	  78821004 ns/op	21390304 B/op	  300541 allocs/op
+BenchmarkIndependentEmptyReconcile/100000-2        	       8	  79711170 ns/op	21397416 B/op	  300541 allocs/op
+BenchmarkIndependentEmptyReconcile/100000-2        	       8	  76571643 ns/op	21390304 B/op	  300541 allocs/op
+BenchmarkIndependentEvictionPlan/10-2              	       8	     11216 ns/op	    2944 B/op	      77 allocs/op
+BenchmarkIndependentEvictionPlan/10-2              	       8	     10709 ns/op	    2944 B/op	      77 allocs/op
+BenchmarkIndependentEvictionPlan/10-2              	       8	     11750 ns/op	    2944 B/op	      77 allocs/op
+BenchmarkIndependentEvictionPlan/100-2             	       8	    261795 ns/op	  174640 B/op	    5171 allocs/op
+BenchmarkIndependentEvictionPlan/100-2             	       8	    389449 ns/op	  174640 B/op	    5171 allocs/op
+BenchmarkIndependentEvictionPlan/100-2             	       8	    347761 ns/op	  174640 B/op	    5171 allocs/op
+BenchmarkIndependentEvictionPlan/400-2             	       8	   4456582 ns/op	 2618928 B/op	   80627 allocs/op
+BenchmarkIndependentEvictionPlan/400-2             	       8	   4376776 ns/op	 2618928 B/op	   80627 allocs/op
+BenchmarkIndependentEvictionPlan/400-2             	       8	   4318348 ns/op	 2618928 B/op	   80627 allocs/op
+BenchmarkIndependentResidentReconcile/1-2          	       8	    213711 ns/op	    8704 B/op	     144 allocs/op
+BenchmarkIndependentResidentReconcile/1-2          	       8	    243682 ns/op	    8704 B/op	     144 allocs/op
+BenchmarkIndependentResidentReconcile/1-2          	       8	    238187 ns/op	    8704 B/op	     144 allocs/op
+BenchmarkIndependentResidentReconcile/50-2         	       8	  11705250 ns/op	  387323 B/op	    6310 allocs/op
+BenchmarkIndependentResidentReconcile/50-2         	       8	  11962022 ns/op	  386964 B/op	    6311 allocs/op
+BenchmarkIndependentResidentReconcile/50-2         	       8	  11665895 ns/op	  387323 B/op	    6310 allocs/op
+BenchmarkIndependentResidentReconcile/300-2        	       8	  72906405 ns/op	 2337954 B/op	   37591 allocs/op
+BenchmarkIndependentResidentReconcile/300-2        	       8	  69667351 ns/op	 2338048 B/op	   37592 allocs/op
+BenchmarkIndependentResidentReconcile/300-2        	       8	  70906811 ns/op	 2338083 B/op	   37593 allocs/op
+PASS
+ok  	github.com/palaseus/adrenochain/pkg/mempool	6.020s

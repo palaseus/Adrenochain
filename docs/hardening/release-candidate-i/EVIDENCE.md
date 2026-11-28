@@ -1,0 +1,28 @@
+# RC I verification evidence
+
+The checksummed [inventory](evidence/SHA256SUMS) covers the files in `evidence/`. Its [manifest](evidence/manifest.json) fixes the commit, tree, expected executable hash and fixture identities. Obtain the inventory and verifier code from an identified Git revision. The checksums verify file integrity. Authenticated source provenance and independent observations require separate evidence.
+
+## Verify from a clean directory
+
+Use Python 3.11 or later and Git. Obtain the review checkout with its history and use the [published build commands](OPERATOR.md) to create and verify the Linux amd64 native executable. From any directory run:
+
+```bash
+python3 "$REVIEW_ROOT/scripts/verify-rc1-evidence.py" --binary "$BIN" --verify65 "$VERIFY65"
+```
+
+The tool emits JSON. Exit 0 means the included checks ran and passed. Exit 1 means a check failed. Exit 2 means an applicable executable was unavailable. Omitting `--verify65` still runs the digest vectors, independent ledger replay, and strict local operator comparison. Omitting `--binary` leaves the executable identity check BLOCKED. The scope includes both the independently rebuilt native executable and independent Python/C checks on selected canonical histories. The procedure acquires no packages and starts no network services.
+
+## Independent ML-DSA verifier
+
+Request the retained `verify65` Linux amd64 executable and build provenance from the owner through an approved distribution route. Expected SHA-256 is `74b9208f67d7fa0a7ed5b176750c08152d3edcb350adf5d901989fa460accd29`. Public distribution of the wrapper source and binary remains pending provenance and licensing clearance. The previously acquired upstream library is [mldsa-native v2.1.0](https://github.com/pq-code-package/mldsa-native/releases/tag/v2.1.0), pinned to commit `c9999d77599a9f0f0281ad745ad59a83f177b22c` and tree `8228fc54345f5d15f0a3a399c17928e10ed316a8`. Its archived source had SHA-256 `27254e84170bd296ad9e1c8082350d5761a8e5ee2e81404d12ce2e4b9765aa19`. Its license file carried Apache-2.0 OR ISC OR MIT terms. The Git pin was unsigned. The existing [Python adapter](../../../tools/protocolref/verify_exported_mldsa.py) documents the TSV interface and the positive and changed-signature, changed-key, changed-message and changed-context checks. Independent third parties can compare the exported messages with their own FIPS 204 implementation. This suite's pinned-executable gate requires the retained verifier.
+
+## What was included
+
+- The classical fixture comes from a fresh two-process Native V2 loopback rehearsal on the exact rebuilt RC I binary. Its final state was independently replayed. The diagnostic records' peer identities were replaced by distinct local aliases. Resource fields were reduced to publication health. The classical sample timestamps were retained. The original local evidence retains identities and timestamps.
+- The mixed fixture is the six-block canonical export from the fresh three-process RC I loopback smoke, complete through its sampled tip. Three node records use distinct aliases assigned after checking raw peer identities, with the sample scope recorded separately. It includes classical, ML-DSA-65 and hybrid AND authorizations. Its independent replay validates authorization messages, referenced output types, the classical half of hybrid witnesses and monetary state. `verify65` checks the exported PQ halves and negative vectors. The verifier also checks inclusion of the bundled synthetic document and rejection of a changed document. The bounded run is separate from either deferred endurance campaign.
+- Filenames were normalized to eight-digit heights. Block JSON bytes were retained as exported, including public canonical transaction data. Diagnostic values use an allowlist of network, profile, publication and canonical state fields. Peer IDs, logs, local paths, wallet data and infrastructure details are excluded. The two fixtures have different configured genesis and are checked separately.
+- The 1,000-block failure, four successor passes and retained profile result summaries use allowlisted fields. Each summary carries the raw record hash. The 24-hour archive record retains its hash, size, members, and original financial-accounting failure. These are historical observations and the curated summaries are smaller than the full experiment records.
+- The implementation checksums cover the frozen 2,716 paths. Execute `sha256sum -c --quiet "$REVIEW_ROOT/docs/hardening/release-candidate-i/evidence/implementation-files.sha256"` from a separate checkout of implementation commit `6d6ae07768091bb925de2aaf5ecdda9d4ffae9d1`. The published release commit edited README.md. Inspect effective module identities in `binary-build-settings.txt` and verify the module cache with `go mod verify`. Build settings are in the operator guide and the build metadata.
+- The benchmark file records the completed synthetic scaling measurements. `command-exits.json` includes the early distributed timeout and cache-write failure. The initial successful benchmark invocation had invalid fixture population and its measurements were excluded. Its raw output remains in the review session's private evidence.
+
+Complete native stores, wallet and peer keys, infrastructure logs, oversized retained histories, original 24-hour archive, and owner-controlled C artifacts are retained separately. A clean-directory replay of this package does not establish independent administration or authenticate historical operator claims. A failed check should be reported with the package revision, exact command, JSON result and sanitized fixture identifier. Follow [security reporting](../../../SECURITY.md) for sensitive details.

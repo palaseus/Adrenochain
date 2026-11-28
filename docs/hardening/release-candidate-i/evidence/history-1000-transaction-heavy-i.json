@@ -1,0 +1,16 @@
+{
+  "binary_sha256": "f52e32803661c56fc138fb3783ed18343aadbdd96ec7aa88650b56d448871f12",
+  "driver_sha256": "6e902443f5546a335562a241666b3459616b61334d3e24ba9123656731375ffc",
+  "error": "receiver reaches exact retained tip timeout: None",
+  "interrupted_at": {
+    "hash": "2ff0d1a9647988faa9d75497defbb6370938f43295e312b6e9486568b6379455",
+    "height": 64,
+    "network": "cc4fbce6d50a8ffeaefb1966c72d0eda31338dce3acd0b327a14d8c7dc31627c",
+    "version": 1
+  },
+  "network": "cc4fbce6d50a8ffeaefb1966c72d0eda31338dce3acd0b327a14d8c7dc31627c",
+  "original_record_sha256": "7901cfdf1cc70f39cf66080dcb1abce8d60e837deec91236782a34e02cbbda70",
+  "profile_seconds": 937.7446439360501,
+  "result": "FAIL",
+  "target_height": 1000
+}
