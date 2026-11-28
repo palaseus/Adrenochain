@@ -109,6 +109,15 @@ and wallet functionality.`,
 	}
 }
 
+// selectedProtocolName reports the protocol for the selected network profile
+// without changing any network identifier or consensus rule.
+func selectedProtocolName(network string) string {
+	if network == "native-v2" {
+		return nativev2.ProtocolID
+	}
+	return version.Protocol
+}
+
 func runNode(cmd *cobra.Command, args []string) error {
 	// Load configuration
 	if err := loadConfig(); err != nil {
@@ -117,7 +126,10 @@ func runNode(cmd *cobra.Command, args []string) error {
 
 	fmt.Println("Starting adrenochain node...")
 	fmt.Printf("Software: %s\n", version.Software)
-	fmt.Printf("Protocol: %s\n", version.Protocol)
+	// Report the selected protocol profile honestly. Native V2 is a separate
+	// experimental network; do not mislabel it as native-v1. No network
+	// identifier, encoding, genesis, or consensus rule is changed.
+	fmt.Printf("Protocol: %s\n", selectedProtocolName(network))
 	fmt.Printf("Release: %s\n", version.Release)
 	fmt.Printf("Network profile: %s\n", network)
 	fmt.Printf("Port: %d\n", port)
@@ -703,14 +715,14 @@ func runNode(cmd *cobra.Command, args []string) error {
 		_, apiPortText, _ := stdnet.SplitHostPort(apiAddr)
 		apiPort, _ := strconv.Atoi(apiPortText)
 
-		// Create a dummy wallet for API (in a real implementation, this would be the actual wallet)
-		dummyWallet := &wallet.Wallet{}
-
+		// No supported wallet is connected to the diagnostic API. Leave Wallet nil
+		// so wallet routes report service-unavailable instead of misleading empty
+		// accounts or a zero authoritative balance. No signing route is exposed.
 		apiConfig := &api.ServerConfig{
 			Port:       apiPort,
 			ListenAddr: apiAddr,
 			Chain:      chain,
-			Wallet:     dummyWallet,
+			Wallet:     nil,
 		}
 
 		apiServer = api.NewServer(apiConfig)

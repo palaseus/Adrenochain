@@ -266,10 +266,19 @@ func (c *Consensus) calculateExpectedDifficulty(blockHeight uint64) (uint64, err
 	return c.ExpectedDifficulty(parent)
 }
 
-// ValidateBlock checks header structure, proof of work, timestamps, difficulty,
-// the merkle root, and transaction structure. It does not verify signatures and
-// it does not apply the monetary cap. Chain.AddBlock is the authoritative
-// acceptance path. A nil error from this method is not full block validity.
+// ValidateBlock performs STRUCTURAL consensus validation only: header
+// structure, proof of work, timestamps, difficulty, merkle root, and per-
+// transaction structural checks. It does NOT verify signatures, UTXO
+// availability, contextual transaction authorization, or the monetary cap.
+// A nil error from this method is NOT full block validity and cannot bypass
+// contextual authorization.
+//
+// Chain.AddBlock is the authoritative native acceptance path. After
+// ValidateBlock succeeds it independently calls applyBlock, which performs
+// checkEconomy and utxo.ProcessBlock (contextual authorization + monetary
+// invariants) before publishing state. Structural success here does not imply
+// acceptance; see pkg/chain.TestSignatureIsNetworkBoundAndReplayed. No
+// signature rules or consensus semantics are changed.
 func (c *Consensus) ValidateBlock(block *block.Block, prevBlock *block.Block) error {
 	// Check if block is nil
 	if block == nil {
@@ -409,7 +418,11 @@ func (c *Consensus) validateBlockTransactions(block *block.Block) error {
 	return nil
 }
 
-// validateTransaction validates a single transaction
+// validateTransaction performs STRUCTURAL checks on a single transaction:
+// canonical identifier, shape, non-empty inputs/outputs. It does NOT verify
+// signatures, UTXO availability, or contextual authorization; those are
+// enforced by pkg/chain.applyBlock / utxo.ProcessBlock on the native
+// acceptance path. A nil error here is not transaction validity.
 func (c *Consensus) validateTransaction(tx *block.Transaction) error {
 	// Basic transaction validation
 	if err := tx.IsValid(); err != nil {
@@ -432,9 +445,8 @@ func (c *Consensus) validateTransaction(tx *block.Transaction) error {
 		return fmt.Errorf("transaction has no outputs")
 	}
 
-	// Validate signature (this would require access to UTXO set in real implementation)
-	// For now, we'll assume the transaction is pre-validated
-
+	// Structural checks only. Signature/authorization is NOT checked here;
+	// pkg/chain.applyBlock performs contextual authorization on acceptance.
 	return nil
 }
 

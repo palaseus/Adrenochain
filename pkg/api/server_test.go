@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 	"time"
 
@@ -1322,5 +1323,50 @@ func TestServer_ErrorHandling(t *testing.T) {
 	// Should return 503 Service Unavailable
 	if status := rr.Code; status != http.StatusServiceUnavailable {
 		t.Errorf("Handler returned wrong status code: got %v want %v", status, http.StatusServiceUnavailable)
+	}
+}
+
+func TestNilWalletAccountsServiceUnavailable(t *testing.T) {
+	server := NewServer(&ServerConfig{Port: 8080, Chain: nil, Wallet: nil})
+	req := httptest.NewRequest("GET", "/api/v1/wallet/accounts", nil)
+	rr := httptest.NewRecorder()
+	server.getAccountsHandler(rr, req)
+	if rr.Code != http.StatusServiceUnavailable {
+		t.Fatalf("nil wallet accounts must be 503, got %d body=%s", rr.Code, rr.Body.String())
+	}
+	if strings.Contains(rr.Body.String(), `"accounts":[]`) {
+		t.Fatalf("nil wallet must not report successful empty accounts: %s", rr.Body.String())
+	}
+}
+
+func TestNilWalletBalanceNotAuthoritative(t *testing.T) {
+	server := NewServer(&ServerConfig{Port: 8080, Chain: nil, Wallet: nil})
+	req := mux.SetURLVars(httptest.NewRequest("GET", "/api/v1/wallet/balance/x", nil), map[string]string{"address": "x"})
+	rr := httptest.NewRecorder()
+	server.getBalanceHandler(rr, req)
+	if rr.Code != http.StatusServiceUnavailable {
+		t.Fatalf("nil wallet balance must be 503, got %d body=%s", rr.Code, rr.Body.String())
+	}
+	if strings.Contains(rr.Body.String(), `"balance":0`) {
+		t.Fatalf("nil wallet must not report authoritative zero balance: %s", rr.Body.String())
+	}
+}
+
+func TestNoSigningOrWalletMutationRoutes(t *testing.T) {
+	server := NewServer(&ServerConfig{Port: 8080, Chain: nil, Wallet: nil})
+	var paths []string
+	server.router.Walk(func(route *mux.Route, _ *mux.Router, _ []*mux.Route) error {
+		if p, err := route.GetPathTemplate(); err == nil {
+			paths = append(paths, p)
+		}
+		return nil
+	})
+	for _, p := range paths {
+		lp := strings.ToLower(p)
+		for _, bad := range []string{"sign", "send", "transaction", "spend", "unlock", "create"} {
+			if strings.Contains(lp, bad) && strings.Contains(lp, "wallet") {
+				t.Fatalf("unintended wallet/signing route exposed: %s", p)
+			}
+		}
 	}
 }

@@ -10,6 +10,8 @@ import (
 	"github.com/spf13/cobra"
 	"github.com/spf13/viper"
 	"github.com/stretchr/testify/assert"
+
+	"github.com/palaseus/adrenochain/pkg/nativev2"
 )
 
 // TestRunNode tests the runNode function without starting actual network services
@@ -903,4 +905,19 @@ func TestCreateMonitoringConfigEdgeCases(t *testing.T) {
 		assert.NotNil(t, config.MetricsPort)
 		assert.NotNil(t, config.HealthPort)
 	})
+}
+
+func TestSelectedProtocolName(t *testing.T) {
+	assert.Equal(t, "native-v1", selectedProtocolName("devnet"))
+	assert.Equal(t, "native-v1", selectedProtocolName("custom"))
+	assert.Equal(t, nativev2.ProtocolID, selectedProtocolName("native-v2"))
+	assert.NotEqual(t, "native-v1", selectedProtocolName("native-v2"))
+}
+
+func TestAPIDisabledByDefault(t *testing.T) {
+	viper.Reset()
+	assert.False(t, viper.GetBool("api.enabled"), "optional API must be disabled by default")
+	// The API listen address, if used, is loopback-restricted.
+	assert.Equal(t, "127.0.0.1:8080", controlBind("", 8080))
+	assert.Equal(t, "127.0.0.1:8080", controlBind("0.0.0.0:8080", 8080))
 }
