@@ -26,6 +26,9 @@
     "uptime_seconds": {"type": ["integer", "null"], "minimum": 0},
     "synchronization_result": {"type": "string"},
     "restart_result": {"enum": ["PASS", "FAIL", "NOT_RUN"]},
+    "consensus_profile": {"enum": ["native-v1", "native-v2"]},
+    "utxo_count": {"type": "integer", "minimum": 0},
+    "publication_reopen_required": {"type": "boolean"},
     "resource_observations": {"type": "object"}
   }
 }

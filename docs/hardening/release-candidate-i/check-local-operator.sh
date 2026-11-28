@@ -4,6 +4,7 @@ set -euo pipefail
 umask 077
 bin="$(realpath "$1")"
 work="$2"
+repo="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../../.." && pwd)"
 mkdir "$work"
 work="$(realpath "$work")"
 printf '%s  %s\n' ba764c47a61266fc4805dfb0a70fd9017d27597c6aae289aa690c145a6c37b64 "$bin" | sha256sum -c
@@ -93,6 +94,14 @@ for ((height=0; height<=last; height++)); do
     printf -v file 'block-%08d.json' "$height"
     get "$b/v1/block?height=$height" >"$work/chain/$file"
 done
+python3 "$repo/scripts/operator-evidence.py" collect --control "${a#http://}" \
+  --node-id loopback-a --binary "$bin" --output "$work/operator-a.json"
+python3 "$repo/scripts/operator-evidence.py" collect --control "${b#http://}" \
+  --node-id loopback-b --binary "$bin" --output "$work/operator-b.json"
+python3 "$repo/scripts/operator-evidence.py" qualify --count 2 \
+  --binary-sha256 ba764c47a61266fc4805dfb0a70fd9017d27597c6aae289aa690c145a6c37b64 \
+  --network "$network" --genesis "$genesis" --consensus-profile native-v2 \
+  --release unreleased "$work/operator-a.json" "$work/operator-b.json" >"$work/qualification.json"
 trap - EXIT
 cleanup >"$work/owned-exits.txt"
 awk '$2 != 0 { bad=1 } END { exit (NR!=2 || bad) }' "$work/owned-exits.txt"
