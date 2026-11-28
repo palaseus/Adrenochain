@@ -1,23 +1,29 @@
 # Adrenochain Release Candidate II
 
-RC II is the proposed successor for controlled private testing on Linux amd64. It consolidates the published independent-verification branch and the qualified Focused Correctness I remediation. Its native executable is byte-for-byte equivalent to that remediation. RC I stays separately identifiable with its own evidence. Independent multihost operation remains **BLOCKED**.
+RC II is the experimental development baseline for controlled private testing on Linux amd64. It consolidates the published independent-verification branch and the qualified Focused Correctness I remediation. Its native executable is byte-for-byte equivalent to that remediation. RC I stays separately identifiable with its own evidence. Independent multihost operation remains **BLOCKED**.
 
 | Identity | Value |
 | --- | --- |
-| Published RC I and remote main at verification | `207b9d92260ba77eb228539a83e70e5a9c22fe21` |
+| Published RC I and main before RC II integration | `207b9d92260ba77eb228539a83e70e5a9c22fe21` |
 | RC I executable SHA-256 | `ba764c47a61266fc4805dfb0a70fd9017d27597c6aae289aa690c145a6c37b64` |
+| Published RC II commit | `6b366a9f7ca9ea1438dcd199a9c56f040392d854` |
+| Published RC II tree | `dfc3a5fa33880fe49232a7873569bb7f4e0489d8` |
 | RC II integration base | `8622fe2696cf580bb8243cbb89b094a261359307` |
 | RC II base tree | `6a5b90d21d88b04819be9f38e59c4a57863419b4` |
 | RC II native source inventory SHA-256 | `0ec7035d7459e2daafb021dfc4c3d05f0619f09a4de6e67e0f3745f506f88e1a` |
 | RC II executable SHA-256 | `457cf7c742abb7de50bd6efb3ead90536e96a9907a7e2618fd67949234caa8a9` |
 
-The owner can assign an RC II Git commit identity on approval. For the prepared candidate, the published base and pinned source inventory identify the proposal. The inventory lists 125 local build inputs, pinned module files and the two focused test sources. The build test uses tracked Git base content plus the complete reviewed proposal.
+The published candidate commit and pinned inventory identify the qualified executable. The inventory covers 125 paths, including local native build inputs, module files and focused test sources. Main carries the candidate history and publication documentation. To record the exact development revision and tree, use `git fetch origin main` and `git log -1 --format="%H %T" FETCH_HEAD`.
 
 ## Build and verify
 
-Use the RC II review tree after applying the verified integration patch to its base, or the exact reviewed commit after publication. Run from the tree root with Git history present and Go 1.26.11 available. Choose an absolute build cache on a filesystem with sufficient space.
+Check out the published candidate directly for the qualified baseline. Use Go 1.26.11 and choose a build cache on a filesystem with sufficient space.
 
 ```bash
+git clone https://github.com/palaseus/Adrenochain.git adrenochain-rc2
+cd adrenochain-rc2
+git switch --detach 6b366a9f7ca9ea1438dcd199a9c56f040392d854
+test "$(git rev-parse HEAD^{tree})" = dfc3a5fa33880fe49232a7873569bb7f4e0489d8
 BUILD="$(mktemp -d)"
 export GOCACHE="$BUILD/cache"
 export GOENV=off GOWORK=off GOFLAGS= GOTOOLCHAIN=go1.26.11
@@ -59,4 +65,4 @@ The compact public evidence includes a **fresh** three-process loopback smoke on
 
 Whole-node saturation fairness, peer identity churn and aggregate resource pressure remain unqualified. Displaced or volatile pending transactions may require operator-assisted recovery. Physical power-loss durability, public-network economic security and production monetary policy remain unqualified or unresolved. The original 24-hour failure with 560 unexplained accepted outcomes is preserved. The internal engineering and independent replay work has external scrutiny outstanding. [Remaining risks](../REMAINING_RISKS.md) · [Historical 24-hour evidence record](../release-candidate-i/evidence/history-endurance.json)
 
-Review the integration inventory before authorizing publication. Confirm security-report triage ownership, approve any reviewer contact, and authorize the independent operators, hosts and private topology before deployment. [Integration proposal](INTEGRATION.md) · [Operator guide](OPERATOR.md) · [Reviewer assignments](REVIEW.md) · [Security reporting](../../../SECURITY.md)
+Confirm security-report triage ownership before approving reviewer invitations. The owner must approve recruitment and authorize three independent operators, their hosts and the restricted private topology before deployment. Require each participant to build the published candidate, collect strict evidence and reconcile independent replay. [Integration record](INTEGRATION.md) · [Operator guide](OPERATOR.md) · [Reviewer assignments](REVIEW.md) · [Security reporting](../../../SECURITY.md)

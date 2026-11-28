@@ -6,7 +6,7 @@ Adrenochain is an experimental Layer 1 blockchain written in Go. Development emp
 
 ## Run a local node
 
-RC II is the prepared successor for controlled private testing. Use the [RC II release record](docs/hardening/release-candidate-ii/README.md) for the exact source inventory, build, evidence and operator gates. The [published RC I records](docs/hardening/release-candidate-i/INTEGRATION.md) remain available.
+RC II is the experimental development baseline for controlled private testing. The published candidate is commit `6b366a9f7ca9ea1438dcd199a9c56f040392d854`. Use the [RC II release record](docs/hardening/release-candidate-ii/README.md) for the exact source inventory, build, evidence and operator gates. The [published RC I records](docs/hardening/release-candidate-i/INTEGRATION.md) remain available.
 
 You need Linux amd64 and Go with toolchain selection enabled. Race tests also require a C compiler. Run these commands from the repository root:
 

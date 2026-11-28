@@ -1,10 +1,10 @@
 # RC II controlled private-network procedure
 
-RC II is the recommended candidate for controlled private testing after review. Independent three-operator execution is **BLOCKED**. Each approved participant must administer a separate machine, store, and identity. Establish out-of-band approval for participants, peer addresses, configured genesis, restricted application reachability, traffic limits, and start and stop authority before connecting.
+Use published RC II commit `6b366a9f7ca9ea1438dcd199a9c56f040392d854` for controlled private testing. Independent three-operator execution is **BLOCKED**. Each approved participant must administer a separate machine, store, and identity. Establish out-of-band approval for participants, peer addresses, configured genesis, restricted application reachability, traffic limits, and start and stop authority before connecting.
 
 ## Candidate and topology
 
-Each operator independently checks the [source inventory and executable](README.md#build-and-verify). Carry the reviewed Git commit or base plus integration patch fingerprint in the acceptance record. Set `BIN` to the verified absolute binary path and retain this identity:
+Each operator independently checks the [source inventory and executable](README.md#build-and-verify). Carry the verified Git commit, tree and executable SHA-256 in the acceptance record. Set `BIN` to the verified absolute binary path and retain this identity:
 
 ```bash
 RC2_SHA=457cf7c742abb7de50bd6efb3ead90536e96a9907a7e2618fd67949234caa8a9

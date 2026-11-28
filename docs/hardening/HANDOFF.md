@@ -1,10 +1,10 @@
 # Current development handoff
 
-## RC II final consolidation
+## RC II experimental development baseline
 
-- Use the [RC II candidate record](release-candidate-ii/README.md), [public verifier](release-candidate-ii/VERIFIER.md) and [integration inventory](release-candidate-ii/INTEGRATION.md). The proposal is unstaged on published review base `8622fe2`. Native SHA-256 `457cf7c742abb7de50bd6efb3ead90536e96a9907a7e2618fd67949234caa8a9` matched the qualified Focused Correctness I binary.
+- Use the [RC II candidate record](release-candidate-ii/README.md), [public verifier](release-candidate-ii/VERIFIER.md) and [integration inventory](release-candidate-ii/INTEGRATION.md). The published RC II candidate is `6b366a9f7ca9ea1438dcd199a9c56f040392d854`, tree `dfc3a5fa33880fe49232a7873569bb7f4e0489d8`. The baseline closeout preserves the candidate history and executable. Native SHA-256 `457cf7c742abb7de50bd6efb3ead90536e96a9907a7e2618fd67949234caa8a9` matched the qualified Focused Correctness I binary.
 - Focused regression, race, module integrity, vet, fresh three-process smoke and both public evidence selections passed. The retained 1,000-block qualification is associated by binary and fixture identities. The public C source build verified all 1,998 retained ML-DSA inputs and negative cases. Exact historical verifier bytes reproduced privately using the retained wrapper.
-- GitHub private vulnerability reporting now reports enabled. Owner triage confirmation, any branch publication, and independently administered lab deployment remain pending. Both extended campaigns are deferred.
+- GitHub private vulnerability reporting now reports enabled. Owner triage confirmation, external invitations and independently administered lab deployment remain pending. Both extended campaigns are deferred.
 
 ## RC I independent verification
 
