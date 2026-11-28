@@ -6,6 +6,8 @@ Adrenochain is an experimental Layer 1 blockchain written in Go. Development emp
 
 ## Run a local node
 
+For the exact qualified Linux amd64 checkout and checksum, use the [RC I build procedure](docs/hardening/release-candidate-i/OPERATOR.md). The [release record](docs/hardening/release-candidate-i/INTEGRATION.md) tracks verification and deployment gates.
+
 You need Linux amd64 and Go with toolchain selection enabled. Race tests also require a C compiler. Run these commands from the repository root:
 
 ```bash
@@ -46,7 +48,7 @@ Document commitments bind supplied bytes to a digest. Transaction inclusion can 
 
 ## Limits
 
-The proposed RC I source passed a bounded 1,000-block transaction-heavy localhost scenario with independent replay. Transaction-heavy scalability beyond that fixture, independently administered operation, and public-network behavior remain unqualified. See the [RC I verification and operator package](docs/hardening/release-candidate-i/INTEGRATION.md). Advisory scans and reproducible builds provide specific evidence about the examined software and build process. Production security remains unestablished. The historical 24-hour endurance run failed transaction accounting. The earlier bounded four-hour run remains separately documented. [Historical bounded result](docs/hardening/FOUR_HOUR_FINAL.md)
+The published RC I binary passed a bounded 1,000-block transaction-heavy localhost scenario with independent replay. Transaction-heavy scalability beyond that fixture, independently administered operation, and public-network behavior remain unqualified. See the [RC I verification and operator package](docs/hardening/release-candidate-i/INTEGRATION.md). Advisory scans and reproducible builds provide specific evidence about the examined software and build process. Production security remains unestablished. The historical 24-hour endurance run failed transaction accounting. The earlier bounded four-hour run remains separately documented. [Historical bounded result](docs/hardening/FOUR_HOUR_FINAL.md)
 
 Native storage uses the file-backed implementation. Schema 2 and the P02/P03 transactional publication decisions remain deferred. Smart contracts, bridges, decentralized finance, alternative consensus, and other research packages remain outside the native capability boundary.
 
@@ -54,7 +56,7 @@ Native storage uses the file-backed implementation. Schema 2 and the P02/P03 tra
 
 - [Protocol specification](docs/protocol/CONSENSUS_RULES.md) and [Python reference](docs/hardening/PROTOCOL_REFERENCE.md)
 - [Developer guide](docs/DEVELOPER_GUIDE.md) and [whitepaper](docs/WHITEPAPER.md)
-- [Independent review tasks](docs/research/INDEPENDENT_REVIEW_XI.md) and [private-network operator guide](docs/hardening/MULTI_HOST_RUNBOOK.md)
+- [Independent review tasks](docs/research/INDEPENDENT_REVIEW_XI.md) and [private-network operator guide](docs/hardening/release-candidate-i/OPERATOR.md)
 - [Contributing](CONTRIBUTING.md), [security reporting](SECURITY.md), and [redistribution status](docs/governance/REDISTRIBUTION_XII.md)
 
 Substantial development and internal review have been AI-assisted. Maintainers and contributors are responsible for verifying changes and claims. The source is available under the [MIT license](LICENSE).

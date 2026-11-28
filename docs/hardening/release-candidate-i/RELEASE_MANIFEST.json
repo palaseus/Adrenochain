@@ -1,4 +1,14 @@
 {
+  "publication": {
+    "verified_utc_date": "2026-11-28",
+    "remote_main": "207b9d92260ba77eb228539a83e70e5a9c22fe21",
+    "remote_release_candidate_i": "207b9d92260ba77eb228539a83e70e5a9c22fe21",
+    "published_tree": "0995ac3712a447d6c56bd879aca82b10f1d2b426",
+    "implementation_commit": "6d6ae07768091bb925de2aaf5ecdda9d4ffae9d1",
+    "tracked_path_count": 2721,
+    "remote_checkout_binary_sha256": "ba764c47a61266fc4805dfb0a70fd9017d27597c6aae289aa690c145a6c37b64",
+    "prior_records_scope": "Baseline, commands and source inventory below describe historical preparation."
+  },
   "designation": "Adrenochain RC I private experimental candidate",
   "status": "PARTIAL",
   "baseline": {

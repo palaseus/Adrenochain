@@ -1,6 +1,6 @@
 # Native V2 protocol candidate
 
-**EXPERIMENTAL. This specification is not frozen.** Production readiness is NOT_ESTABLISHED. Select this separate experimental network with `cmd/gochain --network native-v2`. Existing Native V1 stores use their original profile. The [integration record](consolidation-iii/INTEGRATION.md) identifies the qualified source and executable.
+**EXPERIMENTAL. This specification is not frozen.** Production readiness is NOT_ESTABLISHED. Select this separate experimental network with `cmd/gochain --network native-v2`. Existing Native V1 stores use their original profile. The [integration record](release-candidate-i/INTEGRATION.md) identifies the qualified source and executable.
 
 ## 1. Transaction identity decision
 

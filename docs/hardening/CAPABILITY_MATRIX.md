@@ -1,5 +1,7 @@
 # Experimental development capability matrix
 
+See the [RC I release gates](release-candidate-i/INTEGRATION.md) for current deployment and verification status.
+
 The native boundary is `cmd/gochain`, disposable development workflows and bounded file storage. This matrix covers the [integrated baseline](consolidation-iii/INTEGRATION.md). Historical evidence retains its original source and executable identity.
 
 | Capability | Release scope | Evidence / limit |
@@ -12,7 +14,7 @@ The native boundary is `cmd/gochain`, disposable development workflows and bound
 | Optional mDNS | Implemented local discovery | Supported startup can disable it; private prepared profile uses explicit peers, no DHT. |
 | Native diagnostics and read-only block/tx lookup | Supported local interface | Loopback only; digest is diagnostic, confirmations reversible, health local. |
 | Local wallets / funded test faucet | Supported disposable development workflow | Keys stay local; exact network pin, bounded existing funds, duplicate/request lock tests and native funded qualification. Public durability not established. |
-| Reproducible Linux amd64 host executable | Supported verified platform | Two clean reconstructions match qualified bytes. Independent operator reproduction remains NOT_RUN. |
+| Reproducible Linux amd64 host executable | Supported verified platform | A fresh remote checkout reproduced RC I byte for byte. Independently administered operator reproduction remains NOT RUN. |
 | Container deployment | Local qualification | Separate image/musl identity; isolated same-host namespaces are not independent multi-host operation. |
 | Linux arm64 | Build-only if recorded PASS | No ARM runtime infrastructure executed; no Raspberry Pi claim. |
 | LevelDB | Isolated experimental backend | Recovery tests exist; capacity limits unsupported, so excluded operationally. |

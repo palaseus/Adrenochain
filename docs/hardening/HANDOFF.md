@@ -1,5 +1,17 @@
 # Current development handoff
 
+## RC I independent verification
+
+- Follow the [current release record](release-candidate-i/INTEGRATION.md), [implementation review](release-candidate-i/REVIEW.md), [operator package](release-candidate-i/OPERATOR.md) and [evidence verifier](release-candidate-i/EVIDENCE.md).
+- Live `main` and `release-candidate-i` verified at `207b9d92260ba77eb228539a83e70e5a9c22fe21`, tree `0995ac3712a447d6c56bd879aca82b10f1d2b426`. Fresh remote checkout and Go 1.26.11 build reproduced SHA-256 `ba764c47a61266fc4805dfb0a70fd9017d27597c6aae289aa690c145a6c37b64`.
+- The four review changes are scoped to the isolated `rc1-independent-verification` branch. The primary local main was clean at `b751e89`. The proposed changes cover documentation, evidence tooling, test-only Go code and curated evidence.
+- Targeted unit, race, vet, fuzz and retry of the distributed suite passed. The first distributed invocation timed out. Classical two-process and mixed three-process loopback, strict comparisons and independent replay with the pinned C verifier passed. Review tests and commands are in the linked records.
+- No qualification experiment was active at initialization. The historical 24-hour service was failed. RC I four-hour and 24-hour campaigns are NOT RUN and deferred.
+- Independent deployment is BLOCKED on three approved independently administered machines, operator confirmations and restricted topology. GitHub private vulnerability reporting is disabled and requires owner approval plus triage ownership before activation.
+- Next owner decisions are listed under proposed integration and operator checklist. Reproduce the exact binary and run `python3 scripts/test-operator-evidence.py` and `python3 scripts/test-verify-rc1-evidence.py` before reviewing the committed inventory.
+
+## Historical navigation
+
 The [Consolidation III handoff](consolidation-iii/HANDOFF.md) identifies the integrated experimental baseline and its verified build. The previous continuation entries below are retained for historical navigation. Their workspace, experiment status and qualification instructions apply to their original checkpoints.
 
 # Current continuation handoff

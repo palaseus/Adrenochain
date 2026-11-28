@@ -1,6 +1,6 @@
 # Contributing
 
-The immediate goal is a reproducible experimental native release that another engineer can build, operate and challenge. Preserve the frozen PoW/UTXO scope. Research modules remain welcome as explicitly isolated research; their presence or package tests do not make them supported financial execution.
+Start with the [published experimental candidate and release gates](docs/hardening/release-candidate-i/INTEGRATION.md). Independent verification, reproduction, and counterexamples are welcome. Preserve the frozen PoW/UTXO scope. Research modules remain welcome as explicitly isolated research; their presence or package tests do not make them supported financial execution.
 
 Before changing code, read [the native rules](docs/protocol/CONSENSUS_RULES.md), [capabilities](docs/hardening/CAPABILITY_MATRIX.md), [defects](docs/hardening/DEFECT_REGISTER.md), and [developer guide](docs/DEVELOPER_GUIDE.md).
 
@@ -12,4 +12,4 @@ Build and targeted tests come first; run affected race/distributed/reference sta
 
 Substantial work in this repository has been AI-assisted. Disclose substantial AI assistance in contributions. Contributors must understand, reproduce and take responsibility for submitted code and evidence. AI-generated tests or a second internal model are not external independent audits. Maintainers should review changes on their technical merits and preserve authorship/license requirements.
 
-Submit a focused reviewable change with reproduction commands and actual results. The owner controls commits/releases/launch authorization; this continuation creates no commit, tag or remote publication. Sensitive defects follow [SECURITY.md](SECURITY.md).
+Submit a focused reviewable change with reproduction commands and actual results. The owner controls commits, releases, and launch authorization. Sensitive defects follow [SECURITY.md](SECURITY.md).

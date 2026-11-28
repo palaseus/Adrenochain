@@ -1,17 +1,28 @@
 # Security reporting
 
-Adrenochain is experimental and unreleased. The integrated development baseline identifies as `0.8.0-dev` and supports the experimental Native V1 and Native V2 profiles. No production version is supported or recommended. Older development snapshots have no promised security maintenance.
+Adrenochain RC I is an experimental native blockchain for controlled use. Consult the [current release gates](docs/hardening/release-candidate-i/INTEGRATION.md) for the qualified scope.
 
-## Reporting
+## Reporting status
 
-**A private reporting channel has not yet been approved by the owner.** Before inviting public security reports, the owner must configure GitHub private vulnerability reporting for this repository or provide an approved monitored security address. Do not send sensitive details to an invented address. For a sensitive finding, first request a private channel from the repository maintainer without disclosing exploitation details in a public issue. Non-sensitive defects can use repository issues.
+GitHub private vulnerability reporting was disabled when checked through the authenticated repository API on 2026-11-28. An approved monitored alternative has yet to be supplied. Security outreach readiness is **PARTIAL**.
 
-Include the source/content fingerprint and binary hash, platform/toolchain, affected profile, minimal reproduction, expected and actual result, impact, and sanitized logs. Do not send private peer keys, wallet files, administrative credentials, personal data, or funds. Avoid testing against infrastructure without its operator's permission.
+Use a public issue for a non-sensitive verification result. For a suspected vulnerability, first request a private reporting route from a known maintainer using a minimal message. Keep proof materials, affected stores, operator identities, transaction keys, configuration secrets and sensitive failure details out of public issues, discussions and pull requests. Use the private report outline below only through the approved route.
 
-Maintainers should acknowledge reports when available, reproduce them in isolation, preserve evidence, assess financial/consensus impact, agree a disclosure plan with the reporter, and publish a fix and affected-version statement when appropriate. There is no guaranteed response deadline, paid bounty, or financial reward. Coordinated disclosure should allow investigation without suppressing legitimate security discussion indefinitely.
+## Owner checklist
 
-## Boundaries
+1. Assign maintainers authorized to receive and triage private reports. Confirm who can access submitted artifacts and which notifications they monitor.
+2. Approve GitHub private vulnerability reporting or a monitored alternative under owner control. For GitHub, open repository Settings, select Advanced Security, and enable private vulnerability reporting. [GitHub setup documentation](https://docs.github.com/en/code-security/how-tos/report-and-fix-vulnerabilities/configure-vulnerability-reporting/configure-for-a-repository)
+3. Verify status with `gh api repos/palaseus/Adrenochain/private-vulnerability-reporting --jq .enabled`. Confirm the Report a vulnerability action is visible to a signed-in non-maintainer. If authorized, validate delivery to the designated maintainers using a benign test report and close it privately.
+4. Publish the verified private route in this file only after the owner approves it and confirms receipt. Keep the access list and notification ownership current.
 
-Administrative control has no authentication beyond local access. Bind it and monitoring to loopback and use an operator-managed secure tunnel when necessary. Keep each peer/wallet key private and unique. Development test assets have no intended financial value; these wallets are not production custody. Do not run legacy production configs or broad port-publishing Compose examples as supported deployments.
+## Private report outline
 
-No external security audit has been completed. Advisory scans and AI-assisted internal review are limited evidence. The current limitations and unresolved clock/economic policy are in [remaining risks](docs/hardening/REMAINING_RISKS.md). Public exposure, launch, upgrades, and permanent monetary policy require separate review and authorization.
+- Summary, suspected impact and affected subsystem
+- Exact candidate commit, tree, executable SHA-256, network profile and operating system
+- Expected invariant and observed behavior
+- Bounded conditions observed on a disposable local setup
+- Minimal evidence, relevant exit statuses and fingerprints of supporting artifacts
+- Known scope, uncertainty, and any existing mitigations
+- Safe reply channel and disclosure coordination preferences
+
+Administrative control is intended for loopback. Keep wallet and peer keys private, and use unique disposable identities for controlled tests. The private operator guide defines the supported topology and gateway restrictions. [Operator guide](docs/hardening/release-candidate-i/OPERATOR.md)

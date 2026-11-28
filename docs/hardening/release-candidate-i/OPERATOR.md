@@ -2,23 +2,30 @@
 
 Status **BLOCKED** for independently administered execution. Arrange three distinct administrators and machines or independent VMs on an approved private network. Each operator controls a separate private data directory, P2P identity, local logs and evidence. Use disposable development keys and funds. Approve the private network, addresses and experiment bounds before opening listeners. Keep APIs, diagnostics and wallet materials local. Bind P2P only to the agreed private address and allow TCP 30303 only between approved peers. No firewall or external deployment was changed in this assignment.
 
-Adrenochain is an experimental Go proof-of-work ledger. The procedure uses the Native V2 profile and disposable development funds. Each node validates its own chain. The scope is a Linux amd64 private network with separate operators. Required tools are Git, Go 1.26.11, Bash, curl, jq, Python 3 and GNU coreutils. The Go build needs the pinned modules in `go.mod` and `go.sum`, available through an approved module cache or proxy. CGO is disabled for the sealed build.
+Adrenochain is an experimental Go proof-of-work ledger. The procedure uses the Native V2 profile and disposable development funds. Each node validates its own chain. The scope is a Linux amd64 private network with separate operators. Required tools are Git, Go 1.26.11, Bash, curl, jq, Python 3.11 or later and GNU coreutils. The Go build needs the pinned modules in `go.mod` and `go.sum`, available through an approved module cache or proxy. CGO is disabled for the sealed build.
 
-Use an isolated network segment with no public routes and no automatic gateway port mapping. The frozen libp2p host may request NAT port mapping; `--no-discovery` disables discovery, while the topology must separately prohibit public reachability. Leave firewall and router changes to the authorized infrastructure operators.
+Use a dedicated private network or overlay with routes only to approved peers and no reachable gateway offering UPnP or NAT-PMP. RC I enables libp2p NAT port mapping and has no supported CLI switch for disabling it. `--no-discovery` disables mDNS. Keep the optional API and monitoring disabled and bind control to numeric loopback. Have each operator verify listening sockets with `ss -lntup` or an equivalent tool on their host before peering. If the authorized topology cannot enforce these restrictions, stop before launching RC I.
 
 ## Rebuild and launch
 
-Reconstruct the candidate from commit `2e14280f7dac4f59e771111db6028eb3ee1d449f` with the patch and added-source archive in the checksummed RC I evidence bundle supplied by the reviewer. Start in a clean checkout of that parent and set `e` to the absolute directory holding the verified evidence files. Check the sources and dependencies before building:
+Clone the public repository and check out the qualified commit. Build outside the tracked tree. Use the review revision of this operator package for evidence collection and strict comparison.
 
 ```bash
-git apply "$e/implementation.patch"
-tar -xzf "$e/added-source.tar.gz"
-sha256sum -c "$e/source-files.sha256"
-export GOTOOLCHAIN=go1.26.11 GOOS=linux GOARCH=amd64 GOAMD64=v1 GOFLAGS=
+git clone https://github.com/palaseus/Adrenochain.git adrenochain-rc1
+cd adrenochain-rc1
+git checkout --detach 207b9d92260ba77eb228539a83e70e5a9c22fe21
+test "$(git rev-parse HEAD^{tree})" = 0995ac3712a447d6c56bd879aca82b10f1d2b426
+export GOTOOLCHAIN=go1.26.11 GOOS=linux GOARCH=amd64 GOAMD64=v1
+export GOFLAGS= GOENV=off GOWORK=off CGO_ENABLED=0
+BUILD="$(mktemp -d)"
+BIN="$BUILD/gochain"
+go mod download
 go mod verify
-CGO_ENABLED=0 go build -mod=readonly -trimpath -buildvcs=false -o ./gochain ./cmd/gochain
-printf '%s  %s\n' ba764c47a61266fc4805dfb0a70fd9017d27597c6aae289aa690c145a6c37b64 ./gochain | sha256sum -c
+go build -mod=readonly -trimpath -buildvcs=false -o "$BIN" ./cmd/gochain
+printf '%s  %s\n' ba764c47a61266fc4805dfb0a70fd9017d27597c6aae289aa690c145a6c37b64 "$BIN" | sha256sum -c
 ```
+
+If anonymous HTTPS Git transport is unavailable, use an authorized GitHub SSH checkout of the same repository. Take scripts from the reviewed package with its Git identity and preserve both identities in the operator record. Set `REVIEW_ROOT` to the absolute path to that review checkout.
 
 Set `BIN` to the absolute executable path and `RUN` to a new owner-private directory on a Unix filesystem. Every operator creates that directory once with `umask 077; mkdir -m 700 "$RUN"`. The chain store under it starts empty.
 
@@ -30,7 +37,7 @@ umask 077
 jq -er .program_hex "$RUN/miner-public.json"
 ```
 
-Agree on the same Native V2 20-byte coinbase program and exact configured genesis before peering. One authorized disposable miner holds the signing key. Other operators use only its public program for the genesis match. Use no retarget overrides. Start with an empty owner-private directory, a reviewed absolute executable path and the following configuration. Fill the named environment values privately.
+Agree on the same Native V2 20-byte coinbase program and exact configured genesis before peering. One authorized disposable miner holds the signing key. Other operators use only its public program for the genesis match. Use no retarget overrides. Start with an empty owner-private directory, a reviewed absolute executable path and the following configuration. Set `PROGRAM` to the designated miner's public program, `PRIVATE_IP` to this host's assigned private IPv4 address, `OPERATOR_ID` to the agreed unique operator label and `EXPECTED_NETWORK` to `cc4fbce6d50a8ffeaefb1966c72d0eda31338dce3acd0b327a14d8c7dc31627c`. Each operator independently starts an isolated genesis, checks the generated block at height zero, then confirms that hash out of band. Set `EXPECTED_GENESIS_HASH` to the agreed hash before connecting.
 
 ```bash
 umask 077
@@ -46,13 +53,16 @@ printf 'api:\n  enabled: false\nmonitoring:\n  enabled: false\n' > "$RUN/local.y
 Use a supervised foreground process and SIGINT for normal shutdown. Operators add authenticated multiaddresses with `--peer` or local `POST /v1/connect` using `{"addr":"/ip4/PRIVATE_IP/tcp/30303/p2p/PEER_ID"}`. Verify the address and peer ID out of band. Share only sanitized operator records. Use the reviewer's agreed SHA-256, Native V2 network digest `cc4fbce6d50a8ffeaefb1966c72d0eda31338dce3acd0b327a14d8c7dc31627c`, genesis hash and different peer IDs as preconditions.
 
 ```bash
-python3 scripts/operator-evidence.py collect --control 127.0.0.1:18080 \
+python3 "$REVIEW_ROOT/scripts/operator-evidence.py" collect --control 127.0.0.1:18080 \
   --node-id "$OPERATOR_ID" --binary "$BIN" --output "$RUN/diagnostic.json"
 curl -fsS http://127.0.0.1:18080/v1/diagnostic | jq '{utxo_count,publication_reopen_required}'
-python3 scripts/operator-evidence.py compare A.json B.json C.json
+python3 "$REVIEW_ROOT/scripts/operator-evidence.py" qualify --count 3 \
+  --binary-sha256 ba764c47a61266fc4805dfb0a70fd9017d27597c6aae289aa690c145a6c37b64 \
+  --network "$EXPECTED_NETWORK" --genesis "$EXPECTED_GENESIS_HASH" \
+  --consensus-profile native-v2 --release unreleased A.json B.json C.json
 ```
 
-Require the explicit shared-tip result, one binary identity and equal UTXO counts. Diagnostics are local unauthenticated controls. Never publish them directly. Export only public canonical block views via the existing `v2hist.py` input format and compare independent state. Use the pinned independent ML-DSA verifier for the exported inputs. The 1,000-block local qualification observed approximately 92 MiB peak RSS for the largest individual node and approximately 18 MB of logical receiver files. These are sizing observations for that history. Provision substantial memory and storage headroom, monitor free bytes and inodes and cap or rotate supervisor logs outside the chain database.
+Require a strict PASS and separately confirm that each record came from its assigned independent operator. The frozen diagnostic release field is `unreleased`. The published release identity is the checked executable digest. Diagnostics are local unauthenticated controls. Never publish them directly. Export only public canonical block views via the existing `v2hist.py` input format and compare independent state. Use the pinned independent ML-DSA verifier for the exported inputs. The 1,000-block local qualification observed approximately 92 MiB peak RSS for the largest individual node and approximately 18 MB of logical receiver files. These are sizing observations for that history. Provision substantial memory and storage headroom, monitor free bytes and inodes and cap or rotate supervisor logs outside the chain database.
 
 Record the trusted genesis hash and 20-byte public program out of band before connecting. Each operator runs these checks on the isolated store before peering.
 
@@ -121,6 +131,7 @@ Set `PREV`, `INDEX` and `VALUE` from an unspent output owned by the signing key.
   --out "legacy:$RECIPIENT:$((VALUE-1000))" --tx-out "$RUN/spend.json" >"$RUN/spend-public.json"
 curl -fsS -H 'Content-Type: application/json' --data-binary @"$RUN/spend.json" "$CTRL/v1/transaction" | jq -e .accepted
 envelope="$(jq -er .envelope "$RUN/spend-public.json")"
+# After mining and peer confirmation:
 curl -fsS "$CTRL/v1/transaction?hash=$envelope" | jq -e .canonical
 ```
 
@@ -128,7 +139,20 @@ For ML-DSA and hybrid acceptance, each recipient uses the matching `v2dev keygen
 
 ## Evidence and independent checking
 
-On each operator host collect an operator JSON record through `scripts/operator-evidence.py collect` as shown above, and save diagnostics, lifecycle logs and wall-clock plus monotonic timings. Capture connection and probe latencies without claiming a service guarantee. Export canonical block views into a fresh `chain` directory using loopback `GET /v1/block?height=N` for every height 0 through the agreed final tip. Use filenames such as `block-00000000.json` and put the final diagnostic JSON at `chain/diagnostic.json`. Cross-check exported tip and finalized diagnostic of each quiesced node. For a classical-only rehearsal, the reviewer runs `python3 tools/protocolref/v2hist.py "$EXPORT/chain" "41444e56320001$PROGRAM"`. The three-operator matrix requires a history with actual PQ spends. For that mixed history the reviewer runs:
+On each operator host collect an operator JSON record through `scripts/operator-evidence.py collect` as shown above, and save diagnostics, lifecycle logs and wall-clock plus monotonic timings. Capture connection and probe latencies without claiming a service guarantee. Export canonical block views into a fresh `chain` directory using loopback `GET /v1/block?height=N` for every height 0 through the agreed final tip. Use filenames such as `block-00000000.json` and put the final diagnostic JSON at `chain/diagnostic.json`. Cross-check exported tip and final diagnostic of each quiesced node. With mining, workload submission and planned fault injection paused, export to a new destination:
+
+```bash
+EXPORT="$(mktemp -d)"
+mkdir "$EXPORT/chain"
+curl -fsS "$CTRL/v1/diagnostic" > "$EXPORT/chain/diagnostic.json"
+HEIGHT="$(jq -er .height "$EXPORT/chain/diagnostic.json")"
+for ((i=0; i<=HEIGHT; i++)); do
+  printf -v file 'block-%08d.json' "$i"
+  curl -fsS "$CTRL/v1/block?height=$i" > "$EXPORT/chain/$file" || exit 1
+done
+```
+
+Check the tip again and repeat in a fresh export directory if it moved. Before sharing, keep only the applicable canonical or operator fields and remove raw peer IDs and infrastructure metadata unless approved for that audience. For a classical-only rehearsal, the reviewer runs `python3 tools/protocolref/v2hist.py "$EXPORT/chain" "41444e56320001$PROGRAM"`. The three-operator matrix requires a history with actual PQ spends. For that mixed history the reviewer runs:
 
 ```bash
 python3 tools/protocolref/v2hist.py "$EXPORT/chain" "41444e56320001$PROGRAM" "$EXPORT/pq-inputs.json"
@@ -136,7 +160,7 @@ printf '%s  %s\n' 74b9208f67d7fa0a7ed5b176750c08152d3edcb350adf5d901989fa460accd
 python3 tools/protocolref/verify_exported_mldsa.py "$VERIFY65" "$EXPORT/pq-inputs.json" "$EXPORT/pq"
 ```
 
-The independent verifier is a separate evidence input supplied with its provenance and checksum. If unavailable, classify independent ML-DSA verification as BLOCKED. Compare reported work, monetary state and reconstructed digest with all final diagnostics. Save each exit status and checksums. For deliberate abrupt recovery use only an owned node's supervisor PID in the isolated experiment. Record its signal exit, reopen its original test store and show a surviving peer continuing service. Require successful canonical verification after restart and use explicit signed parent-first retransmission for pending payments.
+Acquire the separately distributed Linux amd64 `verify65` from the owner, with its source and build provenance, as described in [the evidence package](EVIDENCE.md). If unavailable, classify independent ML-DSA verification as BLOCKED. Compare reported work, monetary state and reconstructed digest with all final diagnostics. Save each exit status and checksums. For deliberate abrupt recovery use only an owned node's supervisor PID in the isolated experiment. Record its signal exit, reopen its original test store and show a surviving peer continuing service. Require successful canonical verification after restart and use explicit signed parent-first retransmission for pending payments.
 
 ## Loopback command validation
 
@@ -146,4 +170,13 @@ The release-preparation run verified these command families using two owned nati
 timeout --kill-after=10 110 bash docs/hardening/release-candidate-i/check-local-operator.sh "$BIN" "$NEW_RUN"
 ```
 
-Check the recorded owned exits, `final.json`, and the exported `chain` using the classical replay procedure above. The loopback test is separate from the three independent operator acceptance matrix.
+Check the recorded owned exits, `final.json`, and the exported `chain` using the classical replay procedure above. The loopback test is separate from the three independent operator acceptance matrix. A further local smoke on the verified RC I executable exercised three disposable stores, both PQ spending types, a document carrier, partition catch-up and restart. To repeat from a fresh working directory:
+
+```bash
+SMOKE="$(mktemp -d)"
+printf 'api:\n  enabled: false\nmonitoring:\n  enabled: false\n' > "$SMOKE/config.yaml"
+(cd "$SMOKE" && umask 077 && timeout --kill-after=10 125 bash \
+  "$REVIEW_ROOT/scripts/distributed-native-v2.sh" smoke "$BIN" "$SMOKE/run")
+```
+
+Preserve the result and owned-process logs. Verify both PQ authorizations with the separate verifier before applying the cryptography acceptance row. The three local node records belong to a single administration. [Rehearsal evidence](EVIDENCE.md)

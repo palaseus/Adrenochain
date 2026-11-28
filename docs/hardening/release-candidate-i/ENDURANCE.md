@@ -1,6 +1,6 @@
 # Extended endurance qualification plan
 
-**NOT RUN for RC I.** The historical four-hour custom/V1 run passed at 14,402 steady seconds against executable `4c2170c3…`. The historical 24-hour run on that same earlier native executable failed transaction accounting with 560 unexplained accepted outcomes. Follow the [historical four-hour record](../FOUR_HOUR_FINAL.md) and retain the original 24-hour evidence archive. Neither result qualifies this binary.
+**Four-hour and 24-hour endurance are NOT RUN for RC I and deferred.** The historical four-hour custom/V1 run passed at 14,402 steady seconds against executable `4c2170c3…`. The historical 24-hour run on that same earlier native executable failed transaction accounting with 560 unexplained accepted outcomes. Follow the [historical four-hour record](../FOUR_HOUR_FINAL.md) and retain the original 24-hour evidence archive. Neither result qualifies this binary.
 
 ## Stage 1 after explicit authorization
 
@@ -33,4 +33,4 @@ Capture the harness-reported fresh run directory and hash all sanitized final ou
 
 ## Stage 2 and V2 scope
 
-Authorize a new 86,400-second V1 repetition only after Stage 1 passes, using the same workload settings with the original 24-hour seed 20261125, a 600-second drain, the same checkpoints and pass predicates, and at least 12,000 steady confirmations. Record the additional runtime authorization and host budget. Keep the original failure intact. A Native V2 endurance campaign needs a separately pinned V2 workload driver and independent replay with actual authorization mix and document carriers. The V1 development workload executable does not implement that V2 workload. The independently administered campaign follows the [operator matrix](OPERATOR.md).
+Authorize a new 86,400-second V1 repetition only after Stage 1 passes, using the same workload settings with the original 24-hour seed 20261125, a 600-second drain, the same checkpoints and pass predicates, and at least 12,000 steady confirmations. Record the additional runtime authorization and host budget. Keep the original failure intact. A Native V2 endurance campaign needs a separately pinned V2 workload driver and independent replay with actual authorization mix and document carriers. The V1 development workload executable does not implement that V2 workload. The independently administered private exercise follows the [operator matrix](OPERATOR.md). Its preparation and execution are separate from these endurance campaigns.
