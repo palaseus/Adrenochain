@@ -551,3 +551,42 @@ func TestAMMInvalidInputs(t *testing.T) {
 		t.Error("expected error for zero amountB")
 	}
 }
+
+func TestAMMSwapTokenBDirection(t *testing.T) {
+	tokenA := engine.Address{0xAA}
+	tokenB := engine.Address{0xBB}
+	amm := NewAMM("test-pool", tokenA, tokenB, "Test Pool", "TEST-LP", 18, generateRandomAddress(), big.NewInt(30))
+	provider := generateRandomAddress()
+	user := generateRandomAddress()
+	amountA := big.NewInt(1000)
+	amountB := big.NewInt(2000)
+	blockNumber := uint64(12345)
+	txHash := generateRandomHash()
+
+	if _, err := amm.AddLiquidity(provider, amountA, amountB, big.NewInt(100), blockNumber, txHash); err != nil {
+		t.Fatalf("failed to add liquidity: %v", err)
+	}
+
+	swapAmount := big.NewInt(100) // token B in
+	amountOut, err := amm.Swap(user, amm.TokenB, swapAmount, big.NewInt(0), blockNumber, txHash)
+	if err != nil {
+		t.Fatalf("unexpected error swapping token B: %v", err)
+	}
+	if amountOut == nil || amountOut.Sign() <= 0 {
+		t.Fatalf("expected positive amountOut, got %s", amountOut.String())
+	}
+
+	reserveA, reserveB := amm.GetReserves()
+	fee := amm.calculateFee(swapAmount)
+	amountInAfterFee := new(big.Int).Sub(swapAmount, fee)
+
+	// ReserveB (token in) increases by amount in minus fee; ReserveA (token out) decreases by amount out.
+	expectedReserveB := new(big.Int).Add(amountB, amountInAfterFee)
+	if reserveB.Cmp(expectedReserveB) != 0 {
+		t.Fatalf("token-B input: expected ReserveB %s, got %s", expectedReserveB.String(), reserveB.String())
+	}
+	expectedReserveA := new(big.Int).Sub(amountA, amountOut)
+	if reserveA.Cmp(expectedReserveA) != 0 {
+		t.Fatalf("token-B input: expected ReserveA %s, got %s", expectedReserveA.String(), reserveA.String())
+	}
+}

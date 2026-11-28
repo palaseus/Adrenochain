@@ -2,6 +2,7 @@ package evm
 
 import (
 	"crypto/sha256"
+	"errors"
 	"fmt"
 	"math/big"
 	"testing"
@@ -1690,4 +1691,28 @@ func TestEVMOpcodes_EcrecoverInvalidInput(t *testing.T) {
 	input[95] = 27 // v = 27 (recoveryID 0)
 	_, _, err = precompiled.Execute(engine.Address{1}, input)
 	assert.Error(t, err)
+}
+
+func TestUnimplementedOpcodesFailClosed(t *testing.T) {
+	mockStorage := &MockContractStorage{}
+	mockRegistry := NewMockContractRegistry()
+	evm := NewEVMEngine(mockStorage, mockRegistry)
+
+	for _, op := range []struct {
+		name string
+		code byte
+	}{
+		{"CALLCODE", 0xF2},
+		{"DELEGATECALL", 0xF4},
+		{"CREATE2", 0xF5},
+	} {
+		evm.gasMeter = engine.NewGasMeter(1000000)
+		_, err := evm.executeInstruction(&Instruction{Opcode: op.code, Name: op.name, GasCost: 0}, &ExecutionContext{})
+		if err == nil {
+			t.Fatalf("%s must not silently execute different opcode semantics", op.name)
+		}
+		if !errors.Is(err, engine.ErrInvalidOpcode) {
+			t.Fatalf("%s must return ErrInvalidOpcode, got %v", op.name, err)
+		}
+	}
 }

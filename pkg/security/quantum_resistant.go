@@ -428,7 +428,7 @@ func (hc *QuantumResistantCrypto) verifyLattice(signature *QuantumResistantSigna
 		return false, fmt.Errorf("empty signature")
 	}
 
-	return true, nil
+	return false, ErrPlaceholder
 }
 
 // verifyHashBased verifies a hash-based signature
@@ -449,7 +449,7 @@ func (hc *QuantumResistantCrypto) verifyHashBased(signature *QuantumResistantSig
 		return false, fmt.Errorf("empty signature")
 	}
 
-	return true, nil
+	return false, ErrPlaceholder
 }
 
 // verifyCodeBased verifies a code-based signature
@@ -470,7 +470,7 @@ func (qrc *QuantumResistantCrypto) verifyCodeBased(signature *QuantumResistantSi
 		return false, fmt.Errorf("invalid signature size")
 	}
 
-	return true, nil
+	return false, ErrPlaceholder
 }
 
 // verifyMultivariate verifies a multivariate signature
@@ -491,7 +491,7 @@ func (qrc *QuantumResistantCrypto) verifyMultivariate(signature *QuantumResistan
 		return false, fmt.Errorf("invalid signature size")
 	}
 
-	return true, nil
+	return false, ErrPlaceholder
 }
 
 // verifyIsogeny verifies an isogeny-based signature
@@ -512,7 +512,7 @@ func (qrc *QuantumResistantCrypto) verifyIsogeny(signature *QuantumResistantSign
 		return false, fmt.Errorf("invalid signature size")
 	}
 
-	return true, nil
+	return false, ErrPlaceholder
 }
 
 // bytesEqual checks if two byte slices are equal

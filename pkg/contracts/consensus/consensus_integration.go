@@ -476,11 +476,14 @@ func (bv *BlockValidator) ValidateBlock(
 		Issues:      make([]ValidationIssue, 0),
 	}
 
-	// Perform validation
-	if err := bv.performValidation(ctx, validatedBlock); err != nil {
-		validatedBlock.Status = ValidationStatusFailed
-		validatedBlock.ValidationTime = time.Since(startTime)
-		return validatedBlock, err
+	// Perform contract validation only when requested; it is unsupported in
+	// this build and fails closed. It never sleeps and never reports success.
+	if bv.config.EnableContractValidation {
+		if err := bv.performValidation(ctx, validatedBlock); err != nil {
+			validatedBlock.Status = ValidationStatusFailed
+			validatedBlock.ValidationTime = time.Since(startTime)
+			return validatedBlock, err
+		}
 	}
 
 	// Determine final status
@@ -502,24 +505,9 @@ func (bv *BlockValidator) performValidation(
 	ctx context.Context,
 	validatedBlock *ValidatedBlock,
 ) error {
-	// In a real implementation, this would perform comprehensive validation
-	// For now, simulate validation
-
-	// Simulate validation time
-	time.Sleep(10 * time.Millisecond)
-
-	// Simulate finding some issues (for demonstration)
-	if validatedBlock.BlockNumber%10 == 0 {
-		validatedBlock.Issues = append(validatedBlock.Issues, ValidationIssue{
-			Type:        IssueTypeContractExecution,
-			Severity:    IssueSeverityLow,
-			Description: "Minor gas optimization opportunity",
-			Location:    "Block validation",
-			Timestamp:   time.Now(),
-		})
-	}
-
-	return nil
+	// Unsupported contract validation must not sleep and report success.
+	// No synthetic issues are produced; the caller marks validation failed.
+	return ErrValidationUnsupported
 }
 
 // NewGasAccounting creates new gas accounting

@@ -230,6 +230,10 @@ func TestProcessBatchProcessingFailure(t *testing.T) {
 func TestProcessBatchStateUpdateFailure(t *testing.T) {
 	rollup := NewZKRollup(ZKRollupConfig{})
 
+	// No mocks are installed by NewZKRollup; inject explicitly.
+	rollup.BatchProcessor = NewMockBatchProcessor()
+	rollup.Verifier = NewMockProofVerifier()
+
 	// Create a rollup with a custom state manager that always fails
 	rollup.StateManager = &FailingStateManager{}
 
@@ -253,6 +257,9 @@ func TestProcessBatchStateUpdateFailure(t *testing.T) {
 // TestProcessBatchProofVerificationFailure tests proof verification failure
 func TestProcessBatchProofVerificationFailure(t *testing.T) {
 	rollup := NewZKRollup(ZKRollupConfig{})
+
+	// No mocks are installed by NewZKRollup; inject explicitly.
+	rollup.BatchProcessor = NewMockBatchProcessor()
 
 	// Create a rollup with a custom proof verifier that always fails verification
 	rollup.Verifier = &VerificationFailingProofVerifier{}
@@ -481,6 +488,9 @@ func TestGenerateProof(t *testing.T) {
 // TestUpdateState tests state updates
 func TestUpdateState(t *testing.T) {
 	rollup := NewZKRollup(ZKRollupConfig{})
+
+	// No mocks are installed by NewZKRollup; inject explicitly.
+	rollup.StateManager = NewMockStateManager()
 
 	batchResult := &BatchResult{
 		BatchNumber:    0,
@@ -904,6 +914,9 @@ func TestProcessBatchProofGenerationFailure(t *testing.T) {
 func TestProcessBatchProofVerificationError(t *testing.T) {
 	rollup := NewZKRollup(ZKRollupConfig{})
 
+	// No mocks are installed by NewZKRollup; inject explicitly.
+	rollup.BatchProcessor = NewMockBatchProcessor()
+
 	// Create a rollup with a custom proof verifier that returns an error during verification
 	rollup.Verifier = &ErroringProofVerifier{}
 
@@ -921,5 +934,31 @@ func TestProcessBatchProofVerificationError(t *testing.T) {
 
 	if !contains(err.Error(), "proof verification failed") {
 		t.Errorf("expected proof verification error, got: %s", err.Error())
+	}
+}
+
+func TestNewZKRollupDoesNotInstallMocks(t *testing.T) {
+	r := NewZKRollup(ZKRollupConfig{})
+	if r == nil {
+		t.Fatal("nil rollup")
+	}
+	if _, ok := r.Verifier.(*MockProofVerifier); ok {
+		t.Fatal("NewZKRollup must not silently install MockProofVerifier")
+	}
+	if _, ok := r.StateManager.(*MockStateManager); ok {
+		t.Fatal("NewZKRollup must not silently install MockStateManager")
+	}
+	if _, ok := r.BatchProcessor.(*MockBatchProcessor); ok {
+		t.Fatal("NewZKRollup must not silently install MockBatchProcessor")
+	}
+	// Fail closed with no real implementation injected.
+	if ok, err := r.Verifier.VerifyProof(&ZKProof{}); ok || err == nil {
+		t.Fatalf("unsupported verifier must fail closed, got ok=%v err=%v", ok, err)
+	}
+	if err := r.StateManager.SetState([32]byte{}, nil); err == nil {
+		t.Fatal("unsupported state manager must fail closed")
+	}
+	if _, err := r.BatchProcessor.ProcessBatch(nil); err == nil {
+		t.Fatal("unsupported batch processor must fail closed")
 	}
 }

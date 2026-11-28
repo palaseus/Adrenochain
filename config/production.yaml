@@ -1,5 +1,5 @@
-# adrenochain Production Configuration
-# This file contains production-ready settings for security and performance
+# adrenochain production-style configuration SAMPLE
+# Not a qualified production profile. NOT production readiness. Not all keys are read by the native node.
 
 # Security Configuration
 security:
@@ -122,16 +122,19 @@ performance:
   cpu_profiling: false
   memory_profiling: false
 
-# DeFi Configuration
+# DeFi Configuration -- UNSUPPORTED / unread by the native node.
+# No Go code reads `defi.*`; these flags have no effect and do not enable any
+# DeFi capability. Native V1 / experimental Native V2 are not DeFi-activated.
+# Keep disabled to avoid implying support. UNSUPPORTED keys:
 defi:
-  enable_amm: true
-  enable_lending: true
-  enable_governance: true
-  enable_oracle: true
-  
-  # Gas optimization
-  gas_optimization: true
-  batch_processing: true
+  enable_amm: false        # UNSUPPORTED: unread; no effect
+  enable_lending: false    # UNSUPPORTED: unread; no effect
+  enable_governance: false # UNSUPPORTED: unread; no effect
+  enable_oracle: false     # UNSUPPORTED: unread; no effect
+
+  # Gas optimization (UNSUPPORTED: unread by native node)
+  gas_optimization: false  # UNSUPPORTED: unread; no effect
+  batch_processing: false  # UNSUPPORTED: unread; no effect
   
   # Security
   max_slippage: 500  # 5%

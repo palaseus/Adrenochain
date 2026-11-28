@@ -19,6 +19,7 @@ var (
 	ErrValidationTimeout           = errors.New("validation timeout")
 	ErrContractExecutionNotEnabled = errors.New("contract execution not enabled")
 	ErrBlockValidationNotEnabled   = errors.New("block validation not enabled")
+	ErrValidationUnsupported       = errors.New("contract validation is not supported in this build")
 	ErrStateRollbackNotEnabled     = errors.New("state rollback not enabled")
 	ErrBlockNotFound               = errors.New("block not found")
 )

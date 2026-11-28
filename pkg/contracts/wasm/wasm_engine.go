@@ -244,10 +244,13 @@ func (w *WASMEngine) executeWASMContract(ctx *ExecutionContext) (*engine.Executi
 		}
 	}
 
-	// Execute start function if present
+	// Execute start function if present. A module with no start function
+	// (and nothing else executed) is unsupported and must not report success.
+	hasStart := false
 	if ctx.Instance.Module.Start != nil {
 		startIndex := *ctx.Instance.Module.Start
 		if startIndex < uint32(len(ctx.Instance.Module.Functions)) {
+			hasStart = true
 			err := w.executeFunction(ctx, startIndex, nil)
 			if err != nil {
 				return &engine.ExecutionResult{
@@ -259,8 +262,16 @@ func (w *WASMEngine) executeWASMContract(ctx *ExecutionContext) (*engine.Executi
 			}
 		}
 	}
+	if !hasStart {
+		return &engine.ExecutionResult{
+			Success:      false,
+			GasUsed:      w.gasMeter.GasConsumed(),
+			GasRemaining: w.gasMeter.GasRemaining(),
+			Error:        fmt.Errorf("unsupported WASM module: no start function executed"),
+		}, nil
+	}
 
-	// Success - return data from memory
+	// Return data from memory
 	returnData, err := w.memory.Read(0, 32) // Return first 32 bytes
 	if err != nil {
 		returnData = []byte{} // Return empty if memory read fails

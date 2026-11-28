@@ -701,16 +701,16 @@ func (evm *EVMEngine) executeInstruction(instruction *Instruction, ctx *Executio
 		return false, err
 
 	case 0xF2: // CALLCODE
-		err := evm.executeCALL(ctx) // Simplified: treat like CALL
-		return false, err
+		// Unimplemented: do not silently execute as CALL. Fail closed.
+		return true, fmt.Errorf("%w: unimplemented CALLCODE 0xF2", engine.ErrInvalidOpcode)
 
 	case 0xF4: // DELEGATECALL
-		err := evm.executeCALL(ctx) // Simplified: treat like CALL
-		return false, err
+		// Unimplemented: do not silently execute as CALL. Fail closed.
+		return true, fmt.Errorf("%w: unimplemented DELEGATECALL 0xF4", engine.ErrInvalidOpcode)
 
 	case 0xF5: // CREATE2
-		err := evm.executeCREATE(ctx) // Simplified: treat like CREATE
-		return false, err
+		// Unimplemented: do not silently execute as CREATE. Fail closed.
+		return true, fmt.Errorf("%w: unimplemented CREATE2 0xF5", engine.ErrInvalidOpcode)
 
 	case 0xFD: // REVERT
 		return true, engine.ErrContractReverted

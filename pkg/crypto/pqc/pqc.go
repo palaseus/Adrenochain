@@ -15,6 +15,13 @@ import (
 )
 
 // ErrPlaceholder means the operation is not a cryptosystem.
+//
+// Simulated cryptographic operations FAIL CLOSED: operational Verify returns
+// false, HybridVerify returns false, and HybridEncrypt/HybridDecrypt/HybridSign
+// return ErrPlaceholder. No stand-in signature is accepted. Unexported
+// legacy* helpers are test-only scaffolding that models insecurity; they are
+// never called by the operational API. pkg/crypto/pqc is not wired into
+// cmd/gochain. Native ML-DSA-65 is pkg/pqauth (CIRCL), not this package.
 var ErrPlaceholder = errors.New("pqc: placeholder is not a cryptosystem")
 
 // ---------------------------------------------------------------------------

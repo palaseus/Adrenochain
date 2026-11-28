@@ -51,7 +51,7 @@ func TestPrivateTx(t *testing.T) {
 		1000, 100, 21000, 1,
 		[]byte("data"),
 	)
-	pt := NewPrivateTx(tx)
+	pt := NewXORDemoPrivateTx(tx)
 	assert.NotNil(t, pt.EncryptedTx)
 	assert.Equal(t, tx.Hash, pt.Commitment)
 	assert.NotNil(t, pt.Nonce)
@@ -66,7 +66,7 @@ func TestPrivateMempool(t *testing.T) {
 		1000, 100, 21000, 1,
 		[]byte("data1"),
 	)
-	pt1 := NewPrivateTx(tx1)
+	pt1 := NewXORDemoPrivateTx(tx1)
 
 	// Submit
 	assert.NoError(t, mp.Submit(tx1, pt1))
@@ -92,7 +92,7 @@ func TestPrivateMempool(t *testing.T) {
 		2000, 100, 21000, 2,
 		[]byte("data2"),
 	)
-	pt2 := NewPrivateTx(tx2)
+	pt2 := NewXORDemoPrivateTx(tx2)
 	assert.NoError(t, mp.Submit(tx2, pt2))
 	assert.Equal(t, 2, mp.Len())
 

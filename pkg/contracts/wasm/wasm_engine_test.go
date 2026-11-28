@@ -33,8 +33,8 @@ func TestWASMEngineDeploy(t *testing.T) {
 		t.Fatal("expected non-nil execution result")
 	}
 
-	if !result.Success {
-		t.Errorf("expected successful deployment, got error: %v", result.Error)
+	if result.Success {
+		t.Fatal("unsupported constructor WASM module must not report successful execution")
 	}
 
 	// Test deployment without constructor
@@ -156,13 +156,9 @@ func TestWASMEngineCall(t *testing.T) {
 	input := []byte{0x01, 0x02, 0x03, 0x04}
 	sender := engine.Address{0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08, 0x09, 0x0a, 0x0b, 0x0c, 0x0d, 0x0e, 0x0f, 0x10, 0x11, 0x12, 0x13, 0x14}
 
-	result, err := wasmEngine.Call(contract, input, sender)
-	if err != nil {
-		t.Fatalf("unexpected error during contract call: %v", err)
-	}
-
-	if result == nil {
-		t.Error("expected non-nil result from contract call")
+	_, err := wasmEngine.Call(contract, input, sender)
+	if err == nil {
+		t.Fatal("unsupported WASM module (no start function) must not report successful execution")
 	}
 }
 
@@ -196,8 +192,11 @@ func TestWASMEngineExecute(t *testing.T) {
 		t.Fatal("expected non-nil execution result")
 	}
 
-	if !result.Success {
-		t.Errorf("expected successful execution, got error: %v", result.Error)
+	if result.Success {
+		t.Fatal("unsupported WASM module (no start function) must not report successful execution")
+	}
+	if result.Error == nil {
+		t.Fatal("unsupported WASM module must carry an explicit error")
 	}
 }
 

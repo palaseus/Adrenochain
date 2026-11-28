@@ -89,26 +89,31 @@ func (tx *Transaction) CalculateHash() []byte {
 // PrivateTx - encrypted/private transaction wrapper
 // ---------------------------------------------------------------------------
 
-// PrivateTx wraps a transaction with encryption for private mempool submission.
-// The transaction is encrypted so that only the block producer can decrypt it,
-// preventing front-running and sandwich attacks.
+// PrivateTx is a placeholder demo wrapper, NOT confidentiality.
+// Despite the name, nothing here provides real encryption. See NewXORDemoPrivateTx.
+// Do not rely on it for privacy or MEV resistance.
 type PrivateTx struct {
-	// EncryptedTx is the encrypted transaction payload.
+	// EncryptedTx is XOR-encoded, NOT encrypted; anyone can recover the input.
 	EncryptedTx []byte
 	// Commitment is a commitment to the transaction (hash of plaintext).
 	Commitment []byte
-	// Nonce prevents replay.
+	// Nonce is the XOR demo nonce; it is exposed and does NOT prevent replay.
 	Nonce []byte
 	// Timestamp is when the transaction was created.
 	Timestamp time.Time
 }
 
-// NewPrivateTx creates a private transaction (placeholder encryption).
-func NewPrivateTx(tx *Transaction) *PrivateTx {
+// NewXORDemoPrivateTx creates a structural demonstration, NOT a private transaction.
+// UNSUPPORTED for confidentiality. The plaintext fields are XORed with a nonce
+// that is stored on the returned struct, so anyone can recover the input. No
+// hybrid encryption (ECIES/ML-KEM) is performed. Previously named NewPrivateTx;
+// renamed to avoid implying privacy.
+func NewXORDemoPrivateTx(tx *Transaction) *PrivateTx {
 	nonce := make([]byte, 16)
 	_, _ = rand.Read(nonce)
-	// Placeholder: XOR-based "encryption" for structural demonstration.
-	// Production must use real hybrid encryption (e.g. ECIES with ML-KEM).
+	// UNSUPPORTED: XOR with a stored nonce is NOT encryption; anyone can
+	// recover the input. Structural demonstration only; production would
+	// require real hybrid encryption (e.g. ECIES with ML-KEM).
 	plaintext := append(tx.From, tx.To...)
 	plaintext = append(plaintext, tx.Data...)
 	encrypted := make([]byte, len(plaintext))
@@ -127,8 +132,10 @@ func NewPrivateTx(tx *Transaction) *PrivateTx {
 // PrivateMempool - private transaction pool
 // ---------------------------------------------------------------------------
 
-// PrivateMempool is a private mempool that accepts encrypted transactions
-// and orders them fairly to prevent MEV extraction.
+// PrivateMempool is a research pool, NOT a confidentiality mechanism.
+// Despite the name it stores placeholder XOR-demo wrappers (see
+// NewXORDemoPrivateTx); it provides no privacy or provable MEV resistance.
+// Not wired into the native node.
 type PrivateMempool struct {
 	mu      sync.RWMutex
 	txs     map[[32]byte]*Transaction // hash -> transaction

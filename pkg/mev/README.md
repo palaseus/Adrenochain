@@ -1,32 +1,29 @@
 > Release context: this package/application guide does not establish a supported native network capability or production assurance. See the [current release scope](../../docs/hardening/CAPABILITY_MATRIX.md) and [Continuation X](../../docs/hardening/CONTINUATION_X.md). Research features and historical package metrics do not imply validated native financial execution.
 
-# `pkg/mev` — MEV Protection & Private Mempool
+# `pkg/mev` — MEV research (NOT a confidentiality or MEV-protection guarantee)
 
-MEV (Maximal Extractable Value) protection and private mempool infrastructure,
-aligned with 2026 blockchain privacy and fairness standards.
+Research types for MEV (Maximal Extractable Value) ordering experiments. **Not native-wired; not production; not a confidentiality mechanism.** `PrivateTx` is a placeholder XOR demo, NOT encryption. See `pkg/mev/mev.go`.
 
 ## What it does
 
 MEV extraction (front-running, sandwich attacks, priority gas auctions) harms
-users by reordering, inserting, or censoring transactions. This package
-provides:
+users by reordering, inserting, or censoring transactions. This research package
+provides ordering **experiments**; it does NOT guarantee privacy, fairness, or
+MEV resistance on any native or production chain:
 
-- **Private mempool**: transactions are submitted encrypted, preventing
-  observers from seeing transaction contents before inclusion
-- **Fair ordering**: FIFO ordering prevents priority gas auctions
-- **Fair batch ordering**: transactions are batched and shuffled within each
-  batch, preventing front-running within the batch
-- **Commit-reveal**: transactions are ordered by commitment hash, preventing
-  front-running entirely (adds latency)
-- **Bundle**: atomic transaction bundles (all-or-nothing execution)
+- **Private mempool (name only)**: `PrivateTx` is a placeholder XOR-demo wrapper,
+  NOT confidentiality; `PrivateMempool` is not a privacy mechanism.
+- **Fair ordering**: research `MEVProtector` (FIFO / FairBatch / CommitReveal);
+  no consensus guarantee.
+- **Bundle**: research atomic-bundle type; no execution guarantee.
 
 ## Components
 
 | Component | Role |
 |-----------|------|
 | `Transaction` | signed blockchain transaction with hash computation |
-| `PrivateTx` | encrypted transaction wrapper for private submission |
-| `PrivateMempool` | private transaction pool with commitment validation |
+| `PrivateTx` | placeholder XOR-demo wrapper; NOT encrypted/confidential; `NewXORDemoPrivateTx` |
+| `PrivateMempool` | research pool; NOT a confidentiality mechanism |
 | `MEVProtector` | ordering strategy (FIFO, FairBatch, CommitReveal) |
 | `Bundle` | atomic transaction bundle (all-or-nothing) |
 
@@ -37,9 +34,9 @@ provides:
 mempool := mev.NewPrivateMempool()
 protector := mev.NewMEVProtector(mev.StrategyFairBatch, 10)
 
-// 2. Create and submit a transaction privately
+// 2. Create and submit a transaction (XOR DEMO, not confidential)
 tx := mev.NewTransaction(sender, recipient, 1000, 100, 21000, 1, []byte("data"))
-pt := mev.NewPrivateTx(tx)
+pt := mev.NewXORDemoPrivateTx(tx)
 mempool.Submit(tx, pt)
 
 // 3. Get transactions in protected order
@@ -50,23 +47,23 @@ reordered := protector.Order(ordered)
 bundle := mev.NewBundle([]byte("bundle1"), reordered, 3000)
 ```
 
-## Protection strategies
+## Research ordering strategies (not a protection guarantee)
 
 | Strategy | Behavior |
 |----------|----------|
-| FIFO | First-in, first-out. Prevents priority gas auctions. |
-| FairBatch | Transactions batched and shuffled within each batch. Prevents front-running within batches. |
-| CommitReveal | Ordered by commitment hash. Prevents front-running entirely (adds latency). |
+| FIFO | First-in, first-out. Research claim only; not a guarantee. |
+| FairBatch | Transactions batched and shuffled within each batch. Research claim only; not a guarantee. |
+| CommitReveal | Ordered by commitment hash. Research claim only; not a guarantee. |
 
 ## Standards alignment
 
 | Standard / concept | Detail |
 |--------------------|--------|
 | MEV protection | Front-running, sandwich attack prevention |
-| Private mempool | Encrypted transaction submission |
-| Fair ordering | FIFO and batch-fair ordering |
+| Private mempool (name only) | NOT confidentiality; placeholder XOR demo |
+| Fair ordering (research) | no consensus guarantee |
 
 ## Related
 
-- `pkg/xintent` — Cross-chain intents can use MEV protection for settlement ordering
-- `pkg/rwa` — RWA transfers benefit from MEV protection (prevent front-running large transfers)
+- `pkg/xintent` — Cross-chain intents can use research; no guarantee
+- `pkg/rwa` — RWA transfers benefit from MEV protection (no guarantee)

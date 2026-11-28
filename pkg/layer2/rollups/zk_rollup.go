@@ -128,6 +128,10 @@ func NewZKRollup(config ZKRollupConfig) *ZKRollup {
 		config.VerificationDelay = time.Second * 5
 	}
 
+	// Do not silently install operational-looking mocks. With no real
+	// verifier, state manager, or batch processor injected, every operation
+	// fails closed with an explicit unsupported error. The Mock* types remain
+	// available for tests but are no longer wired by default.
 	return &ZKRollup{
 		ID:             generateRollupID(),
 		StateRoot:      [32]byte{},
@@ -136,10 +140,58 @@ func NewZKRollup(config ZKRollupConfig) *ZKRollup {
 		Proofs:         make([]ZKProof, 0),
 		config:         config,
 		metrics:        RollupMetrics{},
-		StateManager:   NewMockStateManager(),
-		Verifier:       NewMockProofVerifier(),
-		BatchProcessor: NewMockBatchProcessor(),
+		StateManager:   unsupportedStateManager{},
+		Verifier:       unsupportedProofVerifier{},
+		BatchProcessor: unsupportedBatchProcessor{},
 	}
+}
+
+// ErrUnsupportedProofSystem is returned when no real proof verifier is injected.
+var ErrUnsupportedProofSystem = fmt.Errorf("zkrollup: no real proof verifier is configured")
+
+// ErrUnsupportedStateManager is returned when no real state manager is injected.
+var ErrUnsupportedStateManager = fmt.Errorf("zkrollup: no real state manager is configured")
+
+// ErrUnsupportedBatchProcessor is returned when no real batch processor is injected.
+var ErrUnsupportedBatchProcessor = fmt.Errorf("zkrollup: no real batch processor is configured")
+
+// unsupportedProofVerifier fails closed: no proof verifies, no key is produced.
+type unsupportedProofVerifier struct{}
+
+func (unsupportedProofVerifier) VerifyProof(proof *ZKProof) (bool, error) {
+	return false, ErrUnsupportedProofSystem
+}
+
+func (unsupportedProofVerifier) GenerateVerificationKey() ([]byte, error) {
+	return nil, ErrUnsupportedProofSystem
+}
+
+func (unsupportedProofVerifier) ValidatePublicInputs(inputs []*big.Int) bool { return false }
+
+// unsupportedStateManager fails closed.
+type unsupportedStateManager struct{}
+
+func (unsupportedStateManager) GetState(key [32]byte) ([]byte, error) { return nil, ErrUnsupportedStateManager }
+func (unsupportedStateManager) SetState(key [32]byte, value []byte) error {
+	return ErrUnsupportedStateManager
+}
+func (unsupportedStateManager) CommitState() ([32]byte, error) {
+	return [32]byte{}, ErrUnsupportedStateManager
+}
+func (unsupportedStateManager) RollbackState() error { return ErrUnsupportedStateManager }
+func (unsupportedStateManager) GetStateRoot() [32]byte { return [32]byte{} }
+
+// unsupportedBatchProcessor fails closed.
+type unsupportedBatchProcessor struct{}
+
+func (unsupportedBatchProcessor) ProcessBatch(transactions []Transaction) (*BatchResult, error) {
+	return nil, ErrUnsupportedBatchProcessor
+}
+func (unsupportedBatchProcessor) ValidateBatch(transactions []Transaction) error {
+	return ErrUnsupportedBatchProcessor
+}
+func (unsupportedBatchProcessor) OptimizeBatch(transactions []Transaction) ([]Transaction, error) {
+	return nil, ErrUnsupportedBatchProcessor
 }
 
 // AddTransaction adds a transaction to the rollup

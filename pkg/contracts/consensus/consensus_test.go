@@ -584,20 +584,20 @@ func TestBlockValidatorValidateBlock(t *testing.T) {
 	ctx := context.Background()
 	validated, err := validator.ValidateBlock(ctx, 1, engine.Hash{0x01})
 
-	if err != nil {
-		t.Errorf("ValidateBlock should succeed: %v", err)
+	if err != ErrValidationUnsupported {
+		t.Errorf("unsupported contract validation must fail closed, got: %v", err)
 	}
 
 	if validated == nil {
-		t.Error("ValidateBlock should return a validated block")
+		t.Fatal("ValidateBlock should return a validated block")
 	}
 
 	if validated.BlockNumber != 1 {
 		t.Error("Block number should match")
 	}
 
-	if validated.Status != ValidationStatusValid {
-		t.Errorf("Status should be Valid after validation for block 1 (no issues), got: %v", validated.Status)
+	if validated.Status != ValidationStatusFailed {
+		t.Errorf("Status should be Failed for unsupported validation, got: %v", validated.Status)
 	}
 }
 
@@ -612,26 +612,25 @@ func TestBlockValidatorValidateBlockWithIssues(t *testing.T) {
 	ctx := context.Background()
 	validated, err := validator.ValidateBlock(ctx, 10, engine.Hash{0x0A})
 
-	if err != nil {
-		t.Errorf("ValidateBlock should succeed: %v", err)
+	if err != ErrValidationUnsupported {
+		t.Errorf("unsupported contract validation must fail closed, got: %v", err)
 	}
 
 	if validated == nil {
-		t.Error("ValidateBlock should return a validated block")
+		t.Fatal("ValidateBlock should return a validated block")
 	}
 
-	// Check that the block has the expected structure
 	if validated.BlockNumber != 10 {
 		t.Error("Block number should match")
 	}
 
-	if validated.Status != ValidationStatusInvalid {
-		t.Errorf("Status should be Invalid after validation for block 10 (has issues), got: %v", validated.Status)
+	if validated.Status != ValidationStatusFailed {
+		t.Errorf("Status should be Failed for unsupported validation, got: %v", validated.Status)
 	}
 
-	// Check that issues were found
-	if len(validated.Issues) == 0 {
-		t.Error("Block 10 should have validation issues")
+	// No synthetic issues are produced for unsupported validation.
+	if len(validated.Issues) != 0 {
+		t.Errorf("unsupported validation must not synthesize issues, got %d", len(validated.Issues))
 	}
 }
 
@@ -2280,5 +2279,19 @@ func TestComprehensiveCoverage(t *testing.T) {
 
 		err := stm.ExecuteTransaction(tx, uint64(i))
 		t.Logf("STM Config %d: ExecuteTransaction result: %v", i, err)
+	}
+}
+
+func TestUnsupportedContractValidationFailsClosed(t *testing.T) {
+	validator := NewBlockValidator(BlockValidationConfig{
+		EnableContractValidation: true,
+		MaxValidationTime:        time.Second,
+	})
+	vb := &ValidatedBlock{BlockNumber: 1, BlockHash: engine.Hash{0x01}, Issues: make([]ValidationIssue, 0)}
+	if err := validator.performValidation(context.Background(), vb); err != ErrValidationUnsupported {
+		t.Fatalf("expected ErrValidationUnsupported, got %v", err)
+	}
+	if len(vb.Issues) != 0 {
+		t.Fatalf("unsupported validation must not synthesize issues, got %d", len(vb.Issues))
 	}
 }
