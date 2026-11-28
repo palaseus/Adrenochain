@@ -73,6 +73,26 @@ func TestStateDigestTracksCanonicalChanges(t *testing.T) {
 	require.Equal(t, consensus.DevNetGenesisAllocation+2*consensus.DevNetInitialSubsidy, mustTotal(t, left))
 }
 
+func TestDiagnosticViewOwnsWork(t *testing.T) {
+	node := newTestChain(t, testConsensusConfig(), tempStore(t))
+	genesis := node.GetGenesisBlock()
+	first := minedBlock(genesis, 1, 1, genesis.Header.Timestamp.Add(time.Second), "before-retarget")
+	require.NoError(t, node.AddBlock(first))
+	difficulty, err := node.GetConsensus().ExpectedDifficulty(first)
+	require.NoError(t, err)
+	require.Greater(t, difficulty, first.Header.Difficulty)
+	tip := minedBlock(first, 2, difficulty, first.Header.Timestamp.Add(time.Second), "after-retarget")
+	require.NoError(t, node.AddBlock(tip))
+	view, digest, err := node.DiagnosticView()
+	require.NoError(t, err)
+	require.Equal(t, tip.CalculateHash(), view.Tip)
+	require.Equal(t, difficulty, view.Difficulty)
+	want := new(big.Int).Set(view.Work)
+	view.Work.SetUint64(0)
+	require.Equal(t, want, node.ChainWork(view.Tip))
+	require.Equal(t, digest, mustDigest(t, node))
+}
+
 func TestUTXOOrderDoesNotChangeDigest(t *testing.T) {
 	one := utxo.NewUTXOSet()
 	two := utxo.NewUTXOSet()

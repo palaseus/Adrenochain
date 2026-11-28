@@ -8,9 +8,80 @@ import (
 	"time"
 
 	"github.com/palaseus/adrenochain/pkg/consensus"
+	"github.com/palaseus/adrenochain/pkg/nativev2"
 	"github.com/palaseus/adrenochain/pkg/storage"
 	"github.com/stretchr/testify/require"
 )
+
+func TestGenesisInitializationRecoversAfterMarkerCapacityFailure(t *testing.T) {
+	for _, profile := range []string{"devnet", "native-v2"} {
+		t.Run(profile, func(t *testing.T) {
+			cfg := DefaultChainConfig()
+			if profile == "native-v2" {
+				cfg.MonetaryPolicy = nativev2.Policy()
+			}
+			cons := consensus.DefaultConsensusConfig()
+			pristineDir := t.TempDir()
+			pristine, err := storage.NewStorage(&storage.StorageConfig{DataDir: pristineDir})
+			require.NoError(t, err)
+			t.Cleanup(func() { _ = pristine.Close() })
+			want, err := NewChain(cfg, cons, pristine)
+			require.NoError(t, err)
+			name := want.GetGenesisBlock().HexHash()
+			genesisBytes, err := os.ReadFile(filepath.Join(pristineDir, name))
+			require.NoError(t, err)
+
+			dir := t.TempDir()
+			limited, err := storage.NewStorage(&storage.StorageConfig{DataDir: dir, MaxDataBytes: int64(len(genesisBytes))})
+			require.NoError(t, err)
+			_, startupErr := NewChain(cfg, cons, limited)
+			require.NoError(t, limited.Close())
+			require.ErrorIs(t, startupErr, storage.ErrOperationalCapacity)
+			require.ErrorContains(t, startupErr, "store chain state")
+			require.NoFileExists(t, filepath.Join(dir, "chainstate"))
+
+			reopened, err := storage.NewStorage(&storage.StorageConfig{DataDir: dir})
+			require.NoError(t, err)
+			t.Cleanup(func() { _ = reopened.Close() })
+			wrongConsensus := *cons
+			wrongConsensus.TargetBlockTime++
+			_, err = NewChain(cfg, &wrongConsensus, reopened)
+			require.ErrorContains(t, err, "no chain tip")
+			require.NoFileExists(t, filepath.Join(dir, "chainstate"))
+			got, err := NewChain(cfg, cons, reopened)
+			require.NoError(t, err)
+			require.Equal(t, want.GetTipHash(), got.GetTipHash())
+			require.Equal(t, mustDigest(t, want), mustDigest(t, got))
+			stored, err := os.ReadFile(filepath.Join(dir, name))
+			require.NoError(t, err)
+			require.Equal(t, genesisBytes, stored)
+			marker, err := reopened.GetChainState()
+			require.NoError(t, err)
+			require.Equal(t, want.GetTipHash(), marker.BestBlockHash)
+		})
+	}
+}
+
+func TestGenesisInitializationRejectsCorruptLoneBlock(t *testing.T) {
+	dir := t.TempDir()
+	store, err := storage.NewStorage(&storage.StorageConfig{DataDir: dir})
+	require.NoError(t, err)
+	t.Cleanup(func() { _ = store.Close() })
+	cfg := DefaultChainConfig()
+	cons := consensus.DefaultConsensusConfig()
+	node, err := NewChain(cfg, cons, store)
+	require.NoError(t, err)
+	genesis := copyBlock(node.GetGenesisBlock())
+	genesis.Transactions[0].Outputs[0].Value++
+	require.NoError(t, store.StoreBlock(genesis))
+	marker := filepath.Join(dir, "chainstate")
+	require.NoError(t, os.Remove(marker))
+	before := snapshotData(t, dir)
+	_, err = NewChain(cfg, cons, store)
+	require.ErrorContains(t, err, "merkle root")
+	require.NoFileExists(t, marker)
+	require.Equal(t, before, snapshotData(t, dir))
+}
 
 func TestStorageEngineRecoveryAndInventoryProtection(t *testing.T) {
 	for _, engine := range []storage.StorageType{storage.StorageTypeFile, storage.StorageTypeLevelDB} {

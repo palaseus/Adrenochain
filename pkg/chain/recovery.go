@@ -7,7 +7,48 @@ import (
 
 	"github.com/palaseus/adrenochain/pkg/block"
 	"github.com/palaseus/adrenochain/pkg/consensus"
+	"github.com/palaseus/adrenochain/pkg/storage"
 )
+
+// initializeGenesis can finish an interrupted first write only when the store
+// contains one block and it independently validates as the configured genesis.
+func (c *Chain) initializeGenesis() error {
+	existing, err := existingBlockFiles(c.storage)
+	if err != nil {
+		return err
+	}
+	genesis := c.expectedGenesisBlock()
+	hash := genesis.CalculateHash()
+	switch existing {
+	case 0:
+		if err := c.storage.StoreBlock(genesis); err != nil {
+			return fmt.Errorf("failed to store genesis block: %w", err)
+		}
+	case 1:
+		genesis, err = c.storage.GetBlock(hash)
+		if err != nil {
+			return fmt.Errorf("no chain tip and cannot read configured genesis: %w", err)
+		}
+		if err := c.recheckStoredBlock(0, genesis); err != nil {
+			return fmt.Errorf("no chain tip and invalid configured genesis: %w", err)
+		}
+		genesis.Header.SetCanonicalTimestamp()
+		if err := c.applyBlock(c.newUTXOSet(), genesis); err != nil {
+			return fmt.Errorf("no chain tip and invalid genesis transactions: %w", err)
+		}
+	default:
+		return fmt.Errorf("data directory already contains %d block files but no chain tip; refusing to create a new genesis", existing)
+	}
+	if err := c.storage.StoreChainState(&storage.ChainState{BestBlockHash: hash}); err != nil {
+		return fmt.Errorf("failed to store chain state: %w", err)
+	}
+	c.blocks[string(hash)] = genesis
+	c.blockByHeight[0] = genesis
+	c.genesisBlock = genesis
+	c.bestBlock = genesis
+	c.tipHash = hash
+	return nil
+}
 
 // blockInventory is an optional storage capability. Mocks of StorageInterface
 // do not need it. File and LevelDB stores implement it. A missing method means

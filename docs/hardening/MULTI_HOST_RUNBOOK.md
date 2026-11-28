@@ -25,6 +25,8 @@ Control (`127.0.0.1:18080` in the example), health/metrics, explorer, wallet and
 
 A mismatch is an incident to investigate, not permission to erase history or change the expected digest. Read [incident response](INCIDENT_RESPONSE.md). The wrapper refuses arbitrary existing-store adoption; recovery of an unmarked existing directory requires explicit operator examination and a documented marker matching its profile/identity. It never deletes blockchain data.
 
+On a development build with genesis recovery, a quota failure during initial creation can leave the genesis block on disk before the chain tip is recorded. Restore write capacity and retry with the original profile and genesis settings. The node finishes initialization only if the sole persisted block independently validates as that configuration's exact genesis. A missing tip alongside additional block files still requires investigation.
+
 ## Deployment forms and monitoring
 
 Native Python supervisor is the main prepared operator path. `deploy/private/compose.yml` is a safe local individual-operator example: pinned local image required, internal bridge, no published ports, named persistent volume, no automatic restart. It is not an external network config until reviewed and customized. `adrenochain.service.example` is an uninstalled systemd template. No service or external firewall was installed. Snapshot/backup only after graceful stop; copying a live file store is not a supported backup ceremony.

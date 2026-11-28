@@ -158,22 +158,8 @@ func NewChain(config *ChainConfig, consensusConfig *consensus.ConsensusConfig, s
 		if chainState.Height != 0 {
 			return nil, fmt.Errorf("chain state has height without a tip")
 		}
-		// A missing tip with block files already on disk is an incomplete or
-		// incompatible directory. Creating a new genesis would write over that
-		// history's interpretation. Leave the files untouched.
-		existing, err := existingBlockFiles(chain.storage)
-		if err != nil {
+		if err := chain.initializeGenesis(); err != nil {
 			return nil, err
-		}
-		if existing > 0 {
-			return nil, fmt.Errorf("data directory already contains %d block files but no chain tip; refusing to create a new genesis", existing)
-		}
-		chain.createGenesisBlock()
-		if err := chain.storage.StoreBlock(chain.genesisBlock); err != nil {
-			return nil, fmt.Errorf("failed to store genesis block: %w", err)
-		}
-		if err := chain.storage.StoreChainState(&storage.ChainState{BestBlockHash: chain.tipHash, Height: 0}); err != nil {
-			return nil, fmt.Errorf("failed to store chain state: %w", err)
 		}
 	} else {
 		// Follow parent hashes from the persisted tip. Never reset persisted funds on a read error.
@@ -308,26 +294,6 @@ func (c *Chain) expectedGenesisBlock() *block.Block {
 	genesis.AddTransaction(c.createCoinbaseTransaction(0, c.policy.GenesisAllocation))
 	genesis.Header.MerkleRoot = genesis.CalculateMerkleRoot()
 	return genesis
-}
-
-// createGenesisBlock creates the genesis block
-// createGenesisBlock creates the very first block in the blockchain.
-// It initializes the genesis block with predefined values and a coinbase transaction.
-func (c *Chain) createGenesisBlock() {
-	genesis := c.expectedGenesisBlock()
-	hash := genesis.CalculateHash()
-
-	// Store genesis block
-	c.blocks[string(hash)] = genesis
-	c.blockByHeight[0] = genesis
-	c.genesisBlock = genesis
-	c.bestBlock = genesis
-	c.tipHash = hash
-	c.height = 0
-	if c.chainWork == nil {
-		c.chainWork = make(map[string]*big.Int)
-	}
-	c.chainWork[string(hash)] = consensus.BlockWork(genesis.Header.Difficulty)
 }
 
 // createCoinbaseTransaction creates a coinbase transaction

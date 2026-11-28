@@ -196,7 +196,7 @@ func (c *controller) diagnostic(w http.ResponseWriter, r *http.Request) {
 		"publication_reopen_required": c.chain.PublicationError() != nil,
 		"height":                      state.Height,
 		"work":                        work,
-		"difficulty":                  c.chain.TipDifficulty(),
+		"difficulty":                  state.Difficulty,
 		"state_digest":                hex.EncodeToString(digest),
 		"outstanding":                 state.Outstanding,
 		"coinbase_paid":               state.CoinbasePaid,

@@ -21,6 +21,8 @@ env CGO_ENABLED=0 GOOS=linux GOARCH=amd64 GOAMD64=v1 \
 
 These commands build the current checkout. To reproduce the exact RC II node, follow the [pinned source and checksum procedure](hardening/release-candidate-ii/README.md#build-and-verify). ARM64 cross-compilation establishes build coverage only. Container builds have separate executable identities.
 
+The compact RC II evidence gate reads its source inventory from the pinned candidate commit in Git history. You can verify the historical evidence from a development checkout that retains that commit by supplying the published executable and pinned verifier archive.
+
 ## Source map
 
 - `cmd/gochain`: native startup, configuration, loopback controls, read-only lookup.

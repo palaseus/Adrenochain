@@ -216,19 +216,15 @@ func (w *WorkSync) charge(n int) bool {
 }
 
 func (w *WorkSync) localStatus() (workStatus, error) {
-	view, _, err := w.chain.DiagnosticView()
+	view, err := w.chain.SyncView()
 	if err != nil {
 		return workStatus{}, err
-	}
-	work := "0"
-	if view.Work != nil {
-		work = view.Work.Text(10)
 	}
 	return workStatus{
 		Network: hex.EncodeToString(view.NetworkID),
 		Tip:     hex.EncodeToString(view.Tip),
 		Height:  view.Height,
-		Work:    work,
+		Work:    view.Work.Text(10),
 	}, nil
 }
 

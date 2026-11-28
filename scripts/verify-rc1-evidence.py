@@ -18,6 +18,8 @@ BINARY = 'ba764c47a61266fc4805dfb0a70fd9017d27597c6aae289aa690c145a6c37b64'
 SOURCE_INVENTORY = '0d39978d0ea3a17c6ccfd644962db5e221d058d5a92745a5f8538d6c15403994'
 RC2_BASE = '8622fe2696cf580bb8243cbb89b094a261359307'
 RC2_TREE = '6a5b90d21d88b04819be9f38e59c4a57863419b4'
+RC2_COMMIT = '6b366a9f7ca9ea1438dcd199a9c56f040392d854'
+RC2_PUBLISHED_TREE = 'dfc3a5fa33880fe49232a7873569bb7f4e0489d8'
 RC2_BINARY = '457cf7c742abb7de50bd6efb3ead90536e96a9907a7e2618fd67949234caa8a9'
 RC2_INVENTORY = '751875b9f324713de05be754848cfac8daf4da1f5c4b857ddeaea9e02259d810'
 RC2_PACKAGE = ROOT / 'docs/hardening/release-candidate-ii/evidence'
@@ -107,14 +109,15 @@ def check_fixture(package, name, configuration, extra=()):
         raise ValueError(f'genesis mismatch for {name}')
     lines = python('tools/protocolref/v2hist.py', directory,
                    configuration['genesis_script'], *extra).splitlines()
-    required = {'ENCODING_OK', 'GENESIS_IDENTITY_OK', 'POW_OK', 'MONETARY_REPLAY_OK',
+    required = {'ENCODING_OK', 'GENESIS_IDENTITY_OK', 'POW_OK', 'HEADER_RULES_OK',
+                'DIFFICULTY_OK', 'MONETARY_REPLAY_OK',
                 'STATE_DIGEST_OK', 'NODE_AGREEMENT_OK', 'CLASSICAL_AUTH_OK'}
     if not required.issubset(lines):
         raise ValueError(f'missing replay checks for {name}')
-    return lines
+    return lines, dict(diagnostic, difficulty=block['difficulty'])
 
 
-def check_operators(package, configuration, names, binary=BINARY):
+def check_operators(package, configuration, fixture_state, names, binary=BINARY):
     strict = python('scripts/operator-evidence.py', 'qualify', '--count', len(names),
                     '--binary-sha256', binary, '--network', configuration['network'],
                     '--genesis', configuration['genesis'], '--consensus-profile', 'native-v2',
@@ -124,9 +127,10 @@ def check_operators(package, configuration, names, binary=BINARY):
         raise ValueError('operator records do not match fixture')
     for name in names:
         node = record(package / name)
-        if any(node[field] != configuration[field] for field in
-               ('height', 'work', 'outstanding', 'state_digest', 'utxo_count')):
-            raise ValueError('operator state does not match fixture')
+        for field in ('height', 'work', 'outstanding', 'state_digest', 'utxo_count',
+                      'coinbase_paid', 'difficulty'):
+            if node[field] != fixture_state[field]:
+                raise ValueError(f'operator state does not match fixture: {field} ({name})')
 
 
 def check_rc2_identity(package, manifest):
@@ -136,10 +140,12 @@ def check_rc2_identity(package, manifest):
         raise ValueError('RC II candidate manifest mismatch')
     if run('git', 'rev-parse', f'{RC2_BASE}^{{tree}}') != RC2_TREE:
         raise ValueError('RC II base tree mismatch')
+    if run('git', 'rev-parse', f'{RC2_COMMIT}^{{tree}}') != RC2_PUBLISHED_TREE:
+        raise ValueError('RC II published tree mismatch')
     for line in (package / 'native-source.sha256').read_text().splitlines():
         digest, name = line.split('  ', 1)
-        source = (ROOT / name).resolve()
-        if not source.is_relative_to(ROOT) or sha256(source) != digest:
+        source = subprocess.check_output(['git', 'show', f'{RC2_COMMIT}:{name}'], cwd=ROOT, timeout=30)
+        if hashlib.sha256(source).hexdigest() != digest:
             raise ValueError(f'RC II source mismatch: {name}')
     qualification = record(package / 'qualification.json')
     transfer = qualification['substitute_peer']
@@ -152,7 +158,7 @@ def check_rc2_identity(package, manifest):
 
 
 def check_mixed_fixture(package, mixed, export, result, binary):
-    lines = check_fixture(package, 'mixed', mixed, (export,))
+    lines, fixture_state = check_fixture(package, 'mixed', mixed, (export,))
     result['mixed_replay'] = lines
     exported = record(export)
     if len(exported['inputs']) != mixed['pq_inputs']:
@@ -166,7 +172,7 @@ def check_mixed_fixture(package, mixed, export, result, binary):
         raise ValueError('committed PQ export mismatch')
     checks = result['checks']
     checks['mixed_ledger_replay'] = 'PASS'
-    check_operators(package, mixed, tuple(f'mixed-operator-{i}.json' for i in range(1, 4)), binary)
+    check_operators(package, mixed, fixture_state, tuple(f'mixed-operator-{i}.json' for i in range(1, 4)), binary)
     checks['mixed_loopback_comparison'] = 'PASS'
     proof = python('tools/protocolref/v2proof.py', package / 'mixed', package / 'document.txt',
                    mixed['document_salt'], mixed['document_envelope'])
@@ -247,9 +253,9 @@ def main():
         checks['digest_vectors'] = 'PASS'
         if not rc2:
             local = manifest['fixtures']['classical']
-            result['classical_replay'] = check_fixture(package, 'classical', local)
+            result['classical_replay'], fixture_state = check_fixture(package, 'classical', local)
             checks['classical_replay'] = 'PASS'
-            check_operators(package, local, ('operator-a.json', 'operator-b.json'))
+            check_operators(package, local, fixture_state, ('operator-a.json', 'operator-b.json'))
             checks['local_operator_comparison'] = 'PASS'
         with tempfile.TemporaryDirectory(prefix='adreno-release-check-') as directory:
             temporary = Path(directory)

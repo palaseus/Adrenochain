@@ -2,6 +2,7 @@ import contextlib
 import io
 import json
 from pathlib import Path
+import shutil
 import tempfile
 import unittest
 
@@ -9,6 +10,35 @@ import v2hist as ref
 
 
 class NativeV2ReplayTest(unittest.TestCase):
+    def test_diagnostic_agreement_checks_reported_fields(self):
+        fixture = (Path(__file__).resolve().parents[2]
+                   / "docs/hardening/release-candidate-ii/evidence/mixed")
+        genesis = json.loads((fixture / "block-00000000.json").read_text())
+        genesis_tx = ref.parse_tx(bytes.fromhex(genesis["transaction_details"][0]["canonical_hex"]))
+        script = genesis_tx["outputs"][0]["script"]
+        diagnostic = json.loads((fixture / "diagnostic.json").read_text())
+        with tempfile.TemporaryDirectory() as temporary:
+            directory = Path(temporary)
+            for block in fixture.glob("block-*.json"):
+                shutil.copyfile(block, directory / block.name)
+            path = directory / "diagnostic.json"
+            path.write_text(json.dumps(diagnostic))
+            with contextlib.redirect_stdout(io.StringIO()) as output:
+                self.assertEqual(ref.replay(directory, script), 0, output.getvalue())
+
+            for field, wrong in (("height", 0), ("network", "0" * 64), ("utxo_count", 0),
+                                 ("coinbase_paid", 0), ("difficulty", 0), ("outstanding", True)):
+                with self.subTest(field=field):
+                    path.write_text(json.dumps(dict(diagnostic, **{field: wrong})))
+                    with contextlib.redirect_stdout(io.StringIO()) as output:
+                        self.assertEqual(ref.replay(directory, script), 1, output.getvalue())
+                    self.assertIn("STATE_DIGEST_OK", output.getvalue().splitlines())
+                    self.assertIn(f"NOTE node diagnostic mismatch: {field}", output.getvalue().splitlines())
+
+            path.write_text("null")
+            with self.assertRaisesRegex(ValueError, "diagnostic must be a JSON object"):
+                ref.replay(directory, script)
+
     def test_replay_across_first_retarget(self):
         script = ref.LOCK + ref.u16(1) + bytes(range(20))
         network = "cc4fbce6d50a8ffeaefb1966c72d0eda31338dce3acd0b327a14d8c7dc31627c"

@@ -17,13 +17,14 @@ const StateDigestDomain = "ADRENOCHAIN_STATE_V1"
 // StateDigestVersion is the encoding version covered by StateDigest.
 const StateDigestVersion = uint32(1)
 
-// DiagnosticState is the authoritative native view committed by StateDigest.
+// DiagnosticState is the canonical state used to compute StateDigest.
 // UTXOs must already be in the documented order, or DiagnosticDigest sorts nothing:
 // callers pass Entries(), which sorts by transaction hash then output index.
 type DiagnosticState struct {
 	NetworkID    []byte
 	Tip          []byte
 	Height       uint64
+	Difficulty   uint64 // Tip header field, already committed by Tip.
 	Work         *big.Int
 	UTXOs        []*utxo.UTXO
 	Outstanding  uint64
@@ -58,6 +59,9 @@ func (c *Chain) DiagnosticView() (DiagnosticState, []byte, error) {
 }
 
 func (c *Chain) diagnosticStateLocked() (DiagnosticState, error) {
+	if c.bestBlock == nil || c.bestBlock.Header == nil {
+		return DiagnosticState{}, fmt.Errorf("canonical tip header is missing")
+	}
 	outstanding, err := c.UTXOSet.TotalValue()
 	if err != nil {
 		return DiagnosticState{}, err
@@ -79,11 +83,16 @@ func (c *Chain) diagnosticStateLocked() (DiagnosticState, error) {
 			paid = next
 		}
 	}
+	work := c.chainWork[string(c.tipHash)]
+	if work != nil {
+		work = new(big.Int).Set(work)
+	}
 	return DiagnosticState{
 		NetworkID:    append([]byte(nil), c.networkID...),
 		Tip:          append([]byte(nil), c.tipHash...),
 		Height:       c.height,
-		Work:         c.chainWork[string(c.tipHash)],
+		Difficulty:   c.bestBlock.Header.Difficulty,
+		Work:         work,
 		UTXOs:        c.UTXOSet.Entries(),
 		Outstanding:  outstanding,
 		CoinbasePaid: paid,

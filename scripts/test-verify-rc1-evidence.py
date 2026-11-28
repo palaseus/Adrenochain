@@ -63,6 +63,31 @@ class EvidenceVerificationTest(unittest.TestCase):
         self.assertEqual(status, 1, result)
         self.assertIn('UTXO count mismatch', result['reason'])
 
+    def test_agreeing_operators_must_match_replayed_state(self):
+        for field in ('coinbase_paid', 'difficulty'):
+            def change(path):
+                for name in ('operator-a.json', 'operator-b.json'):
+                    record = path / name
+                    data = json.loads(record.read_text())
+                    data[field] += 1
+                    record.write_text(json.dumps(data))
+
+            with self.subTest(field=field):
+                status, result = self.verify(change, True)
+                self.assertEqual(status, 1, result)
+                self.assertIn(f'operator state does not match fixture: {field}', result['reason'])
+
+    def test_diagnostic_summary_must_match_replay(self):
+        def change(path):
+            record = path / 'classical/diagnostic.json'
+            data = json.loads(record.read_text())
+            data['coinbase_paid'] += 1
+            record.write_text(json.dumps(data))
+
+        status, result = self.verify(change, True)
+        self.assertEqual(status, 1, result)
+        self.assertIn('node diagnostic mismatch: coinbase_paid', result['reason'])
+
 
     def test_rc2_rejects_rc1_package(self):
         status, result = self.verify(candidate='rc2')

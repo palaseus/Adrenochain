@@ -38,4 +38,6 @@ Transaction version other than 1 is rejected by `Transaction.IsValid`. Header ve
 
 Historical replay checks timestamp order. The node's live future-time window depends on its local clock at acceptance. The Python replay checks classical signatures and exports committed ML-DSA inputs for the separate C verifier. [Native V2 specification](NATIVE_V2_SPEC.md) · [Independent ML-DSA verifier](release-candidate-ii/VERIFIER.md)
 
+When an export includes `diagnostic.json`, replay checks the reported network, tip, height, cumulative work, outstanding value, total coinbase payout, UTXO count and state digest. It also checks difficulty and consensus profile when the diagnostic includes them. `STATE_DIGEST_OK` reports a matching digest. `NODE_AGREEMENT_OK` requires every applicable field to agree with replay. The compact evidence gate compares each operator record's coinbase payout and tip difficulty with the verified diagnostic and tip header.
+
 Run `python3 tools/protocolref/test_v2hist.py` to check synthetic replay across the first retarget and exact arithmetic at the adjustment thresholds.

@@ -322,7 +322,11 @@ def replay(directory, expected_script=None, pq_export=None):
     if not blocks:
         raise SystemExit("no blocks")
     diag_path = pathlib.Path(directory) / "diagnostic.json"
-    diag = json.loads(diag_path.read_text()) if diag_path.exists() else None
+    diag = None
+    if diag_path.exists():
+        diag = json.loads(diag_path.read_text())
+        if not isinstance(diag, dict):
+            raise ValueError("node diagnostic must be a JSON object")
     utxos = {}
     paid = 0
     work = 0
@@ -601,19 +605,26 @@ def replay(directory, expected_script=None, pq_export=None):
     print("WORK", work)
     agreed = False
     if diag is not None:
-        agreed = (
-            diag.get("state_digest") == digest.hex()
-            and diag.get("outstanding") == outstanding
-            and str(diag.get("work")) == str(work)
-            and diag.get("tip") == blocks[-1]["hash"]
-        )
-        print("STATE_DIGEST_OK" if agreed else "STATE_DIGEST_FAIL")
+        expected = {
+            "state_digest": digest.hex(), "network": network.hex(), "tip": tip.hex(),
+            "height": blocks[-1]["height"], "work": str(work), "outstanding": outstanding,
+            "coinbase_paid": paid, "utxo_count": len(utxos),
+        }
+        # Sealed compact diagnostics omit difficulty. Live diagnostics include it.
+        if "difficulty" in diag:
+            expected["difficulty"] = blocks[-1]["difficulty"]
+        if "consensus_profile" in diag:
+            expected["consensus_profile"] = "native-v2"
+        # Older exports can store cumulative work as a JSON integer.
+        if type(diag.get("work")) is int:
+            diag["work"] = str(diag["work"])
+        mismatches = [field for field, value in expected.items()
+                      if type(diag.get(field)) is not type(value) or diag[field] != value]
+        agreed = not mismatches
+        print("STATE_DIGEST_OK" if "state_digest" not in mismatches else "STATE_DIGEST_FAIL")
         print("NODE_AGREEMENT_OK" if agreed else "NODE_AGREEMENT_FAIL")
         if not agreed:
-            notes.append(
-                "node diagnostic state_digest=%s outstanding=%s tip=%s"
-                % (diag.get("state_digest"), diag.get("outstanding"), diag.get("tip"))
-            )
+            notes.append("node diagnostic mismatch: " + ", ".join(mismatches))
     else:
         print("STATE_DIGEST_UNCOMPARED")
         print("NODE_AGREEMENT_ABSENT")
