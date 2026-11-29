@@ -1,3 +1,4 @@
+
 package chain
 
 import (
@@ -48,7 +49,6 @@ func (c *Chain) applyBlock(state *utxo.UTXOSet, b *block.Block) error {
 	return state.ProcessBlock(b)
 }
 
-// utxoThrough replays the branch ending at tip, inclusive.
 func (c *Chain) utxoThrough(tip *block.Block) (*utxo.UTXOSet, error) {
 	var reversed []*block.Block
 	for current := tip; current != nil; {
@@ -148,7 +148,12 @@ func (c *Chain) blockFees(state *utxo.UTXOSet, b *block.Block) (uint64, error) {
 	if len(b.Transactions) <= 1 {
 		return 0, nil
 	}
-	snap := state.Clone()
+	// Sparse existing authoritative view; no full-state clone. CalculateFee +
+	// checked AddUint64 + ordered ApplyBlock + contextual authorization unchanged.
+	snap, err := state.AdmissionView(b.Transactions)
+	if err != nil {
+		return 0, err
+	}
 	var fees uint64
 	for i, tx := range b.Transactions {
 		if i == 0 {
@@ -164,7 +169,7 @@ func (c *Chain) blockFees(state *utxo.UTXOSet, b *block.Block) (uint64, error) {
 			return 0, fmt.Errorf("fee accumulation overflow: %w", err)
 		}
 		one := &block.Block{Header: b.Header, Transactions: []*block.Transaction{tx}}
-		// The clone is discarded after the fee sum. Authorization runs on the real block.
+		// The sparse view is discarded after the fee sum. Authorization runs on the real block.
 		if err := snap.ApplyBlock(one); err != nil {
 			return 0, err
 		}

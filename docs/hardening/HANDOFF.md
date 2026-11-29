@@ -1,5 +1,30 @@
 # Current development handoff
 
+## Sparse fee-staging consolidation (CSE) — integration candidate
+- Optimization: `pkg/chain/economy.go` `blockFees` builds a sparse `AdmissionView` of touched
+  inputs/outputs instead of `state.Clone()` (full-state copy). CalculateFee + checked AddUint64 +
+  ordered ApplyBlock + contextual authorization unchanged; no consensus/monetary/signing change.
+- Integration evidence preserved outside the primary worktree under `adreno-cse-independent-review/evidence/`.
+- Reproducible native executable (built twice identically):
+  `5ad1d690b33e879577922a589004c48ebd8acadd86a9745fbe40d78315654188`
+  (`go build -mod=readonly -trimpath -buildvcs=false ./cmd/gochain`, Go 1.26.11, CGO_ENABLED=0).
+  Does NOT match old repo binary `5803c108…` or baseline `fd3dbb4b…`; no qualification inherited.
+- Verification in this review (focused tests vs patched baseline 01cc0858):
+  git apply --check exit 0; git apply exit 0; git apply --stat: 6 files, 1436 insertions,
+  3 deletions; go vet ./pkg/chain ./pkg/utxo ./pkg/consensus exit 0; go mod verify exit 0;
+  go test ./pkg/chain ./pkg/utxo ./pkg/consensus exit 0; go test -race ./pkg/chain
+  ./pkg/utxo ./pkg/consensus exit 0; TestBlockFeesDifferentialParity 51/51 exit 0;
+  native build exit 0; executable SHA-256 5ad1d690… (reproducible).
+- Earlier full-suite results (prior sessions, retained for reference, not re-executed):
+  go test ./... exit 0; go test ./tests/dist exit 0.
+- Benchmarks (paired original vs AdmissionView, single host, not end-to-end): AddBlock at 100K UTXOs
+  29.34% lower median (372.496 ms vs 527.155 ms); ~4,183x isolated `blockFees` component speedup
+  (31,236 ns vs 130,670,336 ns); ~29.18 MB fewer allocated bytes/block at 100K. Full canonical-state
+  equivalence (tip, digest, work, cardinality, outstanding) verified at 1K/10K/100K.
+- Disposition: APPROVED WITH SPECIFIC REQUIRED CORRECTIONS (pending owner review). Patch at
+  `adreno-cse-independent-review/evidence/integration.patch`. Proposed commit message and full
+  results in `adreno-cse-independent-review/SUMMARY.md`.
+
 ## Repository Integrity Remediation I
 
 - **Published review branch** `repository-integrity-remediation-i` HEAD `3b0f38f4e7830559f1b80f471de5a08e44721df3`, Git tree `553e1dfa055ec3f07bf1e056a6b06c3ec541f3d1`, **4 scoped commits** `6f8e92d` (docs+dispositions), `820e45f` (optional API + runtime protocol + validation clarity), `8acf03b` (research fail-closed + tests), `3b0f38f` (artifact-hygiene proposal), on base `e6d0d3b0345658803477410e39bf1d42fc813cbb`. **Main integration is a separate history-preserving fast-forward adding only this entry + `REMEDIATION_DISPOSITION_I` reconciliation; no feature work.** Disposition `docs/hardening/REMEDIATION_DISPOSITION_I.md`.
