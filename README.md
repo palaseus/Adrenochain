@@ -11,6 +11,7 @@ I want someone who comes across this project to be able to build it, examine the
 ## Start here
 
 - [Research overview](docs/research/OVERVIEW.md): research questions, protocol design, evidence and limitations.
+- [First review](docs/research/FIRST_REVIEW.md): a short reading path and a few concrete experiments to consider.
 - [Researcher guide](docs/research/ADRENOCHAIN_RESEARCHER_GUIDE.md): reproduce the public evidence, verify both signature algorithms independently, or choose a research project.
 - [Quick start](QUICKSTART.md): run an isolated development node.
 - [Documentation map](docs/README.md): current guidance, specifications and historical evidence.
@@ -62,7 +63,9 @@ Document commitments bind supplied bytes to a digest. Transaction inclusion can 
 
 ## Limits
 
-The published RC I binary passed a bounded 1,000-block transaction-heavy localhost scenario with independent replay. Transaction-heavy scalability beyond that fixture, independently administered operation, and public-network behavior remain unqualified. See the [RC I verification and operator package](docs/hardening/release-candidate-i/INTEGRATION.md). Advisory scans and reproducible builds provide specific evidence about the examined software and build process. Production security remains unestablished. The historical 24-hour endurance run failed transaction accounting. The earlier bounded four-hour run remains separately documented. [Historical bounded result](docs/hardening/FOUR_HOUR_FINAL.md)
+RC II has a recorded compact three-process localhost verification, including two independently checked ML-DSA inputs and a document-inclusion proof. Its release record also identifies a retained 1,000-block substitute-peer experiment with independent ledger replay and 1,998 verified ML-DSA inputs; the full campaign was not repeated for the compact gate. See the [RC II evidence and gates](docs/hardening/release-candidate-ii/README.md#corrections-and-evidence). Transaction-heavy scalability beyond that fixture, independently administered operation and public-network behavior remain unqualified.
+
+RC II four-hour and 24-hour endurance runs and external technical/security review remain NOT RUN. The historical 24-hour endurance run failed transaction accounting; the earlier four-hour result belongs to its own executable and workload. Advisory scans and reproducible builds establish specific results, not production security. [Historical four-hour report](docs/hardening/FOUR_HOUR_FINAL.md)
 
 Native storage uses the file-backed implementation. Schema 2 and the P02/P03 transactional publication decisions remain deferred. Smart contracts, bridges, decentralized finance, alternative consensus, and other research packages remain outside the native capability boundary.
 
