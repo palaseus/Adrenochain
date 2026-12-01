@@ -19,7 +19,7 @@ help:
 	@echo "  test-race      - Run tests with race detection"
 	@echo "  test-fuzz      - Run fuzz tests only"
 	@echo "  test-bench     - Run benchmark tests only"
-	@echo "  test-all       - Run comprehensive test suite (recommended)"
+	@echo "  test-all       - Run uncached normal and race regression tests"
 	@echo ""
 	@echo "🔧 Development:"
 	@echo "  deps           - Download and tidy dependencies"
@@ -33,7 +33,7 @@ help:
 	@echo "  performance    - Run performance benchmarks"
 	@echo ""
 	@echo "🚀 Quick Start:"
-	@echo "  make test-all  # Run everything and get detailed report"
+	@echo "  make test-all  # Run normal and race regression tests"
 
 # Build the project
 build:
@@ -101,15 +101,10 @@ test-bench:
 		go test -bench=. -benchmem "$$pkg"; \
 	done
 
-# Run comprehensive test suite (recommended)
+# Run uncached normal and race regression tests (not release qualification)
 test-all:
-	@echo "🚀 Running comprehensive test suite..."
-	@if [ -f "scripts/test_suite.sh" ]; then \
-		./scripts/test_suite.sh; \
-	else \
-		echo "❌ Test suite script not found. Running basic tests..."; \
-		make test-verbose; \
-	fi
+	go test ./... -count=1 -timeout 30m
+	go test ./... -race -count=1 -timeout 40m
 
 # Generate coverage report
 coverage:
