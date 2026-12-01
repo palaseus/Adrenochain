@@ -2,9 +2,7 @@
 
 # `pkg/multichain` — Multi-Chain & Cross-Chain Framework
 
-This directory contains the multi-chain registry and Cross-Chain Messaging
-Protocol (CCMP) that let Adrenochain operate across all major blockchain
-networks and regions.
+This directory contains a chain registry and experimental Cross-Chain Messaging Protocol (CCMP). Registry entries describe networks; they do not demonstrate connectivity, verification or settlement across them. Adrenochain mainnet/testnet names in this registry are not evidence of a launched network.
 
 ## Components
 

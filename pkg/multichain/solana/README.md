@@ -2,9 +2,7 @@
 
 # `pkg/multichain/solana` — Solana Blockchain Integration
 
-Deep Solana integration for Adrenochain, aligned with Solana documentation
-current as of November 2026 (V1 transactions per SIMD-0385, 100M compute
-units per block, ~60 second blockhash expiry).
+Solana-related research in Go. The connector includes placeholder RPC operations, deterministic mock blockhashes and other incomplete network behavior. The source does not establish live Solana integration or compatibility with current network rules. Do not use these examples to send real assets.
 
 ## Components
 

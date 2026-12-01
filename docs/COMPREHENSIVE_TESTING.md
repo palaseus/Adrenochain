@@ -6,7 +6,7 @@
 
 ## 📋 **Overview**
 
-The Adrenochain project implements a comprehensive testing and validation framework designed to ensure the highest quality, performance, and security standards. All testing frameworks are **100% complete** with comprehensive coverage across all packages and features.
+This is an earlier account of testing frameworks and their reported results. None of its completion percentages or security conclusions establishes current qualification. To reproduce a current result, use the pinned candidate and the verification instructions in the release record.
 
 ## 🏗️ **Testing Architecture Overview**
 

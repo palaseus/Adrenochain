@@ -6,7 +6,7 @@ This comprehensive guide covers decentralized finance (DeFi) development on adre
 
 ## 🎯 **Overview**
 
-adrenochain provides a complete DeFi development platform with:
+The research covers the following proposed or component-level financial mechanisms. Their integration, monetary invariants and safe operation with real assets are not established:
 
 - **Token Standards**: ERC-20, ERC-721, ERC-1155 implementations
 - **AMM Protocols**: Automated market maker with liquidity pools

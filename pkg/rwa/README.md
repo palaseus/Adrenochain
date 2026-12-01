@@ -2,10 +2,7 @@
 
 # `pkg/rwa` — Real-World Asset Tokenization (ERC-3643 / T-REX aligned)
 
-Compliant real-world asset (RWA) tokenization with embedded on-chain compliance,
-inspired by ERC-3643 (T-REX, Final, Dec 2023) — the dominant compliant
-security-token standard for institutional RWA issuance ($38.6B+ tokenized RWA
-market as of late 2026).
+Research into tokenization and transfer restrictions inspired by ERC-3643. The package models eligibility and compliance decisions; it does not establish legal compliance, ownership of underlying assets, custody, reserve backing or native settlement. No institutional issuance is qualified.
 
 ## The problem it solves
 

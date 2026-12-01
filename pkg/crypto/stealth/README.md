@@ -2,8 +2,7 @@
 
 # `pkg/crypto/stealth` — ERC-5564 Stealth Addresses
 
-Private, non-interactive transfers per ERC-5564 (final Standards Track) and
-ERC-6538 (stealth meta-address registry), scheme 1 (secp256k1).
+Experimental secp256k1 stealth-address construction inspired by ERC-5564 and ERC-6538. Standards conformance, unlinkability and native integration have not been established. Do not use it to protect real funds or sensitive identities.
 
 ## Protocol
 
@@ -24,9 +23,7 @@ wants to pay them:
 The recipient:
 
 * **Scans** announcements off-chain using the **viewing key**: recomputes
-  `view_shared` from `ECDH(view_priv, e_pub)` and compares `view_tag`. Only
-  the recipient recognizes payments to them — observers cannot link the
-  stealth address to the meta-address.
+  `view_shared` from `ECDH(view_priv, e_pub)` and compares `view_tag`. The intended property is recipient recognition without publicly linking the stealth address to the meta-address. This is a design objective, not a verified privacy guarantee.
 * **Recovers spend authority** with the **spending key**:
   `stealth_priv = spend_priv + scalar(spend_shared[0:32])`, where
   `spend_shared` comes from `ECDH(spend_priv, e_pub)`.
@@ -41,7 +38,7 @@ The recipient:
 
 ## Privacy properties
 
-* Recipient address is **unlinkable** across transactions.
+* Recipient-address unlinkability is a research objective, not a proven property of this implementation.
 * Sender learns nothing about the recipient beyond the meta-address.
 * Viewing key enables scanning without spend authority.
 * Security: view tag reveals one byte (~124-bit privacy); the scalar derivation
@@ -49,6 +46,6 @@ The recipient:
 
 ## Related
 
-* `pkg/crypto/pqc` — post-quantum hybrid KEM/signatures
+* [`pkg/crypto/pqc`](../pqc/README.md) — retired placeholders; not a usable KEM or signature suite
 * ERC-5564: https://eips.ethereum.org/EIPS/eip-5564
 * ERC-6538: https://eips.ethereum.org/EIPS/eip-6538

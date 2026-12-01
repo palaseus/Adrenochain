@@ -32,6 +32,6 @@ Start with the [experimental modules map](research/EXPERIMENTAL_MODULES.md). It 
 
 ## Earlier reports and guides
 
-These records explain how the project reached its present state. Their original figures and claims remain visible for comparison, but they are not current qualification results. Use the release record for present claims. The [web wallet prototype](../apps/web-wallet/README.md) is a UI experiment and must never receive real private keys.
+These records explain how the project reached its present state. Their original figures and claims remain visible for comparison, but they are not current qualification results. Use the release record for present claims. The [web wallet prototype](../apps/web-wallet/README.md) and [JavaScript client](../sdk/javascript/README.md) must never receive real private keys. The [legacy web explorer](../pkg/explorer/web/README.md) is not a qualified public service.
 
 [Comprehensive overview](COMPREHENSIVE_OVERVIEW.md) · [Project review](PROJECT_REVIEW.md) · [Benchmarking and security](BENCHMARKING_AND_SECURITY.md) · [Comprehensive testing](COMPREHENSIVE_TESTING.md) · [Race review](REVIEW_RACE_FINDINGS.md) · [Operations hardening](OPERATIONS_HARDENING.md)

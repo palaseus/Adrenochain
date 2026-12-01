@@ -6,7 +6,7 @@ This comprehensive guide covers advanced trading features, derivatives, risk man
 
 ## 🎯 **Overview**
 
-adrenochain provides a complete advanced trading platform with:
+The earlier research explored the following financial models and interfaces. This list is not a record of qualified trading or settlement capabilities:
 
 - **Derivatives Trading**: Options, futures, and synthetic assets
 - **Risk Management**: VaR models, stress testing, and portfolio analytics

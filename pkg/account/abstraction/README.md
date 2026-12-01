@@ -2,10 +2,7 @@
 
 # `pkg/account/abstraction` — ERC-4337 Account Abstraction
 
-Off-chain building blocks for smart-contract wallets, aligned with
-ERC-4337 (final Standards Track; EntryPoint live on mainnet since March 2023,
-26M+ smart accounts and 170M+ UserOperations as of 2026) and EIP-7702
-(Pectra, May 2025).
+Off-chain account-abstraction research inspired by ERC-4337 and EIP-7702. The UserOperation hash uses a SHA-256 placeholder rather than the Ethereum-compatible construction. No EntryPoint deployment, standards conformance or native integration is established.
 
 ## Components
 
