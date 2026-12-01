@@ -1,4 +1,4 @@
-> Release context: this package/application guide does not establish a supported native network capability or production assurance. See the [current release scope](../../docs/hardening/CAPABILITY_MATRIX.md) and [Continuation X](../../docs/hardening/CONTINUATION_X.md). Research features and historical package metrics do not imply validated native financial execution.
+> This package combines experimental transfer validation and list screening. Its decisions refer to the checks implemented in the package, not a legal determination or authorization to move funds. See the [native capability matrix](../../docs/hardening/CAPABILITY_MATRIX.md).
 
 # `pkg/compliance` — Unified Compliance Engine
 
@@ -10,7 +10,7 @@ multi-jurisdiction operation.
 
 | Decision | Meaning |
 |----------|---------|
-| ALLOW | Transfer passes all compliance checks |
+| ALLOW | Transfer passes the checks implemented in this model |
 | BLOCK | Transfer must be blocked (sanctions match, invalid Travel Rule data) |
 | REVIEW | Transfer requires manual review (unhosted wallet, threshold proximity) |
 
@@ -35,8 +35,7 @@ case compliance.DecisionReview:
 
 ## Jurisdiction coverage
 
-Travel Rule thresholds cover EU, US, UK, Singapore, UAE, Japan, Korea, India,
-Brazil, Canada, Australia, and Switzerland as of November 2026.
+The model includes jurisdiction-specific settings. Their legal accuracy, applicability and currency have not been verified. A package result cannot establish compliance with a jurisdiction's laws.
 
 ## Related
 

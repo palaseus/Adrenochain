@@ -1,4 +1,4 @@
-> Release context: this package/application guide does not establish a supported native network capability or production assurance. See the [current release scope](../../docs/hardening/CAPABILITY_MATRIX.md) and [Continuation X](../../docs/hardening/CONTINUATION_X.md). Research features and historical package metrics do not imply validated native financial execution.
+> Ordering experiments outside the native ledger. No privacy, execution atomicity or MEV-resistance claim follows from the types in this package. See the [native capability matrix](../../docs/hardening/CAPABILITY_MATRIX.md).
 
 # `pkg/mev` — MEV research (NOT a confidentiality or MEV-protection guarantee)
 
@@ -25,7 +25,7 @@ MEV resistance on any native or production chain:
 | `PrivateTx` | placeholder XOR-demo wrapper; NOT encrypted/confidential; `NewXORDemoPrivateTx` |
 | `PrivateMempool` | research pool; NOT a confidentiality mechanism |
 | `MEVProtector` | ordering strategy (FIFO, FairBatch, CommitReveal) |
-| `Bundle` | atomic transaction bundle (all-or-nothing) |
+| `Bundle` | experimental bundle representation; no atomic execution assurance |
 
 ## Example
 
@@ -66,4 +66,4 @@ bundle := mev.NewBundle([]byte("bundle1"), reordered, 3000)
 ## Related
 
 - `pkg/xintent` — Cross-chain intents can use research; no guarantee
-- `pkg/rwa` — RWA transfers benefit from MEV protection (no guarantee)
+- `pkg/rwa` — separate tokenization research; no demonstrated MEV protection

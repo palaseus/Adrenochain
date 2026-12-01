@@ -1,10 +1,8 @@
-> Release context: this package/application guide does not establish a supported native network capability or production assurance. See the [current release scope](../../../docs/hardening/CAPABILITY_MATRIX.md) and [Continuation X](../../../docs/hardening/CONTINUATION_X.md). Research features and historical package metrics do not imply validated native financial execution.
+> Key derivation research, not a qualified wallet. In particular, the fingerprint differs from the BIP-32 specification. Use disposable inputs only and do not rely on this package for custody or interoperability. See the [native capability matrix](../../../docs/hardening/CAPABILITY_MATRIX.md).
 
 # `pkg/wallet/hd` — Hierarchical Deterministic Wallets (BIP-32 / BIP-39 / BIP-44)
 
-Implementation of the HD wallet pipeline using only the Go standard library plus
-the project's existing `btcec` dependency. Aligned with the standards current as
-of November 2026.
+Research into hierarchical key derivation using Go and `btcec`. The documented fingerprint surrogate differs from BIP-32; the package is not a standards-conformance or custody claim.
 
 ## Pipeline
 
@@ -58,9 +56,7 @@ addrKey, _ := acct.DerivePath("0/5")
 ## Notes
 
 * Fingerprint hashing uses a double-SHA-512 surrogate because the Go standard
-  library lacks RIPEMD160 (BIP-32 specifies `RIPEMD160(SHA256(pubKey))`). This
-  is structurally compatible but not byte-identical to reference implementations
-  that use true RIPEMD160.
+  library lacks RIPEMD160 (BIP-32 specifies `RIPEMD160(SHA256(pubKey))`). This differs from the specified fingerprint and cannot be treated as byte-compatible with reference implementations.
 * Hardened derivation requires the parent extended key to contain a private key.
 
 ## Security

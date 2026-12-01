@@ -24,7 +24,7 @@ Adrenochain is an experimental native proof-of-work/UTXO blockchain and a resear
 - [Historical four-hour report](hardening/FOUR_HOUR_FINAL.md), [historical endurance record](hardening/release-candidate-i/evidence/history-endurance.json).
 - [Native V1 whitepaper draft, Continuation X](WHITEPAPER.md), [historical assessment](../ASSESSMENT_REPORT.md).
 - [Release engineering](hardening/RELEASE_ENGINEERING.md), [extended qualification](hardening/EXTENDED_QUALIFICATION.md), [unsubmitted funding proposal](research/INDEPENDENT_VALIDATION_FUNDING.md).
-- [Redistribution review](governance/REDISTRIBUTION_XII.md).
+- [Distribution checklist and artifact inventory](research/DISTRIBUTION_CHECKLIST.md), [historical redistribution review](governance/REDISTRIBUTION_XII.md).
 
 ## Experimental extensions
 

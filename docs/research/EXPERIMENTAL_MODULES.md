@@ -16,6 +16,17 @@ The [capability matrix](../hardening/CAPABILITY_MATRIX.md) and [RC II record](..
 | Governance | [Quadratic voting](../../pkg/governance/quadratic/quadratic_voting.go), [governance engine](../../pkg/governance/governance.go). What identity assumptions and adversarial behavior would a voting mechanism have to withstand? |
 | Documents | [PDF transaction research](../../pkg/pdf/transaction.go). Distinguish local document processing from the [Native V2 commitment rules](../hardening/NATIVE_V2_SPEC.md). |
 
+## Other component guides
+
+The following are additional research entry points. They are outside the qualified native operating boundary.
+
+| Area | Package notes |
+| --- | --- |
+| Key derivation and privacy | [HD wallet](../../pkg/wallet/hd/README.md), [stealth addresses](../../pkg/crypto/stealth/README.md), [retired PQ placeholders](../../pkg/crypto/pqc/README.md), [retired ZK placeholders](../../pkg/zk/README.md) |
+| Account and transaction models | [Account abstraction](../../pkg/account/abstraction/README.md), [MEV ordering](../../pkg/mev/README.md), [cross-chain intents](../../pkg/xintent/README.md) |
+| Asset and price models | [RWA](../../pkg/rwa/README.md), [oracle](../../pkg/oracle/README.md), [compliance](../../pkg/compliance/README.md) |
+| Network services | [Multichain registry](../../pkg/multichain/README.md), [Solana connector](../../pkg/multichain/solana/README.md), [router](../../pkg/router/README.md), [circuit breaker](../../pkg/resilience/circuitbreaker/README.md) |
+
 ## Examples of boundaries visible in the source
 
 These observations concern selected implementation files, not an audit of every research package.

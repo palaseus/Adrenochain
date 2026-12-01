@@ -1,9 +1,8 @@
-> Release context: this package/application guide does not establish a supported native network capability or production assurance. See the [current release scope](../../docs/hardening/CAPABILITY_MATRIX.md) and [Continuation X](../../docs/hardening/CONTINUATION_X.md). Research features and historical package metrics do not imply validated native financial execution.
+> Price-feed interface and aggregation research. Feed registration and median calculation do not establish data authenticity, live provider connectivity or resistance to price manipulation. See the [native capability matrix](../../docs/hardening/CAPABILITY_MATRIX.md).
 
 # `pkg/oracle` — Price Oracle Aggregation (Pyth/Switchboard style)
 
-Price oracle interfaces and aggregation for decentralized price feeds, aligned
-with Pyth Network and Switchboard patterns as of November 2026.
+Price-feed interfaces and aggregation models inspired by Pyth and Switchboard. The package does not establish provider compatibility or verified live prices.
 
 ## Components
 

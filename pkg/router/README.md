@@ -1,8 +1,8 @@
-> Release context: this package/application guide does not establish a supported native network capability or production assurance. See the [current release scope](../../docs/hardening/CAPABILITY_MATRIX.md) and [Continuation X](../../docs/hardening/CONTINUATION_X.md). Research features and historical package metrics do not imply validated native financial execution.
+> Experimental request-routing and cluster management. The historical examples below are not a supported node discovery, consensus or public-service deployment path. See the [native capability matrix](../../docs/hardening/CAPABILITY_MATRIX.md).
 
 # Intelligent Cluster-Based Router Protocol
 
-A cluster routing package for the Adrenochain research platform. It provides load balancing, health monitoring, failover mechanisms, and metrics collection. It is not a production-ready consensus or networking boundary, and this session did not validate it under failure.
+A cluster routing package for the Adrenochain research platform. It provides load balancing, health monitoring, failover mechanisms, and metrics collection. It is not a production-ready consensus or networking boundary, and its behavior under failure remains unqualified.
 
 ## 🚀 Features
 

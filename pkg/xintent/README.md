@@ -1,10 +1,8 @@
-> Release context: this package/application guide does not establish a supported native network capability or production assurance. See the [current release scope](../../docs/hardening/CAPABILITY_MATRIX.md) and [Continuation X](../../docs/hardening/CONTINUATION_X.md). Research features and historical package metrics do not imply validated native financial execution.
+> Experimental cross-chain order and intent models. An intent marked filled by this package is not proof that an external chain settled the order. See the [native capability matrix](../../docs/hardening/CAPABILITY_MATRIX.md).
 
 # `pkg/xintent` — Cross-Chain Intent Framework (ERC-7683 aligned)
 
-Intent-based cross-chain architecture, inspired by ERC-7683 (Cross Chain
-Intents, Uniswap/Across Labs) and the solver/resolver model that dominated
-cross-chain design in 2026.
+Order and intent lifecycle research inspired by ERC-7683 and solver/resolver models. Standards conformance, live execution and native settlement are not established.
 
 ## The problem it solves
 

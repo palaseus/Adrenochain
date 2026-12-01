@@ -1,9 +1,8 @@
-> Release context: this package/application guide does not establish a supported native network capability or production assurance. See the [current release scope](../../../docs/hardening/CAPABILITY_MATRIX.md) and [Continuation X](../../../docs/hardening/CONTINUATION_X.md). Research features and historical package metrics do not imply validated native financial execution.
+> Offline list-matching research. The checker operates on supplied entries; list coverage, freshness, accuracy and regulatory obligations are not established by a matching result. See the [native capability matrix](../../../docs/hardening/CAPABILITY_MATRIX.md).
 
 # `pkg/compliance/sanctions` — Sanctions Screening
 
-Sanctions screening aligned with FATF Recommendation 15 and major sanctions
-regimes as of November 2026.
+Research into matching supplied names and wallet addresses against categorized lists. No independent regulatory or operational qualification has been completed.
 
 ## Supported regimes
 
@@ -26,7 +25,7 @@ _ = checker.LoadList(sanctions.ListOFACSDN, []sanctions.Entry{
 
 matches, _ := checker.ScreenWallet("0xdeadbeef...")
 if len(matches) > 0 {
-    // block the transfer, file a suspicious activity report
+    // flag the fixture for review
 }
 ```
 
@@ -39,4 +38,4 @@ Screening supports:
 
 This package does not fetch sanctions lists automatically. Operators must load
 official lists from the relevant authority (OFAC, UN, EU, UK, VARA, MAS) and
-call `LoadList`. Lists should be refreshed at least daily per FATF guidance.
+call `LoadList`. An operational system would need separately verified source authenticity, refresh rules and review procedures. The package does not establish those obligations.
