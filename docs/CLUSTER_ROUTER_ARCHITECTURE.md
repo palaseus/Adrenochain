@@ -25,7 +25,7 @@
 
 ## 🎯 Overview
 
-The Adrenochain Cluster Router is a sophisticated, production-ready distributed routing system designed to provide intelligent request routing, load balancing, and cluster management for blockchain networks. It serves as the central nervous system for the Adrenochain platform, ensuring high availability, optimal performance, and seamless failover capabilities.
+The cluster router is an experimental request-routing and cluster-management package. Its design concerns load balancing, health observations and failover. Availability, performance, failure recovery and native integration are not established by this guide.
 
 ### Key Design Principles
 

@@ -4,7 +4,7 @@
 
 ## Overview
 
-This document describes the comprehensive performance benchmarking and security validation frameworks implemented for the Adrenochain project. These frameworks ensure that all packages meet the highest standards of performance and security before production deployment.
+These earlier notes describe benchmark and security-test frameworks. Their existence and historical reported results do not establish current performance, security or production readiness.
 
 ## 📊 Performance Benchmarking Framework
 
@@ -358,4 +358,4 @@ For questions or issues with the benchmarking and security validation frameworks
 
 **Last Updated**: August 17, 2025
 **Version**: 1.0.0
-**Status**: Production Ready ✅
+**Historical status claim:** not reproduced; production readiness is not established.

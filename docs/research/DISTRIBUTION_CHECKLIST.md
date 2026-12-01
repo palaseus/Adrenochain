@@ -90,3 +90,5 @@ If a secret is found, rotate or revoke it as appropriate before distributing his
 | External technical or security review | NOT RUN in the cited RC II record |
 
 Keep private artifacts private until they have been reviewed. No change to the repository license, source history or network deployment is authorized by this checklist.
+
+For the subsequent bounded archive and patch screening and the CIRCL notice gap, see the [distribution review](DISTRIBUTION_REVIEW.md). The remaining local checks are still required.

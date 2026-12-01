@@ -4,7 +4,7 @@
 
 ## Overview
 
-The Intelligent Cluster-Based Router Protocol provides a comprehensive solution for intelligent request routing, load balancing, and cluster management in distributed systems. This document provides complete API documentation for all components of the cluster router system.
+These earlier API notes describe the experimental router's request-routing and cluster-management interfaces. The examples are not a verified inventory of current endpoints or a native node interface.
 
 ## Table of Contents
 
