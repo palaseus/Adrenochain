@@ -38,7 +38,32 @@ This is the practical guide for checking Release Candidate II (RC II). For the d
 
 The [local smoke procedure](../hardening/release-candidate-ii/OPERATOR.md#local-smoke) starts three disposable processes using the verified executable. This is separate from the offline evidence check above. Compare the actual output with the recorded fixture and keep new results identified by source, binary, commands and environment.
 
-For a deeper investigation, see the [research questions and proposed comparison](OVERVIEW.md) or the [candidate review assignments](../hardening/release-candidate-ii/REVIEW.md).
+For the authorization comparison, begin in the pinned RC II checkout with the existing tests:
+
+```bash
+GOTOOLCHAIN=go1.26.11 go test ./pkg/pqauth -run '^(TestClassicalAndPostQuantumSuites|TestHedgedWitnessesDiffer|TestBoundedCost)
+
+## Report and participate
+
+Use a repository issue for non-sensitive discrepancies or research proposals. Include the candidate commit, tree and binary hash, operating environment, network profile, expected behavior, commands, exit status and minimal shareable evidence. Route suspected vulnerabilities through the private reporting process. For collaborations, start with a bounded review assignment and discuss independent operator participation with the maintainer before arranging any deployment. [Issues](https://github.com/palaseus/Adrenochain/issues) · [Security reporting](../../SECURITY.md) · [Reviewer assignments](../hardening/release-candidate-ii/REVIEW.md) · [Contributing](../../CONTRIBUTING.md)
+ -count=1 -v
+GOTOOLCHAIN=go1.26.11 go test ./pkg/nativev2 -run '^TestVerificationBudget' -count=1 -v
+GOTOOLCHAIN=go1.26.11 go test ./pkg/pqauth -run '^
+
+## Report and participate
+
+Use a repository issue for non-sensitive discrepancies or research proposals. Include the candidate commit, tree and binary hash, operating environment, network profile, expected behavior, commands, exit status and minimal shareable evidence. Route suspected vulnerabilities through the private reporting process. For collaborations, start with a bounded review assignment and discuss independent operator participation with the maintainer before arranging any deployment. [Issues](https://github.com/palaseus/Adrenochain/issues) · [Security reporting](../../SECURITY.md) · [Reviewer assignments](../hardening/release-candidate-ii/REVIEW.md) · [Contributing](../../CONTRIBUTING.md)
+ -bench '^BenchmarkMLDSA65
+
+## Report and participate
+
+Use a repository issue for non-sensitive discrepancies or research proposals. Include the candidate commit, tree and binary hash, operating environment, network profile, expected behavior, commands, exit status and minimal shareable evidence. Route suspected vulnerabilities through the private reporting process. For collaborations, start with a bounded review assignment and discuss independent operator participation with the maintainer before arranging any deployment. [Issues](https://github.com/palaseus/Adrenochain/issues) · [Security reporting](../../SECURITY.md) · [Reviewer assignments](../hardening/release-candidate-ii/REVIEW.md) · [Contributing](../../CONTRIBUTING.md)
+ -benchmem -count=5
+```
+
+These commands are starting points, not new results. `TestBoundedCost` prints three ML-DSA samples and one classical sample; it is not a statistically balanced comparison. `BenchmarkMLDSA65` measures signing and verification together. The budget tests use structurally formed witnesses, not valid signed workloads. A controlled comparison needs separate signing, verification, native admission and block-validation measurements with valid fixtures for all three suites. No new benchmark code or run is claimed here.
+
+See the [research questions and proposed comparison](OVERVIEW.md) and [candidate review assignments](../hardening/release-candidate-ii/REVIEW.md).
 
 ## Report and participate
 

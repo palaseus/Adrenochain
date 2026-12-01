@@ -32,7 +32,7 @@ Start with the [experimental modules map](research/EXPERIMENTAL_MODULES.md). It 
 
 ## Earlier reports and maintainer notes
 
-These records explain how the project reached its present state. Their original figures and claims remain visible for comparison, but they are not current qualification results. Use the release record for present claims. The [web wallet prototype](../apps/web-wallet/README.md) and [JavaScript client](../sdk/javascript/README.md) must never receive real private keys. The [legacy web explorer](../pkg/explorer/web/README.md) is not a qualified public service.
+These records explain how the project reached its present state. The longer legacy guides are retained at pinned Git revisions; their current paths explain the research scope and link to the relevant source. Historical figures are not current qualification results. Use the release record for present claims. The [web wallet prototype](../apps/web-wallet/README.md) and [JavaScript client](../sdk/javascript/README.md) must never receive real private keys. The [legacy web explorer](../pkg/explorer/web/README.md) is not a qualified public service.
 
 The [unsubmitted funding plan](research/INDEPENDENT_VALIDATION_FUNDING.md) is an internal planning draft, not a research result or a request for funding.
 

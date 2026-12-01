@@ -20,6 +20,8 @@ The research questions I would like to investigate are:
 
 Compare classical, ML-DSA-65 and hybrid AND spends within Native V2 rather than comparing different chains. Use the same candidate, hardware, input/output topology, fee policy and comparable workload. Report serialized bytes, authorization latency, block validation time, memory and the resource limits reached. Use repeated measurements with distributions, not a single best run. Separate the effect of signature work from the size of the witness and from the configured verification budget. Keep failed cases and report workloads that cannot fit the same block constraints.
 
+The configured native limits are part of the experimental design: a transaction permits up to four ML-DSA checks and 64 classical checks; a block permits eight and 256 respectively. Hybrid inputs consume both budgets. A block of one-input ML-DSA or hybrid spends cannot exceed eight such inputs under these rules, regardless of measured CPU speed. This is a verification-count limit, not a TPS estimate. The [proposed weight function](../../pkg/txauth/weight.go) assigns ML-DSA a weight of eight, but it is not enforced and is not an empirical cost ratio. Measure actual costs rather than assuming the weight is justified.
+
 This is a proposed experiment, not an existing performance result. A useful outcome would be a measured trade-off or a failure that can be reproduced.
 
 ## Related work to begin with
