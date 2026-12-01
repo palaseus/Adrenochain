@@ -1,4 +1,6 @@
 > Experimental EVM and WASM research, not supported native smart-contract execution. Compatibility, gas behavior and isolation need their own qualification. Do not deploy contracts holding real assets. See [native architecture](ARCHITECTURE.md).
+>
+> [Original historical wording](https://github.com/palaseus/Adrenochain/blob/cbfbbcd76973876a9cf242c3828ece75f70c11d8/docs/SMART_CONTRACTS.md).
 
 # Smart Contract Development Guide 🚀
 
@@ -6,12 +8,7 @@ This guide covers smart contract development on adrenochain, including EVM and W
 
 ## 🎯 **Overview**
 
-adrenochain provides a comprehensive smart contract platform with support for:
-
-- **Ethereum Virtual Machine (EVM)**: Full Ethereum compatibility
-- **WebAssembly (WASM)**: Cross-platform contract execution
-- **Unified Development Interface**: Consistent API for both engines
-- **Advanced Features**: Gas optimization, state management, and security tools
+The research packages contain EVM and WASM engines, contract storage, gas accounting and interfaces. Full Ethereum compatibility, isolation and native contract execution have not been established. Compare these components against independent execution fixtures before drawing compatibility conclusions. See the [experimental modules map](research/EXPERIMENTAL_MODULES.md).
 
 ## 🏗️ **Architecture**
 

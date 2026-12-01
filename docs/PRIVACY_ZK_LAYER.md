@@ -1,10 +1,12 @@
 > Earlier privacy and proof-system research. The listed features and test figures do not establish confidentiality, proof soundness or native integration. Do not use this guide to protect sensitive data or assets. See the [capability matrix](hardening/CAPABILITY_MATRIX.md).
+>
+> [Original historical wording](https://github.com/palaseus/Adrenochain/blob/cbfbbcd76973876a9cf242c3828ece75f70c11d8/docs/PRIVACY_ZK_LAYER.md).
 
 # 🔐 Advanced Privacy & Zero-Knowledge Layer Guide
 
 ## 📋 **Overview**
 
-The Adrenochain project implements a comprehensive Advanced Privacy & Zero-Knowledge layer designed to provide privacy-preserving blockchain operations, confidential transactions, and zero-knowledge proof systems. All Privacy & ZK packages are **100% complete** with comprehensive testing, performance benchmarking, and security validation.
+These packages explore confidentiality and proof systems. The Private DeFi implementation rejects processing when its placeholder verifier cannot authorize a balance update. Neither confidentiality nor native proof-system integration has been established. See the [experimental modules map](research/EXPERIMENTAL_MODULES.md).
 
 ## 🏗️ **Architecture Overview**
 

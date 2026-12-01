@@ -1,10 +1,12 @@
 > Earlier governance and voting experiments. None of these descriptions establishes an active governance mechanism for the native network or an approved launch policy. See the [research overview](research/OVERVIEW.md).
+>
+> [Original historical wording](https://github.com/palaseus/Adrenochain/blob/cbfbbcd76973876a9cf242c3828ece75f70c11d8/docs/GOVERNANCE_DAO.md).
 
 # 🏛️ Advanced Governance & DAO Layer Guide
 
 ## 📋 **Overview**
 
-The Adrenochain project implements a comprehensive Advanced Governance & DAO layer designed to provide sophisticated governance mechanisms, decentralized decision-making, and cross-protocol coordination. All Governance & DAO packages are **100% complete** with comprehensive testing, performance benchmarking, and security validation.
+These experiments cover voting, delegation and coordination. Quadratic voting includes simulated identity checks. The work does not establish an adopted governance mechanism or resistance to manipulation. See the [experimental modules map](research/EXPERIMENTAL_MODULES.md).
 
 ## 🏗️ **Architecture Overview**
 

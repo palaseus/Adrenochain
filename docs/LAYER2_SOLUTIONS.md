@@ -1,10 +1,12 @@
 > Research into rollups, channels, sidechains and sharding. Package tests and historical coverage figures do not establish native settlement, proof soundness or a measured scaling improvement. See the [capability matrix](hardening/CAPABILITY_MATRIX.md).
+>
+> [Original historical wording](https://github.com/palaseus/Adrenochain/blob/cbfbbcd76973876a9cf242c3828ece75f70c11d8/docs/LAYER2_SOLUTIONS.md).
 
 # 🚀 Layer 2 Solutions & Scalability Guide
 
 ## 📋 **Overview**
 
-The Adrenochain project implements a comprehensive suite of Layer 2 solutions designed to address blockchain scalability challenges. All Layer 2 packages are **100% complete** with comprehensive testing, performance benchmarking, and security validation.
+These packages explore rollups, channels, sidechains and sharding. The ZK rollup uses unsupported defaults and contains mock proof machinery for research/testing. The presence of those components is not evidence of a working proof system or qualified settlement. See the [experimental modules map](research/EXPERIMENTAL_MODULES.md).
 
 ## 🏗️ **Architecture Overview**
 

@@ -28,15 +28,7 @@ Adrenochain is an experimental native proof-of-work/UTXO blockchain and a resear
 
 ## Experimental extensions
 
-The following guides describe research and design context, not qualified native financial execution, production security or interoperability. Their package-level tests do not establish native integration.
-
-| Area | Research material |
-| --- | --- |
-| Contracts and finance | [Smart contracts](SMART_CONTRACTS.md), [DeFi](DEFI_DEVELOPMENT.md), [advanced trading](ADVANCED_TRADING_GUIDE.md) |
-| Interoperability | [Cross-chain infrastructure](CROSS_CHAIN_INFRASTRUCTURE.md), [router architecture](CLUSTER_ROUTER_ARCHITECTURE.md), [router API](CLUSTER_ROUTER_API.md), [router deployment](CLUSTER_ROUTER_DEPLOYMENT.md) |
-| Scaling and privacy | [Layer 2](LAYER2_SOLUTIONS.md), [privacy and ZK](PRIVACY_ZK_LAYER.md) |
-| AI and governance | [AI/ML](AI_ML_INTEGRATION.md), [governance and DAO](GOVERNANCE_DAO.md) |
-| Historical application interfaces and experiments | [PDF upload](PDF_UPLOAD_GUIDE.md), [document commitment tool notes](DOC_COMMITMENTS.md), [testing](TESTING.md), [performance](PERFORMANCE.md) |
+Start with the [experimental modules map](research/EXPERIMENTAL_MODULES.md). It connects research questions to implementation files and separates current observations from the earlier feature guides. These components are not qualified native financial execution, production security or interoperability.
 
 ## Earlier reports and guides
 

@@ -1,10 +1,12 @@
 > Earlier experiments in market making, prediction and automated strategies. The completion and coverage figures below are historical; they are not evidence of model accuracy, trading returns or qualified native integration. See the [research overview](research/OVERVIEW.md).
+>
+> [Original historical wording](https://github.com/palaseus/Adrenochain/blob/cbfbbcd76973876a9cf242c3828ece75f70c11d8/docs/AI_ML_INTEGRATION.md).
 
 # 🤖 AI/ML Integration Layer Guide
 
 ## 📋 **Overview**
 
-The Adrenochain project implements a comprehensive AI/ML integration layer designed to provide intelligent automation, predictive analytics, and machine learning capabilities for blockchain and DeFi applications. All AI/ML packages are **100% complete** with comprehensive testing, performance benchmarking, and security validation.
+These experiments explore market making, prediction and automated strategies. The predictive analytics implementation simulates training and inference; reported model metrics must not be treated as measured predictive performance. See the [experimental modules map](research/EXPERIMENTAL_MODULES.md) for the current source and research questions.
 
 ## 🏗️ **Architecture Overview**
 

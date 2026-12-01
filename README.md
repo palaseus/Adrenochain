@@ -13,7 +13,8 @@ I want someone who comes across this project to be able to build it, examine the
 - [Research overview](docs/research/OVERVIEW.md): research questions, protocol design, evidence and limitations.
 - [Researcher guide](docs/research/ADRENOCHAIN_RESEARCHER_GUIDE.md): reproduce the public evidence, verify both signature algorithms independently, or choose a research project.
 - [Quick start](QUICKSTART.md): run an isolated development node.
-- [Documentation map](docs/README.md): distinguish current guidance, protocol specifications, historical evidence and experimental extensions.
+- [Documentation map](docs/README.md): current guidance, specifications and historical evidence.
+- [Experimental modules](docs/research/EXPERIMENTAL_MODULES.md): the research beyond the native ledger and where to find it in the source.
 
 RC II is the current published research baseline. The development branch may be ahead of it. When reading a test result, check which source revision, executable and workload it describes.
 

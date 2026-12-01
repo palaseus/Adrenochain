@@ -1,10 +1,12 @@
 > Research into interoperability, swaps and bridge coordination. The examples and coverage figures do not establish safe cross-chain settlement or native integration. Do not use these components to transfer real assets. See the [capability matrix](hardening/CAPABILITY_MATRIX.md).
+>
+> [Original historical wording](https://github.com/palaseus/Adrenochain/blob/cbfbbcd76973876a9cf242c3828ece75f70c11d8/docs/CROSS_CHAIN_INFRASTRUCTURE.md).
 
 # 🌉 Cross-Chain Infrastructure Guide
 
 ## 📋 **Overview**
 
-The Adrenochain project implements a comprehensive Cross-Chain infrastructure designed to enable seamless interoperability between different blockchain networks, secure asset transfers, and coordinated multi-chain operations. All Cross-Chain packages are **100% complete** with comprehensive testing, performance benchmarking, and security validation.
+This research concerns interoperability, swaps and bridge coordination. The IBC implementation includes simulated connection, channel and packet transitions. It does not establish interoperability or asset settlement with an external chain. See the [experimental modules map](research/EXPERIMENTAL_MODULES.md).
 
 ## 🏗️ **Architecture Overview**
 
