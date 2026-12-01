@@ -4,7 +4,14 @@ Adrenochain is an experimental Layer 1 blockchain written in Go. Development emp
 
 **Status** Experimental development baseline · `0.8.0-dev` · Native V1 and opt-in Native V2 · Linux amd64. Public-testnet and production readiness remain unestablished.
 
-Start with the [researcher guide](docs/research/ADRENOCHAIN_RESEARCHER_GUIDE.md) to reproduce the public evidence, verify both signature algorithms independently, or choose a research project.
+## Start here
+
+- [Research overview](docs/research/OVERVIEW.md): research questions, protocol design, evidence and limitations.
+- [Researcher guide](docs/research/ADRENOCHAIN_RESEARCHER_GUIDE.md): reproduce the public evidence, verify both signature algorithms independently, or choose a research project.
+- [Quick start](QUICKSTART.md): run an isolated development node.
+- [Documentation map](docs/README.md): distinguish current guidance, protocol specifications, historical evidence and experimental extensions.
+
+The current research baseline is RC II; the development checkout may contain later changes. Claims about a qualified executable apply only to its recorded source and fixture.
 
 ## Run a local node
 
@@ -57,7 +64,7 @@ Native storage uses the file-backed implementation. Schema 2 and the P02/P03 tra
 ## Source and review
 
 - [Protocol specification](docs/protocol/CONSENSUS_RULES.md) and [Python reference](docs/hardening/PROTOCOL_REFERENCE.md)
-- [Developer guide](docs/DEVELOPER_GUIDE.md) and [whitepaper](docs/WHITEPAPER.md)
+- [Developer guide](docs/DEVELOPER_GUIDE.md), [current research overview](docs/research/OVERVIEW.md) and [historical Native V1 whitepaper](docs/WHITEPAPER.md)
 - [RC II independent review assignments](docs/hardening/release-candidate-ii/REVIEW.md) and [private-network operator guide](docs/hardening/release-candidate-ii/OPERATOR.md)
 - [Contributing](CONTRIBUTING.md), [security reporting](SECURITY.md), and [redistribution status](docs/governance/REDISTRIBUTION_XII.md)
 

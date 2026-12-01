@@ -1,6 +1,6 @@
 # Native architecture
 
-This is the supported experimental runtime boundary. The [normative rules](protocol/CONSENSUS_RULES.md) control protocol details; [Continuation X](hardening/CONTINUATION_X.md) controls evidence claims.
+This describes the experimental native runtime. The [Native V1 rules](protocol/CONSENSUS_RULES.md) and [Native V2 specification](hardening/NATIVE_V2_SPEC.md) control protocol details. The [RC II release record](hardening/release-candidate-ii/README.md) defines current qualification; [Continuation X](hardening/CONTINUATION_X.md) is historical evidence.
 
 ```mermaid
 flowchart LR
@@ -26,4 +26,4 @@ P2P uses libp2p, explicit configured bootstrap peers with retry and native work/
 
 Loopback control includes privileged mining/connect/disconnect/submit operations and read-only lookup on the same listener. It has no remote authentication boundary. The minimal explorer forwards only GET inspection operations and binds loopback. Monitoring, health, wallet and legacy research APIs are not public release services.
 
-Hybrid consensus, contracts, bridges, DeFi, AI, PQ, L2 and document systems remain separate research components. Import/link presence is not authoritative financial execution. The supported startup constructs no alternate consensus or contract state machine, and no native mode flag activates those modules. See the [capability matrix](hardening/CAPABILITY_MATRIX.md).
+Native V2 is a separate opt-in network with classical, ML-DSA-65 and hybrid AND authorization, witness-independent outpoints and document commitment carriers. Hybrid consensus, contracts, bridges, DeFi, AI, other PQ research, L2 and other document systems remain separate research components. Import/link presence is not authoritative financial execution. The supported startup constructs no alternate consensus or contract state machine, and no native mode flag activates those modules. See the [capability matrix](hardening/CAPABILITY_MATRIX.md).

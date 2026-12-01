@@ -1,6 +1,6 @@
 # Developer guide
 
-Start with the root README, [native rules](protocol/CONSENSUS_RULES.md), and [RC II evidence](hardening/release-candidate-ii/README.md). Adrenochain's supported runtime is native PoW/UTXO. Most other packages are research.
+Start with the [root README](../README.md), [Native V1 rules](protocol/CONSENSUS_RULES.md), [Native V2 specification](hardening/NATIVE_V2_SPEC.md), and [RC II evidence](hardening/release-candidate-ii/README.md). Adrenochain's experimental native runtime uses PoW/UTXO; Native V1 is the default and Native V2 is a separate opt-in profile. Most other packages are research.
 
 ## Prerequisites and portable builds
 
@@ -27,6 +27,8 @@ The compact RC II evidence gate reads its source inventory from the pinned candi
 
 - `cmd/gochain`: native startup, configuration, loopback controls, read-only lookup.
 - `pkg/block`: versioned identifiers, Merkle commitments, network-bound signing preimages.
+- `pkg/nativev2`, `pkg/txv2`, `pkg/txauth`, `pkg/pqauth`: Native V2 typed transactions, authorization, verification budgets and cryptographic primitives.
+- `pkg/doccommit`, `cmd/doccommit`: document commitment and proof research; consult the Native V2 specification for the current native carrier boundary.
 - `pkg/consensus`: native proof of work, integer retarget, development monetary policy.
 - `pkg/chain`: canonical application, branch work, reorganizations, startup replay, diagnostics.
 - `pkg/utxo`, `pkg/mempool`, `pkg/miner`: contextual authorization/accounting, reconciliation, dependency-aware candidates.

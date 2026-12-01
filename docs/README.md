@@ -1,18 +1,43 @@
-# Documentation
+# Adrenochain documentation
 
-The [RC II release record](hardening/release-candidate-ii/README.md) describes the current experimental native baseline and its verified scope. The [researcher guide](research/ADRENOCHAIN_RESEARCHER_GUIDE.md) starts with the compact evidence and independent authorization checks. Earlier continuations describe the scope of their own checkpoints.
+Adrenochain is an experimental native proof-of-work/UTXO blockchain and a research platform. [Release Candidate II](hardening/release-candidate-ii/README.md) is the published experimental baseline for controlled private testing. Use the guide appropriate to your objective; historical records retain their original scope and identity.
 
-| Need | Start here |
+## Start here
+
+| Reader | Entry point |
 | --- | --- |
-| Build, test, understand the repository | [Developer guide](DEVELOPER_GUIDE.md) |
-| Understand the implemented protocol | [Native rules](protocol/CONSENSUS_RULES.md), [whitepaper draft](WHITEPAPER.md) |
-| Recompute protocol values | [Reference and vectors](hardening/PROTOCOL_REFERENCE.md) |
-| Inspect the four-hour experiment | [Final report](hardening/FOUR_HOUR_FINAL.md) |
-| Build/package/reproduce a candidate | [Release engineering](hardening/RELEASE_ENGINEERING.md) |
-| Prepare an independent node | [Multi-host runbook](hardening/MULTI_HOST_RUNBOOK.md) |
-| Prepare longer qualification | [Extended qualification](hardening/EXTENDED_QUALIFICATION.md) |
-| Challenge the implementation | [RC II reviewer assignments](hardening/release-candidate-ii/REVIEW.md) |
-| Understand boundaries and risks | [Capabilities](hardening/CAPABILITY_MATRIX.md), [remaining risks](hardening/REMAINING_RISKS.md), [threat model](hardening/THREAT_MODEL.md) |
-| Fund independent validation responsibly | [Unsubmitted proposal](research/INDEPENDENT_VALIDATION_FUNDING.md) |
+| Researcher or prospective collaborator | [Research overview](research/OVERVIEW.md), [researcher guide](research/ADRENOCHAIN_RESEARCHER_GUIDE.md) |
+| Developer | [Quick start](../QUICKSTART.md), [developer guide](DEVELOPER_GUIDE.md), [native architecture](ARCHITECTURE.md) |
+| Independent reviewer | [RC II review assignments](hardening/release-candidate-ii/REVIEW.md), [public verifier](hardening/release-candidate-ii/VERIFIER.md) |
+| Authorized private operator | [RC II operator procedure](hardening/release-candidate-ii/OPERATOR.md), [deployment boundary](DEPLOYMENT.md) |
+| Maintainer | [Contribution guide](../CONTRIBUTING.md), [security reporting](../SECURITY.md), [publication conventions](PUBLICATION_CONVENTIONS.md) |
 
-Research packages cover EVM/WASM, cryptography, DeFi, bridges, governance, AI, privacy and L2. Their guides are design/research context, not evidence of supported native financial execution or security. No historical performance percentage is an experimental release acceptance criterion.
+## Protocol and implementation
+
+- [Native V1 consensus rules](protocol/CONSENSUS_RULES.md) and [Native V2 protocol candidate](hardening/NATIVE_V2_SPEC.md).
+- [Protocol reference and vectors](hardening/PROTOCOL_REFERENCE.md), [native interfaces](API.md).
+- [Capability matrix](hardening/CAPABILITY_MATRIX.md), [remaining risks](hardening/REMAINING_RISKS.md), [threat model](hardening/THREAT_MODEL.md).
+
+## Evidence and historical records
+
+- [RC II identity, build and gates](hardening/release-candidate-ii/README.md), [RC I integration](hardening/release-candidate-i/INTEGRATION.md).
+- [Historical four-hour report](hardening/FOUR_HOUR_FINAL.md), [historical endurance record](hardening/release-candidate-i/evidence/history-endurance.json).
+- [Native V1 whitepaper draft, Continuation X](WHITEPAPER.md), [historical assessment](../ASSESSMENT_REPORT.md).
+- [Release engineering](hardening/RELEASE_ENGINEERING.md), [extended qualification](hardening/EXTENDED_QUALIFICATION.md), [unsubmitted funding proposal](research/INDEPENDENT_VALIDATION_FUNDING.md).
+- [Redistribution review](governance/REDISTRIBUTION_XII.md).
+
+## Experimental extensions
+
+The following guides describe research and design context, not qualified native financial execution, production security or interoperability. Their package-level tests do not establish native integration.
+
+| Area | Research material |
+| --- | --- |
+| Contracts and finance | [Smart contracts](SMART_CONTRACTS.md), [DeFi](DEFI_DEVELOPMENT.md), [advanced trading](ADVANCED_TRADING_GUIDE.md) |
+| Interoperability | [Cross-chain infrastructure](CROSS_CHAIN_INFRASTRUCTURE.md), [router architecture](CLUSTER_ROUTER_ARCHITECTURE.md), [router API](CLUSTER_ROUTER_API.md), [router deployment](CLUSTER_ROUTER_DEPLOYMENT.md) |
+| Scaling and privacy | [Layer 2](LAYER2_SOLUTIONS.md), [privacy and ZK](PRIVACY_ZK_LAYER.md) |
+| AI and governance | [AI/ML](AI_ML_INTEGRATION.md), [governance and DAO](GOVERNANCE_DAO.md) |
+| Historical application interfaces and experiments | [PDF upload](PDF_UPLOAD_GUIDE.md), [document commitment tool notes](DOC_COMMITMENTS.md), [testing](TESTING.md), [performance](PERFORMANCE.md) |
+
+The remaining historical overview, assessment, benchmarking and testing documents are indexed below. Treat quantitative claims as specific to their named revision and workload; use current release gates for current claims.
+
+[Comprehensive overview](COMPREHENSIVE_OVERVIEW.md) · [Project review](PROJECT_REVIEW.md) · [Benchmarking and security](BENCHMARKING_AND_SECURITY.md) · [Comprehensive testing](COMPREHENSIVE_TESTING.md) · [Race review](REVIEW_RACE_FINDINGS.md) · [Operations hardening](OPERATIONS_HARDENING.md)

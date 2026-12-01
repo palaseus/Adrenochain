@@ -1,5 +1,5 @@
 # Quick start
 
-Follow the [root README](../README.md#build-and-run-locally) for the current native build and loopback start commands, then the [developer guide](DEVELOPER_GUIDE.md) for transactions and tests. For an independently operated node use the [multi-host runbook](hardening/MULTI_HOST_RUNBOOK.md).
+Follow the [root quick start](../QUICKSTART.md) and [native node instructions](../README.md#run-a-local-node) for the current isolated build and loopback start. The [developer guide](DEVELOPER_GUIDE.md) covers disposable transactions and testing.
 
-This replaces historical production/DeFi quick-start instructions. The candidate is unreleased, development assets have no intended financial value, and public exposure requires a separate owner decision.
+To reproduce the exact RC II candidate, use the [release record](hardening/release-candidate-ii/README.md#build-and-verify). For an authorized private network, use the [RC II operator procedure](hardening/release-candidate-ii/OPERATOR.md). Independent multihost qualification is blocked; production and public-testnet readiness are not established.

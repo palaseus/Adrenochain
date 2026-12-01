@@ -6,7 +6,7 @@ Adrenochain RC II is the experimental development baseline for controlled use. C
 
 The authenticated repository API reported GitHub private vulnerability reporting enabled when checked during baseline closeout on 2026-11-28. Owner confirmation of triage assignments and notification monitoring is pending. Security outreach readiness is **PARTIAL**.
 
-Use a public issue for a non-sensitive verification result. For a suspected vulnerability, use **Report a vulnerability** on the repository’s [security advisories page](https://github.com/palaseus/Adrenochain/security/advisories). If you cannot access that action, request a private route from a known maintainer with a minimal message. Keep proof materials, affected stores, operator identities, transaction keys, configuration secrets and sensitive failure details out of public issues, discussions and pull requests. Use the private report outline below only through the approved route.
+Use a public issue for a non-sensitive verification result. For a suspected vulnerability, use **Report a vulnerability** on the repository’s [security advisories page](https://github.com/palaseus/Adrenochain/security/advisories). If you cannot access that action, including during a repository-access interruption, request a private route from a known maintainer through an established contact channel with a minimal message. Do not send exploit details until the route and recipient have been confirmed. Keep proof materials, affected stores, operator identities, transaction keys, configuration secrets and sensitive failure details out of public issues, discussions and pull requests. Use the private report outline below only through the approved route.
 
 ## Owner checklist
 
