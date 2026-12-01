@@ -1,6 +1,10 @@
 # Adrenochain
 
-Adrenochain is an experimental Layer 1 blockchain written in Go. Development emphasizes independent verification, security, post-quantum and hybrid authorization, document integrity, and resilient distributed systems. Each native node verifies proof of work, validates signed transactions against its own unspent transaction outputs (UTXOs), and maintains its own copy of the ledger. Among valid histories, the node follows the one with the most accumulated work. Equal work leaves the current tip in place. Confirmations can be reversed by a reorganization.
+Adrenochain is an experimental Layer 1 blockchain written in Go. I am interested in how a distributed ledger can be verified, how its rules hold up under failure, and what changes when post-quantum signatures become part of those rules.
+
+Each native node verifies proof of work, checks signed transactions against its own unspent transaction outputs (UTXOs), and maintains its own copy of the ledger. It follows the valid history with the most accumulated work; equal work leaves the current tip in place. Confirmations can be reversed by a reorganization.
+
+I want someone who comes across this project to be able to build it, examine the evidence, and question the conclusions. If a result cannot be reproduced, that is something worth investigating in its own right.
 
 **Status** Experimental development baseline · `0.8.0-dev` · Native V1 and opt-in Native V2 · Linux amd64. Public-testnet and production readiness remain unestablished.
 
@@ -11,7 +15,7 @@ Adrenochain is an experimental Layer 1 blockchain written in Go. Development emp
 - [Quick start](QUICKSTART.md): run an isolated development node.
 - [Documentation map](docs/README.md): distinguish current guidance, protocol specifications, historical evidence and experimental extensions.
 
-The current research baseline is RC II; the development checkout may contain later changes. Claims about a qualified executable apply only to its recorded source and fixture.
+RC II is the current published research baseline. The development branch may be ahead of it. When reading a test result, check which source revision, executable and workload it describes.
 
 ## Run a local node
 
@@ -68,4 +72,6 @@ Native storage uses the file-backed implementation. Schema 2 and the P02/P03 tra
 - [RC II independent review assignments](docs/hardening/release-candidate-ii/REVIEW.md) and [private-network operator guide](docs/hardening/release-candidate-ii/OPERATOR.md)
 - [Contributing](CONTRIBUTING.md), [security reporting](SECURITY.md), and [redistribution status](docs/governance/REDISTRIBUTION_XII.md)
 
-Substantial development and internal review have been AI-assisted. Maintainers and contributors are responsible for verifying changes and claims. The source is available under the [MIT license](LICENSE).
+AI tools have assisted substantially with development and internal review. That does not replace an independent review, and responsibility for the published work remains with the maintainers and contributors.
+
+The source is available under the [MIT license](LICENSE).

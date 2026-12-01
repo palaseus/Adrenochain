@@ -1,4 +1,4 @@
-> Historical research context. This guide describes research components or earlier test notes, not the supported experimental native release. Current scope/evidence: [documentation index](README.md), [capability freeze](hardening/CAPABILITY_MATRIX.md), [Continuation X](hardening/CONTINUATION_X.md). Historical performance/completion claims below are not current qualification results.
+> This review records defects and repairs observed on November 9, 2026. Later work addressed some of them; the list is not a current vulnerability assessment. For the current baseline and open limitations, see the [RC II record](hardening/release-candidate-ii/README.md) and [remaining risks](hardening/REMAINING_RISKS.md).
 
 # Project review and repairs — 2026-11-09
 

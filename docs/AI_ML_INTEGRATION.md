@@ -1,4 +1,4 @@
-> Historical research context. This guide describes research components or earlier test notes, not the supported experimental native release. Current scope/evidence: [documentation index](README.md), [capability freeze](hardening/CAPABILITY_MATRIX.md), [Continuation X](hardening/CONTINUATION_X.md). Historical performance/completion claims below are not current qualification results.
+> Earlier experiments in market making, prediction and automated strategies. The completion and coverage figures below are historical; they are not evidence of model accuracy, trading returns or qualified native integration. See the [research overview](research/OVERVIEW.md).
 
 # 🤖 AI/ML Integration Layer Guide
 

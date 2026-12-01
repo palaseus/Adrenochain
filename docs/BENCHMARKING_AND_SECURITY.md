@@ -1,4 +1,4 @@
-> Historical research context. This guide describes research components or earlier test notes, not the supported experimental native release. Current scope/evidence: [documentation index](README.md), [capability freeze](hardening/CAPABILITY_MATRIX.md), [Continuation X](hardening/CONTINUATION_X.md). Historical performance/completion claims below are not current qualification results.
+> This is a historical description of benchmarking and security research. Neither a package benchmark nor a security test establishes the security of the native chain. See the [current evidence](hardening/release-candidate-ii/README.md) and [remaining risks](hardening/REMAINING_RISKS.md).
 
 # 🚀 Adrenochain Performance Benchmarking & Security Validation
 

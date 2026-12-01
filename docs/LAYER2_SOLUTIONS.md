@@ -1,4 +1,4 @@
-> Historical research context. This guide describes research components or earlier test notes, not the supported experimental native release. Current scope/evidence: [documentation index](README.md), [capability freeze](hardening/CAPABILITY_MATRIX.md), [Continuation X](hardening/CONTINUATION_X.md). Historical performance/completion claims below are not current qualification results.
+> Research into rollups, channels, sidechains and sharding. Package tests and historical coverage figures do not establish native settlement, proof soundness or a measured scaling improvement. See the [capability matrix](hardening/CAPABILITY_MATRIX.md).
 
 # 🚀 Layer 2 Solutions & Scalability Guide
 

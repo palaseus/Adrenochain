@@ -1,5 +1,7 @@
 # Document commitments
 
+> Earlier command-line tool notes. The blocked `anchor` workflow described below belongs to this tool and its earlier native boundary. The separate Native V2 profile now specifies document commitment carriers; see the [Native V2 specification](hardening/NATIVE_V2_SPEC.md) and [RC II evidence](hardening/release-candidate-ii/README.md) for the current native inclusion checks. Do not infer that the older command creates a Native V2 anchor.
+
 These commands hash a file on this machine and check a proof. They do not upload the file. `anchor` does not write a transaction.
 
 ```bash

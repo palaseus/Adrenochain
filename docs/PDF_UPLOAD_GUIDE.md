@@ -1,4 +1,4 @@
-> Historical research context. This guide describes research components or earlier test notes, not the supported experimental native release. Current scope/evidence: [documentation index](README.md), [capability freeze](hardening/CAPABILITY_MATRIX.md), [Continuation X](hardening/CONTINUATION_X.md). Historical performance/completion claims below are not current qualification results.
+> Historical PDF application notes. Do not interpret these examples as native document storage, legal authentication or trusted timestamping. The current Native V2 carrier and inclusion rules are described in the [protocol specification](hardening/NATIVE_V2_SPEC.md).
 
 > Historical guide, not re-verified on 2026-11-24. A PDF commitment is not proof of canonical-chain inclusion, legal ownership, or independently verified time. Local files are not decentralized storage. Current commitment behavior is in `pkg/pdf/transaction.go` and `docs/hardening/DOCUMENT_ATTESTATION.md`.
 

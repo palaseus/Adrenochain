@@ -1,4 +1,4 @@
-> Historical research context. This guide describes research components or earlier test notes, not the supported experimental native release. Current scope/evidence: [documentation index](README.md), [capability freeze](hardening/CAPABILITY_MATRIX.md), [Continuation X](hardening/CONTINUATION_X.md). Historical performance/completion claims below are not current qualification results.
+> Trading, derivatives and risk-management research. These examples do not establish a working native exchange, solvency, profitable strategies or safe handling of real assets. See the [native capability matrix](hardening/CAPABILITY_MATRIX.md).
 
 # Advanced Trading & Risk Management Guide 🚀
 

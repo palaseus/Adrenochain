@@ -1,4 +1,4 @@
-> Historical research context. This guide describes research components or earlier test notes, not the supported experimental native release. Current scope/evidence: [documentation index](README.md), [capability freeze](hardening/CAPABILITY_MATRIX.md), [Continuation X](hardening/CONTINUATION_X.md). Historical performance/completion claims below are not current qualification results.
+> Earlier work on service resilience and operational controls. These examples are not a production hardening certification. Use the [RC II operator procedure](hardening/release-candidate-ii/OPERATOR.md) for controlled native testing.
 
 # Operations Hardening Guide
 

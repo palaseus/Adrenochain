@@ -1,4 +1,4 @@
-> Historical research context. This guide describes research components or earlier test notes, not the supported experimental native release. Current scope/evidence: [documentation index](README.md), [capability freeze](hardening/CAPABILITY_MATRIX.md), [Continuation X](hardening/CONTINUATION_X.md). Historical performance/completion claims below are not current qualification results.
+> Earlier privacy and proof-system research. The listed features and test figures do not establish confidentiality, proof soundness or native integration. Do not use this guide to protect sensitive data or assets. See the [capability matrix](hardening/CAPABILITY_MATRIX.md).
 
 # 🔐 Advanced Privacy & Zero-Knowledge Layer Guide
 

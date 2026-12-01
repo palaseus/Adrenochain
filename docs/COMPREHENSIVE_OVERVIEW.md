@@ -1,4 +1,4 @@
-> Historical research context. This guide describes research components or earlier test notes, not the supported experimental native release. Current scope/evidence: [documentation index](README.md), [capability freeze](hardening/CAPABILITY_MATRIX.md), [Continuation X](hardening/CONTINUATION_X.md). Historical performance/completion claims below are not current qualification results.
+> This is an earlier account of the project's ambitions and component work. The completion claims and coverage figures are historical, not current results. For what actually runs as a native node, see the [research overview](research/OVERVIEW.md) and [capability matrix](hardening/CAPABILITY_MATRIX.md).
 
 > Historical note, 2026-11-24. This document was not rewritten. Its completion claims and coverage percentages were not reproduced against `e21d8b8716d5f3cd25a3be5569d96affd87ff2bd` or the current working tree. See `docs/hardening/REMAINING_RISKS.md`.
 

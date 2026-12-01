@@ -1,5 +1,7 @@
 # Adrenochain: experimental native protocol and validation program
 
+> Historical Native V1 whitepaper draft. The following text describes Continuation X on November 25, 2026; it has not been rewritten as an RC II specification. For Native V2 and the current experimental baseline, start with the [research overview](research/OVERVIEW.md).
+
 Technical whitepaper draft, Continuation X, 2026-11-25. Runtime `0.8.0-dev`, protocol `native-v1`, unreleased. This describes implemented native behavior and its limits. It is not an external audit, claim of novelty, economic-security assurance, or mainnet specification. The [normative protocol rules](protocol/CONSENSUS_RULES.md) and frozen encodings/vectors take precedence over this overview.
 
 ## 1. Abstract

@@ -1,4 +1,4 @@
-> Historical research context. This guide describes research components or earlier test notes, not the supported experimental native release. Current scope/evidence: [documentation index](README.md), [capability freeze](hardening/CAPABILITY_MATRIX.md), [Continuation X](hardening/CONTINUATION_X.md). Historical performance/completion claims below are not current qualification results.
+> Earlier cluster-router design work. It is not part of the qualified native consensus path and its production claims have not been established. See [native architecture](ARCHITECTURE.md).
 
 > Historical architecture note, 2026-11-24. This document was not rewritten. "Production-ready" in the overview below is not the current determination. The router package is not a validated consensus boundary. See `docs/hardening/CAPABILITY_MATRIX.md`.
 

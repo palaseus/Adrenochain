@@ -1,5 +1,7 @@
 # Adrenochain researcher guide
 
+If you are coming to the project for the first time, start with one question you can test. You do not need to take the development reports on faith. This guide explains what is available to reproduce, what has already been checked, and what remains open.
+
 Adrenochain is an experimental proof-of-work blockchain written in Go. Nodes validate blocks and signed unspent transaction output (UTXO) spends locally. They select a valid competing history only when it has strictly more cumulative work. Equal work leaves the current tip in place. The default development network uses Native V1. The separate, opt-in Native V2 network adds secp256k1, ML-DSA-65 and hybrid AND spending conditions, witness-independent spend identifiers, and document commitment carriers. The combination makes it possible to compare authorization policies while holding the ledger model constant. [Native consensus rules](../protocol/CONSENSUS_RULES.md) · [Native V2 specification](../hardening/NATIVE_V2_SPEC.md)
 
 ## What the evidence covers
@@ -36,7 +38,7 @@ Adrenochain is an experimental proof-of-work blockchain written in Go. Nodes val
 
 ## Graduate research projects
 
-These are proposed experiments. Each can start from the pinned candidate and publish its protocol assumptions, fixtures, measurements and failed cases.
+These are starting points for research, not predetermined results. Use the pinned candidate, describe your assumptions and methods, and retain measurements and failed cases.
 
 | Question | Bounded project |
 | --- | --- |

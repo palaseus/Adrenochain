@@ -1,4 +1,4 @@
-> Historical research context. This guide describes research components or earlier test notes, not the supported experimental native release. Current scope/evidence: [documentation index](README.md), [capability freeze](hardening/CAPABILITY_MATRIX.md), [Continuation X](hardening/CONTINUATION_X.md). Historical performance/completion claims below are not current qualification results.
+> Earlier testing notes, retained for reference. The targets and reported figures below do not establish current coverage or passing results. Start with the [developer guide](DEVELOPER_GUIDE.md) and [RC II verification procedure](hardening/release-candidate-ii/README.md#build-and-verify).
 
 # Comprehensive Testing Guide 🧪
 

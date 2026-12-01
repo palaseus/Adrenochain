@@ -1,12 +1,12 @@
-> Release context: this package/application guide does not establish a supported native network capability or production assurance. See the [current release scope](../../docs/hardening/CAPABILITY_MATRIX.md) and [Continuation X](../../docs/hardening/CONTINUATION_X.md). Research features and historical package metrics do not imply validated native financial execution.
+> **Unsafe demonstration — do not enter a real private key or use this application with real funds.** The browser prototype simulates a connection, derives a mock address from part of the supplied key and writes the key to `localStorage` without encryption. It is not native wallet integration. For disposable native transactions use the [developer guide](../../docs/DEVELOPER_GUIDE.md). The earlier feature descriptions and instructions below are retained as development context, not verified capabilities.
 
 # Adrenochain Web Wallet
 
-A modern, secure web-based wallet for the Adrenochain blockchain network. Built with React, TypeScript, and Tailwind CSS.
+An experimental React, TypeScript and Tailwind CSS wallet interface. This is a UI prototype, not a secure wallet.
 
 ## 🚀 Features
 
-- **Secure Wallet Management**: Create, import, and manage Adrenochain wallets
+- **Wallet interface mockup**: Demonstrates proposed wallet interactions using disposable inputs only
 - **Transaction Management**: Send and receive ADR tokens with ease
 - **DeFi Integration**: Access DeFi protocols and liquidity pools
 - **Real-time Updates**: Live balance and transaction updates

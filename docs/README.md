@@ -38,6 +38,8 @@ The following guides describe research and design context, not qualified native 
 | AI and governance | [AI/ML](AI_ML_INTEGRATION.md), [governance and DAO](GOVERNANCE_DAO.md) |
 | Historical application interfaces and experiments | [PDF upload](PDF_UPLOAD_GUIDE.md), [document commitment tool notes](DOC_COMMITMENTS.md), [testing](TESTING.md), [performance](PERFORMANCE.md) |
 
-The remaining historical overview, assessment, benchmarking and testing documents are indexed below. Treat quantitative claims as specific to their named revision and workload; use current release gates for current claims.
+## Earlier reports and guides
+
+These records explain how the project reached its present state. Their original figures and claims remain visible for comparison, but they are not current qualification results. Use the release record for present claims. The [web wallet prototype](../apps/web-wallet/README.md) is a UI experiment and must never receive real private keys.
 
 [Comprehensive overview](COMPREHENSIVE_OVERVIEW.md) · [Project review](PROJECT_REVIEW.md) · [Benchmarking and security](BENCHMARKING_AND_SECURITY.md) · [Comprehensive testing](COMPREHENSIVE_TESTING.md) · [Race review](REVIEW_RACE_FINDINGS.md) · [Operations hardening](OPERATIONS_HARDENING.md)

@@ -1,6 +1,8 @@
 # Adrenochain: protocol research and independent verification
 
-Adrenochain is an experimental Layer 1 blockchain written in Go. The research program examines whether explicit ledger rules, cryptographic agility and independently reproducible evidence can make the behavior of a distributed ledger easier to inspect and challenge. The current published baseline is Release Candidate II (RC II), for controlled private testing on Linux amd64. It is not a production release, external security audit, or claim of novel cryptographic primitives.
+Adrenochain is an experimental Layer 1 blockchain written in Go. Its central question is how to make a ledger's rules and behavior verifiable by someone who was not involved in building it. The work currently focuses on proof of work, transaction authorization, state recovery and document integrity.
+
+Release Candidate II (RC II) is the published baseline for controlled private testing on Linux amd64. It is not a production release or an external security audit. The project uses existing cryptographic primitives; it does not claim to have invented them.
 
 ## Research scope
 
@@ -32,11 +34,11 @@ The published RC II commit is `6b366a9f7ca9ea1438dcd199a9c56f040392d854`; its ex
 4. **Distributed resource pressure:** Where do synchronization, canonical state copying and mempool reconciliation become operationally limiting under bounded transaction-heavy workloads?
 5. **Document integrity:** What exactly can an inclusion or canonical-membership proof establish, and what changes after reorganization?
 
-These are proposed questions, not demonstrated discoveries. Start with the [researcher guide](ADRENOCHAIN_RESEARCHER_GUIDE.md) and [review assignments](../hardening/release-candidate-ii/REVIEW.md). Work in disposable local environments before arranging any independently operated network with the maintainer.
+These are questions to investigate, rather than conclusions. Start with the [researcher guide](ADRENOCHAIN_RESEARCHER_GUIDE.md) and [review assignments](../hardening/release-candidate-ii/REVIEW.md). Work in disposable local environments before arranging any independently operated network with the maintainer.
 
 ## Participation
 
-Reproduce or challenge a bounded claim and record the candidate commit, tree, executable hash, commands, environment, result and limitations. Preserve failed results. Use a private reporting route agreed with the maintainer for vulnerabilities. The broader EVM/WASM, DeFi, bridge, AI and privacy packages remain experimental extensions outside the qualified native boundary. Network-wide quantum resistance, public-network economic security and production readiness remain unestablished.
+Choose a result that interests you and try to reproduce it. Record the candidate commit, tree, executable hash, commands, environment and what happened, including failures and limitations. Use a private reporting route agreed with the maintainer for vulnerabilities. The broader EVM/WASM, DeFi, bridge, AI and privacy packages remain experimental extensions outside the qualified native boundary. Network-wide quantum resistance, public-network economic security and production readiness remain unestablished.
 
 Substantial development and internal review have been AI-assisted. Maintainers and contributors are responsible for the claims and evidence they publish.
 

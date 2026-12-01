@@ -1,4 +1,4 @@
-> Historical research context. This guide describes research components or earlier test notes, not the supported experimental native release. Current scope/evidence: [documentation index](README.md), [capability freeze](hardening/CAPABILITY_MATRIX.md), [Continuation X](hardening/CONTINUATION_X.md). Historical performance/completion claims below are not current qualification results.
+> This historical guide records earlier testing plans and reported results. Completion and coverage figures below were not reproduced for RC II. For current test commands, use the [developer guide](DEVELOPER_GUIDE.md); for the actual qualification record, see [RC II](hardening/release-candidate-ii/README.md).
 
 > Historical note, 2026-11-24. This document was not rewritten and was not re-executed against `e21d8b8716d5f3cd25a3be5569d96affd87ff2bd` or the current working tree. Coverage, completion, and pass-rate figures in it are not current evidence. See `docs/hardening/REMAINING_RISKS.md`.
 

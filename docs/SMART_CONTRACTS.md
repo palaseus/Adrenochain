@@ -1,4 +1,4 @@
-> Historical research context. This guide describes research components or earlier test notes, not the supported experimental native release. Current scope/evidence: [documentation index](README.md), [capability freeze](hardening/CAPABILITY_MATRIX.md), [Continuation X](hardening/CONTINUATION_X.md). Historical performance/completion claims below are not current qualification results.
+> Experimental EVM and WASM research, not supported native smart-contract execution. Compatibility, gas behavior and isolation need their own qualification. Do not deploy contracts holding real assets. See [native architecture](ARCHITECTURE.md).
 
 # Smart Contract Development Guide 🚀
 

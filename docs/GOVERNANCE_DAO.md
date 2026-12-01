@@ -1,4 +1,4 @@
-> Historical research context. This guide describes research components or earlier test notes, not the supported experimental native release. Current scope/evidence: [documentation index](README.md), [capability freeze](hardening/CAPABILITY_MATRIX.md), [Continuation X](hardening/CONTINUATION_X.md). Historical performance/completion claims below are not current qualification results.
+> Earlier governance and voting experiments. None of these descriptions establishes an active governance mechanism for the native network or an approved launch policy. See the [research overview](research/OVERVIEW.md).
 
 # 🏛️ Advanced Governance & DAO Layer Guide
 

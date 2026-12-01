@@ -1,4 +1,4 @@
-> Historical research context. This guide describes research components or earlier test notes, not the supported experimental native release. Current scope/evidence: [documentation index](README.md), [capability freeze](hardening/CAPABILITY_MATRIX.md), [Continuation X](hardening/CONTINUATION_X.md). Historical performance/completion claims below are not current qualification results.
+> API notes for the experimental cluster router, not the native node's control or consensus interface. For current native endpoints and their loopback restriction, see [native interfaces](API.md).
 
 # Intelligent Cluster-Based Router API Documentation
 

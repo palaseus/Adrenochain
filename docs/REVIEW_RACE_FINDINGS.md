@@ -1,4 +1,4 @@
-> Historical research context. This guide describes research components or earlier test notes, not the supported experimental native release. Current scope/evidence: [documentation index](README.md), [capability freeze](hardening/CAPABILITY_MATRIX.md), [Continuation X](hardening/CONTINUATION_X.md). Historical performance/completion claims below are not current qualification results.
+> Intermediate race-detector findings, preserved as a historical investigation. Later changes may have resolved some findings; reproduce each issue before treating it as current. See the [current release record](hardening/release-candidate-ii/README.md).
 
 # Whole-project race-check findings
 
