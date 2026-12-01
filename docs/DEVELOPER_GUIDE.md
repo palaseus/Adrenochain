@@ -21,7 +21,7 @@ env CGO_ENABLED=0 GOOS=linux GOARCH=amd64 GOAMD64=v1 \
 
 These commands build the current checkout. To reproduce the exact RC II node, follow the [pinned source and checksum procedure](hardening/release-candidate-ii/README.md#build-and-verify). ARM64 cross-compilation establishes build coverage only. Container builds have separate executable identities.
 
-The compact RC II evidence gate reads its source inventory from the pinned candidate commit in Git history. You can verify the historical evidence from a development checkout that retains that commit by supplying the published executable and pinned verifier archive.
+The compact RC II evidence gate reads the checked-in inventory and hashes the listed files in the current checkout. It also resolves the recorded integration-base tree in Git history and checks the supplied executable hash. A development checkout that has changed inventoried files may fail this check even if it retains the candidate ancestry. Use the pinned candidate checkout for the historical verification.
 
 ## Source map
 
@@ -52,6 +52,8 @@ python3 tools/protocolref/adreno_ref.py
 Set `ADRENOCHAIN_DIST_EVIDENCE` to an absolute directory path when you need to retain the distributed result and node logs. Each run creates a fresh `native-dist-*` subdirectory there. Without the variable, Go cleans up the temporary results directory after the test.
 
 The reference command deterministically regenerates vectors and simulations; inspect the diff, which should be empty for existing fixtures. Full qualification is `bash scripts/verify-release.sh /tmp/choose-a-new-verification-directory`. It runs build, vet, all tests, all race tests, bounded fuzzing, native subprocess checks, vectors and advisory scans. Allow its declared runtime, disk reserve and CPU budget. Do not repeat it merely to refresh a document when native inputs are unchanged. The full suite includes research packages; passing their own tests does not graduate their capabilities.
+
+Use the direct Go test commands and the CI workflow for regression checks. The legacy `make test-all` route invokes `scripts/test_suite.sh`, which contains test and tool pipelines ending in `tee` without `pipefail`. These pipelines can report success for a failed upstream command. Its summary is not reliable qualification evidence without checking the individual command exit statuses and logs. The Makefile's short test timeouts also differ from the native distributed test and CI timeouts. This is an observed tooling limitation; no new test execution is claimed.
 
 ## Local node and transactions
 
