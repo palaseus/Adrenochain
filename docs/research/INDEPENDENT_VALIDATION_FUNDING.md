@@ -1,10 +1,10 @@
 # Adrenochain Independent Network Validation Program
 
-Draft for owner review. No funding request, application or third-party contact has been sent. No program eligibility, partnership, investor or institutional backing is asserted. No equity, token allocation or financial return is offered.
+Historical, unsubmitted planning draft for owner review. Its budget and program notes are not current quotations or eligibility checks. No funding request or application was sent as part of this draft. No program eligibility, partnership, investor or institutional backing is asserted. No equity, token allocation or financial return is offered.
 
 Adrenochain is an open-source experimental native PoW/UTXO blockchain. Its supported core includes signed network-bound transactions, monetary enforcement, cumulative-work history selection, reorganizations, persistence, synchronization and reproducible native builds. Broader contract, cryptographic and application modules remain research.
 
-An internal AI-assisted hardening program reconstructed consensus rules, established vectors and an independent Python calculation path, corrected monetary/mining/recovery defects, and executed repository race/distributed/adversarial tests. The reconciled four-hour single-host experiment accepted 6,001 ordinary workloads, confirmed 5,998 after drain and attributed three contextual rejections, with independent replay of all final stores. This is limited internal evidence. No external audit or independently operated multi-host network has completed.
+An internal AI-assisted hardening program reconstructed consensus rules, established vectors and an independent Python calculation path, corrected monetary/mining/recovery defects, and executed repository race/distributed/adversarial tests. The reconciled four-hour single-host experiment accepted 6,001 ordinary workloads, confirmed 5,998 after drain and attributed three contextual rejections, with independent replay of all final stores. This is limited internal evidence. A separate historical 24-hour campaign failed with 560 unexplained accepted outcomes. The [RC II record](../hardening/release-candidate-ii/README.md) gives the later candidate evidence and deferred gates. No external audit or independently operated multi-host network has completed.
 
 The next objective is to let independent engineers reproduce the exact executables and operate a private network across independently maintained infrastructure. Local loopback/container success cannot establish internet behavior, operator independence, long-lived recovery or economic security.
 
@@ -34,7 +34,7 @@ Minimal sponsorship is 500 of in-kind credits with independently donated operato
 
 ## Proposed GitHub sponsorship description
 
-Support open-source maintenance and independent network validation for Adrenochain, an experimental PoW/UTXO blockchain. Contributions would help reproducible releases, independently operated test infrastructure, developer documentation, and appropriately scoped external technical review. The project is unreleased and not production-ready. Sponsorship offers no tokens, investment return, financial service or institutional endorsement. A funded roadmap and spending report would be agreed before commitments.
+Support open-source maintenance and independent network validation for Adrenochain, an experimental PoW/UTXO blockchain. Contributions would help reproducible releases, independently operated test infrastructure, developer documentation, and appropriately scoped external technical review. The project has published experimental candidate records, not a production release. Sponsorship offers no tokens, investment return, financial service or institutional endorsement. A funded roadmap and spending report would be agreed before commitments.
 
 This is copy only. No Sponsors account, payment arrangement or campaign has been activated.
 

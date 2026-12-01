@@ -73,12 +73,12 @@
 - Focused regression, race, module integrity, vet, fresh three-process smoke and both public evidence selections passed. The retained 1,000-block qualification is associated by binary and fixture identities. The public C source build verified all 1,998 retained ML-DSA inputs and negative cases. Exact historical verifier bytes reproduced privately using the retained wrapper.
 - GitHub private vulnerability reporting now reports enabled. Owner triage confirmation, external invitations and independently administered lab deployment remain pending. Both extended campaigns are deferred.
 
-## Portfolio credibility and researcher onboarding
+## Researcher onboarding (historical checkpoint)
 
-- Local base was `8c4e23a82664ff36f508b63967ac6e40c1ecd948`. Remote main was `e92e88eea56ade00f29a36195a138fd67cd42da4`, two commits ahead with two image changes. Published RC II source and executable identities are unchanged.
-- Added the [researcher guide](../research/ADRENOCHAIN_RESEARCHER_GUIDE.md), README/index links, and the [public portfolio review](../research/portfolio-review/README.md). The review covers 21 projects, one access-blocked fork and the profile. The [proposed edits](../research/portfolio-review/PROPOSED_README_EDITS.md) include three checked README patches for other repositories.
-- RC II compact verifier **PASS** using the existing qualified executable and a fresh pinned C build. Freehold migration-file check **PASS**. Commands, identities and outcomes are in the [run record](../research/portfolio-review/evidence/RUNS.md). Native rebuild, fresh distributed campaigns and Freehold database tests were **NOT RUN**. The historical endurance unit was failed and no qualification run was observed active.
-- GitHub owner metadata was public, while signed-out requests to the sampled repositories returned 404. Next, verify from a reviewer-equivalent session before relying on public clone and evidence links. Owner review is required for any publishing or access changes. No remote changes were made.
+- Local base was `8c4e23a82664ff36f508b63967ac6e40c1ecd948`. Remote main was `e92e88eea56ade00f29a36195a138fd67cd42da4`. Published RC II source and executable identities were unchanged.
+- The [researcher guide](../research/ADRENOCHAIN_RESEARCHER_GUIDE.md) and documentation links were added. The RC II compact verifier was recorded PASS using the existing qualified executable and a fresh pinned C build. A native rebuild and fresh distributed campaigns were NOT RUN at that checkpoint.
+- Signed-out requests to sampled repositories returned 404 despite public metadata in the owner's view. Verify access from a reviewer-equivalent session before relying on clone instructions.
+- The contemporaneous portfolio review concerned other repositories and was removed from the current research-readiness tree. The original handoff, portfolio records and run outputs are retained in Git history at `02b5b413da12fc0934c96fb944ebcbacded3e85b`. The pinned RC II evidence package is unchanged.
 
 ## RC I independent verification
 

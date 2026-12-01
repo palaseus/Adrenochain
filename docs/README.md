@@ -23,15 +23,17 @@ Adrenochain is an experimental native proof-of-work/UTXO blockchain and a resear
 - [RC II identity, build and gates](hardening/release-candidate-ii/README.md), [RC I integration](hardening/release-candidate-i/INTEGRATION.md).
 - [Historical four-hour report](hardening/FOUR_HOUR_FINAL.md), [historical endurance record](hardening/release-candidate-i/evidence/history-endurance.json).
 - [Native V1 whitepaper draft, Continuation X](WHITEPAPER.md), [historical assessment](../ASSESSMENT_REPORT.md).
-- [Release engineering](hardening/RELEASE_ENGINEERING.md), [extended qualification](hardening/EXTENDED_QUALIFICATION.md), [unsubmitted funding proposal](research/INDEPENDENT_VALIDATION_FUNDING.md).
+- [Release engineering](hardening/RELEASE_ENGINEERING.md), [extended qualification](hardening/EXTENDED_QUALIFICATION.md).
 - [Distribution checklist and artifact inventory](research/DISTRIBUTION_CHECKLIST.md), [recorded distribution checks](research/DISTRIBUTION_REVIEW.md), [notice supplement](governance/THIRD_PARTY_NOTICE_SUPPLEMENT.md), [historical redistribution review](governance/REDISTRIBUTION_XII.md).
 
 ## Experimental extensions
 
 Start with the [experimental modules map](research/EXPERIMENTAL_MODULES.md). It connects research questions to implementation files and separates current observations from the earlier feature guides. These components are not qualified native financial execution, production security or interoperability.
 
-## Earlier reports and guides
+## Earlier reports and maintainer notes
 
 These records explain how the project reached its present state. Their original figures and claims remain visible for comparison, but they are not current qualification results. Use the release record for present claims. The [web wallet prototype](../apps/web-wallet/README.md) and [JavaScript client](../sdk/javascript/README.md) must never receive real private keys. The [legacy web explorer](../pkg/explorer/web/README.md) is not a qualified public service.
+
+The [unsubmitted funding plan](research/INDEPENDENT_VALIDATION_FUNDING.md) is an internal planning draft, not a research result or a request for funding.
 
 [Comprehensive overview](COMPREHENSIVE_OVERVIEW.md) · [Project review](PROJECT_REVIEW.md) · [Benchmarking and security](BENCHMARKING_AND_SECURITY.md) · [Comprehensive testing](COMPREHENSIVE_TESTING.md) · [Race review](REVIEW_RACE_FINDINGS.md) · [Operations hardening](OPERATIONS_HARDENING.md)

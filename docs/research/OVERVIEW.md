@@ -1,10 +1,10 @@
 # Research questions
 
-I started Adrenochain to explore distributed ledger design in practice. The part I am most interested in now is what happens when the authorization rules change, particularly when randomized post-quantum signatures are introduced into a proof-of-work UTXO ledger.
+The question I want to examine is what changes in a proof-of-work UTXO ledger when randomized post-quantum signatures become part of its authorization rules.
 
 ## What is being studied?
 
-The underlying model is established: proof of work, unspent outputs, cumulative-work fork choice and Merkle commitments. The project uses existing secp256k1 and ML-DSA primitives. Witness-independent transaction identifiers and hybrid signatures are not new concepts in themselves. No priority or novelty claim is made here; a serious novelty claim would require a comparison with relevant prior work.
+The underlying model is established: proof of work, unspent outputs, cumulative-work fork choice and Merkle commitments. The project uses existing secp256k1 and ML-DSA primitives. Neither witness-independent transaction identity nor hybrid signatures is an original claim.
 
 Native V2 is a concrete implementation of those ideas. It separates the spend identifier from the witness-committing envelope, binds authorization to the network and previous output, and supports classical, ML-DSA-65 and hybrid AND spending conditions. The [specification](../hardening/NATIVE_V2_SPEC.md) gives the exact encodings and rules; the [native architecture](../ARCHITECTURE.md) explains where they are enforced.
 
@@ -15,6 +15,20 @@ The research questions I would like to investigate are:
 - How does ledger state behave after a competing branch wins or a process is interrupted? Compare native state with replay of the same history.
 - At what state sizes or workloads do copying, persistence, reconciliation and catch-up become bottlenecks? Measure the individual operations as well as the whole node.
 - What does a document inclusion proof establish before and after a reorganization? Separate inclusion, canonical membership and claims about the document itself.
+
+## A starting experiment
+
+Compare classical, ML-DSA-65 and hybrid AND spends within Native V2 rather than comparing different chains. Use the same candidate, hardware, input/output topology, fee policy and comparable workload. Report serialized bytes, authorization latency, block validation time, memory and the resource limits reached. Use repeated measurements with distributions, not a single best run. Separate the effect of signature work from the size of the witness and from the configured verification budget. Keep failed cases and report workloads that cannot fit the same block constraints.
+
+This is a proposed experiment, not an existing performance result. A useful outcome would be a measured trade-off or a failure that can be reproduced.
+
+## Related work to begin with
+
+- [Bitcoin BIP 141 (Segregated Witness)](https://github.com/bitcoin/bips/blob/master/bip-0141.mediawiki) separates transaction identity from witness identity, with a separate witness commitment. Native V2 instead commits its witness-bearing envelope directly through the native Merkle leaf while using a different witness-free outpoint identifier.
+- [NIST FIPS 204](https://csrc.nist.gov/pubs/fips/204/final) specifies ML-DSA. Adrenochain uses an existing implementation; it does not introduce a new signature algorithm.
+- [RFC 9794](https://www.rfc-editor.org/rfc/rfc9794.html) describes terminology for traditional/post-quantum hybrid constructions. Native V2's AND policy requires both component signatures, rather than offering either as a fallback.
+
+These references establish context, not an exhaustive literature survey, a standards-conformance claim or proof of novelty.
 
 ## What can be checked today?
 

@@ -6,7 +6,7 @@ Preserve the original Git history and qualified candidate commit. Do not equate 
 
 ## What was inventoried
 
-This inventory describes the tracked paths at documentation checkpoint `844b24d972c9059c5564f703a9a2a0b010761d09`. It records file names, Git modes and byte counts, not the contents of compressed archives or the provenance of executables. Archive extensions and executable modes are useful screening signals, not a complete classification.
+This historical inventory describes the tracked paths at documentation checkpoint `844b24d972c9059c5564f703a9a2a0b010761d09`. It records file names, Git modes and byte counts, not the contents of compressed archives or the provenance of executables. Archive extensions and executable modes are useful screening signals, not a complete classification.
 
 The older [redistribution decision](../governance/REDISTRIBUTION_XII.md) calls for review of third-party notices, covered source, packaged images and asset provenance. Its notice draft and module archive remain historical materials. The project license alone does not resolve every distribution obligation. No new legal determination is made here.
 
@@ -92,3 +92,5 @@ If a secret is found, rotate or revoke it as appropriate before distributing his
 Keep private artifacts private until they have been reviewed. No change to the repository license, source history or network deployment is authorized by this checklist.
 
 For the subsequent bounded archive and patch screening and the CIRCL notice gap, see the [distribution review](DISTRIBUTION_REVIEW.md). The remaining local checks are still required.
+
+The subsequent research-readiness revision removes nine unrelated portfolio-review paths from its current checkout. The original files, including the three patch paths listed in this historical inventory, remain reachable in earlier commits. This is a presentation cleanup, not a privacy clearance or a history rewrite. Review the exact snapshot and every ref intended for transfer; do not assume a Git mirror excludes removed material.

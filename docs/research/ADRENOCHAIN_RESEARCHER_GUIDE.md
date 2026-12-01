@@ -34,18 +34,11 @@ This is the practical guide for checking Release Candidate II (RC II). For the d
 
 [Reference behavior](../hardening/PROTOCOL_REFERENCE.md) · [Authorization digest and inclusion rules](../hardening/NATIVE_V2_SPEC.md) · [C verifier and mutation checks](../hardening/release-candidate-ii/VERIFIER.md)
 
-## Experiments to consider
+## Run a new experiment
 
-These are starting points for research, not predetermined results. Use the pinned candidate, describe your assumptions and methods, and retain measurements and failed cases.
+The [local smoke procedure](../hardening/release-candidate-ii/OPERATOR.md#local-smoke) starts three disposable processes using the verified executable. This is separate from the offline evidence check above. Compare the actual output with the recorded fixture and keep new results identified by source, binary, commands and environment.
 
-| Question | Bounded project |
-| --- | --- |
-| Hybrid authorization | Independently encode the authorization digest. Build positive and negative vectors for scheme selection, cross-network replay, and removal of one hybrid witness. Compare with Python, Go and C where applicable. |
-| Cryptographic agility | Specify how a future signature scheme could be introduced without reinterpreting existing UTXOs. Model activation, version negotiation, rollback and downgrade conditions. |
-| Post-quantum signature cost | Measure signing, verification, serialized witness size and block validation cost across classical, ML-DSA and hybrid mixes. Report hardware, workloads, variance and tails. |
-| Distributed resource consumption | Measure CPU, memory, disk activity and peer traffic during bounded late join, alternate-peer recovery and reorganization. Use disposable loopback processes initially. |
-| Document integrity | Compare inclusion and canonical membership before and after a reorganization. Evaluate privacy leakage from low-entropy documents and document how each kind of evidence should be interpreted. |
-| Consensus behavior | Generate histories with competing tips, equal work, strictly greater work and difficulty transitions. Compare reference and native UTXO state after each accepted transition and restart. |
+For a deeper investigation, see the [research questions and proposed comparison](OVERVIEW.md) or the [candidate review assignments](../hardening/release-candidate-ii/REVIEW.md).
 
 ## Report and participate
 

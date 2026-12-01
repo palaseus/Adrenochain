@@ -1,6 +1,6 @@
 # Native V2 protocol candidate
 
-**EXPERIMENTAL. This specification is not frozen.** Production readiness is NOT_ESTABLISHED. Select this separate experimental network with `cmd/gochain --network native-v2`. Existing Native V1 stores use their original profile. The [integration record](release-candidate-i/INTEGRATION.md) identifies the qualified source and executable.
+**Experimental protocol; not frozen for production.** Select this separate network with the native executable's `--network native-v2` option. Existing Native V1 stores retain their original profile. See the [RC II candidate record](release-candidate-ii/README.md) for the pinned source, executable and scope of verification. The earlier specification remains available at its original Git revisions; the clarifications here do not change the wire format or consensus rules.
 
 ## 1. Transaction identity decision
 
@@ -27,7 +27,7 @@ The independent check file is `pkg/txv2/testdata/intent_v2.hex`. Go and `tools/p
 
 ### Malleability
 
-Third-party malleability is closed by the parsers that are in this candidate: exact witness lengths, low-S secp256k1, and strict ML-DSA-65 verification. A structurally valid witness is not treated as a signature. An altered signature, an altered public key, a stripped signature, or a witness of the wrong class fails authorization.
+The candidate enforces exact witness lengths, low-S secp256k1, and ML-DSA-65 signature verification. A structurally valid witness is not treated as a signature. The recorded negative cases cover altered signatures, keys, missing required signatures and wrong witness classes. These checks address specific forms of third-party malleability; they are not a proof that every possible malleability attack is excluded.
 
 Signer-controlled malleability remains. The signer can produce another valid witness for the same intent, including a second hedged ML-DSA-65 signature. Those witnesses share `IntentID`. They differ in `txv2.ID` and in the envelope leaf. The included block commits exactly one of them. A witness changed after inclusion is a different block.
 
@@ -55,7 +55,7 @@ The XVIII sighash domain `ADRENOCHAIN_SIGHASH_V2` is unchanged and is not the au
 | --- | --- |
 | Policy name | `native-v2` |
 | Protocol identifier | `adrenochain-native-v2` |
-| Selection | Monetary policy name. Not a header nibble and not a `cmd/gochain` flag. |
+| Selection | The `--network native-v2` CLI option selects the configured monetary/consensus profile. No separate header version or profile nibble is introduced. |
 | Network digest domain | `ADRENOCHAIN_NETWORK_V1` |
 | Digest contents | Domain, canonical policy bytes (the name is inside them), target block time, retarget interval, minimum difficulty, maximum difficulty, and the factor as a rational. |
 | Genesis previous hash | That digest. |
@@ -74,7 +74,11 @@ A connection that never sees a magic still fails closed. A V2 node opening a fro
 
 V1 signatures authorize V1 transactions. V2 signatures authorize the `ADRENOCHAIN_AUTH_V2` digest, which includes the V2 network digest. A signature over one network does not authorize the other. `TestNativeV2RejectsTheOtherProfile` covers both directions and both store openings.
 
-`cmd/gochain` adds no Native V2 consensus rule; Native V1 defaults are unchanged. **Default profile is Native V1 devnet.** The pinned frozen **RC I** executable (`207b9d92260ba77eb228539a83e70e5a9c22fe21`, SHA-256 `ba764c47a61266fc4805dfb0a70fd9017d27597c6aae289aa690c145a6c37b64`) builds the **Native V1** development network when started with no `--network`, **and** supports **opt-in** `--network native-v2` (separate experimental Native V2 network, digest `cc4fbce6d50a8ffeaefb1966c72d0eda31338dce3acd0b327a14d8c7dc31627c`; `pkg/nativev2` is present in that pinned tree). `cmd/gochain` `Protocol` line prints `adrenochain-native-v2` for native-v2 and `native-v1` otherwise; persisted `network-profile.txt` records `protocol=adrenochain-native-v2`. Native V2 qualification evidence is in `release-candidate-i/REVIEW.md` + `release-candidate-i/OPERATOR.md` + `evidence/`, not `release-candidate-i/INTEGRATION.md`. No network identifier, transaction format, genesis, or encoding is changed.
+The default development profile is Native V1. Both pinned RC I and RC II executables also accept `--network native-v2`, which selects the separate Native V2 network digest `cc4fbce6d50a8ffeaefb1966c72d0eda31338dce3acd0b327a14d8c7dc31627c`. For the exact candidate identities, see the [RC I record](release-candidate-i/INTEGRATION.md) and [RC II record](release-candidate-ii/README.md).
+
+**Interpreting the reported version.** In both pinned candidates, the startup banner reads the static `version.Protocol` constant (`native-v1`). The diagnostic endpoint likewise records `protocol: native-v1` and separately reports the active `consensus_profile: native-v2` when that profile is selected. The later development checkout at `cbfbbcd76973876a9cf242c3828ece75f70c11d8` selects the startup protocol label dynamically; its diagnostic protocol field still uses the static constant. The `release: unreleased` field is also a static development identifier, not a statement about whether a candidate's source and evidence have been published. Use the active consensus profile, network digest, genesis, and pinned executable hash to identify a run. Do not silently relabel historical operator evidence.
+
+Source: [RC II startup](https://github.com/palaseus/Adrenochain/blob/6b366a9f7ca9ea1438dcd199a9c56f040392d854/cmd/gochain/main.go), [RC II diagnostics](https://github.com/palaseus/Adrenochain/blob/6b366a9f7ca9ea1438dcd199a9c56f040392d854/cmd/gochain/control.go), [version constants](https://github.com/palaseus/Adrenochain/blob/6b366a9f7ca9ea1438dcd199a9c56f040392d854/pkg/version/version.go). No metadata or executable changes are made by this clarification.
 
 ## 3. Typed outputs
 
@@ -167,7 +171,7 @@ Historical V1 identifiers, sighash `b4f660a3a841033c231c367a229183125d01958b4136
 
 ## 11. Outside this candidate
 
-Incremental sync from Continuation XIII is exercised by a bounded smoke test in `/tmp/adreno-xiii`. It is not compiled into this protocol. Histories at 9999 blocks and above were not generated. The history runner still only mines with `AddBlock`.
+Incremental synchronization is a separate implementation concern, not a transaction-format rule. The later [consolidation record](consolidation-iii/INTEGRATION.md) reports retained coinbase-only histories at heights 9,999, 10,000, 10,001 and 10,301, including restart and substitute-peer recovery. The 9,999 case was a harness smoke below the formal 10,000-block boundary. The RC II record separately identifies a retained transaction-heavy run; neither establishes general scalability.
 
 The native profile uses file-backed storage. Transactional storage schema 2 and the Continuation XIV ledger remain deferred. Separate-process localhost operation has bounded qualification. Confidential transfers, nullifiers, private asset issuance, an unrestricted script engine, and Groth16 monetary authorization are not activated. Placeholder cryptography and unknown algorithm identifiers stay fail-closed.
 
