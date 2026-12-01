@@ -32,6 +32,10 @@ This is a proposed experiment, not an existing performance result. A useful outc
 
 These references establish context, not an exhaustive literature survey, a standards-conformance claim or proof of novelty.
 
+## Earlier experiments
+
+Two earlier studies illustrate the scope of the research beyond authorization. The [difficulty study](../../research/consensus-performance/REPORT.md) analyzes retained header timing and simulated retarget alternatives; its simulations are not measurements of a deployed alternative protocol. The [paged WorkSync prototype](../../research/work-sync/README.md) describes the earlier legacy transport and synthetic paging tests. It predates the native incremental protocol (`/adrenochain/work/2.0.0`); consult the [later native qualification record](../hardening/consolidation-iii/INTEGRATION.md) for the separately tested coinbase-only histories. Neither study establishes novelty, general scalability or public-network performance.
+
 ## What can be checked today?
 
 The [RC II record](../hardening/release-candidate-ii/README.md) identifies the candidate, the compact fixture, retained runs and outstanding gates. The [researcher guide](ADRENOCHAIN_RESEARCHER_GUIDE.md) explains the difference between replaying the checked-in fixture, checking a recorded summary and running a new experiment.
