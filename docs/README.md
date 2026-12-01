@@ -6,7 +6,7 @@ Adrenochain is an experimental native proof-of-work/UTXO blockchain and a resear
 
 | Reader | Entry point |
 | --- | --- |
-| Researcher or prospective collaborator | [First review](research/FIRST_REVIEW.md), [research overview](research/OVERVIEW.md), [researcher guide](research/ADRENOCHAIN_RESEARCHER_GUIDE.md) |
+| Researcher or prospective collaborator | [Research questions](research/OVERVIEW.md), [reproduction guide](research/ADRENOCHAIN_RESEARCHER_GUIDE.md) |
 | Developer | [Quick start](../QUICKSTART.md), [developer guide](DEVELOPER_GUIDE.md), [native architecture](ARCHITECTURE.md) |
 | Independent reviewer | [RC II review assignments](hardening/release-candidate-ii/REVIEW.md), [public verifier](hardening/release-candidate-ii/VERIFIER.md) |
 | Authorized private operator | [RC II operator procedure](hardening/release-candidate-ii/OPERATOR.md), [deployment boundary](DEPLOYMENT.md) |

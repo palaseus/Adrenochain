@@ -29,23 +29,20 @@
       <p class="eyebrow">Native proof of work · Experimental Layer 1</p>
       <h1 id="hero-title">A chain you<br>can <em>inspect.</em></h1>
       <p class="intro">Adrenochain is an experimental proof-of-work blockchain written in Go. The project asks how a distributed ledger can be verified, how it responds to failure, and what changes when post-quantum signatures become part of its rules.</p>
-      <p class="intro">The source, rules and recorded experiments are available for inspection. Start with RC II and see whether you can reproduce a result.</p>
+      <p class="intro">Start with the source, protocol rules and checked-in RC II fixture. The larger retained experiment is summarized, not fully published.</p>
       <div class="actions"><a class="button" href="#documentation">Explore the technical record <span aria-hidden="true">↗</span></a><a class="text-link" href="https://github.com/palaseus/adrenochain">View source</a></div>
       <p class="status"><strong>EXPERIMENTAL RELEASE CANDIDATE</strong><br>RC II · controlled private testing · Linux amd64<br>Production readiness: NOT_ESTABLISHED</p>
     </div>
     <aside class="receipt" aria-labelledby="receipt-title">
-      <p class="eyebrow accent">Qualification record / IX–14400</p>
-      <h2 id="receipt-title">Four hours.<br>Every transaction accounted for.</h2>
-      <p class="receipt-note">Historical controlled experiment · 25 November 2026<br>Three separate node processes, one host, loopback networking. These are not live public network statistics.</p>
+      <p class="eyebrow accent">RC II / Compact verification</p>
+      <h2 id="receipt-title">What can be checked</h2>
+      <p class="receipt-note">Checked-in Native V2 history and recorded local node views.</p>
       <dl>
-        <div><dt>Steady measurement / seconds</dt><dd>14,402</dd></div>
-        <div><dt>Accepted workload transactions</dt><dd>6,001</dd></div>
-        <div><dt>Finally canonical workload transactions</dt><dd>5,998</dd></div>
-        <div class="small-number"><dt>Attributable contextual rejections</dt><dd>3</dd></div>
-        <div class="small-number"><dt>Unexplained absences</dt><dd>0</dd></div>
-        <div class="small-number"><dt>Canonical blocks, including genesis</dt><dd>539</dd></div>
+        <div><dt>Blocks including genesis</dt><dd>6</dd></div>
+        <div><dt>Recorded loopback node summaries</dt><dd>3</dd></div>
+        <div><dt>ML-DSA inputs checked</dt><dd>2</dd></div>
       </dl>
-      <p class="receipt-bottom">5998 canonical = 5994 confirmed + 4 reconfirmed.<br>Independent Python monetary replay; retained node histories agree.<a href="../docs/hardening/CONTINUATION_X.md">Read the reconciliation and its limitations ↗</a></p>
+      <p class="receipt-bottom">The verifier checks the native binary hash, replays the fixture and verifies signatures without starting nodes. The larger experiment is summarized; its raw history is private.<br><a href="../docs/research/ADRENOCHAIN_RESEARCHER_GUIDE.md">Reproduce the compact evidence ↗</a></p>
     </aside>
   </section>
   <div class="scope-strip"><p class="eyebrow accent">The release boundary</p><p>Native PoW, signed UTXO transactions, cumulative-work fork selection, synchronization, and persistent operation. Native V2 adds experimental classical, ML-DSA-65 and hybrid AND authorization, stable intent-based outpoints and document commitment carriers. EVM, WASM, bridges, DeFi, other PQ research, AI and Layer 2 remain outside the qualified native boundary.</p></div>
@@ -56,13 +53,13 @@
       <div class="principles">
         <article class="principle"><h3>An explicit financial model</h3><p>Unspent transaction outputs track spendable value. Network-bound signatures authorize inputs; canonical validation enforces monetary constraints. Test assets have no intended financial value.</p></article>
         <article class="principle"><h3>Work selects the branch</h3><p>Native proof of work contributes cumulative work. A strictly heavier valid history can replace the current branch, triggering UTXO reconstruction and contextual mempool reconciliation.</p></article>
-        <article class="principle"><h3>Evidence travels with the build</h3><p>Source manifests, executable checksums, protocol vectors, independent calculations, and retained experiment records make claims inspectable. A diagnostic state digest supports comparison; it is not a header-enforced state root.</p></article>
+        <article class="principle"><h3>Build and evidence identity</h3><p>Source manifests and executable checksums identify a build; protocol vectors and recorded histories support specific checks. A diagnostic state digest supports comparison; it is not a header-enforced state root.</p></article>
       </div>
     </div>
   </section>
   <section id="evidence" class="section" aria-labelledby="evidence-title">
     <div class="section-head"><p class="eyebrow">02 / Verification record</p><div><h2 id="evidence-title">Evidence before expansion.</h2><p class="section-summary">A successful controlled run establishes a bounded result. It does not establish production security, economic security, or independent operation.</p></div></div>
-    <p>RC II records a compact three-process loopback verification, two independently verified ML-DSA inputs and a document-inclusion proof. Its retained 1,000-block substitute-peer experiment records independent replay and 1,998 verified ML-DSA inputs. The full campaign was not repeated for the compact gate. <a href="../docs/hardening/release-candidate-ii/README.md#corrections-and-evidence">Read the current evidence and its limits.</a></p>
+    <p>RC II records a compact three-process loopback verification, two independently verified ML-DSA inputs and a document-inclusion proof. Its retained 1,000-block substitute-peer experiment records independent replay and 1,998 verified ML-DSA inputs. The compact gate checks the retained summary, not the full campaign. <a href="../docs/hardening/release-candidate-ii/README.md#corrections-and-evidence">Read the current evidence and its limits.</a></p>
     <div class="evidence-layout">
       <div><h3>What the historical local program exercised</h3><ul><li>Ordinary signed transactions and monetary accounting.</li><li>Competing histories, conflicting spends, and recovery.</li><li>Two controlled partitions and identity-preserving restarts.</li><li>Transaction-specific lifecycle attribution.</li><li>Reproducible native builds and container operation.</li></ul><p>The completed four-hour chain contains 5,999 ordinary canonical transactions: 5,998 workload transactions and one winning conflict-scenario transaction.</p><div class="data-line"><span>Historical four-hour executable / SHA-256</span>4c2170c3c8030a565f925feca86ac1335b1997f5f61feb2db249c125bf870ac0</div></div>
       <div><h3>What remains to be established</h3><ul><li>Independent builds and separately operated hosts.</li><li>RC II four-hour and 24-hour endurance qualification. A historical 24-hour run failed transaction accounting.</li><li>A seven-day independently hosted private network.</li><li>External protocol and security review.</li><li>Owner-approved launch parameters and governance.</li></ul><p>Local-clock acceptance policy remains a limitation. The custom retarget profile exhibits quantized oscillation. LevelDB lacks the supported file engine’s operational capacity controls.</p><details><summary>How to interpret this evidence</summary><p>Loopback processes do not establish geographical or operator independence. Internal tests and Python reference calculations are not external audits. Four-hour completion does not prove absence of memory leaks, scalability, irreversible finality, or resistance to economic attack.</p></details></div>

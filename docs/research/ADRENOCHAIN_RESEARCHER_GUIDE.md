@@ -1,16 +1,14 @@
 # Adrenochain researcher guide
 
-If you are coming to the project for the first time, start with one question you can test. You do not need to take the development reports on faith. The [first review](FIRST_REVIEW.md) offers a short reading path; this guide explains how to reproduce the evidence and where to investigate further.
-
-Adrenochain is an experimental proof-of-work blockchain written in Go. Nodes validate blocks and signed unspent transaction output (UTXO) spends locally. They select a valid competing history only when it has strictly more cumulative work. Equal work leaves the current tip in place. The default development network uses Native V1. The separate, opt-in Native V2 network adds secp256k1, ML-DSA-65 and hybrid AND spending conditions, witness-independent spend identifiers, and document commitment carriers. The combination makes it possible to compare authorization policies while holding the ledger model constant. [Native consensus rules](../protocol/CONSENSUS_RULES.md) · [Native V2 specification](../hardening/NATIVE_V2_SPEC.md)
+This is the practical guide for checking Release Candidate II (RC II). For the design and research questions, see the [research overview](OVERVIEW.md).
 
 ## What the evidence covers
 
 | Evidence | Scope |
 | --- | --- |
 | RC II Linux amd64 executable | Candidate commit `6b366a9f7ca9ea1438dcd199a9c56f040392d854`, tree `dfc3a5fa33880fe49232a7873569bb7f4e0489d8`, executable SHA-256 `457cf7c742abb7de50bd6efb3ead90536e96a9907a7e2618fd67949234caa8a9`. |
-| Compact public fixture | Three processes on one host. The public gate replays the canonical history, compares the three recorded operator views, verifies two ML-DSA inputs and their negative cases, and checks a document inclusion proof. |
-| Retained transaction-heavy experiment | A separate 1,000-block substitute-peer run on the same executable identity. Summaries record independent replay and verification of 1,998 ML-DSA inputs. The public compact gate checks the association with that run. The full original history and logs are retained privately. |
+| Compact public fixture | Six checked-in blocks, including genesis (final height 5). The public gate replays this history, compares three saved loopback node summaries, verifies two ML-DSA inputs and their negative cases, and checks a document inclusion proof. |
+| Retained transaction-heavy experiment | A separate 1,000-block substitute-peer run on the same executable identity. Summaries record independent replay and verification of 1,998 ML-DSA inputs. The gate checks the summary's identity and selected fields, not the original history or all 1,998 signatures. The complete input export, history and logs are private. |
 | Operational limits | Independent multihost operation is **BLOCKED**. RC II four-hour and 24-hour endurance and external technical and security review are **NOT RUN** in the candidate record. Public-network performance, economic security, production monetary policy and network-wide quantum resistance remain unestablished. A historical 24-hour run failed transaction accounting. |
 
 [RC II release and gates](../hardening/release-candidate-ii/README.md) · [Historical endurance record](../hardening/release-candidate-i/evidence/history-endurance.json)
@@ -26,7 +24,7 @@ Adrenochain is an experimental proof-of-work blockchain written in Go. Nodes val
      --binary "$BUILD/gochain" --upstream-archive "$BUILD/mldsa-native.tar.gz"
    ```
 
-   Expect exit 0 and JSON status `PASS`. Record the candidate and executable identities, exact command, dependency and toolchain versions, and full result. This replays checked-in evidence without starting nodes. A fresh run is a separate experiment. [Evidence manifest](../hardening/release-candidate-ii/evidence/manifest.json) · [Controlled operator procedure](../hardening/release-candidate-ii/OPERATOR.md)
+   Expect exit 0 and JSON status `PASS`. Record the candidate and executable identities, exact command, dependency and toolchain versions, and full result. This checks the supplied native binary by SHA-256; it does not execute it. The Python reference replays the checked-in history, and the C verifier checks its two ML-DSA inputs. The three saved node records are not three independently administered hosts. A new node experiment is a separate procedure. [Evidence manifest](../hardening/release-candidate-ii/evidence/manifest.json) · [Controlled operator procedure](../hardening/release-candidate-ii/OPERATOR.md)
 
 ## Check both authorization algorithms independently
 
@@ -36,7 +34,7 @@ Adrenochain is an experimental proof-of-work blockchain written in Go. Nodes val
 
 [Reference behavior](../hardening/PROTOCOL_REFERENCE.md) · [Authorization digest and inclusion rules](../hardening/NATIVE_V2_SPEC.md) · [C verifier and mutation checks](../hardening/release-candidate-ii/VERIFIER.md)
 
-## Graduate research projects
+## Experiments to consider
 
 These are starting points for research, not predetermined results. Use the pinned candidate, describe your assumptions and methods, and retain measurements and failed cases.
 
